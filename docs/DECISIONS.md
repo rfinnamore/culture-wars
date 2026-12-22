@@ -1,13 +1,23 @@
 # Decisions
 
-Status: all OPEN. Recommendation first.
+## Decided by Ryan
+- **Cards are shares in their market.** Mechanic below is proposed, not yet approved.
+- **Clans are player-founded.** Use "clan" everywhere in code and UI. A Country is only a card type; owning one gives no control over any clan.
+- **Buyout prices decay over time.** Rate is a tunable setting; starting value 5% a day, to a floor.
+- **Launch edgy.** Real public figures, politicians, parties and religions are in. Cut back if needed. Supporting requirement: every card has an admin "retire" switch that removes it and refunds the owner its last paid price, logged in the ledger.
 
-1. **What a card is.** One owner, buyout only. The handoff also gives cards tradeable shares, which is a second game. Defer shares.
-2. **What a "country" is.** Player-founded clans. Real countries are also a card category, so the word currently means two things.
-3. **Price decay.** Buyout prices drift down daily to a floor. At +25% per buyout, 20 buyouts is about 87x, and the item freezes.
+## PROPOSED: how a card acts as a share
+- A market is a category: Memes, Politicians, Athletes, and so on.
+- Each card has one owner and counts as exactly one share of its market. Rarity is status only and never changes the payout.
+- Each card buyout charges a 5% fee: 3% to that market's pool, 2% burned.
+- Once a day the pool pays out equally per card. The remainder from rounding stays in the pool. Unowned cards' portions are burned.
+- The number of cards per market is fixed for a season, so nobody is diluted midway.
+- No separate share token, order book or bonding curve.
+- Invariant: dividends never exceed fees collected, so cards mint no Tokens. Wash trading loses at least 2% of volume even for someone who owns the whole market.
+
+## Open
 4. **Multi-accounts.** Discord login only for alpha, small starting balance, minimum account age. Otherwise alts buy the main account's hubs to funnel it their starting Tokens.
-5. **Does being bought out hurt?** At +25% and a 5% fee, the ousted owner makes about 19%. Decide whether the sting is losing the item (keep) or losing value (lower the payout).
-6. **Real people and religions as cards.** Leave out of alpha: memes, eras and places only. Get legal advice before charging money around real names.
+5. **Does being bought out hurt?** Decay mostly answers this: a quick buyout pays the old owner about 19%, but after about 3 days of 5% decay it pays less than they spent, before dividends. Check in playtest.
 7. **Paid Vault Shields.** Drop; sell cosmetics only. Paid protection is pay-to-win.
 8. **Season reset.** Tokens and hubs reset; cards become display-only trophies and new copies are minted each season.
 9. **Frontend.** Vite. Next.js only if per-page link previews become essential.
