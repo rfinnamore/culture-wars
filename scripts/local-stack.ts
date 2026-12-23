@@ -6,6 +6,7 @@
 //   POSTGREST=/path/to/postgrest DIST="$TMPDIR/cw-dist" node scripts/local-stack.ts
 //
 // Then open /login/admin or /login/player. Data is gone when the process stops.
+// /war sets up two clans, a Stronghold and a fortified border hub; /skip/<minutes> moves siege clocks on.
 // /fail/<table> makes that table's queries fail until /fail/none (for testing partial refresh).
 import { spawn } from 'node:child_process'
 import { createHmac, randomBytes } from 'node:crypto'
@@ -42,6 +43,28 @@ const api = spawn(postgrest, [], { stdio: 'inherit', env: {
   PGRST_SERVER_HOST: '127.0.0.1', PGRST_LOG_LEVEL: 'error',
 } })
 
+/** admin leads [LIME] with a European Stronghold; player leads [RED] and holds fortified Istanbul beside it. */
+async function startWar() {
+  // Same auth.uid() the app gets, so the real RPCs run with their real rules.
+  const as = async (user: string, sql: string) => {
+    const client = await db.pool.connect()
+    try {
+      await client.query('begin')
+      await client.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: users[user] })])
+      await client.query(sql)
+      await client.query('commit')
+    } catch (e) { await client.query('rollback'); throw e } finally { client.release() }
+  }
+  const own = (user: string, slugs: string[]) => db.pool.query(
+    'update assets set owner_id = $1, last_paid = base_price, rent_from = now() where slug = any($2)', [users[user], slugs])
+  await as('admin', "select create_clan('LIME', 'Lime Street')")
+  await as('admin', 'select donate_clan(200)')
+  await as('player', "select create_clan('RED', 'Red Square')")
+  await own('admin', ['london', 'paris', 'berlin', 'madrid', 'rome'])
+  await own('player', ['istanbul', 'moscow', 'cairo'])
+  for (let i = 0; i < 2; i++) await as('player', "select fortify(id, 1000) from assets where slug = 'istanbul'")
+}
+
 let failTable = 'none'
 const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }
 const server = createServer((req, res) => {
@@ -59,6 +82,10 @@ const server = createServer((req, res) => {
       user: { id: users[name], aud: 'authenticated', app_metadata: {}, user_metadata: { full_name: name }, created_at: new Date().toISOString() } }
     res.writeHead(200, { 'content-type': 'text/html' }).end(
       `<script>localStorage.setItem('sb-127-auth-token', ${JSON.stringify(JSON.stringify(session))}); location.replace('/')</script>`)
+  } else if (route === 'war' || route === 'skip') {
+    const job = route === 'war' ? startWar() : db.pool.query(`update sieges set ends_at = ends_at - $1 * interval '1 minute',
+      next_strip_at = next_strip_at - $1 * interval '1 minute'`, [Number(name)])
+    job.then(() => res.end('ok\n'), (e) => res.writeHead(500).end(`${e}\n`))
   } else if (route === 'fail') {
     failTable = name; res.end(`failing: ${name}\n`)
   } else {

@@ -153,7 +153,7 @@ export function WarPanel({
             Start a siege for {formatTokens(config.siege_cost)} T
           </button>
           <p className="war-note">
-            Paid by your treasury ({formatTokens(config.siege_cost)} T).
+            Your treasury pays and holds {formatTokens(myClan.treasury)} T.
             {' '}Lasts {config.siege_hours} hours, one strike every {config.strip_minutes} minutes.
           </p>
         </>
