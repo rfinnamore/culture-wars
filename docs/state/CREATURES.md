@@ -55,3 +55,14 @@ Example **value**, not a migration or a minted creature:
 **Phase 2 recommendation:** test habitat placement first, then one weather event. Start with a non-paying preview. Before enabling payouts, model the proposed +40% against Strongholds and set caps, funding and stacking rules. Use a unique creature and hub pairing, lock both assets in order, verify ownership and settle elapsed intervals before changes. A sale or retirement of either clears the placement atomically. A garrison must not protect its creature from buyout. Never award a whole claim window for a last-second placement.
 
 **Defer breeding and fusion.** Burning Tokens does not cancel the dilution caused by creating another fee share. Retiring two parents and adding a child still increases today's denominator. First test a paid, cosmetic offspring in the Vault **outside dividend assets**, with immutable parent IDs and inherited compatible parts. For tradeable offspring first define fixed share slots or a separate non-dividend class. Gate on supply simulation, price/fee consent, ledgered burn, server cooldowns, ownership rechecks under ordered locks, no double use or sale race, and no duplicate issuance on retries. No genetic payout advantage.
+
+### Proposed Phase 2 mutation odds — not live or approved rates
+
+Interpret “rare offspring” as a mutation, not the asset rarity tier. For one completed breeding, use one server-side draw over 100,000 equally likely outcomes. No stacking: either direct parent being Glitch or Void qualifies once, regardless of pairing. No inherited odds bonus from grandparents. No effect on the curated Alpha founders.
+
+| Parents | Base | Shiny | Albino | Glitch | Void |
+|---|---:|---:|---:|---:|---:|
+| Neither special | 95,000 | 4,000 | 900 | 99 | 1 |
+| At least one Glitch or Void | 94,500 | 4,400 | 1,000 | 99 | 1 |
+
+Raise mutation chance from 5% to 5.5% using only Shiny and Albino. Void stays at 1 in 100,000 even for two Voids. Special parts never pass individually: roll the form first, apply its fixed set on a special result, otherwise fill missing compatible slots from the species’ ordinary parts. Before release, exhaustively test bucket sizes for every pairing, replay-safe draws and mutation supply at projected breeding volumes. No guaranteed Void after a run of failures.

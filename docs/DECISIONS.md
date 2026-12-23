@@ -6,6 +6,8 @@
 - **Clans are player-founded.** Use “clan” for player organizations. Keep geography distinct from clan control.
 - **Buyout prices decay** to a floor; initial rate 5% daily. Keep admin retirement with logged refund.
 
+- **Breeding direction (Phase 2):** A Glitch or Void parent gives a small boost to rare offspring. Void must remain exceptionally rare. Exact rates are proposals, not live settings.
+
 ## Live M4 economy, retained for the Alpha plan
 - A collectible (`assets.kind='card'`) has one owner at most and one fixed share in its market. Rarity is collector status only. Existing pool demand is not per-species yield.
 - On resale the seller gets price less the 5% fee; 3% of price goes to the pool, the net fee burns (subject to rounding). On first sale the entire remainder after the pool contribution burns.

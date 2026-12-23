@@ -76,7 +76,7 @@ Only now may Ryan invite five friends for three days. Track first purchase, resa
 ## Phase 2 and later — retained, not shipped
 
 - First test one station per hub, native habitat bonus and siege defence; then one migration/weather event. Model overlapping Strongholds and the proposed +40% before paying anything. Species demand and resource output need explicit funding rules.
-- Breeding/fusion: **Phase 2 recommendation**, not a launch blocker. Cosmetic offspring first, outside dividend shares. See CREATURES.md for dilution and concurrency gates.
+- Breeding/fusion: **Phase 2 recommendation**, not a launch blocker. Cosmetic offspring first, outside dividend shares. Model the small Glitch/Void parent bonus without making Voids farmable. See CREATURES.md for proposed odds, dilution and concurrency gates.
 - Keep a true bonding-curve share market as a separate design track: define the traded unit, reserve, redemption and relationship to forced buyouts before implementing. The current model has no sell-back or reserve.
 - Retain Power and overclaiming, encirclement, treasury raids, PM/King politics, clan net-value `/f top`, seven-day Turf Seasons, trophies and reset policy. These require separate rules and tests, not theme edits. Expand the map only if scarcity warrants it.
 - No real-world buzz feed. Payments, push notifications and paid protection are outside Alpha.
