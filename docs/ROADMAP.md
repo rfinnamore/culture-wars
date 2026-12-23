@@ -15,7 +15,7 @@ Rule: a milestone is finished when its test passes, not when its code exists.
 ## Status
 - 0 Setup: app builds, tests run, database deployed. Still needs hosting and a GitHub remote.
 - 1 Economy core: done, including card dividends pulled forward from milestone 3.
-- 2 First playable: built and verified live (Discord login, 12-hub board, buy with confirm step, claim rent, activity feed, 5 s polling). Needs permanent hosting before the 3-day friend test; the current URL is a temporary tunnel.
+- 2 First playable: built and verified live (Discord login, 12-hub board, buy with confirm step, claim rent, activity feed, 5 s polling). Hosted at https://rfinnamore.github.io/culture-wars/ (GitHub Pages, deployed by Actions from main). Ready for the 3-day friend test.
 
 ## Cut until after alpha
 Separate share trading and the bonding curve, live culture-data yields, sector booms, Power and
