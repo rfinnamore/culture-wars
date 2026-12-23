@@ -1,31 +1,49 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import './App.css'
-import './Clans.css'
-import './Culture.css'
-import './Ranks.css'
-import { adminRetire, buyout, claimRent, fetchBalance, fetchCards, fetchClans, fetchConfig, fetchEvents, fetchHubEdges, fetchHubs, fetchIsAdmin, fetchMarkets, fetchSales, fetchSieges, fetchStrongholds, GameError } from './lib/api'
-import type { Card, Clan, GameConfig, GameEvent, Hub, HubEdge, Market, Sale, Siege, StrongholdHub } from './lib/api'
+import { GameContext } from './game'
+import type { Game, Sheet, View } from './game'
+import {
+  adminRetire,
+  buyout,
+  claimRent,
+  fetchBalance,
+  fetchCards,
+  fetchClans,
+  fetchConfig,
+  fetchEvents,
+  fetchHubEdges,
+  fetchHubs,
+  fetchIsAdmin,
+  fetchLosses,
+  fetchMarkets,
+  fetchSales,
+  fetchSieges,
+  fetchStrongholds,
+  GameError,
+} from './lib/api'
+import type { Card, Clan, ClanRole, GameConfig, GameEvent, Hub, HubEdge, Market, Sale, Siege, StrongholdHub } from './lib/api'
 import { formatTokens, friendlyError } from './lib/format'
 import { supabase } from './lib/supabase'
 import { clansByPlayer } from './lib/war'
-import { AdminView } from './components/AdminView'
-import { CardDetail } from './components/CardDetail'
-import { CardsView } from './components/CardsView'
-import { ClansView } from './components/ClansView'
-import { Feed } from './components/Feed'
-import { Header } from './components/Header'
-import { HubCard } from './components/HubCard'
-import { HubPanel } from './components/HubPanel'
-import { Landing } from './components/Landing'
-import { MapView } from './components/MapView'
-import { NextStep } from './components/NextStep'
-import { RanksView } from './components/RanksView'
-import { Tabs } from './components/Tabs'
-import type { View } from './components/Tabs'
-import { Toasts } from './components/Toasts'
-import type { ToastMessage } from './components/Toasts'
-import { Vault } from './components/Vault'
+import { Header } from './ui/Header'
+import { SheetFrame } from './ui/SheetFrame'
+import { Tabs } from './ui/Tabs'
+import { Toasts } from './ui/Toasts'
+import type { Toast } from './ui/Toasts'
+import { TitleScreen } from './screens/TitleScreen'
+import { MapScreen } from './screens/MapScreen'
+import { ExchangeScreen } from './screens/ExchangeScreen'
+import { VaultScreen } from './screens/VaultScreen'
+import { ClanScreen } from './screens/ClanScreen'
+import { RanksScreen } from './screens/RanksScreen'
+import { CreatureSheet } from './screens/CreatureSheet'
+import { WonSheet } from './screens/WonSheet'
+import { HubSheet } from './screens/HubSheet'
+import { MemberSheet } from './screens/MemberSheet'
+import { ActivitySheet } from './screens/ActivitySheet'
+import { SettingsSheet } from './screens/SettingsSheet'
+import { HelpSheet } from './screens/HelpSheet'
+import { AdminSheet } from './screens/AdminSheet'
 
 interface ArmedBuy {
   kind: string
@@ -34,6 +52,25 @@ interface ArmedBuy {
 }
 
 const OFFLINE = 'Could not reach the server. Retrying.'
+const SEEN_PREFIX = 'culture-wars:seen:'
+
+/** Device settings. Storage can be blocked, in which case they last until the page closes. */
+function readFlag(key: string, fallback: boolean): boolean {
+  try {
+    const raw = window.localStorage.getItem(`culture-wars:${key}`)
+    return raw === null ? fallback : raw === '1'
+  } catch {
+    return fallback
+  }
+}
+
+function writeFlag(key: string, on: boolean): void {
+  try {
+    window.localStorage.setItem(`culture-wars:${key}`, on ? '1' : '0')
+  } catch {
+    // Keep the setting for this visit only.
+  }
+}
 
 function displayName(session: Session): string {
   const metadata = session.user.user_metadata as Record<string, unknown>
@@ -51,6 +88,27 @@ function stripAuthParams(): void {
   history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
 }
 
+function renderSheet(sheet: Sheet) {
+  switch (sheet.name) {
+    case 'creature':
+      return <CreatureSheet id={sheet.id} />
+    case 'hub':
+      return <HubSheet id={sheet.id} />
+    case 'won':
+      return <WonSheet id={sheet.id} from={sheet.from} paid={sheet.paid} />
+    case 'member':
+      return <MemberSheet userId={sheet.userId} />
+    case 'activity':
+      return <ActivitySheet />
+    case 'settings':
+      return <SettingsSheet />
+    case 'help':
+      return <HelpSheet />
+    case 'admin':
+      return <AdminSheet />
+  }
+}
+
 function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const [hubs, setHubs] = useState<Hub[]>([])
@@ -58,6 +116,7 @@ function App() {
   const [cards, setCards] = useState<Card[]>([])
   const [markets, setMarkets] = useState<Market[]>([])
   const [sales, setSales] = useState<Sale[]>([])
+  const [losses, setLosses] = useState<Sale[]>([])
   const [clans, setClans] = useState<Clan[] | null>(null)
   const [sieges, setSieges] = useState<Siege[]>([])
   const [strongholds, setStrongholds] = useState<StrongholdHub[]>([])
@@ -65,23 +124,40 @@ function App() {
   const [config, setConfig] = useState<GameConfig | null>(null)
   const [balance, setBalance] = useState<number | null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
+  const [online, setOnline] = useState(true)
   const [now, setNow] = useState(() => Date.now())
-  const [activeView, setActiveView] = useState<View>('map')
-  const [mapMode, setMapMode] = useState<'map' | 'list'>('map')
-  const [openHubId, setOpenHubId] = useState<string | null>(null)
-  const [activeMarket, setActiveMarket] = useState<string | null>(null)
-  const [openCardId, setOpenCardId] = useState<string | null>(null)
+  const [view, setView] = useState<View>('map')
+  const [sheets, setSheets] = useState<Sheet[]>([])
   const [armed, setArmed] = useState<ArmedBuy | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
-  const [toast, setToast] = useState<ToastMessage | null>(null)
+  const [toast, setToast] = useState<Toast | null>(null)
+  const [seenAt, setSeenAt] = useState(0)
+  const [motion, setMotionState] = useState(() => readFlag('motion', true))
+  const [plainText, setPlainTextState] = useState(() => readFlag('plain', false))
   const toastId = useRef(0)
   const refreshGen = useRef(0)
   const failing = useRef(false)
   const edgesRef = useRef<HubEdge[] | null>(null)
   const configRef = useRef<GameConfig | null>(null)
+  const busyRef = useRef<string | null>(null)
   const userId = session?.user.id ?? null
   const hasAuthCode = new URLSearchParams(window.location.search).has('code')
   const clanOf = useMemo(() => clansByPlayer(clans), [clans])
+  const myClan = useMemo(
+    () => clans?.find((clan) => clan.members.some((member) => member.user_id === userId)) ?? null,
+    [clans, userId],
+  )
+  const myRole: ClanRole | null = useMemo(
+    () => myClan?.members.find((member) => member.user_id === userId)?.role ?? null,
+    [myClan, userId],
+  )
+
+  const notify = useCallback((text: string, kind: Toast['kind']) => {
+    toastId.current += 1
+    setToast({ id: toastId.current, text, kind })
+  }, [])
+
+  const dismissToast = useCallback(() => setToast(null), [])
 
   useEffect(() => {
     let active = true
@@ -90,8 +166,7 @@ function App() {
       if (!data.session && new URLSearchParams(window.location.search).has('code')) {
         // The code exchange failed (expired link, provider error, closed tab and reopened).
         stripAuthParams()
-        toastId.current += 1
-        setToast({ id: toastId.current, text: 'Sign in did not finish. Try again.', kind: 'error' })
+        notify('Sign in did not finish. Try again.', 'error')
       }
       setSession(data.session)
     })
@@ -103,7 +178,7 @@ function App() {
       active = false
       data.subscription.unsubscribe()
     }
-  }, [])
+  }, [notify])
 
   // Switching accounts (or signing out) must never show the previous account's data.
   useEffect(() => {
@@ -111,11 +186,13 @@ function App() {
     failing.current = false
     edgesRef.current = null
     configRef.current = null
+    busyRef.current = null
     setHubs([])
     setEdges(null)
     setCards([])
     setMarkets([])
     setSales([])
+    setLosses([])
     setClans(null)
     setSieges([])
     setStrongholds([])
@@ -123,14 +200,28 @@ function App() {
     setConfig(null)
     setBalance(null)
     setIsAdmin(false)
+    setOnline(true)
     setNow(Date.now())
-    setActiveView('map')
-    setMapMode('map')
-    setOpenHubId(null)
-    setActiveMarket(null)
-    setOpenCardId(null)
+    setView('map')
+    setSheets([])
     setArmed(null)
     setBusy(null)
+  }, [userId])
+
+  useEffect(() => {
+    if (!userId) {
+      setSeenAt(0)
+      return
+    }
+    let value = 0
+    try {
+      const raw = window.localStorage.getItem(`${SEEN_PREFIX}${userId}`)
+      const parsed = raw ? Number(raw) : 0
+      if (Number.isFinite(parsed) && parsed > 0) value = parsed
+    } catch {
+      value = 0
+    }
+    setSeenAt(value)
   }, [userId])
 
   useEffect(() => {
@@ -150,16 +241,15 @@ function App() {
     }
   }, [userId])
 
-  const notify = useCallback((text: string, kind: ToastMessage['kind']) => {
-    toastId.current += 1
-    setToast({ id: toastId.current, text, kind })
-  }, [])
+  useEffect(() => {
+    document.body.classList.toggle('still', !motion)
+    return () => document.body.classList.remove('still')
+  }, [motion])
 
   useEffect(() => {
-    if (!toast || toast.kind === 'error') return
-    const timeout = window.setTimeout(() => setToast(null), 5000)
-    return () => window.clearTimeout(timeout)
-  }, [toast])
+    document.body.classList.toggle('plain', plainText)
+    return () => document.body.classList.remove('plain')
+  }, [plainText])
 
   // Each query lands on its own, so one failing or slow query never holds back the others.
   const refresh = useCallback(async () => {
@@ -171,17 +261,22 @@ function App() {
     }
     // Keep an armed Confirm only while its price is still the one on screen.
     const checkArmed = (kind: string, assets: (Hub | Card)[]) => setArmed((prev) =>
-      prev?.kind === kind && !assets.some((asset) => asset.id === prev.assetId && asset.current_price === prev.price) ? null : prev)
+      prev?.kind === kind
+      && !assets.some((asset) => String(asset.id) === String(prev.assetId) && asset.current_price === prev.price)
+        ? null
+        : prev)
 
     // Edges never change during a season, so fetch them only until the first success.
     const edgeQuery = edgesRef.current === null ? fetchHubEdges() : null
     const configQuery = configRef.current === null ? fetchConfig() : null
+    const lossQuery = userId ? fetchLosses(userId) : null
     const results = await Promise.allSettled([
       load(fetchHubs(), (next) => { setHubs(next); checkArmed('hub', next) }),
       load(fetchCards(), (next) => { setCards(next); checkArmed('card', next) }),
       load(fetchMarkets(), setMarkets),
       load(fetchBalance(), setBalance),
       load(fetchSales(), setSales),
+      ...(lossQuery ? [load(lossQuery, setLosses)] : []),
       load(fetchClans(), setClans),
       load(fetchSieges(), setSieges),
       load(fetchStrongholds(), setStrongholds),
@@ -198,13 +293,17 @@ function App() {
     const errors = results.flatMap((result) => (result.status === 'rejected' ? [result.reason as unknown] : []))
     for (const error of errors) console.error(error)
     if (errors.length < results.length) {
+      setOnline(true)
       if (failing.current) setToast((prev) => (prev?.text === OFFLINE ? null : prev))
       failing.current = false
-    } else if (!failing.current) {
-      failing.current = true
-      notify(OFFLINE, 'error')
+    } else {
+      setOnline(false)
+      if (!failing.current) {
+        failing.current = true
+        notify(OFFLINE, 'error')
+      }
     }
-  }, [notify])
+  }, [notify, userId])
 
   useEffect(() => {
     if (!session) return
@@ -229,11 +328,12 @@ function App() {
     return () => window.clearTimeout(timeout)
   }, [armed])
 
+  const hasHubSheet = useMemo(() => sheets.some((sheet) => sheet.name === 'hub'), [sheets])
   useEffect(() => {
-    if (activeView !== 'map' || mapMode !== 'map' || openHubId === null) return
+    if (!hasHubSheet) return
     const interval = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(interval)
-  }, [activeView, mapMode, openHubId])
+  }, [hasHubSheet])
 
   const showError = useCallback((error: unknown) => {
     if (error instanceof GameError) {
@@ -244,284 +344,251 @@ function App() {
     }
   }, [notify])
 
-  const runAction = async (key: string, action: () => Promise<void>, success: string) => {
-    if (busy !== null) return
+  const runAction = useCallback(async (key: string, action: () => Promise<void>, success: string) => {
+    if (busyRef.current !== null) return false
+    busyRef.current = key
     setBusy(key)
     try {
       await action()
       notify(success, 'success')
       await refresh()
+      return true
     } catch (error) {
       showError(error)
       await refresh()
+      return false
     } finally {
+      busyRef.current = null
       setBusy(null)
     }
-  }
+  }, [notify, refresh, showError])
 
-  const handleBuyClick = async (asset: Hub | Card) => {
-    if (busy !== null) return
-    if (!armed || armed.assetId !== asset.id || armed.price !== asset.current_price) {
-      setArmed({ kind: asset.kind, assetId: asset.id, price: asset.current_price })
+  const buy = useCallback((asset: Hub | Card) => {
+    void (async () => {
+      if (busyRef.current !== null) return
+      if (!armed || String(armed.assetId) !== String(asset.id) || armed.price !== asset.current_price) {
+        setArmed({ kind: asset.kind, assetId: asset.id, price: asset.current_price })
+        return
+      }
+
+      const maxPrice = armed.price
+      const from = asset.owner?.username ?? (asset.owner_id ? 'Unknown owner' : null)
+      setArmed(null)
+      busyRef.current = `buy:${String(asset.id)}`
+      setBusy(`buy:${String(asset.id)}`)
+      try {
+        const paid = await buyout(asset.id, maxPrice)
+        await refresh()
+        if (asset.kind === 'card') {
+          setSheets((prev) => {
+            const last = prev[prev.length - 1]
+            const base = last && last.name === 'creature' && String(last.id) === String(asset.id)
+              ? prev.slice(0, -1)
+              : prev
+            return [...base, { name: 'won', id: asset.id, from, paid }]
+          })
+        } else {
+          notify(`Bought ${asset.name} for ${formatTokens(paid)} Tokens`, 'success')
+        }
+      } catch (error) {
+        showError(error)
+        if (error instanceof GameError && error.code === 'price_changed') await refresh()
+      } finally {
+        busyRef.current = null
+        setBusy(null)
+      }
+    })()
+  }, [armed, notify, refresh, showError])
+
+  const claim = useCallback(() => {
+    void (async () => {
+      if (busyRef.current !== null) return
+      busyRef.current = 'claim'
+      setBusy('claim')
+      try {
+        const claimed = await claimRent()
+        notify(claimed > 0 ? `+${formatTokens(claimed)} Tokens rent` : 'Nothing to claim yet', 'success')
+        await refresh()
+      } catch (error) {
+        showError(error)
+      } finally {
+        busyRef.current = null
+        setBusy(null)
+      }
+    })()
+  }, [notify, refresh, showError])
+
+  const retire = useCallback((asset: Hub | Card) => {
+    void (async () => {
+      if (busyRef.current !== null) return
+      busyRef.current = `retire:${String(asset.id)}`
+      setBusy(`retire:${String(asset.id)}`)
+      try {
+        await adminRetire(asset.id)
+        notify(`Retired ${asset.name}`, 'success')
+        await refresh()
+      } catch (error) {
+        showError(error)
+        if (error instanceof GameError && error.code === 'asset_unavailable') await refresh()
+      } finally {
+        busyRef.current = null
+        setBusy(null)
+      }
+    })()
+  }, [notify, refresh, showError])
+
+  const go = useCallback((next: View) => {
+    setView(next)
+    setSheets([])
+    window.scrollTo(0, 0)
+  }, [])
+
+  const open = useCallback((sheet: Sheet) => {
+    setSheets((prev) => [...prev, sheet])
+  }, [])
+
+  const close = useCallback(() => {
+    setSheets((prev) => prev.slice(0, -1))
+  }, [])
+
+  const markSeen = useCallback(() => {
+    const at = Date.now()
+    setSeenAt(at)
+    if (!userId) return
+    try {
+      window.localStorage.setItem(`${SEEN_PREFIX}${userId}`, String(at))
+    } catch {
       return
     }
+  }, [userId])
 
-    const maxPrice = armed.price
-    setArmed(null)
-    setBusy(`buy:${asset.id}`)
-    try {
-      const paid = await buyout(asset.id, maxPrice)
-      notify(`Bought ${asset.name} for ${formatTokens(paid)} T`, 'success')
-      await refresh()
-    } catch (error) {
-      showError(error)
-      if (error instanceof GameError && error.code === 'price_changed') await refresh()
-    } finally {
-      setBusy(null)
-    }
-  }
+  const setMotion = useCallback((on: boolean) => { setMotionState(on); writeFlag('motion', on) }, [])
+  const setPlainText = useCallback((on: boolean) => { setPlainTextState(on); writeFlag('plain', on) }, [])
 
-  const handleClaim = async (assetId: string) => {
-    if (busy !== null) return
-    setBusy(`claim:${assetId}`)
-    try {
-      const claimed = await claimRent()
-      notify(claimed > 0 ? `+${formatTokens(claimed)} Tokens rent` : 'Nothing to claim yet', 'success')
-      await refresh()
-    } catch (error) {
-      showError(error)
-    } finally {
-      setBusy(null)
-    }
-  }
+  const signOut = useCallback(() => {
+    void supabase.auth.signOut().then(({ error }) => {
+      if (error) showError(error)
+    })
+  }, [showError])
 
-  const handleRetire = async (asset: Hub | Card) => {
-    if (busy !== null) return
-    setBusy(`retire:${asset.id}`)
-    try {
-      await adminRetire(asset.id)
-      notify(`Retired ${asset.name}`, 'success')
-      await refresh()
-    } catch (error) {
-      showError(error)
-      if (error instanceof GameError && error.code === 'asset_unavailable') await refresh()
-    } finally {
-      setBusy(null)
-    }
-  }
-
-  const handleSignIn = async () => {
+  const handleSignIn = useCallback(async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'discord',
       // Back to wherever the app is served from: the site root in dev, /culture-wars/ on Pages.
       options: { redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` },
     })
     if (error) showError(error)
-  }
+  }, [showError])
 
-  const handleSignOut = async () => {
-    const { error } = await supabase.auth.signOut()
-    if (error) showError(error)
-  }
-
-  const closeDetail = useCallback(() => setOpenCardId(null), [])
-  const closeHub = useCallback(() => setOpenHubId(null), [])
-  const openHubOnMap = useCallback((hubId: string) => {
-    setActiveView('map')
-    setMapMode('map')
-    setOpenHubId(hubId)
-  }, [])
-  const openCard = cards.find((card) => card.id === openCardId)
-  const openHub = hubs.find((hub) => hub.id === openHubId)
-  const myClan = clans?.find((clan) => clan.members.some((member) => member.user_id === session?.user.id)) ?? null
   const ready = hubs.length > 0 && cards.length > 0 && clans !== null
+  const top = sheets.length > 0 ? sheets[sheets.length - 1] : null
+  let sheetTitle = ''
+  if (top) {
+    switch (top.name) {
+      case 'creature':
+        sheetTitle = cards.find((card) => String(card.id) === String(top.id))?.name ?? 'Creature'
+        break
+      case 'hub':
+        sheetTitle = hubs.find((hub) => String(hub.id) === String(top.id))?.name ?? 'Hub'
+        break
+      case 'won':
+        sheetTitle = top.from ? 'Taken' : 'Yours'
+        break
+      case 'member': {
+        const member = clans?.flatMap((clan) => clan.members).find((entry) => entry.user_id === top.userId)
+        sheetTitle = member?.profile?.username ?? 'Member'
+        break
+      }
+      case 'activity':
+        sheetTitle = 'Activity'
+        break
+      case 'settings':
+        sheetTitle = 'Settings'
+        break
+      case 'help':
+        sheetTitle = 'How to play'
+        break
+      case 'admin':
+        sheetTitle = 'Admin'
+        break
+    }
+  }
 
   if (!session) {
     return (
       <>
-        <Landing busy={session === undefined || hasAuthCode} onSignIn={() => void handleSignIn()} />
-        <Toasts toast={toast} onDismiss={() => setToast(null)} />
+        <TitleScreen busy={session === undefined || hasAuthCode} onSignIn={() => void handleSignIn()} />
+        <Toasts toast={toast} onDismiss={dismissToast} />
       </>
     )
   }
 
+  const game: Game = {
+    me: userId ?? '',
+    username: displayName(session),
+    wallet: balance,
+    isAdmin,
+    online,
+    ready,
+    now,
+    hubs,
+    cards,
+    edges: edges ?? [],
+    markets,
+    clans,
+    sieges,
+    strongholds,
+    sales,
+    losses,
+    events,
+    config,
+    clanOf,
+    myClan,
+    myRole,
+    busy,
+    armed: armed ? { assetId: armed.assetId, price: armed.price } : null,
+    view,
+    go,
+    open,
+    close,
+    buy,
+    claim,
+    act: runAction,
+    retire,
+    signOut,
+    seenAt,
+    markSeen,
+    motion,
+    setMotion,
+    plainText,
+    setPlainText,
+  }
+
   return (
-    <div className="game-shell">
-      <Header username={displayName(session)} balance={balance} clanTag={myClan?.tag} onSignOut={() => void handleSignOut()} />
-      <Tabs active={activeView} isAdmin={isAdmin} onChange={setActiveView} />
-      {activeView === 'map' && (
-        <>
-          <main className={mapMode === 'map' ? 'game-layout map-layout' : 'game-layout'}>
-            <section className="board-panel" aria-labelledby="board-heading">
-              <div className="section-heading board-heading">
-                <div>
-                  <span className="eyebrow">Global market</span>
-                  <h1 id="board-heading">World map</h1>
-                </div>
-                <div className="map-heading-meta">
-                  <span className="hub-count">{hubs.length} hubs</span>
-                  <div className="map-mode-toggle" role="group" aria-label="Map or list">
-                    <button type="button" aria-pressed={mapMode === 'map'} onClick={() => setMapMode('map')}>
-                      Map
-                    </button>
-                    <button type="button" aria-pressed={mapMode === 'list'} onClick={() => setMapMode('list')}>
-                      List
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <NextStep
-                key={session.user.id}
-                userId={session.user.id}
-                hubs={hubs}
-                cards={cards}
-                inClan={myClan !== null}
-                config={config}
-                ready={ready}
-                onGo={(view) => setActiveView(view)}
-              />
-              {mapMode === 'map' ? (
-                <MapView
-                  hubs={hubs}
-                  edges={edges ?? []}
-                  userId={session.user.id}
-                  selectedId={openHubId}
-                  onSelect={setOpenHubId}
-                  clanOf={clanOf}
-                  sieges={sieges}
-                  strongholds={strongholds}
-                  now={now}
-                />
-              ) : (
-                <div className="hub-grid">
-                  {hubs.map((hub) => (
-                    <HubCard
-                      key={hub.id}
-                      hub={hub}
-                      isMine={hub.owner_id === session.user.id}
-                      clan={hub.owner_id !== null ? clanOf.get(hub.owner_id) ?? null : null}
-                      now={now}
-                      armed={armed?.assetId === hub.id && armed.price === hub.current_price}
-                      busy={busy === `buy:${hub.id}` || busy === `claim:${hub.id}`}
-                      locked={busy !== null}
-                      onBuyClick={(selectedHub) => void handleBuyClick(selectedHub)}
-                      onClaim={(assetId) => void handleClaim(assetId)}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
-            <Feed sales={sales} events={events} />
-          </main>
-          {mapMode === 'map' && openHub && (
-            <HubPanel
-              hub={openHub}
-              isMine={openHub.owner_id === session.user.id}
-              armed={armed?.assetId === openHub.id && armed.price === openHub.current_price}
-              busy={busy === `buy:${openHub.id}` || busy === `claim:${openHub.id}`}
-              locked={busy !== null}
-              onBuyClick={(selectedHub) => void handleBuyClick(selectedHub)}
-              onClaim={(assetId) => void handleClaim(assetId)}
-              onClose={closeHub}
-              userId={session.user.id}
-              myClan={myClan}
-              clanOf={clanOf}
-              sieges={sieges}
-              strongholds={strongholds}
-              hubs={hubs}
-              edges={edges ?? []}
-              clans={clans ?? []}
-              config={config}
-              now={now}
-              balance={balance}
-              actionBusy={busy}
-              onAction={(key, action, success) => void runAction(key, action, success)}
-            />
+    <GameContext.Provider value={game}>
+      <div id="app">
+        <Header />
+        <Tabs />
+        <main id="main">
+          {!online && (
+            <div className="note warn offline" role="status">
+              You're offline. Showing the last prices we have. Buying is paused.
+            </div>
           )}
-        </>
-      )}
-      {activeView === 'clans' && (
-        <main className="cards-layout">
-          <ClansView
-            clans={clans}
-            userId={session.user.id}
-            balance={balance}
-            config={config}
-            busy={busy}
-            onAction={(key, action, success) => void runAction(key, action, success)}
-            hubs={hubs}
-            strongholds={strongholds}
-            sieges={sieges}
-            now={now}
-            onOpenHub={openHubOnMap}
-          />
+          {view === 'map' && <MapScreen />}
+          {view === 'exchange' && <ExchangeScreen />}
+          {view === 'vault' && <VaultScreen />}
+          {view === 'clan' && <ClanScreen />}
+          {view === 'ranks' && <RanksScreen />}
         </main>
-      )}
-      {activeView === 'cards' && (
-        <main className="cards-layout">
-          <CardsView
-            cards={cards}
-            markets={markets}
-            userId={session.user.id}
-            activeMarket={activeMarket}
-            armedAssetId={armed?.assetId ?? null}
-            armedPrice={armed?.price ?? null}
-            busy={busy}
-            onMarketSelect={setActiveMarket}
-            onBuyClick={(card) => void handleBuyClick(card)}
-            onOpen={setOpenCardId}
-          />
-        </main>
-      )}
-      {activeView === 'ranks' && (
-        <main className="cards-layout">
-          <RanksView
-            hubs={hubs}
-            cards={cards}
-            clans={clans}
-            clanOf={clanOf}
-            strongholds={strongholds}
-            userId={session.user.id}
-          />
-        </main>
-      )}
-      {activeView === 'vault' && (
-        <main className="cards-layout">
-          <Vault
-            cards={cards}
-            hubs={hubs}
-            markets={markets}
-            userId={session.user.id}
-            onBuyClick={(card) => void handleBuyClick(card)}
-            onOpen={setOpenCardId}
-          />
-        </main>
-      )}
-      {isAdmin && activeView === 'admin' && (
-        <main className="cards-layout">
-          <AdminView
-            assets={[...hubs, ...cards]}
-            markets={markets}
-            userId={session.user.id}
-            busy={busy}
-            onRetire={(asset) => void handleRetire(asset)}
-          />
-        </main>
-      )}
-      {openCard && (
-        <CardDetail
-          card={openCard}
-          market={markets.find((market) => market.id === openCard.market_id)}
-          isMine={openCard.owner_id === session.user.id}
-          armed={armed?.assetId === openCard.id && armed.price === openCard.current_price}
-          busy={busy === `buy:${openCard.id}`}
-          locked={busy !== null}
-          onBuyClick={(card) => void handleBuyClick(card)}
-          onClose={closeDetail}
-        />
-      )}
-      <Toasts toast={toast} onDismiss={() => setToast(null)} />
-    </div>
+        {top && (
+          <SheetFrame key={`${sheets.length}:${top.name}`} title={sheetTitle} onClose={close} back={sheets.length > 1}>
+            {renderSheet(top)}
+          </SheetFrame>
+        )}
+        <Toasts toast={toast} onDismiss={dismissToast} />
+      </div>
+    </GameContext.Provider>
   )
 }
 
