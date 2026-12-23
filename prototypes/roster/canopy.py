@@ -4,12 +4,6 @@ from pixels import Sprite, blob, box, ell, mir, poly, tube
 
 def lerna(o):
     s = Sprite()
-    if o.t == 0:
-        s.form(tube([(38, 42), (46, 44), (46, 36)], 2.6, 1)); s.paint(poly((43, 37), (47, 28), (47, 38)), 'gghh')
-    else:
-        s.form(tube([(38, 42), (46, 45), (45, 36)], 2.6, 1.2))
-        for y in (28, 31, 34):
-            s.paint(box(43, y, 47, y + 1), 'fggh')
     s.form(blob((8, 42), (14, 35), (28, 33), (41, 36), (44, 43), (36, 47), (14, 47)))
     necks = [[(33, 40), (42, 36), (42, 28), (39, 21)], [(20, 41), (10, 39), (6, 34), (9, 28)], [(28, 41), (32, 33), (29, 26), (26, 17)]]
     heads = [
@@ -48,6 +42,13 @@ def lerna(o):
         s.fill(tube([(5, 16), (14, 16), (22, 15), (27, 11)], .6), 'k'); s.put(7, 16, ['f..f...f', 'f......f'])
     s.eyes(o.blink, (16, 5, ['.......kkk', '....kkkkk.', '.kkkkfffk.', 'kkffkkeek.', '.kffkkek..', '..kkkkk...']))
     s.put(5, 11, ['.k', 'k.'])
+    # Tail sweeps round the front.
+    s.form(tube([(43, 41), (36, 45), (18, 45)], 2.8, 1.7))
+    if o.t == 0:
+        s.paint(poly((18, 39), (16, 44), (6, 45), (16, 47), (19, 47)), 'gghh')
+    else:
+        for x in (6, 10, 14):
+            s.paint(box(x, 43 - (x > 9) - (x > 13), x + 2, 47), 'fggh')
     return s
 
 

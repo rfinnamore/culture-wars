@@ -110,8 +110,8 @@ def sirocco(o):
         s.fill(tube(q, .8, .4), 'a')
     s.fill(tube([(28, 23), (33, 12), (46, 2)], .5), 'd')
     if o.m == 1:
-        for x, y in ((39, 11), (16, 12)):
-            s.put(x - 1, y - 1, ['.ggg.', 'gkfkg', '.ggg.'])
+        for x, y in ((38, 12), (15, 11)):
+            s.put(x - 2, y - 2, ['.ggggg.', 'gghhhgg', 'ghkfkhg', 'gghhhgg', '.ggggg.'])
     else:
         for x, y in ((37, 18), (40, 21), (36, 23), (20, 13), (22, 16)):
             s.put(x, y, ['.g', 'g.'])
