@@ -10,7 +10,7 @@ are each a bit bigger than M3 finish. **M4 is the big one**: it is split into fi
 only at **5b**.
 Milestone is done when its "Done when" passes, not when the code exists.
 
-Tier tags: `core` = Opus author (this chat) + both reviews; `ui` = Kimi via `route.py run ui`;
+Tier tags: `core` = Opus author (this chat) + both reviews; `ui` = DeepSeek via `route.py run ui`;
 `bulk` = DeepSeek via `route.py run bulk`; small fixes in chat. See OPERATIONS.md.
 
 ---

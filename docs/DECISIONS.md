@@ -15,6 +15,17 @@
 - No separate share token, order book or bonding curve.
 - Invariant: dividends never exceed fees collected, so dividends mint no Tokens. The one exception is a retire refund, which does. Wash trading loses at least 2% of volume even for someone who owns the whole market.
 
+## Clans, territory and sieges (Ryan, 2026-12-23)
+- **Clans:** creating one costs 100 T (burned). Max 20 members. Leader and officers can withdraw from the treasury. 24 h wait before joining or creating another after leaving, however you left.
+- **Stronghold:** 5+ connected hubs held by one clan. Flat +10% rent on each of them, judged when rent is collected.
+- **Siege:** a fortified hub cannot be bought. When its last layer falls it is simply unfortified and **anyone** can buy it; the besiegers get no special claim.
+- **Models:** `ui` work uses DeepSeek 1214, not Kimi.
+
+### Defaults I picked to make that work (all in `economy_config`, change freely)
+- A layer costs 10% of the hub's current price, burned, and **crumbles after 24 h**. Permanent walls would let one player lock a hub forever and kill the buyout loop.
+- Only clans touching the hub can besiege it. Starting costs 50 T from the treasury, burned, and is for officers. Stripping a layer costs the same as adding one and comes from the attacker's own wallet.
+- One layer can be stripped every 15 minutes, starting 15 minutes in, so defenders get a chance to respond.
+
 ## Open
 4. **Multi-accounts.** Discord login only for alpha, small starting balance, minimum account age. Otherwise alts buy the main account's hubs to funnel it their starting Tokens.
 5. **Does being bought out hurt?** Decay mostly answers this: a quick buyout pays the old owner about 19%, but after about 3 days of 5% decay it pays less than they spent, before dividends. Check in playtest.

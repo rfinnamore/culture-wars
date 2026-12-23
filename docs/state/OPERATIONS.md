@@ -64,7 +64,7 @@ Load skill `culture-wars-model-routing` and follow it. Quick reference:
 ```bash
 R=/opt/data/profiles/app/skills/software-development/culture-wars-model-routing/scripts/route.py
 python3 $R budget            # OpenRouter credit left; do not lower the $2 floor
-python3 $R run ui --brief FILE      # Kimi (screens)   — needs clean git tree
+python3 $R run ui --brief FILE      # DeepSeek (screens) — needs clean git tree
 python3 $R run bulk --brief FILE    # DeepSeek (mechanical: seeds, tests, docs)
 python3 $R review review --base <commit>       # GPT Terra
 python3 $R review review-core --base <commit>  # GPT Astra (core diffs, both required)
