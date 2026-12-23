@@ -36,7 +36,8 @@ export function CardDetail({ card, market, isMine, armed, busy, locked, onBuyCli
     return () => {
       active = false
     }
-  }, [card.id])
+    // Refetch when a sale changes the owner or price so the new trade shows without reopening.
+  }, [card.id, card.owner_id, card.current_price])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
