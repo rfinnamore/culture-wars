@@ -40,6 +40,20 @@ export type ErrorCode =
   | 'asset_unavailable'
   | 'not_signed_in'
   | 'not_admin'
+  | 'already_in_clan'
+  | 'not_in_clan'
+  | 'clan_full'
+  | 'clan_missing'
+  | 'clan_taken'
+  | 'clan_wait'
+  | 'bad_clan_tag'
+  | 'bad_clan_name'
+  | 'leader_cannot_leave'
+  | 'not_leader'
+  | 'not_officer'
+  | 'not_a_member'
+  | 'treasury_short'
+  | 'bad_amount'
   | 'unknown'
 
 const errorMessages: Record<ErrorCode, string> = {
@@ -49,6 +63,20 @@ const errorMessages: Record<ErrorCode, string> = {
   asset_unavailable: 'That is no longer available.',
   not_signed_in: 'Your session expired. Sign in again.',
   not_admin: 'Only admins can do that.',
+  already_in_clan: 'You are already in a clan.',
+  not_in_clan: 'You are not in a clan.',
+  clan_full: 'That clan is full.',
+  clan_missing: 'That clan no longer exists.',
+  clan_taken: 'That tag or name is taken.',
+  clan_wait: 'You left a clan recently. Wait a day before joining or starting another.',
+  bad_clan_tag: 'Tags are 2 to 4 letters or numbers.',
+  bad_clan_name: 'Names are 2 to 32 characters.',
+  leader_cannot_leave: 'Leaders cannot leave. Hand over the clan or disband it.',
+  not_leader: 'Only the leader can do that.',
+  not_officer: 'Only the leader and officers can do that.',
+  not_a_member: 'That player is not in your clan.',
+  treasury_short: 'The treasury does not have that much.',
+  bad_amount: 'Enter a whole number of Tokens above zero.',
   unknown: 'Something went wrong. Try again.',
 }
 

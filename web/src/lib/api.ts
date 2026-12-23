@@ -75,6 +75,20 @@ const knownCodes: ErrorCode[] = [
   'asset_unavailable',
   'not_signed_in',
   'not_admin',
+  'already_in_clan',
+  'not_in_clan',
+  'clan_full',
+  'clan_missing',
+  'clan_taken',
+  'clan_wait',
+  'bad_clan_tag',
+  'bad_clan_name',
+  'leader_cannot_leave',
+  'not_leader',
+  'not_officer',
+  'not_a_member',
+  'treasury_short',
+  'bad_amount',
 ]
 
 function gameError(error: PostgrestErrorLike): GameError {
@@ -192,3 +206,80 @@ export async function adminRetire(assetId: string): Promise<void> {
   const { error } = await supabase.rpc('admin_retire', { p_asset_id: assetId })
   throwIfError(error)
 }
+
+export type ClanRole = 'leader' | 'officer' | 'member'
+
+export interface ClanMember {
+  user_id: string
+  role: ClanRole
+  joined_at: string
+  profile: { username: string } | null
+}
+
+export interface Clan {
+  id: string
+  tag: string
+  name: string
+  treasury: number
+  members: ClanMember[]
+}
+
+export interface GameEvent {
+  id: string
+  kind: string
+  amount: number | null
+  created_at: string
+  user: { username: string } | null
+  clan: { tag: string; name: string } | null
+  asset: { name: string } | null
+}
+
+/** Tunable rules, loaded once so the UI never hard-codes a number the database decides. */
+export interface GameConfig {
+  clan_cost: number
+  clan_max_members: number
+  clan_wait_hours: number
+}
+
+export async function fetchConfig(): Promise<GameConfig> {
+  const { data, error } = await supabase
+    .from('economy_config')
+    .select('clan_cost, clan_max_members, clan_wait_hours')
+    .single()
+  throwIfError(error)
+  return data as GameConfig
+}
+
+export async function fetchClans(): Promise<Clan[]> {
+  const { data, error } = await supabase
+    .from('clans')
+    .select('id, tag, name, treasury, members:clan_members(user_id, role, joined_at, profile:profiles(username))')
+    .is('disbanded_at', null)
+    .order('name')
+  throwIfError(error)
+  return (data ?? []) as unknown as Clan[]
+}
+
+export async function fetchEvents(): Promise<GameEvent[]> {
+  const { data, error } = await supabase
+    .from('events')
+    .select('id, kind, amount, created_at, user:profiles(username), clan:clans(tag, name), asset:assets(name)')
+    .order('id', { ascending: false })
+    .limit(30)
+  throwIfError(error)
+  return (data ?? []) as unknown as GameEvent[]
+}
+
+async function act(name: string, args?: Record<string, unknown>): Promise<void> {
+  const { error } = await supabase.rpc(name, args)
+  throwIfError(error)
+}
+
+export const createClan = (tag: string, name: string) => act('create_clan', { p_tag: tag, p_name: name })
+export const joinClan = (clanId: string) => act('join_clan', { p_clan_id: clanId })
+export const leaveClan = () => act('leave_clan')
+export const disbandClan = () => act('disband_clan')
+export const setClanRole = (userId: string, role: ClanRole) => act('set_clan_role', { p_user_id: userId, p_role: role })
+export const kickMember = (userId: string) => act('kick_member', { p_user_id: userId })
+export const donateClan = (amount: number) => act('donate_clan', { p_amount: amount })
+export const withdrawClan = (amount: number) => act('withdraw_clan', { p_amount: amount })
