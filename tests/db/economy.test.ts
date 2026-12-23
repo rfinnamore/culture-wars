@@ -167,8 +167,10 @@ test('random crossfire of buyouts, claims, dividends and retirements never deadl
   const ids = await Promise.all(Array.from({ length: 10 }, (_, i) =>
     db.asset(i % 2 ? { market: `m${i % 3}`, price: 10n } : { price: 10n, rent: 5000000n })))
   const clans = [await db.clan(users[0]), await db.clan(users[1])]
-  await db.pool.query('update economy_config set clan_wait_hours = 0')
-  const ok = /already_owner|insufficient_tokens|asset_unavailable|already_in_clan|not_in_clan|clan_full|clan_missing|leader_cannot_leave|not_leader|not_officer|not_a_member|treasury_short/
+  await db.pool.query('update economy_config set clan_wait_hours = 0, strip_minutes = 0, siege_cost = 1, breach_minutes = 0, stronghold_min_hubs = 2')
+  const hubs = ids.filter((_, i) => i % 2 === 0)
+  for (const a of hubs) for (const b of hubs) if (a < b) await db.pool.query('insert into hub_edges values ($1, $2)', [a, b])
+  const ok = /already_owner|insufficient_tokens|asset_unavailable|already_in_clan|not_in_clan|clan_full|clan_missing|leader_cannot_leave|not_leader|not_officer|not_a_member|treasury_short|fortified|not_your_hub|max_layers|own_clan|not_adjacent|already_besieging|no_siege/
   const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
   let sales = 0
   const jobs = Array.from({ length: 600 }, (_, i) => {
@@ -181,6 +183,11 @@ test('random crossfire of buyouts, claims, dividends and retirements never deadl
         ['withdraw_clan($1)', [7n]], ['leave_clan()', []], ['kick_member($1)', [pick(users)]],
         ['set_clan_role($1, $2)', [pick(users), pick(['leader', 'officer', 'member'])]],
       ])
+      return db.as(pick(users), `select ${sql}`, args)
+    }
+    if (i % 7 === 0) {
+      const [sql, args] = pick<[string, unknown[]]>([['fortify($1, $2)', [pick(hubs), 10n ** 12n]], ['start_siege($1)', [pick(hubs)]],
+        ['strip_layer($1, $2)', [pick(hubs), 10n ** 12n]], ['strip_layer($1, $2)', [pick(hubs), 10n ** 12n]]])
       return db.as(pick(users), `select ${sql}`, args)
     }
     if (i === 592) return db.as(users[0], 'select disband_clan()')
