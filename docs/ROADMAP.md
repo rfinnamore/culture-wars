@@ -19,7 +19,7 @@ milestone is a build-level check by us, not a friend playtest.
 - 0 Setup: done. Hosted on GitHub Pages; CI runs the database tests and the build.
 - 1 Economy core: done, including card dividends pulled forward from milestone 3.
 - 2 Core screens: done. Discord login, 12-hub board, buy with confirm step, claim rent, activity feed, 5 s polling. Live at https://rfinnamore.github.io/culture-wars/ (GitHub Pages, Actions from main). Not yet a game anyone would play.
-- 3 Culture cards: next.
+- 3 Culture cards: shipped. 8 markets, 68 cards, cards board, card detail with provenance, vault. Buying, pool fee and daily payout verified live. Still open: a UI for the admin retire switch (database command works; fold the button into milestone 6 admin tools).
 
 ## Cut until after alpha
 Separate share trading and the bonding curve, live culture-data yields, sector booms, Power and
