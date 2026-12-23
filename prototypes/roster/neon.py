@@ -9,8 +9,25 @@ _moth = json.loads((pathlib.Path(__file__).parent / 'omen.json').read_text())
 MOTH_GLITCH = _moth['pg']
 
 
+def _tear(s):
+    """Glitch damage: a few rows slip sideways and leave their colour behind."""
+    for y, by in ((9, 2), (10, 2), (18, -3), (27, 3), (28, 3), (37, -2)):
+        row = s.g[y]
+        s.g[y] = [row[x - by] if 0 <= x - by < N else '.' for x in range(N)]
+        for x in range(3 if by < 0 else 38, 9 if by < 0 else 45):
+            if s.g[y][x] == '.':
+                s.g[y][x] = 'x' if by < 0 else 'y'
+    return s
+
+
 def omen(o):
     s = Sprite()
+    if o.glitch:
+        # The approved Glitch kit from the Relay Moth proof: Error X, split signal, data cable, circuit traces.
+        s.g = [list(r) for r in _moth['v']['glitch']]
+        if o.blink:
+            s.fill(box(15, 16, 19, 20), 'k'); s.fill(box(28, 16, 32, 20), 'k'); s.put(15, 18, ['xyxyx']); s.put(28, 18, ['yxyxy'])
+        return s
     rows = _moth['v'][','.join((('loop', 'plume')[o.c], ('fork', 'ribbon')[o.t], ('bars', 'moons')[o.m]))]
     s.g = [list(r) for r in rows]
     # Empty the hood, then light the eyes.
@@ -73,7 +90,35 @@ def ophan(o):
     return s
 
 
+def _filament_glitch(o):
+    """Exclusive kit: no signal, snapped antenna, frayed cable, dead segments."""
+    s = Sprite()
+    path = [(44, 38), (39, 45), (22, 45), (9, 40), (9, 32), (22, 30), (37, 29), (43, 22), (39, 13), (29, 11)]
+    for q, c in (([(43, 39), (47, 33), (43, 29), (46, 24)], 'x'), ([(43, 39), (41, 33), (46, 30)], 'y'), ([(43, 39), (38, 35), (40, 31)], 'x')):
+        s.fill(tube(q, .6), c)
+    s.form(tube(path, 1.2, 4.2))
+    for i, (x, y) in enumerate(sorted(tube(path[1:-1], .3, 1))):
+        s.g[y][x] = 'k' if (x // 4 + y // 5) % 3 == 0 else 'xy'[(x // 3) % 2]
+    s.form(tube([(33, 30), (30, 36), (23, 36)], 2.4, 1.6)); s.put(17, 34, ['.ff..', 'f.kkk', '.ffk.', 'f....'])
+    s.paint(tube([(26, 5), (31, 1), (36, 5), (41, 0)], .9), 'yyxx'); s.put(41, 6, ['x.y', '.y.', 'x..']); s.paint(tube([(20, 4), (20, 0)], .7), 'xxyy')
+    s.form(blob((33, 12), (30, 18), (18, 22), (7, 24), (6, 27), (18, 29), (30, 26), (36, 18)), 'accb')
+    s.fill(poly((30, 17), (4, 18), (6, 24), (16, 24), (28, 21)), 'k')
+    for x in range(8, 27, 2):
+        s.dots('xy'[x // 2 % 2], (x, 20 + x // 2 % 3), (x + 1, 21 - x // 2 % 2))
+    s.form(blob((33, 6), (26, 2), (18, 3), (12, 9), (3, 10), (0, 14), (3, 18), (13, 18), (22, 17), (30, 19), (36, 13)))
+    s.put(2, 18, ['ff.f..f...f..f', '.f....f...f...'])
+    s.fill(box(14, 5, 23, 12), 'k')
+    if o.blink:
+        s.put(15, 8, ['xyxyxyxy'])
+    else:
+        s.put(15, 6, ['xk..kkyk', '.xk.ky.k', '..xky...', '..kfk...', '..ykx...', '.y.k.x..'])
+    s.put(3, 12, ['.kk', 'kk.'])
+    return _tear(s)
+
+
 def filament(o):
+    if o.glitch:
+        return _filament_glitch(o)
     s = Sprite()
     path = [(44, 38), (39, 45), (22, 45), (9, 40), (9, 32), (22, 30), (37, 29), (43, 22), (39, 13), (29, 11)]
     if o.t == 0:

@@ -265,7 +265,32 @@
     "Brownout",
     "Curfew",
     "Wick"
-   ]
+   ],
+   "glitch": {
+    "parts": [
+     "Error X",
+     "Split signal",
+     "Data cable",
+     "Circuit traces"
+    ],
+    "colours": {
+     "k": "#0c0921",
+     "v": "#262041",
+     "b": "#16546a",
+     "c": "#238d96",
+     "a": "#53ebcd",
+     "d": "#c3fff0",
+     "w": "#fff8df",
+     "s": "#ffd99b",
+     "r": "#b36566",
+     "g": "#ffc14d",
+     "h": "#ff8359",
+     "e": "#53ebcd",
+     "f": "#fffce8",
+     "x": "#fc459a",
+     "y": "#15fcff"
+    }
+   }
   },
   "ophan": {
    "name": "Ophan",
@@ -406,7 +431,32 @@
     "Live Wire",
     "Flicker Tax",
     "No Refunds"
-   ]
+   ],
+   "glitch": {
+    "parts": [
+     "No signal",
+     "Snapped antenna",
+     "Frayed cable",
+     "Dead segments"
+    ],
+    "colours": {
+     "a": "#8c2f6d",
+     "d": "#e85fb0",
+     "c": "#5e2360",
+     "b": "#33184a",
+     "g": "#ffd9a0",
+     "h": "#ff9d5c",
+     "e": "#ffe9a8",
+     "w": "#fff3d3",
+     "s": "#edb58c",
+     "r": "#7a3340",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8",
+     "x": "#fc459a",
+     "y": "#15fcff"
+    }
+   }
   },
   "talaria": {
    "name": "Talaria",

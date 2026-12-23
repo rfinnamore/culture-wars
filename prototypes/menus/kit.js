@@ -44,21 +44,19 @@
   const cache = new Map()
   const unpack = (code) => code.replace(/(\d+)(\D)/g, (_, n, c) => c.repeat(+n))
   const colours = (key, mutation) => {
+    if (mutation === 'glitch') return MANIFEST.species[key].glitch.colours
     const p = { ...MANIFEST.species[key].palette.colours }
     const own = p.a
     if (mutation === 'shiny') Object.assign(p, { a: '#ffca49', d: '#fffcb1', c: '#df7841', b: '#883d4e', h: own })
     if (mutation === 'albino') Object.assign(p, { a: '#ffe6df', d: '#fffdf6', c: '#e996a5', b: '#965273', e: '#ff517a', s: '#ffc8ca', h: own })
-    if (mutation === 'glitch') Object.assign(p, { a: '#fc459a', c: '#a32b8c', b: '#4b2170', d: '#15fcff', g: '#15fcff', h: '#fc459a' })
     return p
   }
   const frame = (key, parts, mutation, blink) => {
+    if (mutation === 'glitch') parts = 'glitch' // one fixed set of parts, whatever the genome's digits say
     const id = [key, parts, mutation, blink].join()
     if (cache.has(id)) return cache.get(id)
     const cells = [...unpack(SPRITES[key].v[parts])]
     if (blink) { const b = SPRITES[key].b[parts]; for (let i = 0; i < b.length; i += 2) cells[b[i]] = b[i + 1] }
-    if (mutation === 'glitch') for (const [y, by] of [[11, 2], [12, 2], [19, -3], [27, 3], [28, 3], [36, -2]]) {
-      const row = cells.slice(y * 48, y * 48 + 48); for (let x = 0; x < 48; x++) cells[y * 48 + x] = row[x - by] || '.'
-    }
     const pal = colours(key, mutation), cv = h('canvas', { width: 48, height: 48 }), c = cv.getContext('2d')
     cells.forEach((p, i) => { if (p !== '.') { c.fillStyle = pal[p]; c.fillRect(i % 48, Math.floor(i / 48), 1, 1) } })
     cache.set(id, cv)

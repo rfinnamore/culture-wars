@@ -77,6 +77,7 @@ One creature per hub, posted by an owner who holds both. An attacking clan may n
 
 - A garrison standing on its home habitat gets +1 Guard.
 - **Clocks are fixed when the siege starts** and stored on the siege. Buying the guard mid-siege takes the creature but not the clock. A sale or retirement clears the post for next time. Same principle as adjacency, which is also checked once.
+- **Several clans, one strike clock.** The gap uses the highest Might among the clans now besieging the hub. A new siege can shorten it, never lengthen it, so a friendly clan cannot join with a weak champion to slow the real attackers. First wait and length stay per siege.
 - A garrison never protects the creature itself from a buyout.
 - Posting must take an hour to count, or owners will swap guards the moment a siege looks likely.
 - Layer and siege costs do not change. Faster or slower strikes do change how often people *choose* to pay them, so re-run the economy simulation before building this.
@@ -121,4 +122,4 @@ Siege: five layers fall in 50 to 100 minutes (75 today); least time left over 10
 PASS
 ```
 
-This assumes best play on both sides. Real players will be more lopsided, so check again with real Showdown results.
+These are estimates of best play on both sides. Real players will be more lopsided, so check again with real Showdown results.
