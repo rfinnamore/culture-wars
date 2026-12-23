@@ -111,8 +111,20 @@ for (const biome of Object.keys(POOLS)) {
   assert.equal(biomeSpecies[biome].length, 4, `biome ${biome} has 4 species`);
 }
 
-const byOldSlug = new Map();
+const byNode = new Map();
 const names = new Set();
+const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const sortPool = (market) =>
+  cards.filter((c) => c.market === market).sort((a, b) => b.basePrice - a.basePrice || byCodePoint(a.slug, b.slug));
+const placeOfCard = new Map();
+const cardByNode = new Map();
+for (const market of Object.keys(poolExpected)) {
+  sortPool(market).forEach((c, i) => {
+    placeOfCard.set(c.slug, i + 1);
+    cardByNode.set(`${market}\0${i + 1}`, c);
+  });
+}
+const cardFor = (f) => cardByNode.get(`${f.pool}\0${f.place}`);
 for (const f of founders) {
   assert.deepEqual(Object.keys(f).sort(), [
     'basePrice',
@@ -122,53 +134,61 @@ for (const f of founders) {
     'name',
     'nature',
     'note',
-    'oldSlug',
     'parts',
+    'place',
     'pool',
     'rarity',
     'species',
     'stats',
   ]);
-  assert.ok(!byOldSlug.has(f.oldSlug), `duplicate oldSlug ${f.oldSlug}`);
-  byOldSlug.set(f.oldSlug, f);
+  assert.equal(Number.isInteger(f.place) && f.place >= 1, true, `positive integer place for ${f.pool}`);
+  const key = `${f.pool}\0${f.place}`;
+  assert.ok(!byNode.has(key), `duplicate pool/place ${f.pool} ${f.place}`);
+  byNode.set(key, f);
   assert.ok(!names.has(f.name), `duplicate founder name ${f.name}`);
   names.add(f.name);
 }
-assert.equal(byOldSlug.size, cards.length, 'one founder per seed card');
+assert.equal(byNode.size, cards.length, 'one founder per seed card');
 for (const c of cards) {
-  const f = byOldSlug.get(c.slug);
-  assert.ok(f, `missing founder for ${c.slug}`);
-  assert.equal(f.pool, c.market, `pool copied for ${c.slug}`);
-  assert.equal(f.rarity, c.rarity, `rarity copied for ${c.slug}`);
-  assert.equal(f.basePrice, c.basePrice, `basePrice copied for ${c.slug}`);
+  const place = placeOfCard.get(c.slug);
+  const f = byNode.get(`${c.market}\0${place}`);
+  assert.ok(f, `missing founder for ${c.market} place ${place}`);
+  const label = `${c.market} ${place}`;
+  assert.equal(f.pool, c.market, `pool copied for ${label}`);
+  assert.equal(f.rarity, c.rarity, `rarity copied for ${label}`);
+  assert.equal(f.basePrice, c.basePrice, `basePrice copied for ${label}`);
   const biome = Object.keys(POOLS).find((b) => POOLS[b].dawn === c.market || POOLS[b].dusk === c.market);
-  assert.equal(f.biome, biome, `biome for ${c.slug}`);
+  assert.equal(f.biome, biome, `biome for ${label}`);
   const exchange = POOLS[biome].dawn === c.market ? 'dawn' : 'dusk';
-  assert.equal(f.exchange, exchange, `exchange for ${c.slug}`);
+  assert.equal(f.exchange, exchange, `exchange for ${label}`);
   assert.ok(manifest.species[f.species], `known species ${f.species}`);
-  assert.equal(manifest.species[f.species].biome, biome, `species biome for ${c.slug}`);
+  assert.equal(manifest.species[f.species].biome, biome, `species biome for ${label}`);
 }
 
 // --- rule 2: neutral assignment ---
-const sortPool = (market) =>
-  cards.filter((c) => c.market === market).sort((a, b) => b.basePrice - a.basePrice || a.slug.localeCompare(b.slug));
-
 for (const [biome, pools] of Object.entries(POOLS)) {
   const order = biomeSpecies[biome];
   const dawn = sortPool(pools.dawn);
   const dusk = sortPool(pools.dusk);
-  let cursor = 0;
   const expected = [];
-  for (const c of dawn) {
-    expected.push([c.slug, order[cursor % order.length]]);
-    cursor += 1;
+  if (biome === 'solar-dunes') {
+    const dawnSpecies = ['ammit', 'ares'];
+    const duskSpecies = ['sphinx', 'sirocco'];
+    dawn.forEach((c, i) => expected.push([`${c.market}\0${placeOfCard.get(c.slug)}`, dawnSpecies[i % 2]]));
+    dusk.forEach((c, i) => expected.push([`${c.market}\0${placeOfCard.get(c.slug)}`, duskSpecies[i % 2]]));
+  } else {
+    let n = 0;
+    for (const c of dawn) {
+      expected.push([`${c.market}\0${placeOfCard.get(c.slug)}`, order[n % order.length]]);
+      n += 1;
+    }
+    for (const c of dusk) {
+      expected.push([`${c.market}\0${placeOfCard.get(c.slug)}`, order[n % order.length]]);
+      n += 1;
+    }
   }
-  for (const c of dusk) {
-    expected.push([c.slug, order[cursor % order.length]]);
-    cursor += 1;
-  }
-  for (const [slug, species] of expected) {
-    assert.equal(byOldSlug.get(slug).species, species, `species assignment for ${slug}`);
+  for (const [key, species] of expected) {
+    assert.equal(byNode.get(key).species, species, `species assignment for ${key}`);
   }
 }
 
@@ -180,7 +200,9 @@ for (const [biome, pools] of Object.entries(POOLS)) {
   const dawn = sortPool(pools.dawn);
   const dusk = sortPool(pools.dusk);
   for (const key of biomeSpecies[biome]) {
-    const ordered = [...dawn, ...dusk].map((c) => byOldSlug.get(c.slug)).filter((f) => f.species === key);
+    const ordered = [...dawn, ...dusk]
+      .map((c) => byNode.get(`${c.market}\0${placeOfCard.get(c.slug)}`))
+      .filter((f) => f.species === key);
     const sp = manifest.species[key];
     assert.equal(ordered.length, bySpecies.get(key).length);
     ordered.forEach((f, i) => {
@@ -203,8 +225,8 @@ for (const f of founders) {
   const expectedStats = sp.stats.slice();
   expectedStats[nat.up] += 1;
   expectedStats[nat.down] -= 1;
-  assert.deepEqual(f.stats, expectedStats, `stats for ${f.oldSlug}`);
-  assert.equal(f.stats.reduce((a, b) => a + b, 0), 24, `stats total 24 for ${f.oldSlug}`);
+  assert.deepEqual(f.stats, expectedStats, `stats for ${f.pool} ${f.place}`);
+  assert.equal(f.stats.reduce((a, b) => a + b, 0), 24, `stats total 24 for ${f.pool} ${f.place}`);
   assert.equal(f.stats.length, 4);
   for (const v of f.stats) assert.equal(Number.isInteger(v), true);
 }
@@ -223,12 +245,12 @@ let digitFounders = 0;
 let glitchParts = 0;
 for (const f of founders) {
   if (f.mutation === 'glitch') {
-    assert.equal(f.parts, 'glitch', `glitch parts for ${f.oldSlug}`);
+    assert.equal(f.parts, 'glitch', `glitch parts for ${f.pool} ${f.place}`);
     glitchParts += 1;
     continue;
   }
   assert.equal(typeof f.parts, 'string');
-  assert.match(f.parts, /^[01]{4}$/, `parts format for ${f.oldSlug}`);
+  assert.match(f.parts, /^[01]{4}$/, `parts format for ${f.pool} ${f.place}`);
   digitFounders += 1;
   for (let i = 0; i < 4; i++) if (f.parts[i] === '1') ones[i] += 1;
 }
@@ -260,13 +282,16 @@ for (const f of founders) {
   }
 }
 assert.deepEqual(mutationCounts, { none: 60, shiny: 4, albino: 2, glitch: 2 });
+for (const f of founders.filter((x) => x.pool === 'religions')) {
+  assert.equal(f.mutation, 'none', `religions founder stays plain at place ${f.place}`);
+}
 
 const mutated = founders.filter((f) => f.mutation !== 'none');
 const speciesOf = (mutation, species) => mutated.filter((f) => f.mutation === mutation && f.species === species);
 const shinySpecies = [...new Set(mutated.filter((f) => f.mutation === 'shiny').map((f) => f.species))].sort();
-assert.deepEqual(shinySpecies, ['kraken', 'lerna', 'sphinx', 'talaria']);
+assert.deepEqual(shinySpecies, ['ares', 'kraken', 'lerna', 'talaria']);
 const albinoSpecies = [...new Set(mutated.filter((f) => f.mutation === 'albino').map((f) => f.species))].sort();
-assert.deepEqual(albinoSpecies, ['mandrake', 'sirocco']);
+assert.deepEqual(albinoSpecies, ['ammit', 'mandrake']);
 const glitchSpecies = [...new Set(mutated.filter((f) => f.mutation === 'glitch').map((f) => f.species))].sort();
 assert.deepEqual(glitchSpecies, ['filament', 'omen']);
 assert.equal(speciesOf('glitch', 'omen').length, 1);
@@ -274,9 +299,9 @@ assert.equal(speciesOf('glitch', 'filament').length, 1);
 assert.equal(speciesOf('shiny', 'talaria').length, 1);
 assert.equal(speciesOf('shiny', 'lerna').length, 1);
 assert.equal(speciesOf('shiny', 'kraken').length, 1);
-assert.equal(speciesOf('shiny', 'sphinx').length, 1);
+assert.equal(speciesOf('shiny', 'ares').length, 1);
 assert.equal(speciesOf('albino', 'mandrake').length, 1);
-assert.equal(speciesOf('albino', 'sirocco').length, 1);
+assert.equal(speciesOf('albino', 'ammit').length, 1);
 assert.equal(mutated.length, 8, 'each mutation on a distinct founder');
 
 const omenGlitch = speciesOf('glitch', 'omen')[0];
@@ -287,22 +312,19 @@ const lowest = (species, predicate = () => true) =>
   bySpecies
     .get(species)
     .filter(predicate)
-    .sort((a, b) => a.basePrice - b.basePrice || a.oldSlug.localeCompare(b.oldSlug))[0];
+    .sort((a, b) => a.basePrice - b.basePrice || byCodePoint(cardFor(a).slug, cardFor(b).slug))[0];
 
-assert.equal(omenGlitch.oldSlug, lowest('omen').oldSlug);
-assert.equal(
-  filamentGlitch.oldSlug,
-  lowest('filament', (f) => f.pool !== omenGlitch.pool).oldSlug,
-);
+assert.equal(omenGlitch, lowest('omen'));
+assert.equal(filamentGlitch, lowest('filament', (f) => f.pool !== omenGlitch.pool));
 for (const f of mutated) {
   if (f.species === 'omen' || f.species === 'filament') continue;
-  assert.equal(f.oldSlug, lowest(f.species).oldSlug, `lowest-priced founder for ${f.species}`);
+  assert.equal(f, lowest(f.species), `lowest-priced founder for ${f.species}`);
 }
 
 // --- rule 7: notes alternate within a species ---
 for (const key of speciesKeys) {
   const list = bySpecies.get(key);
-  for (const f of list) assert.ok(f.note === 0 || f.note === 1, `note 0/1 for ${f.oldSlug}`);
+  for (const f of list) assert.ok(f.note === 0 || f.note === 1, `note 0/1 for ${f.pool} ${f.place}`);
   for (let i = 1; i < list.length; i++) {
     assert.notEqual(list[i].note, list[i - 1].note, `note alternates in ${key}`);
   }
@@ -377,5 +399,24 @@ const run = spawnSync(process.execPath, [join(here, 'founders.mjs')], {
 assert.equal(run.status, 0, `generator rerun failed: ${run.stderr}`);
 const after = readFileSync(join(here, 'founders.json'));
 assert.ok(before.equals(after), 'two runs produce identical bytes');
+
+// --- no seed card identity leaks into generated output ---
+const generated = [
+  join(here, 'founders.json'),
+  join(root, 'prototypes', 'menus', 'index.html'),
+  join(root, 'prototypes', 'showdown', 'index.html'),
+];
+for (const file of generated) {
+  const text = readFileSync(file, 'utf8');
+  for (const c of cards) {
+    assert.equal(text.includes(JSON.stringify(c.slug)), false, `${file} contains a quoted old card slug`);
+    assert.equal(text.includes(`'${c.slug}'`), false, `${file} contains a quoted old card slug`);
+    assert.equal(text.includes(JSON.stringify(c.name)), false, `${file} contains a quoted old card name`);
+    assert.equal(text.includes(`'${c.name}'`), false, `${file} contains a quoted old card name`);
+    if (c.name.length >= 4) {
+      assert.equal(text.includes(c.name), false, `${file} contains an old card name`);
+    }
+  }
+}
 
 console.log('founders tests passed');
