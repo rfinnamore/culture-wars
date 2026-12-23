@@ -1,6 +1,6 @@
 // Packs the menu prototype into one offline file. Usage: node prototypes/menus/build.mjs
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { link, MAP_HEIGHT, MAP_WIDTH, project, spread } from '../../web/src/lib/geo.ts'
+import { link, MAP_HEIGHT, MAP_WIDTH, placeLabels, project, spread } from '../../web/src/lib/geo.ts'
 import { LAND_PATH } from '../../web/src/lib/land.ts'
 
 const at = (p) => new URL(p, import.meta.url)
@@ -17,11 +17,14 @@ for (const [key, all] of Object.entries(sprites)) {
 const hubs = [...data.hubs].sort((a, b) => a.slug.localeCompare(b.slug))
 const spots = spread(hubs.map((hub) => project(hub.lat, hub.lon)), 46)
 const points = Object.fromEntries(hubs.map((hub, i) => [hub.slug, spots[i]]))
-const geo = { width: MAP_WIDTH, height: MAP_HEIGHT, land: LAND_PATH, points, links: data.edges.map(([a, b]) => ({ a, b, lines: link(points[a], points[b]) })) }
+const spot = (hub) => ({ point: points[hub.slug], radius: 23 })
+const places = placeLabels(hubs.map((hub) => ({ ...spot(hub), text: hub.name })), hubs.map(spot))
+const labels = Object.fromEntries(hubs.map((hub, i) => [hub.slug, places[i]]))
+const geo = { width: MAP_WIDTH, height: MAP_HEIGHT, land: LAND_PATH, points, labels, links: data.edges.map(([a, b]) => ({ a, b, lines: link(points[a], points[b]) })) }
 const founders = { ...data, founders: data.founders.map(({ oldSlug, ...f }) => f) }
 
-const font = (w) => `@font-face{font-family:"Pixelify Sans";font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${readFileSync(at(`fonts/pixelify-sans-latin-${w}-normal.woff2`)).toString('base64')}) format("woff2")}`
-const css = [font(400), font(600), read('shell.css'), ...['screens/map.css', 'screens/social.css', 'screens/market.css'].filter((f) => existsSync(at(f))).map(read)].join('\n')
+const font = `@font-face{font-family:"Jersey 10";font-weight:400 700;font-display:block;src:url(data:font/woff2;base64,${readFileSync(at('fonts/jersey-10-latin-400-normal.woff2')).toString('base64')}) format("woff2")}`
+const css = [font, read('shell.css'), ...['screens/map.css', 'screens/social.css', 'screens/market.css'].filter((f) => existsSync(at(f))).map(read)].join('\n')
 const scripts = ['kit.js', 'store.js', 'app.js', 'screens/creature.js', 'screens/frame.js', 'screens/map.js', 'screens/market.js', 'screens/social.js', 'start.js'].filter((f) => existsSync(at(f))).map(read)
 const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c')
 const html = `<!doctype html>

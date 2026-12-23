@@ -128,9 +128,11 @@
       h('span', {}, values[i], nature && i === nature.up && h('span', { class: 'up' }, '▲', h('span', { class: 'sr' }, ' raised by nature')), nature && i === nature.down && h('span', { class: 'down' }, '▼', h('span', { class: 'sr' }, ' lowered by nature'))))))
   }
   /** Text box that types itself out. Tap to finish. Screen readers get the whole line at once. */
+  let said = ''
   const say = (name, line) => {
     const out = h('span', { 'aria-hidden': 'true' }), el = h('div', { class: 'say' }, h('b', {}, name), out, h('span', { class: 'sr' }, line))
-    if (still()) { out.textContent = line; return el }
+    if (still() || said === name + line) { out.textContent = line; return el } // a redraw never retypes the same line
+    said = name + line
     let i = 0
     const t = setInterval(() => { out.textContent = line.slice(0, (i += 1)); if (i >= line.length || !el.isConnected && i > 3) { out.textContent = line; clearInterval(t) } }, 28)
     el.addEventListener('click', () => { i = line.length })

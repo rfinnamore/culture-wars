@@ -48,11 +48,11 @@ const globals = [
 
 const fontFace = (weight, file) => {
   const data = readFileSync(join(menus, 'fonts', file)).toString('base64')
-  return `@font-face{font-family:"Pixelify Sans";font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${data}) format("woff2")}`
+  return `@font-face{font-family:"Jersey 10";font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${data}) format("woff2")}`
 }
 const fonts = [
-  fontFace(400, 'pixelify-sans-latin-400-normal.woff2'),
-  fontFace(600, 'pixelify-sans-latin-600-normal.woff2'),
+  fontFace(400, 'jersey-10-latin-400-normal.woff2'),
+  fontFace(600, 'jersey-10-latin-400-normal.woff2'),
 ].join('\n')
 
 const css = [read(join(menus, 'shell.css')), read(join(here, 'style.css')), fonts].join('\n')

@@ -6,7 +6,7 @@ const read = (p) => readFileSync(at(p), 'utf8')
 const manifest = JSON.parse(read('manifest.json'))
 const sprites = JSON.parse(read('sprites.js').replace(/^window\.SPRITES = /, '').replace(/;\s*$/, ''))
 
-const font = (w) => `@font-face{font-family:"Pixelify Sans";font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${readFileSync(at(`../menus/fonts/pixelify-sans-latin-${w}-normal.woff2`)).toString('base64')}) format("woff2")}`
+const font = (w) => `@font-face{font-family:"Jersey 10";font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${readFileSync(at(`../menus/fonts/jersey-10-latin-400-normal.woff2`)).toString('base64')}) format("woff2")}`
 const css = [font(400), font(600), read('../menus/shell.css'), read('page.css')].join('\n')
 const scripts = [read('../menus/kit.js'), read('page.js')]
 const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c')
