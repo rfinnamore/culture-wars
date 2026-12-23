@@ -134,12 +134,13 @@ do $$
 declare
   v_asset record;
 begin
-  -- Same lock order as the game: assets by id, then markets by id.
+  -- Same lock order as the game: assets, then markets. Whole tables, so no row can change or
+  -- appear until this commits. Reading still works.
+  lock table public.assets, public.markets in exclusive mode;
   for v_asset in
     select id, kind, market_id, slug, name, base_price, genome
     from public.assets
     order by id
-    for update -- slugs are a unique key, so the weaker lock would have to upgrade
   loop
     if v_asset.kind = 'card' then
       insert into locked_cards (id, market_id, old_slug, old_name, base_price, genome)
@@ -148,7 +149,6 @@ begin
       insert into locked_hubs (id, old_slug) values (v_asset.id, v_asset.slug);
     end if;
   end loop;
-  perform 1 from public.markets order by id for no key update;
 
   -- Each card's place in its market: price high to low, then slug. Retired rows count.
   update locked_cards c set place = s.place

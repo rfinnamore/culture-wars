@@ -85,9 +85,10 @@ export async function startDb({ seeds = false, until = '~' } = {}) {
     pool, one, as, user,
     /** Applies the pending migrations that sort before `to`, each one once. */
     migrate: async (to = '~') => {
-      const end = files.filter((file) => file < to).length
-      await apply(files.slice(next, end))
-      next = Math.max(next, end)
+      while (next < files.length && files[next] < to) {
+        await apply([files[next]])
+        next += 1
+      }
     },
     async admin() {
       const id = await user()
