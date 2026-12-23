@@ -14,7 +14,7 @@ type ExchangeChoice = 'all' | 'dawn' | 'dusk'
 type SortChoice = 'price-high' | 'price-low' | 'rarity' | 'might' | 'guard' | 'guile' | 'nerve'
 
 const EXCHANGES: readonly (readonly [ExchangeChoice, string])[] = [
-  ['all', 'Dawn and Dusk'],
+  ['all', 'Both'],
   ['dawn', 'Dawn'],
   ['dusk', 'Dusk'],
 ]

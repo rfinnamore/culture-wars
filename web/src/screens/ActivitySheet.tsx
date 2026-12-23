@@ -178,13 +178,9 @@ export function ActivitySheet() {
           <Icon name={unread ? 'swords' : 'coin'} size={24} />
           <span className="grow">
             <span className="so-activity-text">
-              <strong>{sale.buyer?.username ?? 'Unknown player'}</strong> bought{' '}
+              <strong>{sale.buyer_id === game.me ? 'You' : sale.buyer?.username ?? 'Unknown player'}</strong> bought{' '}
               {sale.asset?.name ?? 'a hub'}
-              {sale.seller && (
-                <>
-                  {' '}from <strong>{sale.seller.username}</strong>
-                </>
-              )}{' '}
+              {sale.seller && <> from <strong>{sale.seller_id === game.me ? 'you' : sale.seller.username}</strong></>}{' '}
               for <span className="so-price">{formatTokens(sale.price)} Tokens</span>
             </span>
             {unread && <span className="tag so-unread">New</span>}

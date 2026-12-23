@@ -4,11 +4,11 @@
 
 /* Clan banners: a pixel pennant cut at the bottom. */
 .so-clan-pennant{display:grid;place-items:center;width:100%;max-width:320px;height:104px;padding:0 12px 22px;text-align:center;
-  background:var(--c,var(--edge));color:#0b0714;font:600 40px/1 var(--px);letter-spacing:.04em;overflow-wrap:anywhere;
+  background:var(--c,var(--edge));color:#0b0714;font:400 40px/1 var(--px);letter-spacing:.04em;overflow-wrap:anywhere;
   clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
 .so-clan-pennant span{max-width:100%}
 .so-clan-swatch{display:grid;place-items:center;flex:none;width:60px;height:44px;padding:0 4px 8px;text-align:center;
-  background:var(--c,var(--edge));color:#0b0714;font:600 15px/1 var(--px);overflow-wrap:anywhere;
+  background:var(--c,var(--edge));color:#0b0714;font:400 19px/1 var(--px);overflow-wrap:anywhere;
   clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
 .so-clan-swatch span{max-width:100%}
 .so-clan-list .line{align-items:flex-start}
@@ -18,13 +18,13 @@
 .so-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:0}
 .so-facts>div{min-width:0}
 .so-facts dt{font-size:13px;color:var(--muted)}
-.so-facts dd{margin:0;font:600 18px/1.2 var(--px);overflow-wrap:anywhere}
+.so-facts dd{margin:0;font:400 22px/1.2 var(--px);overflow-wrap:anywhere}
 .so-actions{display:flex;gap:8px;flex-wrap:wrap}
 .so-actions .btn{flex:1 1 120px}
 
 /* Ranks. */
 .so-rank-plate{display:inline-grid;place-items:center;flex:none;min-width:40px;height:40px;padding:0 6px;
-  background:var(--well);color:var(--ink);font:600 18px/1 var(--px);box-shadow:inset 0 0 0 2px var(--edge-lo)}
+  background:var(--well);color:var(--ink);font:400 22px/1 var(--px);box-shadow:inset 0 0 0 2px var(--edge-lo)}
 .so-rank-plate.so-gold{background:var(--gold);color:#2b1503;box-shadow:inset 0 0 0 2px #fff0b8}
 .so-rank-plate.so-silver{background:#d7dce6;color:#1b1c26;box-shadow:inset 0 0 0 2px #fff}
 .so-rank-plate.so-bronze{background:#d38b56;color:#241206;box-shadow:inset 0 0 0 2px #f3c59f}
@@ -48,7 +48,7 @@
 .so-activity-row .btn{flex:none;max-width:100%;margin:0 0 0 auto}
 .so-activity-text{overflow-wrap:anywhere}
 .so-unread{margin-left:6px;--c:var(--mint)}
-.so-price{color:var(--gold);font-family:var(--px)}
+.so-price{color:var(--gold);font-family:var(--px);font-size:1.3em;line-height:1}
 
 @media(max-width:360px){
   .so-admin-actions{width:100%}

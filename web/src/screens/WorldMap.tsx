@@ -9,41 +9,18 @@ import { LAND_PATH } from '../lib/land'
 import { activeLayers, clanColor } from '../lib/war'
 import { Icon } from '../ui/Icon'
 
-const SCROLL_PREFIX = 'cw-map-scroll:'
-
 interface ScrollSpot {
   left: number
   top: number
 }
 
+/** Where the player left the map. Kept until the page closes, so each visit opens on their own land. */
 let memoryScroll: { me: string; spot: ScrollSpot } | null = null
 
-function readScroll(me: string): ScrollSpot | null {
-  try {
-    const raw = window.localStorage.getItem(`${SCROLL_PREFIX}${me}`)
-    if (raw) {
-      const parsed: unknown = JSON.parse(raw)
-      if (
-        typeof parsed === 'object' && parsed !== null
-        && typeof (parsed as { left?: unknown }).left === 'number'
-        && typeof (parsed as { top?: unknown }).top === 'number'
-      ) {
-        return { left: (parsed as { left: number }).left, top: (parsed as { top: number }).top }
-      }
-    }
-  } catch {
-    // Fall through to the in-memory copy.
-  }
-  return memoryScroll?.me === me ? memoryScroll.spot : null
-}
+const readScroll = (me: string): ScrollSpot | null => (memoryScroll?.me === me ? memoryScroll.spot : null)
 
 function writeScroll(me: string, spot: ScrollSpot): void {
   memoryScroll = { me, spot }
-  try {
-    window.localStorage.setItem(`${SCROLL_PREFIX}${me}`, JSON.stringify(spot))
-  } catch {
-    // Keep the in-memory copy for this visit.
-  }
 }
 
 type PlacedHub = Hub & { lat: number; lon: number }
@@ -234,7 +211,6 @@ export function WorldMap() {
     const spot = point ?? project(51.5019, -0.1187)
     well.scrollLeft = Math.max(0, spot.x * xScale - (well.clientWidth || 0) / 2)
     well.scrollTop = Math.max(0, spot.y * yScale - (well.clientHeight || 0) / 2)
-    writeScroll(game.me, { left: well.scrollLeft, top: well.scrollTop })
     restoredRef.current = true
   }, [layout, game.hubs, game.me, game.wallet])
 
