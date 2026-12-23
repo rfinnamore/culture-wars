@@ -15,6 +15,12 @@ export interface Hub {
   owner_id: string | null
   current_price: number
   owner: { username: string } | null
+  /** Price of adding or stripping one layer right now. */
+  layer_cost: number
+  /** While in the future, nobody can fortify this hub. */
+  breached_until: string | null
+  /** May include expired ones; count with activeLayers(). */
+  layers: { expires_at: string }[]
 }
 
 export interface Sale {
@@ -89,6 +95,16 @@ const knownCodes: ErrorCode[] = [
   'not_a_member',
   'treasury_short',
   'bad_amount',
+  'not_fortified',
+  'fortified',
+  'not_your_hub',
+  'max_layers',
+  'breached',
+  'own_clan',
+  'not_adjacent',
+  'already_besieging',
+  'no_siege',
+  'siege_wait',
 ]
 
 function gameError(error: PostgrestErrorLike): GameError {
@@ -104,7 +120,7 @@ function throwIfError(error: PostgrestErrorLike | null): void {
 export async function fetchHubs(): Promise<Hub[]> {
   const { data, error } = await supabase
     .from('assets')
-    .select('id, kind, name, rarity, base_price, rent_per_day, rent_from, country_code, lat, lon, owner_id, current_price, owner:profiles(username)')
+    .select('id, kind, name, rarity, base_price, rent_per_day, rent_from, country_code, lat, lon, owner_id, current_price, layer_cost, breached_until, owner:profiles(username), layers:hub_layers(expires_at)')
     .eq('kind', 'hub')
     .is('retired_at', null)
     .order('current_price', { ascending: false })
@@ -239,12 +255,20 @@ export interface GameConfig {
   clan_cost: number
   clan_max_members: number
   clan_wait_hours: number
+  stronghold_min_hubs: number
+  stronghold_bonus_bps: number
+  max_layers: number
+  layer_hours: number
+  siege_cost: number
+  siege_hours: number
+  strip_minutes: number
+  breach_minutes: number
 }
 
 export async function fetchConfig(): Promise<GameConfig> {
   const { data, error } = await supabase
     .from('economy_config')
-    .select('clan_cost, clan_max_members, clan_wait_hours')
+    .select('clan_cost, clan_max_members, clan_wait_hours, stronghold_min_hubs, stronghold_bonus_bps, max_layers, layer_hours, siege_cost, siege_hours, strip_minutes, breach_minutes')
     .single()
   throwIfError(error)
   return data as GameConfig
@@ -283,3 +307,41 @@ export const setClanRole = (userId: string, role: ClanRole) => act('set_clan_rol
 export const kickMember = (userId: string) => act('kick_member', { p_user_id: userId })
 export const donateClan = (amount: number) => act('donate_clan', { p_amount: amount })
 export const withdrawClan = (amount: number) => act('withdraw_clan', { p_amount: amount })
+
+export interface Siege {
+  id: string
+  asset_id: string
+  clan_id: string
+  ends_at: string
+  next_strip_at: string
+}
+
+/** Sieges still running. */
+export async function fetchSieges(): Promise<Siege[]> {
+  const { data, error } = await supabase
+    .from('sieges')
+    .select('id, asset_id, clan_id, ends_at, next_strip_at, clan:clans!inner(disbanded_at)')
+    .is('ended_at', null)
+    .is('clan.disbanded_at', null)
+    .gt('ends_at', new Date().toISOString())
+    .order('id')
+  throwIfError(error)
+  return (data ?? []) as unknown as Siege[]
+}
+
+export interface StrongholdHub {
+  asset_id: string
+  clan_id: string
+  /** Same value for every hub in one connected group. */
+  block: string
+}
+
+export async function fetchStrongholds(): Promise<StrongholdHub[]> {
+  const { data, error } = await supabase.from('stronghold_hubs').select('asset_id, clan_id, block')
+  throwIfError(error)
+  return (data ?? []) as StrongholdHub[]
+}
+
+export const fortify = (hubId: string, maxCost: number) => act('fortify', { p_asset_id: hubId, p_max_cost: maxCost })
+export const startSiege = (hubId: string) => act('start_siege', { p_asset_id: hubId })
+export const stripLayer = (hubId: string, maxCost: number) => act('strip_layer', { p_asset_id: hubId, p_max_cost: maxCost })

@@ -54,6 +54,16 @@ export type ErrorCode =
   | 'not_a_member'
   | 'treasury_short'
   | 'bad_amount'
+  | 'not_fortified'
+  | 'fortified'
+  | 'not_your_hub'
+  | 'max_layers'
+  | 'breached'
+  | 'own_clan'
+  | 'not_adjacent'
+  | 'already_besieging'
+  | 'no_siege'
+  | 'siege_wait'
   | 'unknown'
 
 const errorMessages: Record<ErrorCode, string> = {
@@ -77,6 +87,16 @@ const errorMessages: Record<ErrorCode, string> = {
   not_a_member: 'That player is not in your clan.',
   treasury_short: 'The treasury does not have that much.',
   bad_amount: 'Enter a whole number of Tokens above zero.',
+  not_fortified: 'That hub has no layers left. Anyone can buy it.',
+  fortified: 'That hub is fortified. It has to be besieged first.',
+  not_your_hub: 'Only the owner and their clan can fortify this hub.',
+  max_layers: 'That hub is fully fortified.',
+  breached: 'This hub was just breached and cannot be fortified yet.',
+  own_clan: 'Your own clan holds that hub.',
+  not_adjacent: 'Your clan needs a hub next to that one.',
+  already_besieging: 'Your clan is already besieging that hub.',
+  no_siege: 'Your clan has no siege running there.',
+  siege_wait: 'Too soon. Wait for the next strike.',
   unknown: 'Something went wrong. Try again.',
 }
 
