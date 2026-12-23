@@ -1,35 +1,196 @@
-"""Build index.html from template.html plus the sprites, and optional PNG sheets. Usage: python3 build.py [sheet_dir]"""
+"""Build sprites.js from the drawing functions, and optional PNG contact sheets.
+
+Usage: python build.py [--sheets DIR]
+"""
+import sys
+
+sys.dont_write_bytecode = True
+
+import itertools
 import json
 import pathlib
-import sys
-from PIL import Image
-from species import PALETTES, SPECIES
 
-here = pathlib.Path(__file__).parent
-omen = json.loads((here / 'omen.json').read_text())
-data = []
-for biome, key, make in SPECIES:
-    name, pal = ('Oxidized Mint', omen['p']) if make is None else PALETTES[key]
-    rows = omen['rows'] if make is None else make().rows()
-    assert len(rows) == 48 and all(len(r) == 48 for r in rows), key
+from render import opts, sheet, tile
+from species import DRAW
+
+HERE = pathlib.Path(__file__).resolve().parent
+VARIANTS = [''.join(q) for q in itertools.product('01', repeat=4)]
+MIN_OPTION_DIFF = 6
+
+
+class BuildError(Exception):
+    pass
+
+
+class _CachedRows:
+    def __init__(self, rows):
+        self._rows = rows
+
+    def rows(self):
+        return self._rows
+
+
+def encode(text):
+    """Run-length encode: count then letter, count omitted when 1."""
+    parts = []
+    i = 0
+    n = len(text)
+    while i < n:
+        j = i + 1
+        while j < n and text[j] == text[i]:
+            j += 1
+        count = j - i
+        parts.append((str(count) if count > 1 else '') + text[i])
+        i = j
+    return ''.join(parts)
+
+
+def decode(code):
+    """Inverse of encode."""
+    out = []
+    i = 0
+    n = len(code)
+    while i < n:
+        j = i
+        while j < n and code[j].isdigit():
+            j += 1
+        count = int(code[i:j]) if j > i else 1
+        if j >= n:
+            raise ValueError('missing letter after count in %r' % code[i:])
+        out.append(code[j] * count)
+        i = j + 1
+    return ''.join(out)
+
+
+def diff_frames(base, other):
+    flat = []
+    for i, (a, b) in enumerate(zip(base, other)):
+        if a != b:
+            flat.extend((i, b))
+    return flat
+
+
+def apply_diff(base, diff):
+    chars = list(base)
+    for i in range(0, len(diff), 2):
+        chars[diff[i]] = diff[i + 1]
+    return ''.join(chars)
+
+
+def _variant_opts(code, blink=False):
+    f, c, t, m = (int(ch) for ch in code)
+    return opts(f, c, t, m, blink)
+
+
+def _draw(key, code, palette, blink=False):
+    sprite = DRAW[key](_variant_opts(code, blink))
+    rows = sprite.rows()
+    where = '%s/%s%s' % (key, code, '/blink' if blink else '')
+    if len(rows) != 48:
+        raise BuildError('%s: expected 48 rows, got %d' % (where, len(rows)))
+    for y, row in enumerate(rows):
+        if len(row) != 48:
+            raise BuildError('%s: row %d has %d characters, expected 48' % (where, y, len(row)))
     used = set(''.join(rows)) - {'.'}
-    assert used <= set(pal), (key, used - set(pal))
-    data.append(dict(key=key, biome=biome, palette=name, colours={c: pal[c] for c in sorted(used)}, main=pal['a'], rows=rows))
-(here / 'index.html').write_text((here / 'template.html').read_text().replace('/*ROSTER*/[]', json.dumps(data, separators=(',', ':'))))
+    missing = sorted(used - set(palette))
+    if missing:
+        raise BuildError('%s: colour roles missing from palette: %s' % (where, ', '.join(missing)))
+    return sprite, rows
 
-if len(sys.argv) > 1:
-    out = pathlib.Path(sys.argv[1])
-    rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
-    def sheet(z, solid, name, keys=None, cols=4):
-        d = [x for x in data if not keys or x['key'] in keys]
-        im = Image.new('RGB', (cols * 52, -(-len(d) // cols) * 52), '#11142e')
-        for i, sp in enumerate(d):
-            for y, r in enumerate(sp['rows']):
-                for x, c in enumerate(r):
-                    if c != '.':
-                        im.putpixel((i % cols * 52 + 2 + x, i // cols * 52 + 2 + y), (235, 235, 240) if solid else rgb(sp['colours'][c]))
-        im.resize((im.width * z, im.height * z), 0).save(out / name)
-    sheet(6, False, 'all.png'); sheet(4, True, 'solid.png'); sheet(1, False, 'native.png')
-    for b in dict.fromkeys(s[0] for s in SPECIES):
-        sheet(10, False, b + '.png', [s[1] for s in SPECIES if s[0] == b], 2)
-print(len(data), 'species built')
+
+def build_data():
+    manifest = json.loads((HERE / 'manifest.json').read_text())
+    species_meta = manifest['species']
+    data = {}
+    open_sprites = {}
+    violations = []
+
+    for key in DRAW:
+        if key not in species_meta:
+            raise BuildError('%s: missing from manifest.json' % key)
+        palette = species_meta[key]['palette']['colours']
+        v_map = {}
+        b_map = {}
+        open_rows = {}
+        for code in VARIANTS:
+            sprite, rows = _draw(key, code, palette, blink=False)
+            open_str = ''.join(rows)
+            _, blink_rows = _draw(key, code, palette, blink=True)
+            blink_str = ''.join(blink_rows)
+            diff = diff_frames(open_str, blink_str)
+            if not diff:
+                violations.append('%s/%s: blink frame is identical to the open frame' % (key, code))
+            v_map[code] = encode(open_str)
+            b_map[code] = diff
+            open_rows[code] = open_str
+            open_sprites[(key, code)] = sprite
+
+        for code in VARIANTS:
+            for bit in range(4):
+                if code[bit] != '0':
+                    continue
+                flipped = code[:bit] + '1' + code[bit + 1:]
+                a = open_rows[code]
+                b = open_rows[flipped]
+                changed = sum(1 for x, y in zip(a, b) if x != y)
+                if changed < MIN_OPTION_DIFF:
+                    violations.append(
+                        '%s: options %s vs %s change only %d pixels (minimum %d)'
+                        % (key, code, flipped, changed, MIN_OPTION_DIFF)
+                    )
+
+        data[key] = {'v': v_map, 'b': b_map}
+
+    return data, violations, open_sprites, manifest
+
+
+def render_js(data):
+    return 'window.SPRITES = ' + json.dumps(data, separators=(',', ':')) + ';'
+
+
+def write_sheets(out_dir, open_sprites, manifest):
+    out = pathlib.Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    palettes = {k: manifest['species'][k]['palette']['colours'] for k in DRAW}
+
+    def make_tile(key, code, solid=False):
+        return tile(open_sprites[(key, code)], palettes[key], solid=solid)
+
+    all_tiles = [make_tile(k, '0000') for k in DRAW]
+    sheet(all_tiles, 4, 6, out / 'all.png')
+    solid_tiles = [make_tile(k, '0000', solid=True) for k in DRAW]
+    sheet(solid_tiles, 4, 4, out / 'solid.png')
+    for key in DRAW:
+        tiles = [make_tile(key, code) for code in VARIANTS]
+        sheet(tiles, 4, 4, out / 'parts-%s.png' % key)
+
+
+def main(argv):
+    sheet_dir = None
+    if len(argv) == 3 and argv[1] == '--sheets':
+        sheet_dir = argv[2]
+    elif len(argv) != 1:
+        print('usage: python build.py [--sheets DIR]', file=sys.stderr)
+        return 2
+
+    try:
+        data, violations, open_sprites, manifest = build_data()
+    except BuildError as exc:
+        print('build failed: %s' % exc, file=sys.stderr)
+        return 1
+
+    if violations:
+        for violation in violations:
+            print(violation, file=sys.stderr)
+        print('%d rule violation(s); sprites.js not written' % len(violations), file=sys.stderr)
+        return 1
+
+    (HERE / 'sprites.js').write_text(render_js(data))
+    if sheet_dir is not None:
+        write_sheets(sheet_dir, open_sprites, manifest)
+    print('%d species built' % len(data))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))
