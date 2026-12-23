@@ -1,0 +1,2020 @@
+{
+  "founders": [
+    {
+      "pool": "politicians",
+      "exchange": "dawn",
+      "biome": "neon-grid",
+      "species": "omen",
+      "name": "Curfew",
+      "rarity": "crown",
+      "basePrice": 500,
+      "nature": "brash",
+      "parts": "0000",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        5,
+        4,
+        9,
+        6
+      ]
+    },
+    {
+      "pool": "politicians",
+      "exchange": "dawn",
+      "biome": "neon-grid",
+      "species": "ophan",
+      "name": "Tarshish",
+      "rarity": "epic",
+      "basePrice": 250,
+      "nature": "wary",
+      "parts": "1001",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        4,
+        8,
+        8,
+        4
+      ]
+    },
+    {
+      "pool": "politicians",
+      "exchange": "dawn",
+      "biome": "neon-grid",
+      "species": "filament",
+      "name": "Open Late",
+      "rarity": "epic",
+      "basePrice": 240,
+      "nature": "dramatic",
+      "parts": "0000",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        8,
+        2,
+        7,
+        7
+      ]
+    },
+    {
+      "pool": "politicians",
+      "exchange": "dawn",
+      "biome": "neon-grid",
+      "species": "talaria",
+      "name": "Quicksilver",
+      "rarity": "epic",
+      "basePrice": 230,
+      "nature": "hotheaded",
+      "parts": "1001",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        7,
+        3,
+        9,
+        5
+      ]
+    },
+    {
+      "pool": "politicians",
+      "exchange": "dawn",
+      "biome": "neon-grid",
+      "species": "omen",
+      "name": "Last Bus",
+      "rarity": "epic",
+      "basePrice": 220,
+      "nature": "blunt",
+      "parts": "0011",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        5,
+        5,
+        8,
+        6
+      ]
+    },
+    {
+      "pool": "politicians",
+      "exchange": "dawn",
+      "biome": "neon-grid",
+      "species": "ophan",
+      "name": "Rimfire",
+      "rarity": "rare",
+      "basePrice": 140,
+      "nature": "sneaky",
+      "parts": "1010",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        3,
+        7,
+        9,
+        5
+      ]
+    },
+    {
+      "pool": "politicians",
+      "exchange": "dawn",
+      "biome": "neon-grid",
+      "species": "filament",
+      "name": "Vacancy",
+      "rarity": "rare",
+      "basePrice": 130,
+      "nature": "loyal",
+      "parts": "0011",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        8,
+        3,
+        6,
+        7
+      ]
+    },
+    {
+      "pool": "politicians",
+      "exchange": "dawn",
+      "biome": "neon-grid",
+      "species": "talaria",
+      "name": "Next Day",
+      "rarity": "rare",
+      "basePrice": 130,
+      "nature": "stoic",
+      "parts": "1010",
+      "mutation": "shiny",
+      "note": 1,
+      "stats": [
+        5,
+        4,
+        9,
+        6
+      ]
+    },
+    {
+      "pool": "politicians",
+      "exchange": "dawn",
+      "biome": "neon-grid",
+      "species": "omen",
+      "name": "Brownout",
+      "rarity": "rare",
+      "basePrice": 120,
+      "nature": "hotheaded",
+      "parts": "0101",
+      "mutation": "glitch",
+      "note": 0,
+      "stats": [
+        5,
+        5,
+        9,
+        5
+      ]
+    },
+    {
+      "pool": "politicians",
+      "exchange": "dawn",
+      "biome": "neon-grid",
+      "species": "ophan",
+      "name": "Galgal",
+      "rarity": "common",
+      "basePrice": 70,
+      "nature": "nosy",
+      "parts": "1100",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        4,
+        6,
+        9,
+        5
+      ]
+    },
+    {
+      "pool": "celebrities",
+      "exchange": "dusk",
+      "biome": "neon-grid",
+      "species": "filament",
+      "name": "Live Wire",
+      "rarity": "crown",
+      "basePrice": 500,
+      "nature": "brash",
+      "parts": "0101",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        9,
+        2,
+        7,
+        6
+      ]
+    },
+    {
+      "pool": "celebrities",
+      "exchange": "dusk",
+      "biome": "neon-grid",
+      "species": "talaria",
+      "name": "Pickpocket",
+      "rarity": "epic",
+      "basePrice": 240,
+      "nature": "stubborn",
+      "parts": "1100",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        6,
+        4,
+        8,
+        6
+      ]
+    },
+    {
+      "pool": "celebrities",
+      "exchange": "dusk",
+      "biome": "neon-grid",
+      "species": "omen",
+      "name": "Sodium",
+      "rarity": "epic",
+      "basePrice": 230,
+      "nature": "stoic",
+      "parts": "0110",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        3,
+        6,
+        9,
+        6
+      ]
+    },
+    {
+      "pool": "celebrities",
+      "exchange": "dusk",
+      "biome": "neon-grid",
+      "species": "ophan",
+      "name": "Meridian",
+      "rarity": "epic",
+      "basePrice": 220,
+      "nature": "twitchy",
+      "parts": "1111",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        4,
+        7,
+        9,
+        4
+      ]
+    },
+    {
+      "pool": "celebrities",
+      "exchange": "dusk",
+      "biome": "neon-grid",
+      "species": "filament",
+      "name": "Flicker Tax",
+      "rarity": "rare",
+      "basePrice": 150,
+      "nature": "blunt",
+      "parts": "0110",
+      "mutation": "glitch",
+      "note": 1,
+      "stats": [
+        9,
+        3,
+        6,
+        6
+      ]
+    },
+    {
+      "pool": "celebrities",
+      "exchange": "dusk",
+      "biome": "neon-grid",
+      "species": "talaria",
+      "name": "Signed For",
+      "rarity": "rare",
+      "basePrice": 140,
+      "nature": "wary",
+      "parts": "1111",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        6,
+        4,
+        9,
+        5
+      ]
+    },
+    {
+      "pool": "celebrities",
+      "exchange": "dusk",
+      "biome": "neon-grid",
+      "species": "omen",
+      "name": "Wick",
+      "rarity": "rare",
+      "basePrice": 130,
+      "nature": "stubborn",
+      "parts": "1001",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        4,
+        6,
+        8,
+        6
+      ]
+    },
+    {
+      "pool": "celebrities",
+      "exchange": "dusk",
+      "biome": "neon-grid",
+      "species": "ophan",
+      "name": "Chebar",
+      "rarity": "common",
+      "basePrice": 80,
+      "nature": "smug",
+      "parts": "0000",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        3,
+        7,
+        8,
+        6
+      ]
+    },
+    {
+      "pool": "countries",
+      "exchange": "dawn",
+      "biome": "canopy",
+      "species": "lerna",
+      "name": "Tiebreaker",
+      "rarity": "crown",
+      "basePrice": 500,
+      "nature": "sneaky",
+      "parts": "0000",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        7,
+        6,
+        5,
+        6
+      ]
+    },
+    {
+      "pool": "countries",
+      "exchange": "dawn",
+      "biome": "canopy",
+      "species": "hart",
+      "name": "Hollow King",
+      "rarity": "epic",
+      "basePrice": 240,
+      "nature": "loyal",
+      "parts": "1001",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        5,
+        5,
+        7,
+        7
+      ]
+    },
+    {
+      "pool": "countries",
+      "exchange": "dawn",
+      "biome": "canopy",
+      "species": "mandrake",
+      "name": "Do Not Disturb",
+      "rarity": "epic",
+      "basePrice": 230,
+      "nature": "stubborn",
+      "parts": "0000",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        8,
+        6,
+        2,
+        8
+      ]
+    },
+    {
+      "pool": "countries",
+      "exchange": "dawn",
+      "biome": "canopy",
+      "species": "gaja",
+      "name": "Broken Tusk",
+      "rarity": "epic",
+      "basePrice": 230,
+      "nature": "twitchy",
+      "parts": "1001",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        4,
+        9,
+        7,
+        4
+      ]
+    },
+    {
+      "pool": "countries",
+      "exchange": "dawn",
+      "biome": "canopy",
+      "species": "lerna",
+      "name": "Bad Council",
+      "rarity": "epic",
+      "basePrice": 220,
+      "nature": "nosy",
+      "parts": "0011",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        8,
+        5,
+        5,
+        6
+      ]
+    },
+    {
+      "pool": "countries",
+      "exchange": "dawn",
+      "biome": "canopy",
+      "species": "hart",
+      "name": "Snowblind",
+      "rarity": "epic",
+      "basePrice": 220,
+      "nature": "brash",
+      "parts": "1010",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        6,
+        4,
+        8,
+        6
+      ]
+    },
+    {
+      "pool": "countries",
+      "exchange": "dawn",
+      "biome": "canopy",
+      "species": "mandrake",
+      "name": "Rude Awakening",
+      "rarity": "rare",
+      "basePrice": 140,
+      "nature": "wary",
+      "parts": "0011",
+      "mutation": "albino",
+      "note": 1,
+      "stats": [
+        8,
+        6,
+        3,
+        7
+      ]
+    },
+    {
+      "pool": "countries",
+      "exchange": "dawn",
+      "biome": "canopy",
+      "species": "gaja",
+      "name": "Open Gate",
+      "rarity": "rare",
+      "basePrice": 140,
+      "nature": "smug",
+      "parts": "1010",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        3,
+        9,
+        6,
+        6
+      ]
+    },
+    {
+      "pool": "countries",
+      "exchange": "dawn",
+      "biome": "canopy",
+      "species": "lerna",
+      "name": "Hydrophobia",
+      "rarity": "rare",
+      "basePrice": 130,
+      "nature": "twitchy",
+      "parts": "0101",
+      "mutation": "shiny",
+      "note": 0,
+      "stats": [
+        8,
+        6,
+        5,
+        5
+      ]
+    },
+    {
+      "pool": "countries",
+      "exchange": "dawn",
+      "biome": "canopy",
+      "species": "hart",
+      "name": "Nobody’s Trophy",
+      "rarity": "rare",
+      "basePrice": 130,
+      "nature": "blunt",
+      "parts": "1100",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        6,
+        5,
+        7,
+        6
+      ]
+    },
+    {
+      "pool": "athletes",
+      "exchange": "dusk",
+      "biome": "canopy",
+      "species": "mandrake",
+      "name": "Deep Root",
+      "rarity": "crown",
+      "basePrice": 480,
+      "nature": "sneaky",
+      "parts": "0101",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        7,
+        5,
+        4,
+        8
+      ]
+    },
+    {
+      "pool": "athletes",
+      "exchange": "dusk",
+      "biome": "canopy",
+      "species": "gaja",
+      "name": "Good Beginning",
+      "rarity": "epic",
+      "basePrice": 260,
+      "nature": "dramatic",
+      "parts": "1100",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        4,
+        8,
+        6,
+        6
+      ]
+    },
+    {
+      "pool": "athletes",
+      "exchange": "dusk",
+      "biome": "canopy",
+      "species": "lerna",
+      "name": "Majority Rule",
+      "rarity": "epic",
+      "basePrice": 250,
+      "nature": "smug",
+      "parts": "0110",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        7,
+        6,
+        4,
+        7
+      ]
+    },
+    {
+      "pool": "athletes",
+      "exchange": "dusk",
+      "biome": "canopy",
+      "species": "hart",
+      "name": "Old Moss",
+      "rarity": "rare",
+      "basePrice": 150,
+      "nature": "hotheaded",
+      "parts": "1111",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        6,
+        5,
+        8,
+        5
+      ]
+    },
+    {
+      "pool": "athletes",
+      "exchange": "dusk",
+      "biome": "canopy",
+      "species": "mandrake",
+      "name": "Compost",
+      "rarity": "rare",
+      "basePrice": 140,
+      "nature": "nosy",
+      "parts": "0110",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        8,
+        4,
+        4,
+        8
+      ]
+    },
+    {
+      "pool": "athletes",
+      "exchange": "dusk",
+      "biome": "canopy",
+      "species": "gaja",
+      "name": "Scribe",
+      "rarity": "rare",
+      "basePrice": 140,
+      "nature": "loyal",
+      "parts": "1111",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        4,
+        9,
+        5,
+        6
+      ]
+    },
+    {
+      "pool": "athletes",
+      "exchange": "dusk",
+      "biome": "canopy",
+      "species": "lerna",
+      "name": "Third Opinion",
+      "rarity": "rare",
+      "basePrice": 130,
+      "nature": "dramatic",
+      "parts": "1001",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        8,
+        5,
+        4,
+        7
+      ]
+    },
+    {
+      "pool": "athletes",
+      "exchange": "dusk",
+      "biome": "canopy",
+      "species": "hart",
+      "name": "Last Seen North",
+      "rarity": "rare",
+      "basePrice": 120,
+      "nature": "stoic",
+      "parts": "0000",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        4,
+        6,
+        8,
+        6
+      ]
+    },
+    {
+      "pool": "memes",
+      "exchange": "dawn",
+      "biome": "geothermal",
+      "species": "seraph",
+      "name": "Live Coal",
+      "rarity": "crown",
+      "basePrice": 450,
+      "nature": "brash",
+      "parts": "0000",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        8,
+        4,
+        4,
+        8
+      ]
+    },
+    {
+      "pool": "memes",
+      "exchange": "dawn",
+      "biome": "geothermal",
+      "species": "fafnir",
+      "name": "Mine",
+      "rarity": "epic",
+      "basePrice": 230,
+      "nature": "stubborn",
+      "parts": "1001",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        7,
+        10,
+        3,
+        4
+      ]
+    },
+    {
+      "pool": "memes",
+      "exchange": "dawn",
+      "biome": "geothermal",
+      "species": "kraken",
+      "name": "Eighth Arm",
+      "rarity": "epic",
+      "basePrice": 220,
+      "nature": "twitchy",
+      "parts": "0000",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        7,
+        7,
+        7,
+        3
+      ]
+    },
+    {
+      "pool": "memes",
+      "exchange": "dawn",
+      "biome": "geothermal",
+      "species": "ananta",
+      "name": "Long Breath",
+      "rarity": "rare",
+      "basePrice": 150,
+      "nature": "brash",
+      "parts": "1001",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        5,
+        7,
+        4,
+        8
+      ]
+    },
+    {
+      "pool": "memes",
+      "exchange": "dawn",
+      "biome": "geothermal",
+      "species": "seraph",
+      "name": "Threshold",
+      "rarity": "rare",
+      "basePrice": 140,
+      "nature": "blunt",
+      "parts": "0011",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        8,
+        5,
+        3,
+        8
+      ]
+    },
+    {
+      "pool": "memes",
+      "exchange": "dawn",
+      "biome": "geothermal",
+      "species": "fafnir",
+      "name": "Also Mine",
+      "rarity": "rare",
+      "basePrice": 130,
+      "nature": "wary",
+      "parts": "1010",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        7,
+        10,
+        4,
+        3
+      ]
+    },
+    {
+      "pool": "memes",
+      "exchange": "dawn",
+      "biome": "geothermal",
+      "species": "kraken",
+      "name": "Undertow",
+      "rarity": "common",
+      "basePrice": 80,
+      "nature": "smug",
+      "parts": "0011",
+      "mutation": "shiny",
+      "note": 1,
+      "stats": [
+        6,
+        7,
+        6,
+        5
+      ]
+    },
+    {
+      "pool": "memes",
+      "exchange": "dawn",
+      "biome": "geothermal",
+      "species": "ananta",
+      "name": "Milk Ocean",
+      "rarity": "common",
+      "basePrice": 70,
+      "nature": "blunt",
+      "parts": "1010",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        5,
+        8,
+        3,
+        8
+      ]
+    },
+    {
+      "pool": "eras",
+      "exchange": "dusk",
+      "biome": "geothermal",
+      "species": "seraph",
+      "name": "Sixfold",
+      "rarity": "crown",
+      "basePrice": 450,
+      "nature": "hotheaded",
+      "parts": "0101",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        8,
+        5,
+        4,
+        7
+      ]
+    },
+    {
+      "pool": "eras",
+      "exchange": "dusk",
+      "biome": "geothermal",
+      "species": "fafnir",
+      "name": "Gnitaheath",
+      "rarity": "epic",
+      "basePrice": 240,
+      "nature": "sneaky",
+      "parts": "1100",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        6,
+        9,
+        5,
+        4
+      ]
+    },
+    {
+      "pool": "eras",
+      "exchange": "dusk",
+      "biome": "geothermal",
+      "species": "kraken",
+      "name": "Black Smoker",
+      "rarity": "epic",
+      "basePrice": 230,
+      "nature": "dramatic",
+      "parts": "0101",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        7,
+        6,
+        6,
+        5
+      ]
+    },
+    {
+      "pool": "eras",
+      "exchange": "dusk",
+      "biome": "geothermal",
+      "species": "ananta",
+      "name": "Still Water",
+      "rarity": "epic",
+      "basePrice": 220,
+      "nature": "hotheaded",
+      "parts": "1100",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        5,
+        8,
+        4,
+        7
+      ]
+    },
+    {
+      "pool": "eras",
+      "exchange": "dusk",
+      "biome": "geothermal",
+      "species": "seraph",
+      "name": "Altar Light",
+      "rarity": "rare",
+      "basePrice": 140,
+      "nature": "stoic",
+      "parts": "0110",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        6,
+        6,
+        4,
+        8
+      ]
+    },
+    {
+      "pool": "eras",
+      "exchange": "dusk",
+      "biome": "geothermal",
+      "species": "fafnir",
+      "name": "Compound Interest",
+      "rarity": "rare",
+      "basePrice": 140,
+      "nature": "nosy",
+      "parts": "1111",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        7,
+        8,
+        5,
+        4
+      ]
+    },
+    {
+      "pool": "eras",
+      "exchange": "dusk",
+      "biome": "geothermal",
+      "species": "kraken",
+      "name": "Harbourmaster",
+      "rarity": "rare",
+      "basePrice": 130,
+      "nature": "loyal",
+      "parts": "0110",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        7,
+        7,
+        5,
+        5
+      ]
+    },
+    {
+      "pool": "eras",
+      "exchange": "dusk",
+      "biome": "geothermal",
+      "species": "ananta",
+      "name": "Remainder",
+      "rarity": "common",
+      "basePrice": 90,
+      "nature": "stoic",
+      "parts": "1111",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        3,
+        9,
+        4,
+        8
+      ]
+    },
+    {
+      "pool": "parties",
+      "exchange": "dawn",
+      "biome": "solar-dunes",
+      "species": "sphinx",
+      "name": "Wrong Answer",
+      "rarity": "epic",
+      "basePrice": 230,
+      "nature": "stubborn",
+      "parts": "0000",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        4,
+        7,
+        8,
+        5
+      ]
+    },
+    {
+      "pool": "parties",
+      "exchange": "dawn",
+      "biome": "solar-dunes",
+      "species": "ammit",
+      "name": "Heavy Heart",
+      "rarity": "epic",
+      "basePrice": 230,
+      "nature": "twitchy",
+      "parts": "1001",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        9,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "pool": "parties",
+      "exchange": "dawn",
+      "biome": "solar-dunes",
+      "species": "sirocco",
+      "name": "Red Horizon",
+      "rarity": "rare",
+      "basePrice": 130,
+      "nature": "brash",
+      "parts": "0000",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        9,
+        3,
+        8,
+        4
+      ]
+    },
+    {
+      "pool": "parties",
+      "exchange": "dawn",
+      "biome": "solar-dunes",
+      "species": "ares",
+      "name": "Empty Suit",
+      "rarity": "rare",
+      "basePrice": 130,
+      "nature": "stubborn",
+      "parts": "1001",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        9,
+        7,
+        2,
+        6
+      ]
+    },
+    {
+      "pool": "parties",
+      "exchange": "dawn",
+      "biome": "solar-dunes",
+      "species": "sphinx",
+      "name": "Left Paw",
+      "rarity": "rare",
+      "basePrice": 120,
+      "nature": "wary",
+      "parts": "0011",
+      "mutation": "shiny",
+      "note": 1,
+      "stats": [
+        4,
+        7,
+        9,
+        4
+      ]
+    },
+    {
+      "pool": "parties",
+      "exchange": "dawn",
+      "biome": "solar-dunes",
+      "species": "ammit",
+      "name": "Second Helping",
+      "rarity": "rare",
+      "basePrice": 120,
+      "nature": "smug",
+      "parts": "1010",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        8,
+        5,
+        4,
+        7
+      ]
+    },
+    {
+      "pool": "parties",
+      "exchange": "dawn",
+      "biome": "solar-dunes",
+      "species": "sirocco",
+      "name": "Dust Devil",
+      "rarity": "common",
+      "basePrice": 70,
+      "nature": "blunt",
+      "parts": "0011",
+      "mutation": "albino",
+      "note": 1,
+      "stats": [
+        9,
+        4,
+        7,
+        4
+      ]
+    },
+    {
+      "pool": "parties",
+      "exchange": "dawn",
+      "biome": "solar-dunes",
+      "species": "ares",
+      "name": "Front Foot",
+      "rarity": "common",
+      "basePrice": 60,
+      "nature": "wary",
+      "parts": "1010",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        9,
+        7,
+        3,
+        5
+      ]
+    },
+    {
+      "pool": "religions",
+      "exchange": "dusk",
+      "biome": "solar-dunes",
+      "species": "sphinx",
+      "name": "Thebes",
+      "rarity": "crown",
+      "basePrice": 450,
+      "nature": "sneaky",
+      "parts": "0101",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        3,
+        6,
+        10,
+        5
+      ]
+    },
+    {
+      "pool": "religions",
+      "exchange": "dusk",
+      "biome": "solar-dunes",
+      "species": "ammit",
+      "name": "Counterweight",
+      "rarity": "epic",
+      "basePrice": 260,
+      "nature": "dramatic",
+      "parts": "1100",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        9,
+        4,
+        4,
+        7
+      ]
+    },
+    {
+      "pool": "religions",
+      "exchange": "dusk",
+      "biome": "solar-dunes",
+      "species": "sirocco",
+      "name": "Roofless",
+      "rarity": "epic",
+      "basePrice": 240,
+      "nature": "hotheaded",
+      "parts": "0101",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        9,
+        4,
+        8,
+        3
+      ]
+    },
+    {
+      "pool": "religions",
+      "exchange": "dusk",
+      "biome": "solar-dunes",
+      "species": "ares",
+      "name": "No Survivors",
+      "rarity": "rare",
+      "basePrice": 150,
+      "nature": "sneaky",
+      "parts": "1100",
+      "mutation": "none",
+      "note": 0,
+      "stats": [
+        8,
+        6,
+        4,
+        6
+      ]
+    },
+    {
+      "pool": "religions",
+      "exchange": "dusk",
+      "biome": "solar-dunes",
+      "species": "sphinx",
+      "name": "Rhetorical",
+      "rarity": "rare",
+      "basePrice": 140,
+      "nature": "nosy",
+      "parts": "0110",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        4,
+        5,
+        10,
+        5
+      ]
+    },
+    {
+      "pool": "religions",
+      "exchange": "dusk",
+      "biome": "solar-dunes",
+      "species": "ammit",
+      "name": "No Appeal",
+      "rarity": "rare",
+      "basePrice": 140,
+      "nature": "loyal",
+      "parts": "1111",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        9,
+        5,
+        3,
+        7
+      ]
+    },
+    {
+      "pool": "religions",
+      "exchange": "dusk",
+      "biome": "solar-dunes",
+      "species": "sirocco",
+      "name": "Haboob",
+      "rarity": "common",
+      "basePrice": 90,
+      "nature": "stoic",
+      "parts": "0110",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        7,
+        5,
+        8,
+        4
+      ]
+    },
+    {
+      "pool": "religions",
+      "exchange": "dusk",
+      "biome": "solar-dunes",
+      "species": "ares",
+      "name": "Old Bronze",
+      "rarity": "common",
+      "basePrice": 70,
+      "nature": "nosy",
+      "parts": "1111",
+      "mutation": "none",
+      "note": 1,
+      "stats": [
+        9,
+        5,
+        4,
+        6
+      ]
+    }
+  ],
+  "hubs": [
+    {
+      "slug": "new-york",
+      "name": "New York",
+      "country": "US",
+      "lat": 40.7519,
+      "lon": -73.982,
+      "basePrice": 500,
+      "rent": 50,
+      "biome": "neon-grid"
+    },
+    {
+      "slug": "tokyo",
+      "name": "Tokyo",
+      "country": "JP",
+      "lat": 35.687,
+      "lon": 139.7495,
+      "basePrice": 450,
+      "rent": 45,
+      "biome": "neon-grid"
+    },
+    {
+      "slug": "london",
+      "name": "London",
+      "country": "GB",
+      "lat": 51.5019,
+      "lon": -0.1187,
+      "basePrice": 400,
+      "rent": 40,
+      "biome": "neon-grid"
+    },
+    {
+      "slug": "los-angeles",
+      "name": "Los Angeles",
+      "country": "US",
+      "lat": 33.9919,
+      "lon": -118.1819,
+      "basePrice": 350,
+      "rent": 35,
+      "biome": "solar-dunes"
+    },
+    {
+      "slug": "seoul",
+      "name": "Seoul",
+      "country": "KR",
+      "lat": 37.5683,
+      "lon": 126.9978,
+      "basePrice": 300,
+      "rent": 30,
+      "biome": "neon-grid"
+    },
+    {
+      "slug": "paris",
+      "name": "Paris",
+      "country": "FR",
+      "lat": 48.8686,
+      "lon": 2.3314,
+      "basePrice": 300,
+      "rent": 30,
+      "biome": "geothermal"
+    },
+    {
+      "slug": "dubai",
+      "name": "Dubai",
+      "country": "AE",
+      "lat": 25.2319,
+      "lon": 55.278,
+      "basePrice": 250,
+      "rent": 25,
+      "biome": "solar-dunes"
+    },
+    {
+      "slug": "toronto",
+      "name": "Toronto",
+      "country": "CA",
+      "lat": 43.7019,
+      "lon": -79.422,
+      "basePrice": 200,
+      "rent": 20,
+      "biome": "neon-grid"
+    },
+    {
+      "slug": "berlin",
+      "name": "Berlin",
+      "country": "DE",
+      "lat": 52.5238,
+      "lon": 13.3996,
+      "basePrice": 200,
+      "rent": 20,
+      "biome": "neon-grid"
+    },
+    {
+      "slug": "mumbai",
+      "name": "Mumbai",
+      "country": "IN",
+      "lat": 19.0189,
+      "lon": 72.855,
+      "basePrice": 150,
+      "rent": 15,
+      "biome": "canopy"
+    },
+    {
+      "slug": "sao-paulo",
+      "name": "Sao Paulo",
+      "country": "BR",
+      "lat": -23.5567,
+      "lon": -46.627,
+      "basePrice": 150,
+      "rent": 15,
+      "biome": "canopy"
+    },
+    {
+      "slug": "lagos",
+      "name": "Lagos",
+      "country": "NG",
+      "lat": 6.4452,
+      "lon": 3.3896,
+      "basePrice": 100,
+      "rent": 10,
+      "biome": "canopy"
+    },
+    {
+      "slug": "chicago",
+      "name": "Chicago",
+      "country": "US",
+      "lat": 41.8319,
+      "lon": -87.752,
+      "basePrice": 250,
+      "rent": 25,
+      "biome": "neon-grid"
+    },
+    {
+      "slug": "san-francisco",
+      "name": "San Francisco",
+      "country": "US",
+      "lat": 37.7692,
+      "lon": -122.4172,
+      "basePrice": 350,
+      "rent": 35,
+      "biome": "geothermal"
+    },
+    {
+      "slug": "vancouver",
+      "name": "Vancouver",
+      "country": "CA",
+      "lat": 49.2754,
+      "lon": -123.1236,
+      "basePrice": 150,
+      "rent": 15,
+      "biome": "canopy"
+    },
+    {
+      "slug": "miami",
+      "name": "Miami",
+      "country": "US",
+      "lat": 25.7896,
+      "lon": -80.2261,
+      "basePrice": 250,
+      "rent": 25,
+      "biome": "canopy"
+    },
+    {
+      "slug": "mexico-city",
+      "name": "Mexico City",
+      "country": "MX",
+      "lat": 19.4444,
+      "lon": -99.1329,
+      "basePrice": 200,
+      "rent": 20,
+      "biome": "geothermal"
+    },
+    {
+      "slug": "bogota",
+      "name": "Bogota",
+      "country": "CO",
+      "lat": 4.5984,
+      "lon": -74.0853,
+      "basePrice": 100,
+      "rent": 10,
+      "biome": "canopy"
+    },
+    {
+      "slug": "lima",
+      "name": "Lima",
+      "country": "PE",
+      "lat": -12.0461,
+      "lon": -77.052,
+      "basePrice": 100,
+      "rent": 10,
+      "biome": "geothermal"
+    },
+    {
+      "slug": "buenos-aires",
+      "name": "Buenos Aires",
+      "country": "AR",
+      "lat": -34.6006,
+      "lon": -58.3995,
+      "basePrice": 150,
+      "rent": 15,
+      "biome": "geothermal"
+    },
+    {
+      "slug": "madrid",
+      "name": "Madrid",
+      "country": "ES",
+      "lat": 40.402,
+      "lon": -3.6853,
+      "basePrice": 200,
+      "rent": 20,
+      "biome": "solar-dunes"
+    },
+    {
+      "slug": "rome",
+      "name": "Rome",
+      "country": "IT",
+      "lat": 41.8979,
+      "lon": 12.4813,
+      "basePrice": 250,
+      "rent": 25,
+      "biome": "geothermal"
+    },
+    {
+      "slug": "moscow",
+      "name": "Moscow",
+      "country": "RU",
+      "lat": 55.7541,
+      "lon": 37.6136,
+      "basePrice": 250,
+      "rent": 25,
+      "biome": "geothermal"
+    },
+    {
+      "slug": "istanbul",
+      "name": "Istanbul",
+      "country": "TR",
+      "lat": 41.1069,
+      "lon": 29.0081,
+      "basePrice": 250,
+      "rent": 25,
+      "biome": "geothermal"
+    },
+    {
+      "slug": "cairo",
+      "name": "Cairo",
+      "country": "EG",
+      "lat": 30.0519,
+      "lon": 31.248,
+      "basePrice": 200,
+      "rent": 20,
+      "biome": "solar-dunes"
+    },
+    {
+      "slug": "nairobi",
+      "name": "Nairobi",
+      "country": "KE",
+      "lat": -1.2814,
+      "lon": 36.8147,
+      "basePrice": 100,
+      "rent": 10,
+      "biome": "canopy"
+    },
+    {
+      "slug": "johannesburg",
+      "name": "Johannesburg",
+      "country": "ZA",
+      "lat": -26.1681,
+      "lon": 28.0281,
+      "basePrice": 150,
+      "rent": 15,
+      "biome": "solar-dunes"
+    },
+    {
+      "slug": "riyadh",
+      "name": "Riyadh",
+      "country": "SA",
+      "lat": 24.6428,
+      "lon": 46.7708,
+      "basePrice": 200,
+      "rent": 20,
+      "biome": "solar-dunes"
+    },
+    {
+      "slug": "delhi",
+      "name": "New Delhi",
+      "country": "IN",
+      "lat": 28.6,
+      "lon": 77.2,
+      "basePrice": 200,
+      "rent": 20,
+      "biome": "solar-dunes"
+    },
+    {
+      "slug": "bangkok",
+      "name": "Bangkok",
+      "country": "TH",
+      "lat": 13.7519,
+      "lon": 100.5147,
+      "basePrice": 200,
+      "rent": 20,
+      "biome": "canopy"
+    },
+    {
+      "slug": "singapore",
+      "name": "Singapore",
+      "country": "SG",
+      "lat": 1.295,
+      "lon": 103.8539,
+      "basePrice": 350,
+      "rent": 35,
+      "biome": "neon-grid"
+    },
+    {
+      "slug": "jakarta",
+      "name": "Jakarta",
+      "country": "ID",
+      "lat": -6.1725,
+      "lon": 106.8275,
+      "basePrice": 150,
+      "rent": 15,
+      "biome": "canopy"
+    },
+    {
+      "slug": "manila",
+      "name": "Manila",
+      "country": "PH",
+      "lat": 14.6061,
+      "lon": 120.9803,
+      "basePrice": 100,
+      "rent": 10,
+      "biome": "canopy"
+    },
+    {
+      "slug": "hong-kong",
+      "name": "Hong Kong",
+      "country": "HK",
+      "lat": 22.3069,
+      "lon": 114.1831,
+      "basePrice": 350,
+      "rent": 35,
+      "biome": "neon-grid"
+    },
+    {
+      "slug": "beijing",
+      "name": "Beijing",
+      "country": "CN",
+      "lat": 39.9308,
+      "lon": 116.3863,
+      "basePrice": 350,
+      "rent": 35,
+      "biome": "solar-dunes"
+    },
+    {
+      "slug": "shanghai",
+      "name": "Shanghai",
+      "country": "CN",
+      "lat": 31.2184,
+      "lon": 121.4346,
+      "basePrice": 350,
+      "rent": 35,
+      "biome": "neon-grid"
+    },
+    {
+      "slug": "sydney",
+      "name": "Sydney",
+      "country": "AU",
+      "lat": -33.9181,
+      "lon": 151.1832,
+      "basePrice": 250,
+      "rent": 25,
+      "biome": "solar-dunes"
+    },
+    {
+      "slug": "melbourne",
+      "name": "Melbourne",
+      "country": "AU",
+      "lat": -37.8181,
+      "lon": 144.9731,
+      "basePrice": 150,
+      "rent": 15,
+      "biome": "geothermal"
+    },
+    {
+      "slug": "auckland",
+      "name": "Auckland",
+      "country": "NZ",
+      "lat": -36.8481,
+      "lon": 174.763,
+      "basePrice": 100,
+      "rent": 10,
+      "biome": "geothermal"
+    },
+    {
+      "slug": "casablanca",
+      "name": "Casablanca",
+      "country": "MA",
+      "lat": 33.5731,
+      "lon": -7.5898,
+      "basePrice": 100,
+      "rent": 10,
+      "biome": "solar-dunes"
+    }
+  ],
+  "edges": [
+    [
+      "san-francisco",
+      "los-angeles"
+    ],
+    [
+      "san-francisco",
+      "vancouver"
+    ],
+    [
+      "san-francisco",
+      "chicago"
+    ],
+    [
+      "los-angeles",
+      "mexico-city"
+    ],
+    [
+      "los-angeles",
+      "chicago"
+    ],
+    [
+      "vancouver",
+      "chicago"
+    ],
+    [
+      "vancouver",
+      "toronto"
+    ],
+    [
+      "chicago",
+      "toronto"
+    ],
+    [
+      "chicago",
+      "new-york"
+    ],
+    [
+      "chicago",
+      "miami"
+    ],
+    [
+      "toronto",
+      "new-york"
+    ],
+    [
+      "new-york",
+      "miami"
+    ],
+    [
+      "miami",
+      "mexico-city"
+    ],
+    [
+      "miami",
+      "bogota"
+    ],
+    [
+      "mexico-city",
+      "bogota"
+    ],
+    [
+      "bogota",
+      "lima"
+    ],
+    [
+      "bogota",
+      "sao-paulo"
+    ],
+    [
+      "lima",
+      "sao-paulo"
+    ],
+    [
+      "lima",
+      "buenos-aires"
+    ],
+    [
+      "buenos-aires",
+      "sao-paulo"
+    ],
+    [
+      "new-york",
+      "london"
+    ],
+    [
+      "toronto",
+      "london"
+    ],
+    [
+      "miami",
+      "casablanca"
+    ],
+    [
+      "sao-paulo",
+      "lagos"
+    ],
+    [
+      "buenos-aires",
+      "johannesburg"
+    ],
+    [
+      "london",
+      "paris"
+    ],
+    [
+      "london",
+      "berlin"
+    ],
+    [
+      "paris",
+      "madrid"
+    ],
+    [
+      "paris",
+      "berlin"
+    ],
+    [
+      "paris",
+      "rome"
+    ],
+    [
+      "madrid",
+      "rome"
+    ],
+    [
+      "berlin",
+      "rome"
+    ],
+    [
+      "berlin",
+      "moscow"
+    ],
+    [
+      "berlin",
+      "istanbul"
+    ],
+    [
+      "rome",
+      "istanbul"
+    ],
+    [
+      "moscow",
+      "istanbul"
+    ],
+    [
+      "madrid",
+      "casablanca"
+    ],
+    [
+      "casablanca",
+      "lagos"
+    ],
+    [
+      "casablanca",
+      "cairo"
+    ],
+    [
+      "rome",
+      "cairo"
+    ],
+    [
+      "istanbul",
+      "cairo"
+    ],
+    [
+      "istanbul",
+      "riyadh"
+    ],
+    [
+      "cairo",
+      "riyadh"
+    ],
+    [
+      "cairo",
+      "lagos"
+    ],
+    [
+      "cairo",
+      "nairobi"
+    ],
+    [
+      "lagos",
+      "nairobi"
+    ],
+    [
+      "lagos",
+      "johannesburg"
+    ],
+    [
+      "nairobi",
+      "johannesburg"
+    ],
+    [
+      "nairobi",
+      "dubai"
+    ],
+    [
+      "riyadh",
+      "dubai"
+    ],
+    [
+      "dubai",
+      "mumbai"
+    ],
+    [
+      "dubai",
+      "delhi"
+    ],
+    [
+      "moscow",
+      "delhi"
+    ],
+    [
+      "moscow",
+      "beijing"
+    ],
+    [
+      "delhi",
+      "mumbai"
+    ],
+    [
+      "delhi",
+      "bangkok"
+    ],
+    [
+      "delhi",
+      "beijing"
+    ],
+    [
+      "mumbai",
+      "bangkok"
+    ],
+    [
+      "mumbai",
+      "singapore"
+    ],
+    [
+      "beijing",
+      "shanghai"
+    ],
+    [
+      "beijing",
+      "seoul"
+    ],
+    [
+      "beijing",
+      "hong-kong"
+    ],
+    [
+      "seoul",
+      "shanghai"
+    ],
+    [
+      "seoul",
+      "tokyo"
+    ],
+    [
+      "tokyo",
+      "shanghai"
+    ],
+    [
+      "shanghai",
+      "hong-kong"
+    ],
+    [
+      "hong-kong",
+      "bangkok"
+    ],
+    [
+      "hong-kong",
+      "manila"
+    ],
+    [
+      "manila",
+      "tokyo"
+    ],
+    [
+      "manila",
+      "jakarta"
+    ],
+    [
+      "bangkok",
+      "singapore"
+    ],
+    [
+      "singapore",
+      "jakarta"
+    ],
+    [
+      "singapore",
+      "hong-kong"
+    ],
+    [
+      "jakarta",
+      "sydney"
+    ],
+    [
+      "jakarta",
+      "melbourne"
+    ],
+    [
+      "sydney",
+      "melbourne"
+    ],
+    [
+      "sydney",
+      "auckland"
+    ],
+    [
+      "melbourne",
+      "auckland"
+    ],
+    [
+      "tokyo",
+      "san-francisco"
+    ],
+    [
+      "tokyo",
+      "vancouver"
+    ]
+  ]
+}
