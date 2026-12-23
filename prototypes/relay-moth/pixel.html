@@ -832,6 +832,10 @@ body[data-motion=on] #art-full canvas{animation:bob 2.4s steps(4,end) infinite}
     .stage-tag{letter-spacing:0}.stage-tag.tl{left:14px}.stage-tag.tr{right:14px}.mini-wrap{flex-direction:row}
     .specimen-info{padding-inline:6px}.frame{display:none}#portrait{padding-inline:3px}
   }
+  .pair [hidden]{display:none}
+  .fixed-part{grid-column:1/-1;line-height:44px;text-align:center;color:var(--apricot);font:600 13px/44px var(--mono)}
+  #shuffle:disabled{background:#251a39;color:#dbc8f9;border-color:#55416d;box-shadow:none;cursor:default}
+  #shuffle:disabled svg{display:none}
 </style>
 <link rel="icon" href="data:,">
 </head>
@@ -987,6 +991,10 @@ body[data-motion=on] #art-full canvas{animation:bob 2.4s steps(4,end) infinite}
 
 // Hand-placed half sprites. Each symbol is exactly one pixel; no SVG sampling.
 const BASE_PALETTE = Object.freeze(['#53ebcd','#16546a','#238d96','#c3fff0','#ffc14d','#ff8359']);
+const SIGNATURES = {
+  glitch: {face:'Error X', crest:'Split signal', tail:'Data cable', markings:'Circuit traces'},
+  void: {face:'All-seeing', crest:'Eclipse horns', tail:'Wraith veil', markings:'Black suns'}
+};
 function sprite(t, blink=false, flap=false) {
   const [sky,deep,mid,ice,sun,fire]=BASE_PALETTE;
   const p={k:'#0c0921',v:'#262041',b:deep,c:mid,a:sky,d:ice,w:'#fff8df',s:'#ffd99b',r:'#b36566',g:sun,h:fire,e:sky,f:'#fffce8'};
@@ -1001,31 +1009,51 @@ function sprite(t, blink=false, flap=false) {
       grid[y+j][x+i]=grid[y+j][47-x-i]=m;
     }));
   }
-  if(t.tail==='fork')put(12,33,[
+  const broken=t.mutation==='glitch', abyss=t.mutation==='void';
+  if(broken){
+    p.x='#fc459a';p.y='#15fcff';
+    put(7,33,['...........kyk','...........kyk','.......kkkkkyk','.......kyyyyyk','.......kykkkkk','....kkkkxk','....kxxxkk','..kkkykkk','..kyxyk','..kyxyk','..kkkkk','...y.x']);
+  } else if(abyss)put(12,33,['......kkkkkk','.....kacbbbc','....kdabbbvc','...kdacvvvbc','..kdacvkgkbc','.kdackvkkkbc','.kack.kvvvbc','kack..kbvbcc','kck..kbvbcca','kk...kbbccaa','....kbbcakkk','....kack','....kk']);
+  else if(t.tail==='fork')put(12,33,[
     '.........kkk','........kaak','.......kdack','......kdaabk','.....kdaabk','...kkdaabk','..kdaacbk','.kagcbkk','kaggbbk','kbbkkkk','kkk']);
   else put(8,33,['............kkk','...........kdak','..........kdack','.......kkkdaabk','....kkkdaaaabk','..kkdaaacbbkk','.kdaabbkkkk','kdabkkkk','kack..kk','kackkkak','kbacack','.kbbbk','..kkk']);
   put(5,19,['.........kkkkk','......kkkbaack','....kkbaacbbbk','...kbaaccvvvbk','..kdaacvvvbbck','.kdacvvvaacck','kaacvvvaaabck','kacvvvaggbbck','kacvvdgwgbck','kacvvaggbbck','kacvvbaabck','kbccvvbbcakk','.kbccccaakak','..kkdaakkkck','....kkk..kk']);
   put(1,6+(flap?1:0),[
     '.kkk','kdddkk','kdwaadkk','kdaaaaadkk','kacbbcaadak','kacvvbbcaadk','kacvvvbbccaak','.kacvvvbbccaak','.kacvvvvbbccaak','..kacvvvvbbccaak','..kbacvvvvbbccack','...kbaccvvvbbcbck','...kkbaccvvvbbbk','..kaabbbccvvvbbk','...kbcaabbbcccak','....kkbcaabaack','......kkbcaaak','........kkbbk','..........kk']);
-  if(t.markings==='bars')put(4,11+(flap?1:0),['g','gg','vgg','vvgg..d','davvgg','aadvvgg','caavvvgg','..vda..gg','...aaav','....caav','.....vda','......aa']);
+  if(broken)put(4,11+(flap?1:0),['yyv','vyvxx','vyvvx','vyyyxvv','xxvyvvy','vxvyyyy','vxxvvvy','..xvvvy','..xxxvy','....xvy','....xxx']);
+  else if(abyss)put(4,11+(flap?1:0),['..g','..v','..aaa','.adkka','adkkkka','akkkkka','ackkkka','.ackka','..aaa','...v','...g']);
+  else if(t.markings==='bars')put(4,11+(flap?1:0),['g','gg','vgg','vvgg..d','davvgg','aadvvgg','caavvvgg','..vda..gg','...aaav','....caav','.....vda','......aa']);
   else put(4,11+(flap?1:0),['..aa','.adv','adkv..g','aakv.gwg','caak..g','.caak','.bcaadda','..bbcaa','.....bb','.......g']);
   put(17,27,['.kkkkkk','kbaaabb','kcaaddd','kbaaaaa','.kbbccc','.kccbbb','..kdaaa','..kcaaa','...kbbb','....kaa','.....kc','......k']);
   put(12,20,['...kkkkkkkkk','..kwwwwwwwww','.kwwwwwwwwww','kwwwwwwwwwww','kwswwwwwwwww','kksswwwwwwww','.ksswwwwwwww','ksrwwwswwwww','kkrswsssswww','..kssrssssss','...kkkrssrrs','......kkkkkk']);
-  if(t.crest==='loop')put(12,2,['...kkkkk','..kdaaaak','.kdakkkcak','.kak...kak','.kak..kggk','.kck..kwhk','..kak..kk','...kak','....kck','.....kck','......kk']);
+  if(broken)put(11,1,['.kkk....kk','.kyk....kxk','.kkk....kk','....kkk','..kkkyk.kyk','..kxyyk.kxk','..kxkkk.kyk','..kkkkkkkyk','.....kxxxxk','.....kkkykk','.......kyk','.......kkk']);
+  else if(abyss)put(11,1,['..kk','.kdk','kdak','kack','kack..k','kack..ka','kback.kak','.kbackkak','.kbaaaack','..kbbccck','...kkbbbk','.....kkkk']);
+  else if(t.crest==='loop')put(12,2,['...kkkkk','..kdaaaak','.kdakkkcak','.kak...kak','.kak..kggk','.kck..kwhk','..kak..kk','...kak','....kck','.....kck','......kk']);
   else put(12,1,['kk','kdkk','kddak','kdaakk..k','.kdaackkak','.kcaabkack','kkbcaaback','kdaacaabck','.kbaaccack','..kkbaack','....kkbck','......kk']);
   put(12,9,['...........k','.......kk.kd','.....kkwwkda','....kwwwdaaa','..kkwwwwwaac','.kwwwwwvvvvv','.kwwwvkkkkkk','kwwvkkkkkkkk','kwvkkkkkkkkk','kwvkkkkkkkkk','kvvkkkkkkkkk','kwvkkkkkkkkk','kwvkkkkkkkkk','kkwvkkkkkkkk','kswvvkkkkkkk','ksswwvvkkkkk','.krsswwvvvvv','..kksswwwwww','....kkrsssss','......kkkrrr','.........kkk']);
-  if(blink) put(15,20,['.eeee']);
+  if(broken){
+    if(blink)put(15,19,['xyxyx']);
+    else {
+      put(15,16,['xkkkx','kxkxk','kkfkk','kxkxk','xkkkx']);
+      for(const [j,row] of ['ykkky','kykyk','kkfkk','kykyk','ykkky'].entries())grid[16+j].splice(28,5,...row);
+    }
+    put(20,22,['ykkx','kyyx']);
+  } else if(abyss){
+    put(15,17,['vkkkkk','vaakkk','kvvaak','kkvvvk']);
+    if(blink)put(21,18,['ggg']);
+    else put(20,15,['...d','..dg','.dgk','dgkk','.dgk','..dg','...d']);
+    put(21,23,['..a','.ak']);
+  } else if(blink) put(15,20,['.eeee']);
   else if(t.face==='curious')put(15,16,['..ee','.effe','eewkke','eekkke','eekkde','.caac','..cc']);
   else put(15,17,['dd','eeddd','.afkee','.aakee','..ccc']);
-  put(15,22,['.hh']);put(22,22,t.face==='smug'?['..','f.','.f']:['.s','.h']);
+  if(!broken && !abyss){put(15,22,['.hh']);put(22,22,t.face==='smug'?['..','f.','.f']:['.s','.h']);}
   put(20,27,['...k','..kg','.kgw','kggg','.khh','..kr','...k']);
   put(16,28,['.kkk','kwwsk','kwwssk','.kssrk','..kkk']);
   if(t.mutation==='shiny'||t.mutation==='void'){
     put(5,2,['..d','..d','ddfdd','..d','..d']);put(3,33,['.g','gfg','.g']);put(20,4,['.ggg','g','.ggg']);
   }
   if(t.mutation==='glitch'){
-    p.x='#fc459a';p.y='#15fcff';
-    for(const [j,n] of [[11,2],[17,-2],[25,3],[32,-2]]){
+    for(const [j,n] of [[11,2],[14,-2],[25,3],[32,-2]]){
       const row=grid[j];grid[j]=row.map((m,i)=>row[i-n]||'.');
       grid[j].splice(n<0?3:36,6,...(n<0?'xxxxxx':'yyyyyy'));
     }
@@ -1085,21 +1113,21 @@ function drawMoth(t, prefix) {
   const star=(x,y,r,fill)=>`<path transform="translate(${x} ${y}) scale(${r/10})" d="M0 -13 Q1 -2 10 0 Q1 2 0 13 Q-1 2 -10 0 Q-1 -2 0 -13" fill="${fill}" stroke="none"/>`;
   const wing=`M183 169 C154 105 83 54 34 51 Q17 50 19 69 C21 107 30 136 50 156 L38 156 Q44 185 76 197 L62 203 Q91 230 156 211 Z`;
   const hind=`M158 185 Q87 188 67 230 Q54 256 74 275 Q83 284 103 282 L98 296 Q122 297 141 279 L141 290 Q165 282 184 222 Z`;
-  const tail=t.tail==='fork'?`
+  const tail=glitch?`<path d="M200 270V308H135V342H99V365" stroke="#34ffff" stroke-width="11" fill="none"/><path d="M191 273V298H125V332H89V365" stroke="#ff459a" stroke-width="6" fill="none"/><rect x="78" y="329" width="32" height="21" fill="${a}"/>`:voided?`<path d="M220 288Q155 265 116 350L168 317L154 369L220 330Z" fill="${c}"/><path d="M220 299L180 345L192 311L156 320Z" fill="${a}" stroke="none"/>`:t.tail==='fork'?`
     <path fill="${b}" d="M217 270 Q193 301 166 316 Q151 326 140 347 Q164 342 183 347 L178 335 Q209 330 233 287Z"/>
     <path fill="${shiny?edge:a}" stroke="none" d="M208 293 Q195 311 167 326 L153 338 L169 335 L165 330 Q196 324 208 293"/>
     <circle cx="167" cy="329" r="6" fill="${g}" stroke-width="3"/>`:`
     <path fill="${a}" d="M204 255 Q191 298 148 305 C114 310 99 340 120 353 Q143 367 153 341 Q136 352 132 341 Q127 332 149 331 Q193 332 227 281Z"/>
     <path fill="none" stroke="${b}" stroke-width="5" d="M198 293 Q182 315 145 317 Q115 321 120 339"/>
     <path fill="${g}" d="M149 306 L156 330 L167 328 L161 302Z" stroke-width="3"/>`;
-  const marks=t.markings==='bars'?`
+  const marks=glitch?`<path d="M58 103V132H91V159H127M83 117V144H70V160H99V180" fill="none" stroke="#43fff1" stroke-width="5"/><path d="M64 118H72V141H108V172H127" fill="none" stroke="#ff459a" stroke-width="6"/>`:voided?`<circle cx="89" cy="145" r="23" fill="${ink}" stroke="${a}" stroke-width="6"/>${star(80,106,6,g)}${star(100,180,6,g)}`:t.markings==='bars'?`
     <path fill="${a}" d="M49 99 Q61 105 78 119 L64 141 Q55 128 49 99 M86 125 L102 140 L85 164 L73 153Z M111 146 L137 169 L116 184 L96 174Z"/>
     <path fill="${d}" d="M53 106 L72 121 L67 129Z M88 130 L98 140 L94 146 L83 137Z"/>
     <path d="M61 88 L121 141 L146 145" fill="none" stroke="${g}" stroke-width="3.5"/>
     <circle cx="59" cy="86" r="6" fill="${g}"/><circle cx="125" cy="192" r="4" fill="${a}"/>`:`
     <path d="M101 106 A33 33 0 1 0 114 162 Q65 165 101 106" fill="${a}"/>
     ${star(102,140,12,g)}${star(61,95,7,d)}<circle cx="91" cy="184" r="5" fill="${a}"/>`;
-  const crest=t.crest==='loop'?`
+  const crest=glitch?`<path d="M185 118V74H126V56H163V37" fill="none" stroke="#27efff" stroke-width="10"/><path d="M179 102V86H116V62M153 43V24" fill="none" stroke="#ff459a" stroke-width="7"/><rect x="116" y="22" width="17" height="17" stroke="none" fill="#45ffff"/>`:voided?`<path fill="${c}" d="M190 118Q99 99 135 15Q137 69 169 76L174 44L196 113Z"/><path d="M135 41Q148 85 181 90" stroke="${d}" stroke-width="5" fill="none"/>`:t.crest==='loop'?`
     <path d="M193 130 C180 90 115 84 135 41 C153 1 199 37 172 59" fill="none" stroke-width="16"/>
     <path d="M193 130 C180 90 115 84 135 41 C153 1 199 37 172 59" fill="none" stroke="${shiny?edge:a}" stroke-width="7"/>
     <circle cx="170" cy="60" r="11" fill="${g}" stroke-width="5"/><circle cx="167" cy="56" r="3.5" fill="#fff" stroke="none"/>`:`
@@ -1107,7 +1135,7 @@ function drawMoth(t, prefix) {
     <path d="M197 113 Q181 79 151 48 M179 81 L157 75" fill="none" stroke="${b}" stroke-width="6"/>
     <path d="M134 25 L143 46 L153 39Z" fill="${g}" stroke="none"/>`;
   const curious=t.face==='curious';
-  const eyes=curious?`<ellipse cx="184" cy="166" rx="21" ry="25" fill="${eye}" stroke-width="3"/>
+  const eyes=glitch?`<path d="M165 146L194 174M165 174L194 146" stroke="#ff459a" stroke-width="9"/>`:voided?`<path d="M156 154L187 171" stroke="${a}" stroke-width="6"/>`:curious?`<ellipse cx="184" cy="166" rx="21" ry="25" fill="${eye}" stroke-width="3"/>
     <ellipse cx="187" cy="165" rx="14" ry="19" fill="${ink}" stroke="none"/>
     <circle cx="180" cy="154" r="6.5" fill="white" stroke="none"/><circle cx="192" cy="172" r="3.4" fill="${d}" stroke="none"/>`:`
     <path d="M159 150 Q177 157 205 162 C205 187 164 193 159 150" fill="${eye}" stroke-width="3"/>
@@ -1136,7 +1164,7 @@ function drawMoth(t, prefix) {
     <path d="M132 179 Q153 203 182 200 Q222 222 258 200 Q290 204 308 179 Q298 208 261 211 Q220 230 178 211 Q145 208 132 179" fill="${shadow}" stroke="none"/>
     <path d="M148 164 C144 130 171 120 195 125 L220 132 L245 125 C269 120 296 130 292 164 Q290 204 220 208 Q150 204 148 164Z" fill="${ink}" stroke-width="5"/>
     ${twin(`<g class="blink">${eyes}</g><path d="M163 181 L172 184" stroke="${h}" stroke-width="5"/>`)}
-    ${curious?`<ellipse cx="220" cy="186" rx="5" ry="6" fill="${h}" stroke="none"/>`:`<path d="M207 181 Q212 190 220 183 Q228 189 236 178" fill="none" stroke="${cream}" stroke-width="${prefix==='mini'?7:4}"/>`}
+    ${voided?`<g class="blink"><path d="M220 133L247 164L220 195L193 164Z" fill="${g}" stroke="none"/><path d="M220 142L229 164L220 186L211 164Z" fill="${ink}" stroke="none"/></g>`:glitch?`<path d="M245 146L274 174M245 174L274 146M201 184H211V190H229V184H239" stroke="#43fff1" stroke-width="7" fill="none"/>`:curious?`<ellipse cx="220" cy="186" rx="5" ry="6" fill="${h}" stroke="none"/>`:`<path d="M207 181 Q212 190 220 183 Q228 189 236 178" fill="none" stroke="${cream}" stroke-width="${prefix==='mini'?7:4}"/>`}
     <path d="M202 106 L220 111 L237 105 L220 124Z" fill="${c}" stroke="none"/>
     <path d="M211 105 L220 95 L229 105 L220 114Z" fill="${a}" stroke="none"/>
     <path d="M220 220 L242 239 L220 269 L198 239Z" fill="${h}" stroke-width="5"/>
@@ -1255,6 +1283,17 @@ function drawMoth(t, prefix) {
     }
   },125);
   function syncControls() {
+    const fixed = SIGNATURES[traits.mutation];
+    shuffleBtn.disabled = !!fixed;
+    shuffleBtn.querySelector('span').textContent = fixed ? 'Fixed ' + traits.mutation + ' form' : 'Shuffle parts';
+    for (const key of VISIBLE_TRAITS) {
+      const pair=document.querySelector(`[aria-labelledby="label-${key}"]`);
+      let name=pair.querySelector('.fixed-part');
+      if (!name) { name=document.createElement('span'); name.className='fixed-part'; pair.append(name); }
+      name.textContent = fixed ? fixed[key] : '';
+      name.hidden = !fixed;
+      pair.querySelectorAll('button').forEach(b=>{b.hidden=b.disabled=!!fixed});
+    }
     for (let i = 0; i < choiceButtons.length; i++) {
       const btn = choiceButtons[i];
       const key = btn.getAttribute('data-key');
@@ -1268,7 +1307,8 @@ function drawMoth(t, prefix) {
       button.replaceChildren(thumb, button.textContent);
     }
     paletteName.textContent = traits.mutation === 'none' ? 'Oxidized Mint' : traits.mutation.toUpperCase();
-    const label = [paletteName.textContent, traits.face, traits.crest + ' crest', traits.tail + ' tail', traits.markings, traits.mutation === 'none' ? 'unmutated' : traits.mutation].join(', ');
+    const shown = fixed || traits;
+    const label = [paletteName.textContent, shown.face, shown.crest + ' crest', shown.tail + ' tail', shown.markings, traits.mutation === 'none' ? 'unmutated' : traits.mutation].join(', ');
     portrait.setAttribute('aria-label', 'Relay Moth: ' + label + '. Tap to react.');
     mini.setAttribute('aria-label', '48 pixel Relay Moth: ' + label);
   }
@@ -1294,7 +1334,7 @@ function drawMoth(t, prefix) {
 
   inspector.addEventListener('click', function (event) {
     const btn = event.target.closest ? event.target.closest('button[data-key][data-value]') : null;
-    if (!btn) return;
+    if (!btn || btn.disabled) return;
     const key = btn.getAttribute('data-key');
     const value = btn.getAttribute('data-value');
     if (!isAllowed(key, value) || traits[key] === value) return;
@@ -1309,6 +1349,7 @@ function drawMoth(t, prefix) {
   });
 
   shuffleBtn.addEventListener('click', function () {
+    if (SIGNATURES[traits.mutation]) return;
     const before = VISIBLE_TRAITS.map(function (key) { return traits[key]; }).join('|');
     let next = null;
     for (let attempt = 0; attempt < 10; attempt++) {

@@ -8,7 +8,7 @@ A player spots a creature in the exchange, sees its price and past owners, buys 
 
 ### Alpha art budget
 
-**12 species total**, three per biome, each with its own silhouette. Four swappable slots: **face** (eyes and mouth together), **crest** (horns/ears), **tail**, **markings**. One fixed signature palette per species (Relay Moth: Oxidized Mint). Resolve it by species and version; mutations alone can alter colours. Use two compatible options per slot to start. The art budget counts parts, not issued assets. Only **68** carefully selected Gen-0 individuals go into the economy.
+**12 species total**, three per biome, each with its own silhouette. Four swappable slots: **face** (eyes and mouth together), **crest** (horns/ears), **tail**, **markings**. One fixed signature palette per species (Relay Moth: Oxidized Mint). Resolve it by species and version; mutations alone can alter colours. Use two compatible options per slot for Base, Shiny and Albino. Glitch and Void each use a dedicated fixed four-part set, never rolled or inherited as loose parts. Resolve by version, species and mutation; require exact matching IDs at issuance. The inspector remembers the ordinary part choices only for switching back. This gives 50 distinct looks per species, not a supply target. The art budget counts parts, not issued assets. Only **68** carefully selected Gen-0 individuals go into the economy.
 
 | Biome | Three silhouette briefs | Dawn / Dusk pool keys (internal only) | Shares |
 |---|---|---|---|

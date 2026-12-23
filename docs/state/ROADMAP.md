@@ -34,7 +34,7 @@ calling the RPCs on the hosted DB in a rolled-back transaction. The 5b playtest 
 
 ## M4.5b — Fixed founder roster and habitats
 
-- [ ] `ui` + `bulk`: 12 species **total**, three per biome, four swappable slots, one signature palette per species. Only mutations change colour. Freeze the manifest and 68 distinct founder recipes. Keep the four biome keys separate from the eight market pools.
+- [ ] `ui` + `bulk`: 12 species **total**, three per biome, four swappable slots, one signature palette per species. Only mutations change colour. Design two exclusive, fixed four-part kits per species for Glitch and Void. Freeze the manifest and 68 distinct founder recipes. Keep the four biome keys separate from the eight market pools.
 - [ ] `core`: new migrations and tests per CREATURES.md. Rehearse locally on existing purchases and retired rows. No reset. Keep 40 hubs and 80 routes. Reserve 100–250 hubs for a larger player population.
 - **Done when:** every founder renders consistently, every hub has a habitat, old and new reads work, both reviews and ten straight DB runs pass, and the cutover comparison plus `private.check_books()` are clean. Hold any rollout for the integrated UI and Ryan's mapping approval.
 
