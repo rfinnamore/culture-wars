@@ -27,7 +27,7 @@ const freePort = () => new Promise<number>((resolve, reject) => {
   })
 })
 
-export async function startDb() {
+export async function startDb({ seeds = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'cw-pg-'))
   const port = await freePort()
   const server = new EmbeddedPostgres({
@@ -41,9 +41,10 @@ export async function startDb() {
   pool.on('connect', (c) => c.on('error', (e) => { if (!stopping) throw e }))
   pool.on('error', (e) => { if (!stopping) throw e })
   await pool.query(SUPABASE_STUB)
-  // Every migration except seed data (tests make their own) and pg_cron, which only Supabase has.
+  // Everything except pg_cron schedules, which only Supabase has. Seeds are opt-in: most tests make their own rows.
   for (const file of readdirSync('supabase/migrations').sort()) {
-    if (file.endsWith('.sql') && !/_(seed_\w+|dividend_schedule)\.sql$/.test(file)) await pool.query(readFileSync(`supabase/migrations/${file}`, 'utf8'))
+    if (!file.endsWith('.sql') || file.endsWith('_schedule.sql') || (!seeds && file.includes('_seed_'))) continue
+    await pool.query(readFileSync(`supabase/migrations/${file}`, 'utf8'))
   }
 
   const one = async (sql: string, args: unknown[] = []) => (await pool.query(sql, args)).rows[0]

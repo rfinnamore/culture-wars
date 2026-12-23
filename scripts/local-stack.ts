@@ -9,7 +9,7 @@
 // /fail/<table> makes that table's queries fail until /fail/none (for testing partial refresh).
 import { spawn } from 'node:child_process'
 import { createHmac, randomBytes } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createServer, request } from 'node:http'
 import { extname, join, normalize } from 'node:path'
 import { startDb } from '../tests/db/harness.ts'
@@ -27,10 +27,7 @@ const jwt = (sub: string, exp: number) => {
   return `${body}.${createHmac('sha256', secret).update(body).digest('base64url')}`
 }
 
-const db = await startDb()
-for (const file of readdirSync('supabase/migrations').filter((f) => f.includes('_seed_')).sort()) {
-  await db.pool.query(readFileSync(`supabase/migrations/${file}`, 'utf8'))
-}
+const db = await startDb({ seeds: true })
 // PostgREST passes claims as one JSON setting; the test stub reads the older per-claim one.
 await db.pool.query(`create or replace function auth.uid() returns uuid language sql stable as
   $$ select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$`)
