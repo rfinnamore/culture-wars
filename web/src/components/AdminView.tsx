@@ -23,7 +23,7 @@ export function AdminView({ assets, markets, userId, busy, onRetire }: AdminView
       return [asset.name, marketName(asset), ownerLabel(asset, asset.owner_id === userId)]
         .some((value) => value.toLocaleLowerCase().includes(normalizedQuery))
     })
-    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+    .sort((a, b) => a.name.localeCompare(b.name) || Number(a.id) - Number(b.id))
 
   return (
     <section className="board-panel admin-board" aria-labelledby="admin-heading">
@@ -68,6 +68,7 @@ export function AdminView({ assets, markets, userId, busy, onRetire }: AdminView
                       <button
                         type="button"
                         className="admin-danger"
+                        disabled={busy !== null}
                         onClick={() => {
                           setConfirmingId(null)
                           onRetire(asset)
@@ -75,7 +76,8 @@ export function AdminView({ assets, markets, userId, busy, onRetire }: AdminView
                       >
                         Yes, retire
                       </button>
-                      <button type="button" className="text-button" onClick={() => setConfirmingId(null)}>Cancel</button>
+                      {/* Same size and place as Retire, so a double tap cancels. */}
+                      <button type="button" className="admin-retire" onClick={() => setConfirmingId(null)}>Cancel</button>
                     </>
                   ) : (
                     <button

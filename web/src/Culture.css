@@ -466,6 +466,7 @@
 }
 
 .admin-row-actions {
+  gap: 8px;
   grid-column: 2;
   grid-row: 1;
   display: flex;
