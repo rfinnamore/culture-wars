@@ -25,6 +25,8 @@ interface ArmedBuy {
   price: number
 }
 
+const OFFLINE = 'Could not reach the server. Retrying.'
+
 function displayName(session: Session): string {
   const metadata = session.user.user_metadata as Record<string, unknown>
   for (const key of ['username', 'full_name', 'name']) {
@@ -152,10 +154,11 @@ function App() {
     const errors = results.flatMap((result) => (result.status === 'rejected' ? [result.reason as unknown] : []))
     for (const error of errors) console.error(error)
     if (errors.length < results.length) {
+      if (failing.current) setToast((prev) => (prev?.text === OFFLINE ? null : prev))
       failing.current = false
     } else if (!failing.current) {
       failing.current = true
-      notify('Could not reach the server. Retrying.', 'error')
+      notify(OFFLINE, 'error')
     }
   }, [notify])
 

@@ -20,7 +20,7 @@ export function AdminView({ assets, markets, userId, busy, onRetire }: AdminView
   const visibleAssets = assets
     .filter((asset) => {
       if (!normalizedQuery) return true
-      return [asset.name, marketName(asset), ownerLabel(asset, asset.owner_id === userId)]
+      return [asset.name, marketName(asset), ownerLabel(asset, asset.owner_id === userId), asset.owner?.username ?? '']
         .some((value) => value.toLocaleLowerCase().includes(normalizedQuery))
     })
     .sort((a, b) => a.name.localeCompare(b.name) || Number(a.id) - Number(b.id))
@@ -58,7 +58,7 @@ export function AdminView({ assets, markets, userId, busy, onRetire }: AdminView
                 <div className="admin-asset">
                   <strong className="admin-asset-name">{asset.name}</strong>
                   <span className="admin-asset-meta">
-                    {marketName(asset)} · {ownerLabel(asset, asset.owner_id === userId)} · {formatTokens(asset.current_price)} T
+                    #{asset.id} · {marketName(asset)} · {ownerLabel(asset, asset.owner_id === userId)} · {formatTokens(asset.current_price)} T
                   </span>
                 </div>
                 {confirming && <p className="admin-confirm">Retire {asset.name} for good?</p>}
