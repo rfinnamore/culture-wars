@@ -17,6 +17,7 @@ export function solve(a, g, { scouted = false } = {}) {
   const weight = new Float64Array(n).fill(1), lossFor = new Float64Array(n)
   const sees = scouted
   let lower = 0
+  const opens = [0, 0, 0]
   for (let t = 0; t < ROUNDS; t++) {
     // Best adaptive attack against the guard's plan mix so far.
     const reply = (g1, list) => { // value and choices for each opening move, knowing which plans are possible
@@ -45,13 +46,13 @@ export function solve(a, g, { scouted = false } = {}) {
     const all = [...plans.keys()], groups = sees ? [0, 1, 2].map((o) => all.filter((i) => plans[i][0] === o)) : [all]
     let total = 0; for (const w of weight) total += w
     let v = 0
-    for (const list of groups) { const [value, x, chosen] = reply(0, list); v += value; for (const [i, y, z] of chosen) lossFor[i] += win[i][x][y][z] }
+    for (const list of groups) { const [value, x, chosen] = reply(0, list); v += value; opens[x] += 1 / groups.length; for (const [i, y, z] of chosen) lossFor[i] += win[i][x][y][z] }
     lower = v / total
     let k = 0; for (let i = 1; i < n; i++) if (lossFor[i] < lossFor[k]) k = i
     weight[k] += 1
   }
   const floor = Math.min(...lossFor) / ROUNDS
-  return { value: (floor + lower) / 2, gap: lower - floor }
+  return { value: (floor + lower) / 2, gap: lower - floor, opens: opens.map((o) => o / ROUNDS), plans: [...weight].map((w) => w / (ROUNDS + n)) }
 }
 
 if (process.argv[1]?.endsWith('balance.mjs')) {
@@ -65,5 +66,10 @@ if (process.argv[1]?.endsWith('balance.mjs')) {
   console.log(`attacker wins ${pct(mean(flat.map((f) => f[2])))}% overall · solver gap up to ${worst.toFixed(3)}`)
   const spread = [0, 0.1, 0.25, 0.4, 0.6, 0.75, 0.9, 1.01]; console.log('matchups by attacker chance:', spread.slice(1).map((hi, i) => `${Math.round(spread[i] * 100)}-${Math.min(100, Math.round(hi * 100))}%: ${flat.filter((f) => f[2] >= spread[i] && f[2] < hi).length}`).join('  '))
   console.log('best :', flat.slice(0, 6).map(([a, g, v]) => `${a}>${g} ${pct(v)}`).join(', ')); console.log('worst:', flat.slice(-6).map(([a, g, v]) => `${a}>${g} ${pct(v)}`).join(', '))
+  // Is there a real choice? How often the best opening is nearly always the same move, and what one scouted move is worth.
+  const pairs = keys.flatMap((a) => keys.filter((g) => g !== a).map((g) => grid[a][g])), sure = pairs.filter((r) => Math.max(...r.opens) > 0.9).length
+  console.log(`one opening is right over 90% of the time in ${sure} of ${pairs.length} matchups · openings used: ${M.map((m, i) => `${m} ${pct(mean(pairs.map((r) => r.opens[i])))}%`).join(', ')}`)
+  const seen = mean(keys.flatMap((a) => keys.filter((g) => g !== a).map((g) => solve(a, g, { scouted: true }).value)))
+  console.log(`scouting the first move raises the attacker from ${pct(mean(flat.map((f) => f[2])))}% to ${pct(seen)}%`)
   if (process.argv.includes('--grid')) { console.log(''.padEnd(10), keys.map((k) => k.slice(0, 4)).join(' ')); for (const a of keys) console.log(a.padEnd(10), keys.map((g) => pct(grid[a][g].value) + ' ').join(' ')) }
 }

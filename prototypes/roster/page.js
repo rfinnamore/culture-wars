@@ -80,7 +80,7 @@
     })
     content.replaceChildren(
       h('section', { class: 'stack', 'aria-labelledby': 'strip-h' }, h('h2', { id: 'strip-h' }, 'Market size'), strip),
-      sections)
+      ...sections)
   }
 
   function natureStats(sp, natureKey) {
