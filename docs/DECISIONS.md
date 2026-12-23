@@ -30,6 +30,11 @@
 - Several clans can besiege the same hub. A single slot could be taken by a friendly clan as a shield.
 - Touching the hub is checked when the siege starts, not at every strip.
 
+## Economy numbers (checked 2026-12-23)
+- Kept as they are: 1000 T start, rent 10% of base a day, fee 5%, price +25% per sale, decay 5% a day.
+- `scripts/simulate-economy.ts` played 30 days with 6, 15 and 40 bots. Today's numbers did not inflate, kept resales high, let the most sellers profit, and left even the poorest bot above its starting 1000 T. Lower rent and higher fees mainly slowed trading. Bots are not people: re-check with real data after the friend playtest.
+- The leaderboard ranks by the current price of what a player owns. Wallets are private, so it is called Holdings, not net worth.
+
 ## Open
 4. **Multi-accounts.** Discord login only for alpha, small starting balance, minimum account age. Otherwise alts buy the main account's hubs to funnel it their starting Tokens.
 5. **Does being bought out hurt?** Decay mostly answers this: a quick buyout pays the old owner about 19%, but after about 3 days of 5% decay it pays less than they spent, before dividends. Check in playtest.
