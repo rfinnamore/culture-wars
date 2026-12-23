@@ -14,7 +14,10 @@ main.wr-main h1 { overflow-wrap: anywhere; }
 .wr-top .btn { min-height: 44px; padding: 6px 10px; font-size: 17px; margin: 0 0 0 auto; }
 
 /* Start */
-.wr-start { max-width: 520px; margin: 0 auto; padding: 48px 14px 32px; display: grid; gap: 22px; justify-items: center; text-align: center; }
+.toasts { top: 62px; bottom: auto; }
+.toast { pointer-events: none; }
+.wr-start-art { display: flex; align-items: end; justify-content: center; gap: 4px; }
+.wr-start { max-width: 520px; margin: 0 auto; padding: 32px 14px 32px; display: grid; gap: 22px; justify-items: center; text-align: center; }
 .wr-start h1 { font-size: 42px; line-height: 1; overflow-wrap: anywhere; }
 .wr-start ul { display: grid; gap: 9px; justify-items: center; padding: 0; }
 .wr-start li { font: 600 14px/1.35 var(--body); color: var(--muted); max-width: 30ch; }
@@ -211,6 +214,12 @@ body.wr-fighting { overflow: hidden; }
 .wr-end-buttons { display: grid; gap: 8px; }
 .wr-end-buttons .btn { width: calc(100% - 4px); }
 
+@media (max-height: 480px) {
+  .wr-fight-stage { height: 76px; }
+  .wr-fighter canvas { width: 58px; height: 60px; }
+  .wr-moves { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wr-fight-line { min-height: 34px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .wr-anim, .wr-fly { animation: none !important; }
 }

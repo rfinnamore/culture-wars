@@ -3,6 +3,26 @@
 Decisions made on Ryan's behalf, newest first, with what still needs him. Everything is on `prototype/relay-moth`; the live
 game is unchanged.
 
+## Third run, 2026-12-23: making it a game
+Ryan: "right now its just a bidding simulator", then asked for types with strengths and weaknesses, more unique than Pokémon.
+
+**Play:** `prototypes/war/index.html`. Rules and numbers: [BRIEF.md](../../prototypes/war/BRIEF.md).
+
+**Needs Ryan:** play one war, then say keep, change or drop. Nothing reaches the database before that.
+
+| Decision | Why |
+|---|---|
+| Eight domains from myth (Flame, Deep, Root, Storm, Hunger, Law, Dream, War); each beats two and loses to two | A chart small enough to learn, with a reason you can picture for every match |
+| Every species has two domains and no two share a pair. One powers Strike, the other Trick | Your type changes which move you want, which Pokémon doesn't do |
+| One myth per species: a rule only it has | Keeps 16 species distinct even where types overlap |
+| Guards pick three moves in secret; attackers see a habit, a scout's report, or the same moves reordered | Turns a guess into something you can work out |
+| Guards can also attack, but a loser defends tired | When posting blocked attacking, never guarding won 98% of test wars. Now it wins 4% |
+| Scouts reveal two moves, not one | One was never worth a creature's day |
+| War points, never Tokens | Alts can't farm it |
+| Proposed, not locked: the winning clan gets first claim on a hub, and seven-day seasons | They change locked rules, so they wait for his verdict |
+
+---
+
 ## Second run, 2026-12-23: conversion and real screens
 Ryan said yes to all five picks and asked not to be consulted on choices like these.
 

@@ -39,7 +39,7 @@
   const BEATS = { strike: 'trick', trick: 'block', block: 'strike' }
   const NET = { '-2': 0.6, '-1': 0.75, 0: 1, 1: 1.4, 2: 1.75 }
   /** Points the guard starts ahead, for fighting at home. The attacker gets to react, so it needs this to be fair. */
-  const HOME = 6
+  const HOME = 9
 
   const domainOf = (species, move) => (move === 'strike' ? SPECIES[species].domains[0] : move === 'trick' ? SPECIES[species].domains[1] : null)
 

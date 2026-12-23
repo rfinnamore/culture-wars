@@ -74,6 +74,7 @@
   const asView = (c) => war.get.view(typeof c === 'string' ? c : c.id)
   const mineViews = () => war.get.mine().map(asView).filter(Boolean)
   const readyViews = () => war.get.ready('me').map(asView).filter(Boolean)
+  const postableViews = (slug) => war.get.mine().filter((c) => !war.get.tired(c.id) && c.post !== slug).map(asView).filter(Boolean)
   const saleViews = () => Object.values(st().creatures).filter((c) => c.owner === null).map((c) => war.get.view(c.id))
   const natureOf = (key) => MANIFEST.natures.find((n) => n.key === key)
   const domainName = (key) => (WarIcons.NAMES[key] || War.DOMAINS[key].name)
@@ -107,8 +108,12 @@
   }
 
   function statusOf(c) {
-    if (war.get.tired(c.id)) return { text: `Tired until day ${c.rested}`, cls: 'tired' }
-    if (c.post && st().hubs[c.post]) return { text: `Guarding ${st().hubs[c.post].name}`, cls: 'guard' }
+    const at = c.post && st().hubs[c.post] ? `Guarding ${st().hubs[c.post].name}` : ''
+    if (war.get.tired(c.id)) {
+      const text = c.spent && c.rested === st().day + 1 ? 'Arrives tomorrow' : `Tired until day ${c.rested}`
+      return { text: at ? `${at}, ${text.toLowerCase()}` : text, cls: 'tired' }
+    }
+    if (at) return { text: c.spent ? `${at}, done today` : at, cls: 'guard' }
     if (c.spent) return { text: 'Done today', cls: 'busy' }
     return { text: 'Ready', cls: 'ready' }
   }
@@ -177,10 +182,11 @@
     return h('main', { class: 'wr-main' },
       h('section', { class: 'wr-start' },
         h('h1', { tabindex: '-1', 'data-title': true }, 'Seven days of war'),
+        h('div', { class: 'wr-start-art' }, Object.values(st().creatures).filter((c) => c.owner === 'me').slice(0, 3).map((c, i) => sprite(viewOf(c.id), i === 1 ? 128 : 88, true))),
         h('ul', {},
-          h('li', {}, 'Take hubs next to yours.'),
-          h('li', {}, 'Read the guard before you attack.'),
-          h('li', {}, "Don't leave home empty.")),
+          h('li', {}, 'Each creature can attack or scout once a day, and guard one hub.'),
+          h('li', {}, 'Guards pick three moves in secret. Work out what is coming, then beat it.'),
+          h('li', {}, 'Losing tires a creature. Red attacks every night, so keep something awake at home.')),
         btn('Start', { kind: 'gold', key: 'start', onclick: () => { ui.screen = 'board'; render() } })))
   }
 
@@ -218,7 +224,7 @@
 
   function hubTile(hub) {
     const reachable = war.get.canReach('me', hub.slug)
-    const attackable = hub.owner !== 'me' && reachable && !hub.open
+    const attackable = hub.owner !== 'me' && reachable && !hub.open && !war.get.safe(hub.slug)
     const claimable = hub.open === 'me'
     const guard = hub.guard ? viewOf(hub.guard) : null
     const word = ownerWord(hub.owner)
@@ -285,7 +291,7 @@
     const ready = war.get.ready('me')
     const unguarded = Object.values(s.hubs).filter((x) => x.owner === 'me' && !x.guard).map((x) => x.name)
     const parts = []
-    if (ready.length) parts.push(`${ready.length} creature${ready.length === 1 ? '' : 's'} ready`)
+    if (ready.length) parts.push(`${ready.length} can still attack or scout`)
     if (unguarded.length === 1) parts.push(`${unguarded[0]} is unguarded`)
     else if (unguarded.length > 1) parts.push(`${unguarded.slice(0, -1).join(', ')} and ${unguarded[unguarded.length - 1]} are unguarded`)
     const note = parts.join(', ')
@@ -362,7 +368,7 @@
           h('span', { class: 'muted small' }, 'Nature'),
           h('h3', {}, nat.name),
           h('p', { class: 'wr-detail-line' }, nat.blurb),
-          h('p', { class: 'muted small' }, 'Its nature hints at its habits.')))
+          Array.isArray(guard.hand) ? null : h('p', { class: 'muted small' }, `Habit: ${nat.instinct.map((m) => LABEL[m]).join(', ')}. It usually changes one of them.`)))
       }
       const known = Array.isArray(guard.known) ? guard.known : [null, null, null]
       content.push(h('div', { class: 'wr-block' },
@@ -370,7 +376,7 @@
         h('div', { class: 'wr-slots' }, [0, 1, 2].map((i) => h('div', { class: 'wr-slot' + (known[i] ? ' wr-known' : '') },
           h('small', {}, `Slot ${i + 1}`),
           h('span', {}, known[i] ? LABEL[known[i]] : '?')))),
-        h('p', { class: 'muted small' }, 'Scouted moves are shown. Hidden moves stay hidden.')))
+        h('p', { class: 'muted small' }, war.get.tired(guard.id) ? 'Tired, so it has no home edge. A good time to attack.' : 'A scout reveals two of the three.')))
       if (Array.isArray(guard.hand) && guard.hand.length === 3) {
         content.push(h('div', { class: 'wr-block' },
           h('h3', {}, 'Same moves, new order'),
@@ -382,7 +388,7 @@
     } else if (hub.open === 'red') {
       content.push(h('div', { class: 'wr-block' }, h('p', {}, 'Red broke this hub open.')))
     } else {
-      content.push(h('div', { class: 'wr-block' }, h('p', {}, 'No guard posted.')))
+      content.push(h('div', { class: 'wr-block' }, h('p', {}, 'Nobody is guarding this hub. Any creature can walk in, and you can claim it for 60 Tokens.')))
     }
 
     if (hub.open === 'me') {
@@ -394,9 +400,11 @@
           note: canClaim ? undefined : `Need ${60 - s.tokens.me} more Tokens`,
           onclick: () => claimHub(slug),
         })))
+    } else if (!hub.open && war.get.safe(slug)) {
+      content.push(h('div', { class: 'wr-block' }, h('p', {}, `${hub.name} just changed hands. It can be attacked from day ${hub.settled + 1}.`)))
     } else if (!hub.open) {
       const ready = readyViews()
-      const heading = guard ? 'Send a creature' : 'Knock down a wall'
+      const heading = guard ? 'Send a creature' : 'Walk in'
       content.push(h('div', { class: 'wr-block' },
         h('h3', {}, heading),
         ready.length ? ready.map((c) => attackerRow(c, hub, guard, slug)) : h('p', { class: 'muted small' }, 'No creatures ready today.')))
@@ -457,16 +465,17 @@
     let scoutWhy = ''
     if (guard) {
       if (!reach) scoutWhy = 'Not next to your hubs'
-      else if (knownCount >= 2) scoutWhy = 'Already scouted twice'
+      else if (knownCount >= 1) scoutWhy = 'Already scouted today'
     }
 
-    const attackLabel = guard ? 'Attack' : 'Knock down a wall'
+    const attackLabel = guard ? 'Attack' : 'Send it in'
     return h('div', { class: 'wr-attacker' },
       h('div', { class: 'wr-attacker-head' },
         sprite(c, 44, false),
         h('span', { class: 'wr-aname' }, c.name),
         h('span', { class: 'muted small' }, speciesName(c.species)),
         odds && h('span', { class: 'wr-odds' + odds.cls }, odds.text)),
+      c.post && h('p', { class: 'muted small' }, `Guards ${st().hubs[c.post].name}. If it loses, it defends tired.`),
       moveCells.length > 0 && h('div', { class: 'wr-atk-moves' }, moveCells),
       h('div', { class: 'wr-actions' + (guard ? '' : ' wr-one') },
         btn(attackLabel, {
@@ -505,6 +514,7 @@
       ui.confirmBuy = null
       ui.screen = 'fight'
       ui.reveal = null
+      toastBox.replaceChildren()
       render()
     } else {
       toast(r.message, false)
@@ -578,26 +588,27 @@
         slotRow,
         picker,
         ed.error && h('p', { class: 'wr-error', role: 'alert' }, ed.error),
-        h('p', { class: 'muted small' }, 'Tap a slot, then pick a move.')))
+        h('p', { class: 'muted small' }, natureOf(guard.nature) && String(natureOf(guard.nature).instinct) === String(ed.plan) ? 'This is its habit, so Red will guess it. Tap a slot to change a move.' : 'Tap a slot, then pick a move.')))
     } else {
       content.push(h('div', { class: 'wr-block' },
         h('h3', {}, 'No guard posted'),
         h('p', { class: 'muted small' }, 'Post a ready creature so the hub is not empty at night.')))
     }
 
-    const ready = readyViews()
+    const ready = postableViews(slug)
     content.push(h('div', { class: 'wr-block' },
       h('h3', {}, guard ? 'Post another creature' : 'Post a guard'),
+      ready.length > 0 && h('p', { class: 'muted small' }, 'Guards can still attack and scout.'),
       ready.length ? ready.map((c) => h('div', { class: 'wr-attacker' },
         h('div', { class: 'wr-attacker-head' },
           sprite(c, 44, false),
           h('span', { class: 'wr-aname' }, c.name),
-          h('span', { class: 'muted small' }, speciesName(c.species))),
+          h('span', { class: 'muted small' }, c.post ? `Leaves ${s.hubs[c.post].name}` : speciesName(c.species))),
         h('div', { class: 'wr-actions wr-one' },
           btn(guard ? 'Post instead' : 'Post', {
             key: `post:${c.id}`,
             onclick: () => postCreature(c.id, slug),
-          })))) : h('p', { class: 'muted small' }, 'No creatures ready today.')))
+          })))) : h('p', { class: 'muted small' }, 'Nobody is awake to guard it.')))
 
     content.push(h('div', { class: 'wr-block' },
       btn('Who beats what', { wide: true, key: 'hub-who-beats', onclick: () => openChart(null, ui.sheet) })))
@@ -816,8 +827,11 @@
     const atHome = guardStart === War.begin(sideState.sides[0], sideState.sides[1]).score[1]
     const left = war.get.candidates(f.guard).filter((plan) => rounds.every((r, i) => plan[i] === r.moves[1]))
     const possible = done ? [] : MOVES.filter((m) => left.some((plan) => plan[rounds.length] === m))
+    const grdNature = natureOf(grd.nature)
+    const grdHabit = grd.hand ? `It has ${[...grd.hand].map((m) => LABEL[m]).join(', ')}, in some order.` : grdNature ? `Habit: ${grdNature.instinct.map((m) => LABEL[m]).join(', ')}. It usually changes one.` : ''
     const headText = possible.length === 1 && !animating ? `Its next move has to be ${LABEL[possible[0]]}.`
       : possible.length === 2 && !animating ? `Its next move is ${LABEL[possible[0]]} or ${LABEL[possible[1]]}.`
+        : !rounds.length && grdHabit ? grdHabit
         : atHome ? `Guards start ${War.HOME} ahead at home.` : 'This guard is tired, so it has no home edge.'
 
     const atkAnim = animating ? (lastRound.winner === 0 ? 'wr-lunge-r' : lastRound.winner === 1 ? 'wr-shake' : '') : ''
@@ -992,6 +1006,8 @@
         h('div', { class: 'wr-report-text' }, e.text))
     })
     if (!rows.length) rows.push(h('p', { class: 'muted' }, 'A quiet night.'))
+    const held = Object.values(s.hubs).filter((x) => x.owner === 'me').length
+    rows.push(h('p', { class: 'muted small' }, `You hold ${held} hubs: +${held * 2} points${s.over ? '' : ` and +${held * 15} Tokens`}.`))
     const nextLabel = s.over ? 'See result' : `Day ${s.day}`
     return h('main', { class: 'wr-main' },
       h('div', { class: 'stack', style: 'gap:10px' },

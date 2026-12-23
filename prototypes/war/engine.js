@@ -150,7 +150,8 @@
         owner,
         walls: owner ? 2 : 1,
         guard: null,
-        open: null
+        open: null,
+        settled: 0
       }
     }
 
@@ -177,9 +178,16 @@
     // --- shared helpers -------------------------------------------------
     const isTired = (c) => state.day < c.rested
 
+    /** The end screen is about the player, so only their side is counted. */
+    const count = (side, key) => { if (side === 'me') state.tally[key] += 1 }
+
     const get = {
+      /** Can stand guard tonight: awake and not already posted. Having worked today is fine. */
+      postable: (owner) => Object.values(state.creatures).filter((c) => c.owner === owner && !c.post && !isTired(c)),
+      /** A hub that just changed hands can't be attacked yet. */
+      safe: (slug) => state.day <= state.hubs[slug].settled,
       ready(owner) {
-        return Object.values(state.creatures).filter((c) => c.owner === owner && !c.post && !c.spent && !isTired(c))
+        return Object.values(state.creatures).filter((c) => c.owner === owner && !c.spent && !isTired(c))
       },
       tired(id) {
         const c = state.creatures[id]
@@ -191,6 +199,8 @@
       reach(owner) {
         const out = []
         const seen = new Set()
+        // Lost everything: strike anywhere, so nobody is ever stuck watching.
+        if (!Object.values(state.hubs).some((h) => h.owner === owner)) return Object.keys(state.hubs).sort()
         for (const h of Object.values(state.hubs)) {
           if (h.owner !== owner) continue
           for (const nb of adjacency.get(h.slug) || []) {
@@ -251,7 +261,6 @@
     }
 
     function readyError(c) {
-      if (c.post) return `${c.name} is already guarding ${state.hubs[c.post].name}.`
       if (isTired(c)) return `${c.name} is tired until day ${c.rested}.`
       if (c.spent) return `${c.name} has already worked today.`
       return null
@@ -268,10 +277,10 @@
 
       if (res.winner === 0) {
         if (attacker.owner === 'me' || attacker.owner === 'red') state.points[attacker.owner] += 1
-        state.tally.attacksWon += 1
+        count(attacker.owner, 'attacksWon')
       } else {
         if (guard.owner === 'me' || guard.owner === 'red') state.points[guard.owner] += 1
-        state.tally.defencesWon += 1
+        count(guard.owner, 'defencesWon')
       }
 
       if (res.winner === 0) {
@@ -279,12 +288,12 @@
         if (hub.walls === 0) {
           hub.open = attacker.owner
           if (hub.guard === guard.id) hub.guard = null
+          count(guard.owner, 'guardsLost')
           if (guard.owner === 'wild') guard.owner = null
           guard.post = null
           guard.plan = null
           guard.known = [null, null, null]
           guard.hand = null
-          state.tally.guardsLost += 1
         } else {
           resettleGuard(guard)
         }
@@ -311,6 +320,7 @@
       hub.owner = side
       hub.walls = 1
       hub.open = null
+      hub.settled = side === 'me' ? state.day : state.day + 1 // safe through the other side's next turn, so its new owner can post a guard
       if (hub.guard) {
         const oldGuard = state.creatures[hub.guard]
         if (oldGuard) {
@@ -333,8 +343,9 @@
       if (hub.owner !== side) return fail('That hub is not yours.')
       if (hub.open !== null) return fail('That hub is open.')
       if (!goodPlan(plan)) return fail('Pick at least two different moves.')
-      const err = readyError(c)
+      const err = c.post === slug ? `${c.name} is already guarding ${hub.name}.` : isTired(c) ? readyError(c) : null
       if (err) return fail(err)
+      if (c.post) state.hubs[c.post].guard = null // it walks over from its old hub
       if (hub.guard) {
         const old = state.creatures[hub.guard]
         if (old) {
@@ -402,14 +413,12 @@
       if (!hub.guard) return fail('That hub has no guard.')
       const guard = state.creatures[hub.guard]
       const unknown = [0, 1, 2].filter((i) => guard.known[i] === null)
-      if (guard.known.filter(Boolean).length >= 2 || unknown.length === 0) {
-        return fail('That guard has already been scouted twice.')
-      }
-      const idx = unknown[Math.floor(rng() * unknown.length)]
-      guard.known[idx] = guard.plan[idx]
+      if (unknown.length < 3) return fail('That guard has already been scouted today.')
+      const hidden = unknown[Math.floor(rng() * unknown.length)]
+      for (const i of unknown) if (i !== hidden) guard.known[i] = guard.plan[i]
       c.spent = true
-      state.tally.scouts += 1
-      return ok(`${c.name} sees ${guard.name} use ${guard.plan[idx]} in round ${idx + 1}.`)
+      count(side, 'scouts')
+      return ok(`${c.name} watched ${guard.name}: two of its three moves are out.`)
     }
 
     function attackAction(side, id, slug) {
@@ -420,17 +429,18 @@
       if (!hub) return fail('That hub does not exist.')
       if (!get.canReach(side, slug)) return fail('That hub is out of reach.')
       if (hub.open !== null) return fail('That hub is already open.')
+      if (get.safe(slug)) return fail(`${hub.name} just changed hands. It can be attacked from day ${hub.settled + 1}.`)
       const err = readyError(c)
       if (err) return fail(err)
 
       c.spent = true
-      state.tally.attacks += 1
+      count(side, 'attacks')
 
       if (!hub.guard) {
-        if (hub.walls > 0) hub.walls -= 1
-        if (hub.walls === 0) hub.open = side
-        state.tally.attacksWon += 1
-        return ok(`${c.name} knocks a wall off ${hub.name}.`)
+        hub.walls = 0 // walls only help while somebody stands on them
+        hub.open = side
+        count(side, 'attacksWon')
+        return ok(`${hub.name} was empty. ${c.name} walked right in.`)
       }
 
       const guard = state.creatures[hub.guard]
@@ -447,7 +457,7 @@
         done: false,
         result: null
       }
-      state.tally.defences += 1
+      count(guard.owner, 'defences')
       return ok(`${c.name} attacks ${hub.name}.`)
     }
 
@@ -462,7 +472,7 @@
       const round = fight.s.rounds.length
       const guardMove = guard.plan[round]
       fight.s = War.step(fight.s, move, guardMove)
-      state.tally.moves[move] += 1
+      if (side === 'me') state.tally.moves[move] += 1
       if (fight.s.rounds.length === 3) settleFight(fight)
       return ok('Round played.')
     }
@@ -495,8 +505,8 @@
       if (c.post) {
         const hub = state.hubs[c.post]
         if (hub && hub.guard === c.id) hub.guard = null
-        state.tally.guardsBought += 1
-        state.tally.guardsLost += 1
+        count(side, 'guardsBought')
+        count(oldOwner, 'guardsLost')
       }
       state.tokens[side] -= price
       if (oldOwner === 'me' || oldOwner === 'red') {
@@ -508,6 +518,7 @@
       c.known = [null, null, null]
       c.hand = null
       c.spent = true
+      c.rested = Math.max(c.rested, state.day + 1) // it arrives tomorrow
       c.price = Math.ceil((price * 125) / 100)
       return ok(`${c.name} is yours.`)
     }
@@ -700,179 +711,93 @@
     state.report.push(entry)
   }
 
-  const WarBot = {
-    chance,
+  /** How hard RED plays. Tuned with strategies.mjs. */
+  const RED = { attacks: 2, minOdds: 0.5, slip: 0.3, buysGuard: 1 / 4, team: 6 }
 
-    night(war, side) {
-      const state = war.state
-      if (!state || state.over) return
-      const internals = war._internals
-      const other = side === 'me' ? 'red' : 'me'
-      const act = (name, ...args) => internals.act(side, name, ...args)
-      const report = (entry) => pushReport(state, entry)
+  /** Rough worth in a fight: average points of its three moves plus its head start. */
+  const fighting = (c) => (c.stats[0] + c.stats[1] + c.stats[2]) * 0.67 + c.stats[3]
 
-      // 1. Claim open hubs, and settle those left open to the other side.
-      for (const hub of Object.values(state.hubs)) {
-        if (hub.open === null) continue
-        if (hub.open === side) {
-          if (war.get.canReach(side, hub.slug) && state.tokens[side] >= CLAIM_COST) {
-            const name = hub.name
-            const res = act('claim', hub.slug)
-            if (res.ok) {
-              report({ kind: 'claim', side, hub: hub.slug, text: `${side === 'me' ? 'You' : 'Red'} claimed ${name}.` })
-            }
-          } else {
-            hub.open = null
-            hub.walls = Math.max(1, hub.walls)
-          }
-        }
-      }
+  /** One side's whole turn. Side-generic, so tests can let the bot play both. */
+  function night(war, side) {
+    const { state, get } = war
+    if (!state || state.over) return
+    const internals = war._internals
+    const other = side === 'me' ? 'red' : 'me'
+    const act = (name, ...args) => internals.act(side, name, ...args)
+    const report = (entry) => pushReport(state, { side, ...entry })
+    const mine = (h) => h.owner === side
+    const hubs = Object.values(state.hubs)
+    const frontline = (h) => [...(adjacencyOf(war).get(h.slug) || [])].some((s) => state.hubs[s].owner === other)
+    const who = side === 'me' ? 'You' : 'Red'
 
-      // 2. Buy at most one creature, keeping 40 Tokens.
-      {
-        const ownCount = Object.values(state.creatures).filter((c) => c.owner === side).length
-        const affordable = (c) => state.tokens[side] - c.price >= 40
-        let pick = null
-        if (internals.rng() < 1 / 3) {
-          const targets = []
-          for (const slug of war.get.reach(side)) {
-            const hub = state.hubs[slug]
-            if (!hub || hub.owner !== other || !hub.guard) continue
-            const c = state.creatures[hub.guard]
-            if (c && c.owner === other && affordable(c)) targets.push(c)
-          }
-          if (targets.length) pick = targets[Math.floor(internals.rng() * targets.length)]
-        }
-        if (!pick && ownCount < 6) {
-          const free = Object.values(state.creatures)
-            .filter((c) => c.owner === null && affordable(c))
-            .sort((a, b) => b.price - a.price || a.id.localeCompare(b.id))
-          if (free.length) pick = free[0]
-        }
-        if (pick) {
-          const name = pick.name
-          const price = pick.price
-          const res = act('buy', pick.id)
-          if (res.ok) {
-            report({ kind: 'buy', side, attacker: pick.id, text: `${side === 'me' ? 'You' : 'Red'} bought ${name} for ${price} Tokens.` })
-          }
-        }
-      }
-
-      // 3. Post ready creatures on unguarded hubs, keeping at least one free to attack.
-      {
-        const ready = war.get.ready(side).slice()
-        const enemyHubs = new Set(Object.values(state.hubs).filter((h) => h.owner === other).map((h) => h.slug))
-        const nearEnemy = (hub) => {
-          for (const nb of adjacencyOf(war).get(hub.slug) || []) if (enemyHubs.has(nb)) return true
-          return false
-        }
-        const unguarded = Object.values(state.hubs)
-          .filter((h) => h.owner === side && h.guard === null)
-          .sort((a, b) => (nearEnemy(b) ? 1 : 0) - (nearEnemy(a) ? 1 : 0) || a.slug.localeCompare(b.slug))
-        const canPost = Math.max(0, ready.length - 1)
-        let posted = 0
-        for (const hub of unguarded) {
-          if (posted >= canPost) break
-          const c = ready[posted]
-          if (!c) break
-          const plan = internals.planFor(c)
-          const res = act('post', c.id, hub.slug, plan)
-          if (res.ok) {
-            posted += 1
-            if (side === 'me') {
-              report({ kind: 'post', side, hub: hub.slug, attacker: c.id, text: `${c.name} guards ${hub.name}.` })
-            }
-          }
-        }
-        // New plans for all its guards.
-        for (const hub of Object.values(state.hubs)) {
-          if (hub.owner !== side || !hub.guard) continue
-          const guard = state.creatures[hub.guard]
-          if (!guard || guard.owner !== side) continue
-          act('setPlan', guard.id, internals.planFor(guard))
-        }
-      }
-
-      // 4. Add a wall where walls are 0 or 1, keeping 60 Tokens.
-      {
-        for (const hub of Object.values(state.hubs)) {
-          if (hub.owner !== side) continue
-          if (hub.walls > 1) continue
-          if (state.tokens[side] - WALL_COST < 60) continue
-          const name = hub.name
-          const res = act('wall', hub.slug)
-          if (res.ok && side === 'me') {
-            report({ kind: 'wall', side, hub: hub.slug, text: `A wall rises on ${name}.` })
-          }
-        }
-      }
-
-      // 5. Up to two attacks with the best estimated chance.
-      for (let n = 0; n < 2; n++) {
-        const ready = war.get.ready(side)
-        if (!ready.length) break
-        const targets = war.get.reach(side).filter((slug) => {
-          const hub = state.hubs[slug]
-          return hub && hub.open === null
-        })
-        if (!targets.length) break
-        let best = null
-        for (const c of ready) {
-          for (const slug of targets) {
-            const p = chance(war, c.id, slug)
-            if (!best || p > best.chance) best = { c, slug, chance: p }
-          }
-        }
-        if (!best || best.chance < 0.4) break
-        const res = act('attack', best.c.id, best.slug)
-        if (!res.ok) break
-        if (state.fight) {
-          const fight = state.fight
-          const hubName = state.hubs[fight.hub].name
-          const attackerName = state.creatures[fight.attacker].name
-          const guardName = state.creatures[fight.guard].name
-          const start = fight.s.score.slice()
-          let safety = 0
-          while (!fight.done && safety < 4) {
-            let move
-            if (internals.rng() < 0.15) {
-              move = MOVES[Math.floor(internals.rng() * MOVES.length)]
-            } else {
-              move = bestMove(war, fight)
-            }
-            const r = act('move', move)
-            if (!r.ok) break
-            safety += 1
-          }
-          if (fight.done && fight.result) {
-            const result = fight.result
-            report({
-              kind: 'fight',
-              side,
-              hub: fight.hub,
-              attacker: fight.attacker,
-              guard: fight.guard,
-              rounds: fight.s.rounds,
-              start,
-              score: fight.s.score.slice(),
-              winner: result.winner,
-              text: `${attackerName} fought ${guardName} at ${hubName}.`
-            })
-            act('finish')
-          }
+    // 1. Take what is open, or close what the other side opened and never claimed.
+    const claimOpen = () => {
+      for (const hub of hubs) {
+        if (hub.open === null || (hub.open !== side && side !== 'red')) continue
+        const owner = hub.owner
+        hub.open = side
+        if (owner !== side && get.canReach(side, hub.slug) && act('claim', hub.slug).ok) {
+          report({ kind: 'claim', hub: hub.slug, text: `${who} took ${hub.name}${owner === 'me' ? ' from you' : ''} for ${CLAIM_COST} Tokens.` })
         } else {
-          report({
-            kind: 'raid',
-            side,
-            hub: best.slug,
-            attacker: best.c.id,
-            text: `${best.c.name} raided ${state.hubs[best.slug].name}.`
-          })
+          hub.open = null
+          hub.walls = Math.max(1, hub.walls)
+          report({ kind: 'claim', hub: hub.slug, text: `${hub.name} was never claimed. It has a wall again.` })
         }
       }
     }
+    claimOpen()
+
+    // 2. Attack. Empty hubs first, then fights with fair odds, keeping enough back to guard its own front.
+    for (let n = 0; n < RED.attacks; n++) {
+      const ready = get.ready(side)
+      const targets = get.reach(side).filter((s) => state.hubs[s].open === null && !get.safe(s))
+      // Losing would leave its hub with a tired guard, so a posted creature needs better odds than a free one.
+      const odds = ready.flatMap((c) => targets.map((slug) => ({ c, slug, p: chance(war, c.id, slug) - (c.post ? 0.1 : 0) }))).sort((a, b) => b.p - a.p)
+      if (!odds.length) break
+      const empty = odds.find((o) => !state.hubs[o.slug].guard)
+      let pick = null
+      if (empty && state.tokens[side] >= CLAIM_COST) pick = odds.filter((o) => o.slug === empty.slug).sort((a, b) => fighting(a.c) - fighting(b.c))[0]
+      else pick = odds.find((o) => state.hubs[o.slug].guard && o.p >= RED.minOdds)
+      if (!pick) break
+      const attacker = pick.c.name, hub = state.hubs[pick.slug]
+      if (!act('attack', pick.c.id, pick.slug).ok) break
+      if (state.fight) {
+        const fight = state.fight, guard = state.creatures[fight.guard].name, start = fight.s.score.slice()
+        while (!fight.done) if (!act('move', internals.rng() < RED.slip ? MOVES[Math.floor(internals.rng() * 3)] : bestMove(war, fight)).ok) break
+        report({
+          kind: 'fight', hub: fight.hub, attacker: fight.attacker, guard: fight.guard, rounds: fight.s.rounds, start, score: fight.s.score.slice(), winner: fight.result.winner,
+          text: fight.result.winner === 0 ? `${attacker} beat ${guard} at ${hub.name}. A wall fell.` : `${guard} held ${hub.name} against ${attacker}.`
+        })
+        act('finish')
+      } else report({ kind: 'raid', hub: pick.slug, attacker: pick.c.id, text: `${attacker} walked into ${hub.name}. Nobody was guarding it.` })
+      claimOpen()
+    }
+
+    // 3. Buy one creature: sometimes a guard off an enemy hub, otherwise the best fighter it can afford.
+    {
+      const affordable = (c) => state.tokens[side] - c.price >= 20
+      const guards = get.reach(side).map((s) => state.hubs[s]).filter((h) => h.owner === other && h.guard).map((h) => state.creatures[h.guard]).filter(affordable)
+      const free = Object.values(state.creatures).filter((c) => c.owner === null && affordable(c)).sort((a, b) => fighting(b) - fighting(a) || a.id.localeCompare(b.id))
+      const own = Object.values(state.creatures).filter((c) => c.owner === side).length
+      const pick = guards.length && internals.rng() < RED.buysGuard ? guards[Math.floor(internals.rng() * guards.length)] : own < RED.team ? free[0] : null
+      if (pick) {
+        const { id, name, price, post } = pick
+        if (act('buy', id).ok) report({ kind: 'buy', attacker: id, text: `${who} bought ${name}${post ? ` off its post at ${state.hubs[post].name}` : ''} for ${price} Tokens.` })
+      }
+    }
+
+    // 4. Guard what is empty, the front first. Every guard gets a new plan.
+    for (const hub of hubs.filter((h) => mine(h) && !h.guard).sort((a, b) => frontline(b) - frontline(a) || a.slug.localeCompare(b.slug))) {
+      const c = get.postable(side).sort((a, b) => b.stats[1] + b.stats[3] - a.stats[1] - a.stats[3])[0]
+      if (c && act('post', c.id, hub.slug, internals.planFor(c)).ok && side === 'me') report({ kind: 'post', hub: hub.slug, attacker: c.id, text: `${c.name} guards ${hub.name}.` })
+    }
+    for (const hub of hubs) if (mine(hub) && hub.guard) act('setPlan', hub.guard, internals.planFor(state.creatures[hub.guard]))
+
+    // 5. Walls, where somebody stands behind them.
+    for (const hub of hubs) if (mine(hub) && hub.guard && hub.walls < 2 && state.tokens[side] >= WALL_COST + 40) act('wall', hub.slug)
   }
+
+  const WarBot = { chance, night }
 
   function adjacencyOf(war) {
     const map = new Map()

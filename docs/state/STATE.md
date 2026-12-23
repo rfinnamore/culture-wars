@@ -92,6 +92,8 @@ _2026-12-23 · M4 is the live build. The original-creature pivot is a design dec
 - Supabase dashboard is logged in in Ryan's Chrome; routing scripts live in the routing skill.
 
 ## Next
+**M4.6 war prototype is playable, waiting for Ryan's verdict (2026-12-23).** `prototypes/war/index.html`: types, myths and guard fights against a bot. No live or database effect. See [ROADMAP.md](ROADMAP.md).
+
 **M4.5b and M4.5c are built on `prototype/relay-moth`, not released (2026-12-23).** The live game still has the pop-culture cards and the old interface.
 - **Database:** three migrations, `20261225000100` to `…300`, turn the 68 cards into creatures in place and give 40 hubs a habitat. Owners, prices, sales, pools, wallets and the ledger do not change. Ten straight local runs pass (48 tests), and the real Supabase CLI applied them to a throwaway database.
 - **Interface:** `web/` has the approved pixel design on real data: `App.tsx` (session), `Shell.tsx` (player data and actions), `game.ts` (the contract screens use), `ui/`, `screens/`. Creature data comes from `scripts/make-creature-data.mjs`.

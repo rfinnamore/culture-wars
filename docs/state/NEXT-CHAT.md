@@ -19,6 +19,7 @@ Paste this as the opening message:
   first-breeder credit, Vault background and Discord announcement are Phase 2 proposals. Nothing is built.
 
 ## Order of work
+0. Ask what Ryan thought of the war prototype (`prototypes/war/`, BRIEF.md). His verdict decides whether M4.6 comes before M5.
 1. When Ryan says go, follow `docs/state/RELEASE-CREATURES.md` step by step: database first, then `main`.
 2. Play the live site signed in with two accounts, including a siege.
 3. M5 Discord: settle where the bot runs, then build alerts from `events` and `asset_sales`.

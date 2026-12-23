@@ -46,6 +46,13 @@ calling the RPCs on the hosted DB in a rolled-back transaction. The 5b playtest 
 - **Done when:** rehearse the backwards-compatible data update and UI on a disposable non-production stack, hard reload signed in, compare content and books, and confirm owners can recognize their converted assets. Any production release is a separate owner-controlled step, not authorized by this plan. Do not invite anyone yet.
 - [ ] Release, on Ryan's word: [RELEASE-CREATURES.md](RELEASE-CREATURES.md).
 
+## M4.6 War prototype (design; waiting for Ryan's playtest)
+Why: every action in the live game is spending Tokens, so nobody can outplay anybody.
+- [x] Eight domains, 16 myths, solved balance, bot opponent, playable seven-day war: `prototypes/war/`.
+- [ ] Ryan plays it. **Keep** if he starts a second war unasked. **Change or drop** otherwise.
+- [ ] If kept: `design` the real-time version (guard plans kept server-side and never sent to rivals, how long tired lasts, first claim for the
+  winning clan, seasons), then `core` migrations. Proposed order: this before M5 Discord and before 5b invitations.
+
 ## M5 — Discord
 Why: Discord is the social hub; friends need a reason to open it and a way back to the game.
 - Decisions to lock before coding: where the bot runs (options: Supabase Edge Function for the

@@ -25,19 +25,37 @@ No two species share a pair, and each has a **myth**: one rule only it has. Both
 
 ## The fight
 Three rounds. Strike beats Trick, Trick beats Block, Block beats Strike. The winner scores double its stat, more or less by domain.
-Same move: the better one scores the difference. Nerve is the head start, and a guard at home starts 6 further ahead. A tie holds the hub.
+Same move: the better one scores the difference. Nerve is the head start, and a guard at home starts 9 further ahead unless it is tired. A tie holds the hub.
 The guard's three moves are set in advance, never all the same. The attacker chooses one round at a time.
-After a fight the guard keeps the same three moves in a new order, so a second attacker knows what is coming but not when.
+
+What you can read: the guard's **habit** (from its nature; it usually changes one move), what a **scout** saw (two of the three), and after
+any fight the **same three moves in a new order**. The screen says so when only one or two moves are still possible.
 
 ## The war
-Eight hubs, seven days, one of each species. A creature does one job a day: guard, attack or scout. Losing tires it for the rest of today
-and all of tomorrow. A tired guard still fights, without the home edge. Each win knocks down a wall; at no walls the winner may claim the
-hub for 60 Tokens. Hubs pay 2 points and 15 Tokens a day, each fight won 1 point. Anyone's creature can be bought, guards included; it changes
-sides at once and starts work the next day.
+Eight hubs, seven days, one creature of each species. Each day a creature may **attack or scout once**. It may also **guard one hub**, and a guard
+can still attack. **Losing tires it** for the rest of today and all of tomorrow: it can't act, and if it guards, it defends without the home edge.
+Each win knocks down a wall. At no walls, or at once if nobody is guarding, the winner may claim the hub for 60 Tokens. A hub that changes hands
+can't be attacked until its new owner has had a turn. A side with no hubs may attack anywhere. Hubs pay 2 points and 15 Tokens a day, each fight
+won 1 point. Anyone's creature can be bought, guards included; it leaves its post at once and arrives the next day.
 
 ## Balance
-`node prototypes/war/balance.mjs` solves all 256 matchups with near-perfect play on both sides. Today: no sure wins, matchups from about 13% to 80%,
-species 47% to 56% overall except Mandrake at 42%, whose myth costs its killer a day.
+`node prototypes/war/balance.mjs` solves all 256 matchups with near-perfect play on both sides. The attacker wins 44%. No matchup is a sure thing
+(17% to 74%), none has one opening that is nearly always right, and species run 46% to 56% except Mandrake at 42%, whose myth costs its killer a day.
+
+`node prototypes/war/strategies.mjs` plays 200 wars per approach against RED:
+
+| Approach | Wins |
+|---|---|
+| Random everything | 0% |
+| Good matchups, random moves | 7% |
+| Good matchups, reads the guard | 80% |
+| The same, plus one scout a day | 76% |
+| The same, but never guards home | 4% |
+| Buys every guard it can, random moves | 0% |
+| Buys guards, good matchups, reads | 31% |
+
+Reading the guard is what wins. Buying guards is a tool, not a shortcut. Scouting roughly pays for itself.
+**Watch for:** RED may be too hard for a first war, and losing sides fall far behind (about 40 to 70 points).
 
 ## What it does not test
 Real opponents, real time, seasons longer than a sitting, or the live economy. War points are never Tokens.

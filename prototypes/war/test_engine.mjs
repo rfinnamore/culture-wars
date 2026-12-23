@@ -47,13 +47,26 @@ for (const a of Object.keys(War.SPECIES)) for (const g of Object.keys(War.SPECIE
 {
   const w = make(), [a, b] = w.get.ready('me'), plan = ['strike', 'block', 'trick']
   no(w, 'post', a.id, 'london', ['block', 'block', 'block']); no(w, 'post', a.id, 'cairo', plan); no(w, 'attack', a.id, 'moscow'); no(w, 'move', 'strike'); no(w, 'nonsense')
-  ok(w.act('post', a.id, 'london', plan)); assert.equal(w.state.hubs.london.guard, a.id); no(w, 'attack', a.id, 'berlin')
+  ok(w.act('post', a.id, 'london', plan)); assert.equal(w.state.hubs.london.guard, a.id); no(w, 'post', a.id, 'london', plan)
+  ok(w.act('post', a.id, 'paris', plan)); assert.equal(w.state.hubs.london.guard, null, 'moving leaves the old hub empty'); ok(w.act('post', a.id, 'london', plan))
   ok(w.act('post', b.id, 'london', plan)); assert.equal(w.state.creatures[a.id].post, null, 'the old guard steps down')
   ok(w.act('wall', 'london')); assert.equal(w.state.hubs.london.walls, 3); assert.equal(w.state.tokens.me, 95); no(w, 'wall', 'london'); no(w, 'wall', 'berlin')
   const g = w.state.hubs.berlin.guard, real = [...w.state.creatures[g].plan]
   assert.equal(w.get.candidates(g).length, 24); ok(w.act('scout', a.id, 'berlin'))
-  const known = w.state.creatures[g].known; assert.equal(known.filter(Boolean).length, 1); known.forEach((m, i) => m && assert.equal(m, real[i]))
+  const known = w.state.creatures[g].known; assert.equal(known.filter(Boolean).length, 2); known.forEach((m, i) => m && assert.equal(m, real[i]))
   assert.ok(w.get.candidates(g).length < 24); no(w, 'attack', a.id, 'berlin')
+}
+
+// --- a guard may attack, and keeps its post; if it loses it is tired there
+{
+  let held = 0, lost = 0
+  for (let seed = 1; seed <= 40; seed++) {
+    const w = make(seed), c = w.get.ready('me')[0]; ok(w.act('post', c.id, 'paris', ['strike', 'block', 'trick'])); ok(w.act('attack', c.id, 'berlin'))
+    for (const m of War.PLANS[seed % 24]) ok(w.act('move', m)); const won = War.result(w.state.fight.s).winner === 0; ok(w.act('finish'))
+    assert.equal(c.post, 'paris'); assert.equal(w.state.hubs.paris.guard, c.id); no(w, 'attack', c.id, 'rome')
+    if (won) held++; else if (c.species !== 'talaria') { lost++; assert.equal(w.get.tired(c.id), true) }
+  }
+  assert.ok(held > 5 && lost > 5)
 }
 
 // --- fights, for many seeds and moves
@@ -67,7 +80,7 @@ for (let seed = 1; seed <= 60; seed++) {
   tire(me, tired[0]); tire(guard, tired[1]); assert.equal(w.state.points.me, winner === 0 ? 1 : 0); no(w, 'move', 'strike'); ok(w.act('finish'))
   if (winner === 0) {
     wins++; assert.equal(w.state.hubs[hub].walls, 0); assert.equal(w.state.hubs[hub].open, 'me'); assert.equal(guard.post, null); assert.equal(guard.owner, null)
-    ok(w.act('claim', hub)); assert.equal(w.state.hubs[hub].owner, 'me'); assert.equal(w.state.tokens.me, 60); assert.equal(w.state.hubs[hub].walls, 1); assert.equal(w.state.hubs[hub].guard, null)
+    ok(w.act('claim', hub)); assert.equal(w.state.hubs[hub].owner, 'me'); assert.equal(w.state.tokens.me, 60); assert.equal(w.state.hubs[hub].walls, 1); assert.equal(w.state.hubs[hub].guard, null); assert.equal(w.state.hubs[hub].settled, 1, 'safe until tomorrow')
   } else {
     losses++; assert.deepEqual([...guard.plan].sort(), [...plan].sort(), 'same moves, new order'); assert.deepEqual(guard.hand, [...plan].sort()); assert.ok(w.get.candidates(gid).length <= 6); no(w, 'claim', hub)
   }
@@ -94,7 +107,8 @@ for (let seed = 1; seed <= 120; seed++) {
     for (const c of Object.values(w.state.creatures)) if (c.post) assert.equal(w.state.hubs[c.post].guard, c.id)
     assert.ok(w.state.tokens.me >= 0 && w.state.tokens.red >= 0 && Number.isInteger(w.state.tokens.me))
   }
+  const y = w.state.tally; assert.ok(y.attacksWon <= y.attacks && y.defencesWon <= y.defences && y.defences <= 7 * 2, 'the tally is only my side')
   assert.equal(w.state.over, true); no(w, 'endDay'); tally[w.state.winner]++; hubs += Object.values(w.state.hubs).filter((h) => h.owner === 'me').length
 }
 console.log(`engine ok · ${JSON.stringify(tally)} over 120 seasons · RED fights ${(fights / nights).toFixed(1)} a night, guards hold ${Math.round((100 * held) / fights)}% · RED buys ${(bought / 120).toFixed(1)} a season · ${(hubs / 120).toFixed(1)} hubs each`)
-assert.ok(tally.me > 30 && tally.red > 30, 'neither side is favoured by much'); assert.ok(fights / nights > 0.5, 'the bot attacks'); assert.ok(held / fights > 0.3 && held / fights < 0.7)
+assert.ok(tally.me > 30 && tally.red > 30, 'neither side is favoured by much'); assert.ok(fights / nights > 0.5, 'the bot attacks'); assert.ok(held / fights > 0.25 && held / fights < 0.7)
