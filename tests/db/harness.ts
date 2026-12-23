@@ -2,6 +2,7 @@
 import EmbeddedPostgres from 'embedded-postgres'
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
+import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import pg from 'pg'
@@ -18,9 +19,17 @@ const SUPABASE_STUB = `
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 `
 
+/** Asks the OS for an unused port, so overlapping test runs never collide. */
+const freePort = () => new Promise<number>((resolve, reject) => {
+  const probe = createServer().on('error', reject).listen(0, () => {
+    const { port } = probe.address() as { port: number }
+    probe.close(() => resolve(port))
+  })
+})
+
 export async function startDb() {
   const dir = mkdtempSync(join(tmpdir(), 'cw-pg-'))
-  const port = 54000 + Math.floor(Math.random() * 900)
+  const port = await freePort()
   const server = new EmbeddedPostgres({
     databaseDir: dir, port, user: 'postgres', password: 'test', persistent: false, autoRehydrateSymlinks: true,
     postgresFlags: ['-c', 'max_connections=120'], onLog: () => {}, onError: () => {},
