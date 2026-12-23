@@ -73,7 +73,7 @@ A bare skull under moss-hung antlers, one hoof already lifted to leave. **Elusiv
 - **Parts:** face Hollow or Kindled; crest Branching or Crowned; tail Tuft or Moss trail; markings Ribs or Rune
 - **Notes:** Kings chased it for centuries. It let them. / No tracks in the snow. It walked right past you.
 - **Says:** “...” · “You are standing where a forest was.” · “You did not catch me. I stopped.” · “They always think they had me.” · “The moss grows a little.” · “I was not waiting. I was near.”
-- **Founders:** Hollow King, Snowblind, Nobody’s Trophy, Old Moss, Last Seen North
+- **Founders:** Old Moss, Quiet Woods, Nobody’s Trophy, Snowblind, Last Seen North
 
 ### Mandrake: root dragon
 
@@ -157,7 +157,7 @@ Paws crossed, chin up, stone face cracked down one side, eyes lit from behind. *
 - **Parts:** face Smirk or Unimpressed; crest Striped cloth or Low crown; tail Tuft or Serpent; markings Cracks or Glyphs
 - **Notes:** Already knows your answer. Wants to see if you do. / The last wrong answer is under its left paw.
 - **Says:** “What costs more every time it is taken? Me.” · “Wrong. Go on, though.” · “You answered with money. Acceptable.” · “I knew the date. I wrote it down.” · “A small tribute. It was in the riddle.” · “I asked the sand about you. It laughed.”
-- **Founders:** Wrong Answer, Left Paw (shiny), Thebes, Rhetorical
+- **Founders:** Thebes, Long Shadow, Old Stone, First Light
 
 ### Ammit: heart eater
 
@@ -168,7 +168,7 @@ Head thrown back, jaws open, tonight’s heart still in the air. **Merciless.**
 - **Parts:** face Feeding or Fixed stare; crest Wild mane or Bound mane; tail Croc tail or Tufted tail; markings Back plates or Stripes
 - **Notes:** Weighs your heart first. Still hungry after. / Nobody has ever failed the test twice.
 - **Says:** “Yours sounds heavy.” · “I am not hungry. I am thorough.” · “I will start with the last owner.” · “Light as a feather, that deal. Pity.” · “Crunch.” · “I waited to eat. Mostly.”
-- **Founders:** Counterweight, Second Helping, Scales, Feather
+- **Founders:** Counterweight, Second Helping, Scales, Feather (albino)
 
 ### Sirocco: sandstorm wyvern
 
@@ -179,7 +179,7 @@ Banking hard out of a sandstorm that is also the rest of its body. **Untamed.**
 - **Parts:** face Shriek or Sneer; crest Twin horns or Frill; tail Loose sand or Sand whip; markings Streaks or Eyespots
 - **Notes:** You’ll see the horizon move first. / It has never landed. Something has always been under it.
 - **Says:** “Close your windows.” · “I was a desert this morning.” · “New wind. Hold on to something.” · “You cannot sell weather. You did, though.” · “It blew in.” · “I took the roof off. It was in the way.”
-- **Founders:** Red Horizon, Dust Devil (albino), Roofless, Dry Season
+- **Founders:** Open Sky, High Wind, Far Dune, Dry Season
 
 ### Ares: living war armour
 
@@ -190,4 +190,4 @@ An empty bronze helm on the front foot, spear level, cape still catching up. **R
 - **Parts:** face Slits or Ablaze; crest Tall crest or Broad crest; tail Torn cape or Long cape; markings Burst shield or Viper shield
 - **Notes:** No one is inside the armour. It still wants a fight. / They buried the owner. The shield walked home.
 - **Says:** “Shields up.” · “Peace is when you reload.” · “Who are we fighting?” · “Traded mid-battle. Bold.” · “Sharpen something with it.” · “I held the line. There was no line.”
-- **Founders:** Shield Wall, Front Foot, Night Watch, Old Bronze
+- **Founders:** Shield Wall, Front Foot, Night Watch, Old Bronze (shiny)

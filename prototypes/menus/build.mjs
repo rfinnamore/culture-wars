@@ -21,7 +21,7 @@ const spot = (hub) => ({ point: points[hub.slug], radius: 23 })
 const places = placeLabels(hubs.map((hub) => ({ ...spot(hub), text: hub.name })), hubs.map(spot))
 const labels = Object.fromEntries(hubs.map((hub, i) => [hub.slug, places[i]]))
 const geo = { width: MAP_WIDTH, height: MAP_HEIGHT, land: LAND_PATH, points, labels, links: data.edges.map(([a, b]) => ({ a, b, lines: link(points[a], points[b]) })) }
-const founders = { ...data, founders: data.founders.map(({ oldSlug, ...f }) => f) }
+const founders = data
 
 const font = `@font-face{font-family:"Jersey 10";font-weight:400 700;font-display:block;src:url(data:font/woff2;base64,${readFileSync(at('fonts/jersey-10-latin-400-normal.woff2')).toString('base64')}) format("woff2")}`
 const css = [font, read('shell.css'), ...['screens/map.css', 'screens/social.css', 'screens/market.css'].filter((f) => existsSync(at(f))).map(read)].join('\n')

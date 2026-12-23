@@ -4,8 +4,13 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
+const root = join(here, '..', '..')
 const founders = JSON.parse(readFileSync(join(here, '../roster/founders.json'), 'utf8'))
 const manifest = JSON.parse(readFileSync(join(here, '../roster/manifest.json'), 'utf8'))
+const seedCardsSql = readFileSync(join(root, 'supabase/migrations/20261223000400_seed_cards.sql'), 'utf8')
+const seedSlugs = [...seedCardsSql.matchAll(
+  /\(\s*'card'\s*,\s*'[^']*'\s*,\s*'([^']*)'\s*,\s*'((?:\\.|''|[^'])*)'\s*,\s*'[^']*'\s*,\s*\d+\s*,\s*\d+\s*\)/g
+)].map((m) => m[1])
 
 await import(pathToFileURL(join(here, 'store.js')).href)
 const createStore = globalThis.createStore
@@ -109,7 +114,6 @@ for (const scene of ['new', 'veteran', 'war', 'empty', 'offline', 'loading']) {
     }
     assert.equal(c.retired, false)
     assert.ok(Array.isArray(c.history))
-    assert.equal('oldSlug' in c, false)
   }
   assert.equal(Object.keys(a.state.hubs).length, 40)
   for (const h of Object.values(a.state.hubs)) {
@@ -236,18 +240,19 @@ for (const scene of ['new', 'veteran', 'war', 'empty', 'offline', 'loading']) {
   assert.equal(s.get.mine('creatures').length, 7)
 }
 
-// no oldSlug words leak into state
+// no old card slug words leak into state
 {
+  assert.equal(seedSlugs.length, 68, 'seed migration has 68 card slugs')
   const words = new Set()
-  for (const f of founders.founders) {
-    if (f.oldSlug.length >= 5) words.add(f.oldSlug.toLowerCase())
-    for (const w of f.oldSlug.toLowerCase().split(/[^a-z0-9]+/)) if (w.length >= 5) words.add(w)
+  for (const slug of seedSlugs) {
+    if (slug.length >= 5) words.add(slug.toLowerCase())
+    for (const w of slug.toLowerCase().split(/[^a-z0-9]+/)) if (w.length >= 5) words.add(w)
   }
   for (const scene of ['new', 'veteran', 'war', 'empty', 'offline', 'loading']) {
     const json = JSON.stringify(store(scene).state).toLowerCase()
     for (const w of words) {
       const re = new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b')
-      assert.equal(re.test(json), false, `${scene} state contains oldSlug word ${w}`)
+      assert.equal(re.test(json), false, `${scene} state contains old card slug word ${w}`)
     }
   }
 }

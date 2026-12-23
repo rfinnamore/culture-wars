@@ -1,6 +1,6 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -112,10 +112,22 @@ for (const biome of Object.keys(POOLS)) {
   biomeSpecies[biome] = speciesKeys.filter((k) => manifest.species[k].biome === biome);
 }
 
+const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const sortPool = (market) =>
   cards
     .filter((c) => c.market === market)
-    .sort((a, b) => b.basePrice - a.basePrice || a.slug.localeCompare(b.slug));
+    .sort((a, b) => b.basePrice - a.basePrice || byCodePoint(a.slug, b.slug));
+
+const placeInPool = new Map();
+for (const market of Object.keys(POOLS).flatMap((biome) => [POOLS[biome].dawn, POOLS[biome].dusk])) {
+  sortPool(market).forEach((card, i) => placeInPool.set(card.slug, i + 1));
+}
+
+// Solar Dunes alternates two species per exchange; other biomes keep the walk.
+const SOLAR_SPECIES = {
+  parties: ['ammit', 'ares'],
+  religions: ['sphinx', 'sirocco'],
+};
 
 const founders = [];
 const bySpecies = new Map();
@@ -126,13 +138,11 @@ for (const [biome, pools] of Object.entries(POOLS)) {
   const dawn = sortPool(pools.dawn);
   const dusk = sortPool(pools.dusk);
 
-  let cursor = 0; // dawn starts at species 0
-  const take = (card, exchange) => {
-    const species = order[cursor % order.length];
-    cursor += 1;
+  const take = (card, exchange, species) => {
     const sp = manifest.species[species];
     const f = {
       oldSlug: card.slug,
+      place: placeInPool.get(card.slug),
       pool: card.market,
       exchange,
       biome,
@@ -150,9 +160,21 @@ for (const [biome, pools] of Object.entries(POOLS)) {
     founders.push(f);
   };
 
-  for (const card of dawn) take(card, 'dawn');
-  // cursor naturally continues where dawn stopped
-  for (const card of dusk) take(card, 'dusk');
+  if (biome === 'solar-dunes') {
+    dawn.forEach((card, i) => take(card, 'dawn', SOLAR_SPECIES[pools.dawn][i % 2]));
+    dusk.forEach((card, i) => take(card, 'dusk', SOLAR_SPECIES[pools.dusk][i % 2]));
+  } else {
+    let cursor = 0; // dawn starts at species 0
+    for (const card of dawn) {
+      take(card, 'dawn', order[cursor % order.length]);
+      cursor += 1;
+    }
+    // cursor naturally continues where dawn stopped
+    for (const card of dusk) {
+      take(card, 'dusk', order[cursor % order.length]);
+      cursor += 1;
+    }
+  }
 }
 
 check(founders.length === 68, `founders: expected 68, got ${founders.length}`);
@@ -160,13 +182,20 @@ const cardSlugs = new Set(cards.map((c) => c.slug));
 check(cardSlugs.size === 68, `seed_cards: expected 68 unique slugs, got ${cardSlugs.size}`);
 const seenSlugs = new Set();
 for (const f of founders) {
-  check(!seenSlugs.has(f.oldSlug), `duplicate founder oldSlug: ${f.oldSlug}`);
+  check(!seenSlugs.has(f.oldSlug), 'duplicate founder seed card');
   seenSlugs.add(f.oldSlug);
-  check(cardSlugs.has(f.oldSlug), `founder ${f.oldSlug} has no seed card`);
+  check(cardSlugs.has(f.oldSlug), 'founder has no seed card');
 }
 for (const c of cards) {
   const count = founders.filter((f) => f.oldSlug === c.slug).length;
-  check(count === 1, `seed card ${c.slug} assigned to ${count} founders (expected 1)`);
+  check(count === 1, 'seed card assigned to wrong number of founders (expected 1)');
+}
+const solarCounts = {};
+for (const f of founders.filter((x) => x.biome === 'solar-dunes')) {
+  solarCounts[f.species] = (solarCounts[f.species] || 0) + 1;
+}
+for (const species of ['ammit', 'ares', 'sphinx', 'sirocco']) {
+  check(solarCounts[species] === 4, `solar-dunes ${species}: expected 4 founders`);
 }
 
 const POOL_COUNTS = {
@@ -238,7 +267,7 @@ function lowestFounder(species, excludePool) {
   return bySpecies
     .get(species)
     .filter((f) => f.mutation === 'none' && (excludePool === undefined || f.pool !== excludePool))
-    .sort((a, b) => a.basePrice - b.basePrice || a.oldSlug.localeCompare(b.oldSlug))[0];
+    .sort((a, b) => a.basePrice - b.basePrice || byCodePoint(a.oldSlug, b.oldSlug))[0];
 }
 
 const omenGlitch = lowestFounder('omen');
@@ -251,15 +280,20 @@ if (!filamentGlitch) throw new Error('no filament founder outside omen pool');
 filamentGlitch.mutation = 'glitch';
 filamentGlitch.parts = 'glitch';
 
-for (const species of ['talaria', 'lerna', 'kraken', 'sphinx']) {
+for (const species of ['talaria', 'lerna', 'kraken', 'ares']) {
   const f = lowestFounder(species);
   if (!f) throw new Error(`no founder for shiny ${species}`);
   f.mutation = 'shiny';
 }
-for (const species of ['mandrake', 'sirocco']) {
+for (const species of ['mandrake', 'ammit']) {
   const f = lowestFounder(species);
   if (!f) throw new Error(`no founder for albino ${species}`);
   f.mutation = 'albino';
+}
+for (const f of founders) {
+  if (f.pool === 'religions' && f.mutation !== 'none') {
+    throw new Error('religions pool must contain only unmutated founders');
+  }
 }
 
 // Safety: mutations never land on noCorruption species.
@@ -327,9 +361,38 @@ check(
   'habitat slugs must equal hub slugs',
 );
 
+const cardBySlug = new Map(cards.map((c) => [c.slug, c]));
+const pairs = founders.map((f) => {
+  const card = cardBySlug.get(f.oldSlug);
+  return {
+    oldSlug: f.oldSlug,
+    oldName: card.name,
+    pool: f.pool,
+    place: f.place,
+    name: f.name,
+    species: f.species,
+    biome: f.biome,
+    exchange: f.exchange,
+  };
+});
+
+const cwPairs = process.env.CW_PAIRS;
+if (cwPairs) {
+  const repo = realpathSync(root);
+  const abs = resolve(cwPairs);
+  let existing = abs;
+  while (!existsSync(existing) && dirname(existing) !== existing) existing = dirname(existing);
+  const target = resolve(realpathSync(existing), relative(existing, abs));
+  if (target === repo || target.startsWith(repo + '/')) {
+    throw new Error('CW_PAIRS path must be outside the repository');
+  }
+  writeFileSync(abs, JSON.stringify(pairs, null, 2) + '\n', { mode: 0o600 });
+  chmodSync(abs, 0o600);
+}
+
 const out = {
   founders: founders.map((f) => ({
-    oldSlug: f.oldSlug,
+    place: f.place,
     pool: f.pool,
     exchange: f.exchange,
     biome: f.biome,
