@@ -71,6 +71,7 @@ const knownCodes: ErrorCode[] = [
   'already_owner',
   'asset_unavailable',
   'not_signed_in',
+  'not_admin',
 ]
 
 function gameError(error: PostgrestErrorLike): GameError {
@@ -103,6 +104,12 @@ export async function fetchBalance(): Promise<number> {
     throw new GameError('unknown')
   }
   return data.balance
+}
+
+export async function fetchIsAdmin(userId: string): Promise<boolean> {
+  const { data, error } = await supabase.from('profiles').select('is_admin').eq('id', userId).maybeSingle()
+  throwIfError(error)
+  return data?.is_admin === true
 }
 
 export async function fetchSales(): Promise<Sale[]> {
@@ -163,4 +170,10 @@ export async function claimRent(): Promise<number> {
   const { data, error } = await supabase.rpc('claim_rent')
   throwIfError(error)
   return data as number
+}
+
+/** Admin only; the database checks. Removes the asset and refunds its owner. */
+export async function adminRetire(assetId: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_retire', { p_asset_id: assetId })
+  throwIfError(error)
 }

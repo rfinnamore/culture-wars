@@ -30,14 +30,16 @@ export type ErrorCode =
   | 'already_owner'
   | 'asset_unavailable'
   | 'not_signed_in'
+  | 'not_admin'
   | 'unknown'
 
 const errorMessages: Record<ErrorCode, string> = {
   price_changed: 'Price changed while you were looking.',
   insufficient_tokens: 'Not enough Tokens.',
-  already_owner: 'You already own this hub.',
-  asset_unavailable: 'That hub is no longer available.',
+  already_owner: 'You already own this.',
+  asset_unavailable: 'That is no longer available.',
   not_signed_in: 'Your session expired. Sign in again.',
+  not_admin: 'Only admins can do that.',
   unknown: 'Something went wrong. Try again.',
 }
 

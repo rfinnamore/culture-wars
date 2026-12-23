@@ -162,6 +162,7 @@ test('one player cannot spend the same Tokens twice', async () => {
 })
 
 test('random crossfire of buyouts, claims, dividends and retirements never deadlocks', async () => {
+  const admin = await db.admin()
   const users = await Promise.all(Array.from({ length: 12 }, () => db.user()))
   const ids = await Promise.all(Array.from({ length: 10 }, (_, i) =>
     db.asset(i % 2 ? { market: `m${i % 3}`, price: 10n } : { price: 10n, rent: 5000000n })))
@@ -170,7 +171,7 @@ test('random crossfire of buyouts, claims, dividends and retirements never deadl
   let sales = 0
   const jobs = Array.from({ length: 600 }, (_, i) => {
     if (i % 60 === 0) return payDay()
-    if (i === 400) return db.pool.query('select private.retire_asset($1)', [ids[0]])
+    if (i === 200 || i === 400) return db.as(admin, 'select admin_retire($1)', [ids[i / 200 - 1]]) // a card, a hub
     if (i % 5 === 0) return db.as(pick(users), 'select claim_rent()')
     return db.buy(pick(users), pick(ids)).then(() => { sales++ })
   })

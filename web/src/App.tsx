@@ -108,34 +108,33 @@ function App() {
     return () => window.clearTimeout(timeout)
   }, [toast])
 
+  // Each query lands on its own, so one failing or slow query never holds back the others.
   const refresh = useCallback(async () => {
     const gen = ++refreshGen.current
-    try {
-      const [nextHubs, nextCards, nextMarkets, nextBalance, nextSales] = await Promise.all([
-        fetchHubs(),
-        fetchCards(),
-        fetchMarkets(),
-        fetchBalance(),
-        fetchSales(),
-      ])
-      if (gen !== refreshGen.current) return // a newer refresh or an account change superseded this one
+    const load = async <T,>(query: Promise<T>, apply: (value: T) => void) => {
+      const value = await query
+      // Skip if a newer refresh or an account change superseded this one.
+      if (gen === refreshGen.current) apply(value)
+    }
+    // Keep an armed Confirm only while its price is still the one on screen.
+    const disarmIfRepriced = (assets: (Hub | Card)[]) => setArmed((prev) =>
+      prev && assets.some((asset) => asset.id === prev.assetId && asset.current_price !== prev.price) ? null : prev)
+
+    const results = await Promise.allSettled([
+      load(fetchHubs(), (next) => { setHubs(next); disarmIfRepriced(next) }),
+      load(fetchCards(), (next) => { setCards(next); disarmIfRepriced(next) }),
+      load(fetchMarkets(), setMarkets),
+      load(fetchBalance(), setBalance),
+      load(fetchSales(), setSales),
+    ])
+    if (gen !== refreshGen.current) return
+    const errors = results.flatMap((result) => (result.status === 'rejected' ? [result.reason as unknown] : []))
+    for (const error of errors) console.error(error)
+    if (errors.length < results.length) {
       failing.current = false
-      setHubs(nextHubs)
-      setCards(nextCards)
-      setMarkets(nextMarkets)
-      setBalance(nextBalance)
-      setSales(nextSales)
-      // Keep an armed Confirm only while its price is still the one on screen.
-      setArmed((prev) =>
-        prev && [...nextHubs, ...nextCards].some((asset) => asset.id === prev.assetId && asset.current_price === prev.price) ? prev : null,
-      )
-    } catch (error) {
-      if (gen !== refreshGen.current) return
-      console.error(error)
-      if (!failing.current) {
-        failing.current = true
-        notify('Could not reach the server. Retrying.', 'error')
-      }
+    } else if (!failing.current) {
+      failing.current = true
+      notify('Could not reach the server. Retrying.', 'error')
     }
   }, [notify])
 

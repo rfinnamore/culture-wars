@@ -1,6 +1,6 @@
 // Starts a throwaway Postgres with the parts of Supabase the migrations rely on.
 import EmbeddedPostgres from 'embedded-postgres'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -32,7 +32,10 @@ export async function startDb() {
   pool.on('connect', (c) => c.on('error', (e) => { if (!stopping) throw e }))
   pool.on('error', (e) => { if (!stopping) throw e })
   await pool.query(SUPABASE_STUB)
-  await pool.query(readFileSync('supabase/migrations/20261223000100_economy_core.sql', 'utf8'))
+  // Every migration except seed data (tests make their own) and pg_cron, which only Supabase has.
+  for (const file of readdirSync('supabase/migrations').sort()) {
+    if (!/_(seed_\w+|dividend_schedule)\.sql$/.test(file)) await pool.query(readFileSync(`supabase/migrations/${file}`, 'utf8'))
+  }
 
   const one = async (sql: string, args: unknown[] = []) => (await pool.query(sql, args)).rows[0]
 
@@ -54,11 +57,17 @@ export async function startDb() {
     }
   }
 
+  async function user(provider = 'discord') {
+    const id = randomUUID()
+    await pool.query('insert into auth.users values ($1, $2, $3)', [id, { provider }, { full_name: 'Tester' }])
+    return id
+  }
+
   return {
-    pool, one, as,
-    async user(provider = 'discord') {
-      const id = randomUUID()
-      await pool.query('insert into auth.users values ($1, $2, $3)', [id, { provider }, { full_name: 'Tester' }])
+    pool, one, as, user,
+    async admin() {
+      const id = await user()
+      await pool.query('update profiles set is_admin = true where id = $1', [id])
       return id
     },
     async asset(o: { market?: string; price?: bigint; rent?: bigint } = {}) {
