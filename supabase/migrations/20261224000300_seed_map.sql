@@ -2,6 +2,9 @@
 -- Coordinates: Natural Earth 1:110m populated places (public domain).
 -- Order and pairs are explicit; tests/db/map.test.ts checks the graph is connected.
 
+-- Same lock order as the game, so live rent claims cannot deadlock with this.
+select count(*) from (select 1 from public.assets where kind = 'hub' order by id for update) l;
+
 update public.assets a set country_code = v.cc, lat = v.lat, lon = v.lon
 from (values
   ('new-york', 'US', 40.7519, -73.982),
@@ -134,5 +137,11 @@ select least(a.id, b.id), greatest(a.id, b.id) from (values
   ('tokyo', 'san-francisco'),
   ('tokyo', 'vancouver')
 ) v (a_slug, b_slug)
-join public.assets a on a.slug = v.a_slug
-join public.assets b on b.slug = v.b_slug;
+join public.assets a on a.slug = v.a_slug and a.kind = 'hub'
+join public.assets b on b.slug = v.b_slug and b.kind = 'hub';
+
+-- A renamed or missing hub would drop rows silently above, so refuse a partial map.
+do $$ begin
+  if (select count(*) from public.assets where kind = 'hub' and lat is not null) <> 40
+    or (select count(*) from public.hub_edges) <> 80 then raise exception 'map_incomplete'; end if;
+end $$;

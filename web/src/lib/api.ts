@@ -9,6 +9,9 @@ export interface Hub {
   base_price: number
   rent_per_day: number
   rent_from: string | null
+  country_code: string | null
+  lat: number | null
+  lon: number | null
   owner_id: string | null
   current_price: number
   owner: { username: string } | null
@@ -87,13 +90,25 @@ function throwIfError(error: PostgrestErrorLike | null): void {
 export async function fetchHubs(): Promise<Hub[]> {
   const { data, error } = await supabase
     .from('assets')
-    .select('id, kind, name, rarity, base_price, rent_per_day, rent_from, owner_id, current_price, owner:profiles(username)')
+    .select('id, kind, name, rarity, base_price, rent_per_day, rent_from, country_code, lat, lon, owner_id, current_price, owner:profiles(username)')
     .eq('kind', 'hub')
     .is('retired_at', null)
     .order('current_price', { ascending: false })
 
   throwIfError(error)
   return (data ?? []) as unknown as Hub[]
+}
+
+export interface HubEdge {
+  a_hub_id: string
+  b_hub_id: string
+}
+
+/** Which hubs touch. Never changes during a season, so load it once. */
+export async function fetchHubEdges(): Promise<HubEdge[]> {
+  const { data, error } = await supabase.from('hub_edges').select('a_hub_id, b_hub_id')
+  throwIfError(error)
+  return (data ?? []) as HubEdge[]
 }
 
 export async function fetchBalance(): Promise<number> {

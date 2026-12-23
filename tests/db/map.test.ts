@@ -29,7 +29,7 @@ test('cards have no place, half a place is refused, players cannot edit the map'
   await assert.rejects(db.pool.query("update assets set country_code = 'CA', lat = 1, lon = 1 where kind = 'card'"), /cards_have_no_place/)
   await assert.rejects(db.pool.query("update assets set lat = null where slug = 'toronto'"), /place_is_whole/)
   const u = await db.user()
-  assert.ok((await db.as(u, 'select * from hub_edges')).length > 70)
+  assert.ok((await db.as(u, 'select * from hub_edges')).length === 80)
   for (const sql of ['delete from hub_edges', 'insert into hub_edges values (1, 2)', 'update assets set lat = 0']) {
     await assert.rejects(db.as(u, sql), /permission denied/, sql)
   }
