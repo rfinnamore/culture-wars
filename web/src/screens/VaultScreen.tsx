@@ -1,5 +1,5 @@
 import { useGame } from '../game'
-import { readGenome, speciesOf } from '../lib/creatures'
+import { readCreature } from '../lib/creatures'
 import { formatTokens } from '../lib/format'
 import { rentDue, rentTotal } from '../lib/rent'
 import { activeLayers } from '../lib/war'
@@ -29,10 +29,8 @@ export function VaultScreen() {
 
   const creatures = game.cards.flatMap((card) => {
     if (card.owner_id === null || String(card.owner_id) !== game.me) return []
-    const genome = readGenome(card.genome)
-    if (!genome) return []
-    const species = speciesOf(genome)
-    return [{ card, genome, species, biome: species.biome }]
+    const creature = readCreature(card.genome)
+    return [{ card, ...creature, biome: creature.species?.biome ?? null }]
   })
   const hubs = game.hubs.filter((hub) => hub.owner_id !== null && String(hub.owner_id) === game.me)
 
@@ -67,7 +65,7 @@ export function VaultScreen() {
   const byPrice = creatures.slice().sort((a, b) => b.card.current_price - a.card.current_price)
   const feature = byPrice[0]
   const rest = byPrice.slice(1)
-  const featureMutation = feature ? MUTATIONS[feature.genome.mutation] : undefined
+  const featureMutation = feature?.genome ? MUTATIONS[feature.genome.mutation] : undefined
 
   const risks: Risk[] = [
     ...hubs
@@ -85,7 +83,7 @@ export function VaultScreen() {
         kind: 'creature' as const,
         id: String(item.card.id),
         name: item.card.name,
-        biome: item.biome,
+        biome: item.biome ?? 'map',
         price: item.card.current_price,
       })),
   ].sort((a, b) => a.price - b.price).slice(0, 3)
@@ -120,14 +118,14 @@ export function VaultScreen() {
                 onClick={() => game.open({ name: 'creature', id: String(feature.card.id) })}
               >
                 <div className="stage">
-                  <Scene biome={feature.biome} />
+                  <Scene biome={feature.biome ?? 'solar-dunes'} />
                   <span className="shade" aria-hidden="true" />
                   <div className="hero">
                     <Sprite genome={feature.card.genome} size={144} alive />
                   </div>
                 </div>
                 <span className="name">{feature.card.name}</span>
-                <span className="small muted">{feature.species.name}</span>
+                {feature.species && <span className="small muted">{feature.species.name}</span>}
                 <span className="row mk-marks">
                   <Rarity rarity={feature.card.rarity} />
                   {featureMutation && <span className="tag mk-mut">{featureMutation}</span>}

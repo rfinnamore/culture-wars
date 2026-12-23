@@ -95,6 +95,8 @@ export function Guide({ onShowMap }: GuideProps) {
     if (game.myClan) {
       for (const hub of mine) {
         if (activeLayers(hub, game.now).length > 0) continue
+        const breachedUntil = hub.breached_until === null ? 0 : Date.parse(hub.breached_until)
+        if (breachedUntil > game.now) continue
         const near = game.edges.flatMap((edge) => (
           edge.a_hub_id === hub.id ? [edge.b_hub_id] : edge.b_hub_id === hub.id ? [edge.a_hub_id] : []
         ))

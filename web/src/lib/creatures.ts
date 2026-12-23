@@ -98,6 +98,19 @@ export function speciesOf(g: Genome): Species {
   return speciesMap[g.species]
 }
 
+export interface Creature {
+  genome: Genome | null
+  species: Species | null
+  stats: [number, number, number, number] | null
+}
+
+/** Everything a screen may need, with nulls instead of hiding an unreadable creature. */
+export function readCreature(value: unknown): Creature {
+  const genome = readGenome(value)
+  if (!genome) return { genome: null, species: null, stats: null }
+  return { genome, species: speciesOf(genome), stats: statsOf(genome) }
+}
+
 export function natureOf(g: Genome): Nature {
   const nature = natureMap.get(g.nature)
   if (!nature) throw new Error(`Unknown nature: ${g.nature}`)

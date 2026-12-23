@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useGame } from '../game'
 import type { Card, Hub } from '../lib/api'
-import { BIOMES, readGenome, speciesOf } from '../lib/creatures'
+import { BIOMES, readCreature } from '../lib/creatures'
 import { Btn } from '../ui/Btn'
 import './social.css'
 
@@ -19,7 +19,7 @@ function infoFor(asset: Asset, me: string, username: string): AssetInfo {
   const owner =
     asset.owner_id === null
       ? 'Nobody'
-      : asset.owner?.username ?? (asset.owner_id === me ? username : 'Nobody')
+      : asset.owner?.username ?? (asset.owner_id === me ? username : 'Unknown owner')
   if (!('genome' in asset)) {
     const habitatId = asset.biome ?? ''
     return {
@@ -30,8 +30,7 @@ function infoFor(asset: Asset, me: string, username: string): AssetInfo {
       owner,
     }
   }
-  const genome = readGenome(asset.genome)
-  const species = genome ? speciesOf(genome) : null
+  const species = readCreature(asset.genome).species
   const habitatId = species?.biome ?? ''
   return {
     asset,

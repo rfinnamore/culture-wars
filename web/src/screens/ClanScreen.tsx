@@ -10,6 +10,7 @@ import {
   withdrawClan,
 } from '../lib/api'
 import type { Clan, ClanRole, Siege } from '../lib/api'
+import { parseTokens } from '../lib/amount'
 import { formatTokens, ownerLabel } from '../lib/format'
 import { activeLayers, clanColor, timeLeft } from '../lib/war'
 import { Btn } from '../ui/Btn'
@@ -244,38 +245,40 @@ function ClanHome({ clan }: { clan: Clan }) {
     }
   }, [leaveArmed, clan.id, leaveKind])
 
+  const activeSieges = game.sieges.filter((siege) => Date.parse(siege.ends_at) > game.now)
   const siegeRows: { hub: (typeof game.hubs)[number]; siege: Siege }[] = []
-  for (const siege of game.sieges) {
+  for (const siege of activeSieges) {
     const hub = game.hubs.find((entry) => String(entry.id) === String(siege.asset_id))
     if (!hub) continue
     const ours = hub.owner_id !== null && ids.has(hub.owner_id)
     if (siege.clan_id === clan.id || ours) siegeRows.push({ hub, siege })
   }
 
-  const parsedAmount = Number(amount)
-  const amountValid = amount.length > 0 && Number.isSafeInteger(parsedAmount) && parsedAmount > 0
+  const parsedAmount = parseTokens(amount)
+  const amountEmpty = amount === ''
+  const amountInvalid = !amountEmpty && parsedAmount === null
 
   let donateNote: string | undefined
   if (!online) donateNote = "You're offline. Try again in a moment."
   else if (busy !== null) donateNote = 'One action at a time.'
-  else if (!amountValid) donateNote = 'Enter a whole number of Tokens above zero.'
-  else if (game.wallet === null) donateNote = 'Loading your wallet.'
-  else if (parsedAmount > game.wallet) {
+  else if (amountInvalid) donateNote = 'Enter a whole number of Tokens above zero.'
+  else if (parsedAmount !== null && game.wallet === null) donateNote = 'Loading your wallet.'
+  else if (parsedAmount !== null && game.wallet !== null && parsedAmount > game.wallet) {
     donateNote = `You need ${formatTokens(parsedAmount - game.wallet)} more Tokens`
   }
-  const donateBlocked = donateNote !== undefined
+  const donateBlocked = donateNote !== undefined || parsedAmount === null
 
   const canWithdraw = role === 'leader' || role === 'officer'
   let withdrawNote: string | undefined
   if (!canWithdraw) withdrawNote = 'Only officers and leaders can withdraw.'
   else if (!online) withdrawNote = "You're offline. Try again in a moment."
   else if (busy !== null) withdrawNote = 'One action at a time.'
-  else if (!amountValid) withdrawNote = 'Enter a whole number of Tokens above zero.'
-  else if (parsedAmount > clan.treasury) withdrawNote = 'The treasury does not have that much.'
-  const withdrawBlocked = withdrawNote !== undefined
+  else if (amountInvalid) withdrawNote = 'Enter a whole number of Tokens above zero.'
+  else if (parsedAmount !== null && parsedAmount > clan.treasury) withdrawNote = 'The treasury does not have that much.'
+  const withdrawBlocked = withdrawNote !== undefined || parsedAmount === null
 
   const handleDonate = async () => {
-    if (donateBlocked) return
+    if (donateBlocked || parsedAmount === null) return
     const ok = await game.act(
       'clan-donate',
       () => donateClan(parsedAmount),
@@ -285,7 +288,7 @@ function ClanHome({ clan }: { clan: Clan }) {
   }
 
   const handleWithdraw = async () => {
-    if (withdrawBlocked) return
+    if (withdrawBlocked || parsedAmount === null) return
     const ok = await game.act(
       'clan-withdraw',
       () => withdrawClan(parsedAmount),
@@ -397,7 +400,7 @@ function ClanHome({ clan }: { clan: Clan }) {
             pattern="[0-9]*"
             autoComplete="off"
             value={amount}
-            onChange={(event) => setAmount(event.target.value.replace(/\D/g, ''))}
+            onChange={(event) => setAmount(event.target.value)}
           />
         </label>
         <div className="so-actions">
@@ -430,7 +433,7 @@ function ClanHome({ clan }: { clan: Clan }) {
           <ul className="list">
             {myHubs.map((hub) => {
               const layers = activeLayers(hub, now).length
-              const siege = game.sieges.find((entry) => String(entry.asset_id) === String(hub.id))
+              const siege = activeSieges.find((entry) => String(entry.asset_id) === String(hub.id))
               const status = siege ? (siege.clan_id === clan.id ? 'Besieging' : 'Under siege') : null
               return (
                 <li key={hub.id} data-key={`land-row:${hub.id}`}>

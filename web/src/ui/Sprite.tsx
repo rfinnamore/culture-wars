@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo, useRef } from 'react'
 import { GameContext } from '../game'
-import { frameColours, readGenome, speciesOf, unpack } from '../lib/creatures'
+import { frameColours, readCreature, speciesOf, unpack } from '../lib/creatures'
 import type { Genome } from '../lib/creatures'
 
 interface SpriteSet {
@@ -191,7 +191,8 @@ export function Sprite({ genome, size = 96, alive = false }: SpriteProps) {
   const ref = useRef<HTMLCanvasElement>(null)
   const game = useContext(GameContext)
   const motion = game?.motion ?? true
-  const parsed = useMemo(() => readGenome(genome), [genome])
+  const creature = useMemo(() => readCreature(genome), [genome])
+  const parsed = creature.genome
   const parsedRef = useRef<Genome | null>(null)
   const aliveRef = useRef(false)
   const drawRef = useRef<(tick?: number) => void>(() => {})
@@ -212,7 +213,7 @@ export function Sprite({ genome, size = 96, alive = false }: SpriteProps) {
     setMotionAllowed(motion)
   }, [motion])
 
-  const label = parsed ? speciesOf(parsed).name : 'Creature'
+  const label = creature.species?.name ?? 'Creature'
   return (
     <canvas
       ref={ref}
