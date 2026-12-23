@@ -27,6 +27,7 @@ calling the RPCs on the hosted DB in a rolled-back transaction. The 5b playtest 
 
 ## M4.5a — Art proof ← Awaiting Ryan’s art decision
 
+- [x] [16-bit comparison](../../prototypes/relay-moth/pixel.html): hand-pixelled 48×48 sprite and city, matched vector toggle. Await direction before changing the game art contract.
 - [x] [Interactive Relay Moth](../../prototypes/relay-moth/index.html) built and tested locally, outside the game.
 - [x] `ui`: one original relay moth (working concept) in a standalone local sheet, one base silhouette, four slots (face, crest, tail, markings), six shared palettes. Show two expressions, a personality note, motion off/on and the same individual at tile and detail sizes. No schema or live changes.
 - **Done when:** Ryan picks the visual direction, it reads at 48 px and on a 375 px phone, and reloading preserves the individual. Stop here for art feedback before drawing the other eleven.

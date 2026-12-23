@@ -1445,11 +1445,11 @@ function drawMoth(t, prefix) {
   const reduceMotion = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
     : null;
-  let motionOn = !(reduceMotion && reduceMotion.matches);
+  let motionOn = !(reduceMotion && reduceMotion.matches), manualMotion = false;
 
   try {
     const savedMotion = localStorage.getItem('relay-pixel-motion');
-    if (savedMotion === 'on' || savedMotion === 'off') motionOn = savedMotion === 'on';
+    if (savedMotion === 'on' || savedMotion === 'off') { manualMotion = true; motionOn = savedMotion === 'on'; }
   } catch { /* The preview may be sandboxed. */ }
 
   function syncMotion() {
@@ -1463,6 +1463,7 @@ function drawMoth(t, prefix) {
   }
 
   motionBtn.addEventListener('click', function () {
+    manualMotion = true;
     motionOn = !motionOn;
     try { localStorage.setItem('relay-pixel-motion', motionOn ? 'on' : 'off'); } catch { /* Optional. */ }
     syncMotion();
@@ -1471,8 +1472,8 @@ function drawMoth(t, prefix) {
 
   if (reduceMotion && reduceMotion.addEventListener) {
     reduceMotion.addEventListener('change', function (event) {
-      if (event.matches) {
-        motionOn = false;
+      if (!manualMotion) {
+        motionOn = !event.matches;
         syncMotion();
       }
     });
