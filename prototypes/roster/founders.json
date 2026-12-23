@@ -161,7 +161,7 @@
       "rarity": "rare",
       "basePrice": 120,
       "nature": "hotheaded",
-      "parts": "0101",
+      "parts": "glitch",
       "mutation": "glitch",
       "note": 0,
       "stats": [
@@ -275,7 +275,7 @@
       "rarity": "rare",
       "basePrice": 150,
       "nature": "blunt",
-      "parts": "0110",
+      "parts": "glitch",
       "mutation": "glitch",
       "note": 1,
       "stats": [

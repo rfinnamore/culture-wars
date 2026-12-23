@@ -49,10 +49,14 @@ function parseMap(sql) {
   const edges = [];
 
   const updateStart = sql.indexOf('from (values');
+  if (updateStart < 0) throw new Error('seed map: coordinates update section not found');
   const insertStart = sql.indexOf('insert into public.assets', updateStart);
+  if (insertStart < 0) throw new Error('seed map: assets insert section not found');
+  const edgeStart = sql.indexOf('insert into public.hub_edges', insertStart);
+  if (edgeStart < 0) throw new Error('seed map: hub_edges insert section not found');
   const updatePart = sql.slice(updateStart, insertStart);
-  const insertPart = sql.slice(insertStart, sql.indexOf('insert into public.hub_edges', insertStart));
-  const edgePart = sql.slice(sql.indexOf('insert into public.hub_edges'));
+  const insertPart = sql.slice(insertStart, edgeStart);
+  const edgePart = sql.slice(edgeStart);
 
   const coordRe = /\(\s*'([^']+)'\s*,\s*'([A-Z]{2})'\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)/g;
   for (const m of updatePart.matchAll(coordRe)) {
@@ -82,6 +86,16 @@ function parseMap(sql) {
 const cards = parseCards(cardsSql);
 const hubBase = parseHubs(hubsSql);
 const { coords, inserts, edges } = parseMap(mapSql);
+
+const check = (condition, message) => {
+  if (!condition) throw new Error(message);
+};
+
+check(cards.length === 68, `seed_cards: expected 68 cards, found ${cards.length}`);
+check(hubBase.size === 12, `seed_hubs: expected 12 hubs, found ${hubBase.size}`);
+check(coords.size === 12, `seed map: expected 12 coordinate updates, found ${coords.size}`);
+check(inserts.length === 28, `seed map: expected 28 asset inserts, found ${inserts.length}`);
+check(edges.length === 80, `seed map: expected 80 hub edges, found ${edges.length}`);
 
 // Biome pools: dawn pool first, dusk pool second, and the biome's species in
 // manifest order.
@@ -141,6 +155,39 @@ for (const [biome, pools] of Object.entries(POOLS)) {
   for (const card of dusk) take(card, 'dusk');
 }
 
+check(founders.length === 68, `founders: expected 68, got ${founders.length}`);
+const cardSlugs = new Set(cards.map((c) => c.slug));
+check(cardSlugs.size === 68, `seed_cards: expected 68 unique slugs, got ${cardSlugs.size}`);
+const seenSlugs = new Set();
+for (const f of founders) {
+  check(!seenSlugs.has(f.oldSlug), `duplicate founder oldSlug: ${f.oldSlug}`);
+  seenSlugs.add(f.oldSlug);
+  check(cardSlugs.has(f.oldSlug), `founder ${f.oldSlug} has no seed card`);
+}
+for (const c of cards) {
+  const count = founders.filter((f) => f.oldSlug === c.slug).length;
+  check(count === 1, `seed card ${c.slug} assigned to ${count} founders (expected 1)`);
+}
+
+const POOL_COUNTS = {
+  politicians: 10,
+  celebrities: 8,
+  athletes: 8,
+  countries: 10,
+  parties: 8,
+  religions: 8,
+  memes: 8,
+  eras: 8,
+};
+const poolCounts = {};
+for (const f of founders) poolCounts[f.pool] = (poolCounts[f.pool] || 0) + 1;
+for (const [pool, count] of Object.entries(POOL_COUNTS)) {
+  check(poolCounts[pool] === count, `pool ${pool}: expected ${count} founders, got ${poolCounts[pool] ?? 0}`);
+}
+for (const pool of Object.keys(poolCounts)) {
+  check(pool in POOL_COUNTS, `unexpected pool ${pool}`);
+}
+
 // Names in species order across dawn then dusk.
 for (const key of speciesKeys) {
   const sp = manifest.species[key];
@@ -197,10 +244,12 @@ function lowestFounder(species, excludePool) {
 const omenGlitch = lowestFounder('omen');
 if (!omenGlitch) throw new Error('no omen founder for glitch');
 omenGlitch.mutation = 'glitch';
+omenGlitch.parts = 'glitch';
 
 const filamentGlitch = lowestFounder('filament', omenGlitch.pool);
 if (!filamentGlitch) throw new Error('no filament founder outside omen pool');
 filamentGlitch.mutation = 'glitch';
+filamentGlitch.parts = 'glitch';
 
 for (const species of ['talaria', 'lerna', 'kraken', 'sphinx']) {
   const f = lowestFounder(species);
@@ -252,6 +301,31 @@ for (const h of inserts) {
 for (const h of hubs) {
   if (!h.biome) throw new Error(`missing biome for hub ${h.slug}`);
 }
+
+check(hubs.length === 40, `hubs: expected 40, got ${hubs.length}`);
+const hubSlugs = new Set(hubs.map((h) => h.slug));
+check(hubSlugs.size === 40, `hubs: expected 40 unique slugs, got ${hubSlugs.size}`);
+const HABITATS = ['neon-grid', 'canopy', 'geothermal', 'solar-dunes'];
+check(
+  HABITATS.every((biome) => biome in manifest.biomes) && Object.keys(manifest.biomes).length === 4,
+  `manifest biomes: expected the four known keys ${HABITATS.join(', ')}`,
+);
+for (const [slug, biome] of Object.entries(habitats)) {
+  check(HABITATS.includes(biome), `habitat ${slug}: unknown biome ${biome}`);
+}
+const habitatCounts = {};
+for (const h of hubs) {
+  check(HABITATS.includes(h.biome), `hub ${h.slug}: unknown biome ${h.biome}`);
+  habitatCounts[h.biome] = (habitatCounts[h.biome] || 0) + 1;
+}
+for (const biome of HABITATS) {
+  check(habitatCounts[biome] === 10, `habitat ${biome}: expected 10 hubs, got ${habitatCounts[biome] ?? 0}`);
+}
+const habitatSlugs = new Set(Object.keys(habitats));
+check(
+  habitatSlugs.size === hubSlugs.size && [...habitatSlugs].every((slug) => hubSlugs.has(slug)),
+  'habitat slugs must equal hub slugs',
+);
 
 const out = {
   founders: founders.map((f) => ({

@@ -219,13 +219,23 @@ assert.equal(Object.values(natureCounts).reduce((a, b) => a + b, 0), 68);
 
 // --- rule 5: parts ---
 const ones = [0, 0, 0, 0];
+let digitFounders = 0;
+let glitchParts = 0;
 for (const f of founders) {
+  if (f.mutation === 'glitch') {
+    assert.equal(f.parts, 'glitch', `glitch parts for ${f.oldSlug}`);
+    glitchParts += 1;
+    continue;
+  }
   assert.equal(typeof f.parts, 'string');
   assert.match(f.parts, /^[01]{4}$/, `parts format for ${f.oldSlug}`);
+  digitFounders += 1;
   for (let i = 0; i < 4; i++) if (f.parts[i] === '1') ones[i] += 1;
 }
+assert.equal(glitchParts, 2, 'two glitch founders use the fixed glitch parts');
+assert.equal(digitFounders, 66, 'the other 66 founders use four-digit parts');
 for (const key of speciesKeys) {
-  const list = bySpecies.get(key);
+  const list = bySpecies.get(key).filter((f) => f.parts !== 'glitch');
   for (let i = 0; i < list.length; i++) {
     for (let j = i + 1; j < list.length; j++) {
       assert.notEqual(list[i].parts, list[j].parts, `parts unique in ${key}`);
@@ -236,7 +246,7 @@ for (const key of speciesKeys) {
   }
 }
 for (let p = 0; p < 4; p++) {
-  const ratio = ones[p] / 68;
+  const ratio = ones[p] / digitFounders;
   assert.ok(ratio >= 0.4 && ratio <= 0.6, `part digit ${p} ones ratio ${ratio}`);
 }
 

@@ -77,13 +77,15 @@ def apply_diff(base, diff):
     return ''.join(chars)
 
 
-def _variant_opts(code, blink=False):
+def _variant_opts(code, blink=False, glitch=False):
+    if glitch:
+        return opts(0, 0, 0, 0, blink, True)
     f, c, t, m = (int(ch) for ch in code)
     return opts(f, c, t, m, blink)
 
 
-def _draw(key, code, palette, blink=False):
-    sprite = DRAW[key](_variant_opts(code, blink))
+def _draw(key, code, palette, blink=False, glitch=False):
+    sprite = DRAW[key](_variant_opts(code, blink, glitch))
     rows = sprite.rows()
     where = '%s/%s%s' % (key, code, '/blink' if blink else '')
     if len(rows) != 48:
@@ -103,6 +105,7 @@ def build_data():
     species_meta = manifest['species']
     data = {}
     open_sprites = {}
+    glitch_sprites = {}
     violations = []
 
     for key in DRAW:
@@ -139,16 +142,32 @@ def build_data():
                         % (key, code, flipped, changed, MIN_OPTION_DIFF)
                     )
 
+        glitch = species_meta[key].get('glitch')
+        if glitch:
+            glitch_palette = glitch['colours']
+            glitch_sprite, glitch_rows = _draw(key, 'glitch', glitch_palette, glitch=True)
+            glitch_open = ''.join(glitch_rows)
+            glitch_blink_sprite, glitch_blink_rows = _draw(
+                key, 'glitch', glitch_palette, blink=True, glitch=True
+            )
+            glitch_blink = ''.join(glitch_blink_rows)
+            glitch_diff = diff_frames(glitch_open, glitch_blink)
+            if not glitch_diff:
+                violations.append('%s/glitch: blink frame is identical to the open frame' % key)
+            v_map['glitch'] = encode(glitch_open)
+            b_map['glitch'] = glitch_diff
+            glitch_sprites[key] = (glitch_sprite, glitch_blink_sprite)
+
         data[key] = {'v': v_map, 'b': b_map}
 
-    return data, violations, open_sprites, manifest
+    return data, violations, open_sprites, manifest, glitch_sprites
 
 
 def render_js(data):
     return 'window.SPRITES = ' + json.dumps(data, separators=(',', ':')) + ';'
 
 
-def write_sheets(out_dir, open_sprites, manifest):
+def write_sheets(out_dir, open_sprites, manifest, glitch_sprites):
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     palettes = {k: manifest['species'][k]['palette']['colours'] for k in DRAW}
@@ -163,6 +182,15 @@ def write_sheets(out_dir, open_sprites, manifest):
     for key in DRAW:
         tiles = [make_tile(key, code) for code in VARIANTS]
         sheet(tiles, 4, 4, out / ('parts-%s.png' % key))
+    glitch_tiles = []
+    for key in DRAW:
+        if key not in glitch_sprites:
+            continue
+        pal = manifest['species'][key]['glitch']['colours']
+        for sprite in glitch_sprites[key]:
+            glitch_tiles.append(tile(sprite, pal))
+    if glitch_tiles:
+        sheet(glitch_tiles, 4, 4, out / 'glitch.png')
 
 
 def main(argv):
@@ -174,7 +202,7 @@ def main(argv):
         return 2
 
     try:
-        data, violations, open_sprites, manifest = build_data()
+        data, violations, open_sprites, manifest, glitch_sprites = build_data()
     except BuildError as exc:
         print('build failed: %s' % exc, file=sys.stderr)
         return 1
@@ -187,7 +215,7 @@ def main(argv):
 
     (HERE / 'sprites.js').write_text(render_js(data))
     if sheet_dir is not None:
-        write_sheets(sheet_dir, open_sprites, manifest)
+        write_sheets(sheet_dir, open_sprites, manifest, glitch_sprites)
     print('%d species built' % len(data))
     return 0
 

@@ -40,16 +40,33 @@ def main():
     assert text.startswith(prefix) and text.endswith(';'), 'bad sprites.js wrapper'
     data = json.loads(text[len(prefix):-1])
     assert set(data) == set(DRAW), 'species keys differ'
+    manifest = json.loads((HERE / 'manifest.json').read_text())
 
     for key in DRAW:
         entry = data[key]
-        assert set(entry['v']) == set(build.VARIANTS), (key, 'variants')
-        assert set(entry['b']) == set(build.VARIANTS), (key, 'blink variants')
+        has_glitch = 'glitch' in manifest['species'][key]
+        expected_keys = set(build.VARIANTS) | ({'glitch'} if has_glitch else set())
+        assert set(entry['v']) == expected_keys, (key, 'variants')
+        assert set(entry['b']) == expected_keys, (key, 'blink variants')
         for code in build.VARIANTS:
             f, c, t, m = (int(ch) for ch in code)
             open_str = build.decode(entry['v'][code])
             blink_str = ''.join(DRAW[key](opts(f, c, t, m, True)).rows())
             assert build.apply_diff(open_str, entry['b'][code]) == blink_str, (key, code, 'blink diff')
+        if has_glitch:
+            glitch_open = build.decode(entry['v']['glitch'])
+            assert build.decode(build.encode(glitch_open)) == glitch_open, (key, 'glitch round trip')
+            expected_open = ''.join(DRAW[key](opts(glitch=True)).rows())
+            assert glitch_open == expected_open, (key, 'glitch sprite')
+            expected_blink = ''.join(DRAW[key](opts(blink=True, glitch=True)).rows())
+            assert glitch_open != expected_blink, (key, 'glitch blink differs')
+            assert build.apply_diff(glitch_open, entry['b']['glitch']) == expected_blink, (
+                key, 'glitch blink diff'
+            )
+            for code in build.VARIANTS:
+                ordinary = build.decode(entry['v'][code])
+                changed = sum(1 for a, b in zip(glitch_open, ordinary) if a != b)
+                assert changed >= 200, (key, code, 'glitch differs by only %d pixels' % changed)
 
     second = run_build()
     assert first == second, 'two builds differ'

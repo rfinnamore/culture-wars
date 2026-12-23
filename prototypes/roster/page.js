@@ -17,7 +17,8 @@
 
   // Outlines only: redraw a tile as one flat light shape, keeping the sprite offset.
   const drawFlat = (cv, key, pick) => {
-    const cells = [...unpack(SPRITES[key].v[pick.parts])], c = cv.getContext('2d'), oy = MANIFEST.species[key].floats ? 0 : 2
+    const partKey = pick.form === 'glitch' ? 'glitch' : pick.parts
+    const cells = [...unpack(SPRITES[key].v[partKey])], c = cv.getContext('2d'), oy = MANIFEST.species[key].floats ? 0 : 2
     c.clearRect(0, 0, cv.width, cv.height)
     c.fillStyle = LIGHT
     cells.forEach((p, i) => { if (p !== '.') c.fillRect(i % 48, Math.floor(i / 48) + oy, 1, 1) })
@@ -119,15 +120,20 @@
       h('p', {}, h('b', {}, 'Role'), sp.role),
       h('p', {}, h('b', {}, 'Temper'), sp.temper))
 
-    const parts = h('section', { class: 'stack', style: 'gap:8px' }, PART_ROWS.map(([part, label], i) =>
-      h('div', { class: 'part' }, h('h3', {}, label),
-        Kit.segments(label, [['0', sp.parts[part][0]], ['1', sp.parts[part][1]]], pick.parts[i], (id) => {
-          pick.parts = pick.parts.slice(0, i) + id + pick.parts.slice(i + 1)
-          renderInspector({ focus: `${label}:${id}` })
-        }))))
+    const parts = pick.form === 'glitch' && sp.glitch
+      ? h('section', { class: 'stack', style: 'gap:8px' },
+          h('div', { class: 'part' }, h('h3', {}, 'Parts'),
+            sp.glitch.parts.map((name) => h('p', {}, name))),
+          h('p', { class: 'note' }, "Fixed set. Parts can't be swapped."))
+      : h('section', { class: 'stack', style: 'gap:8px' }, PART_ROWS.map(([part, label], i) =>
+          h('div', { class: 'part' }, h('h3', {}, label),
+            Kit.segments(label, [['0', sp.parts[part][0]], ['1', sp.parts[part][1]]], pick.parts[i], (id) => {
+              pick.parts = pick.parts.slice(0, i) + id + pick.parts.slice(i + 1)
+              renderInspector({ focus: `${label}:${id}` })
+            }))))
 
     const formItems = [['none', 'Base'], ['shiny', 'Shiny'], ['albino', 'Albino']]
-    if (GLITCH_SPECIES.has(key)) formItems.push(['glitch', 'Glitch (draft)'])
+    if (GLITCH_SPECIES.has(key)) formItems.push(['glitch', 'Glitch'])
     const form = h('section', { class: 'form-row' }, h('h3', {}, 'Form'),
       Kit.segments('Form', formItems, pick.form, (id) => { pick.form = id; renderInspector({ focus: `Form:${id}` }) }),
       sp.noCorruption && h('p', { class: 'note' }, 'No Glitch or Void version, out of respect.'))
