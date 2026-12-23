@@ -1,42 +1,33 @@
 # Next chat
 
-_For the chat after the one that finished milestone 3 (admin retire + polish)._
+_For the chat after the one that finished milestone 4 (map, clans, war)._
 
 Copy the block below into a fresh chat as the first message.
 
 ---
 
-**Culture Wars — start M4a (the world map and 40 hubs).**
+**Culture Wars — start M5 (Discord).**
 
 You are the Lead Dev / PM for Culture Wars. Repo: `/opt/data/projects/culture-wars`.
 
 Before doing anything:
-1. Load the skill `culture-wars-model-routing` and follow it for every code task.
-2. Read `docs/state/README.md`, then `STATE.md`, `ROADMAP.md` (section "M4a"), `OPERATIONS.md`,
-   `docs/DECISIONS.md` and `AGENTS.md`.
+1. Load the skill `culture-wars-model-routing` and follow it for every code task. Screens go to DeepSeek 1214, not Kimi.
+2. Read `docs/state/README.md`, then `STATE.md`, `ROADMAP.md` (section "M5"), `OPERATIONS.md`, `docs/DECISIONS.md` and `AGENTS.md`.
 3. Check `git status` and `route.py budget`. Tell me what's left on the key.
+4. Ask me, in one form: which Discord server; whether to start with alerts only (my suggestion) or roles and commands too;
+   which events get posted; where a bot would run (Supabase Edge Function is my suggestion: no server to look after).
 
-Then do the M4a scope:
-- `core`: `…_map.sql` — `country_code`, `lat`, `lon` on hubs only (cards must be null), and
-  `hub_edges` (undirected, a < b, RLS select-only). Both reviews; `npm run test:db` 10×.
-- `bulk`: `…_seed_map.sql` — coordinates for the 12 live hubs, 28 new hubs, about 80 edges. Keep the
-  existing ids, slugs and prices: new-york, tokyo, london, los-angeles, seoul, paris, dubai,
-  toronto, berlin, mumbai, sao-paulo, lagos. Test: 40 hubs, every hub has 2+ edges, graph connected.
-- `ui`: Map becomes the default screen: bundled Natural Earth 110m outline as one SVG path, a marker
-  per hub (size = price tier, colour = owner), tap opens a side panel (bottom sheet on phones) with
-  buy and claim. Keep the hub list as a toggle. Tabs: Map / Cards / Vault / Clans (stub), plus Admin.
-  Markers keyed by asset id so the 5 s poll never drops a tap.
-- Test signed in with `scripts/local-stack.ts` at 1440 px and 390 px before deploying.
-- Deploy: dry run, then `--yes`; push; verify on https://rfinnamore.github.io/culture-wars/ after a
-  reload; `private.check_books()` empty.
-- Update `docs/state/`, rewrite this file for M4b (clans and treasury), commit with tier tags, push.
+Then build, smallest useful piece first:
+1. Links into the game: `?hub=<id>` and `?card=<id>` open the right panel, also after signing in.
+2. Alerts: buyouts over a set price, Strongholds formed or broken, sieges started and won, each with such a link. Source: `events` and
+   `asset_sales`. A Discord outage must never block or roll back a game action. Player and clan names are untrusted: no @everyone pings.
+3. A slash command for the standings, checking Discord's signature on every request.
+4. Roles: clan role, clan leader, biggest hub owner.
 
-Watch for: retired hubs keep their edges, so the map must skip them. Kimi treats asset ids as
-strings, but the API returns numbers. European hubs will overlap at 390 px; plan for it in the brief.
+I have to create the bot or webhook in Discord. Give me exact clicks, and put secrets in Supabase, never in chat, the repo, or a
+table players can read.
 
-Before M4b, ask me about the clan defaults: creation free, max 20 members, leader and officers can
-withdraw, 24 h switch cooldown.
+After M5 comes 5b: I invite 5 friends for 3 days. Before that, sign in on the live site and play a clan and a siege once for real.
 
-Constraints: no friends until milestone 5b. Never commit secrets; never print the DB password;
-never lower the budget floor without asking me. If the roadmap contradicts the code or the DB, say
-so and fix the roadmap before coding.
+Constraints: no friends until 5b. Never commit secrets; never print the DB password; never lower the budget floor without asking me.
+If the roadmap contradicts the code or the DB, say so and fix the roadmap before coding.

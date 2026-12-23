@@ -4,7 +4,8 @@ Play: https://rfinnamore.github.io/culture-wars/
 
     npm install && npm install --prefix web
     npm run test:db   # economy tests on a throwaway local Postgres, no Docker needed
-    npm run dev       # web app (still the blank Vite starter)
+    npm run dev       # web app
+    node scripts/simulate-economy.ts   # a month of play with bots, to compare settings
 
 - `supabase/migrations/` database schema and all game rules that move Tokens
 - `tests/db/` economy tests, including concurrency

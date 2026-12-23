@@ -1,13 +1,10 @@
 # Roadmap from here to milestone 5
 
-_Last updated: 2026-12-23. Done: M0 Setup, M1 Economy core, M2 Core screens, M3 Culture cards + admin._
+_Last updated: 2026-12-23. Done: M0 Setup, M1 Economy core, M2 Core screens, M3 Culture cards + admin, M4 War (4a to 4e)._
 _This file is the plan of record. `docs/ROADMAP.md` is a one-line pointer to this one._
 
-**The hour estimates below are far too high for agent time.** M3 finish was sized at ~3 h and took
-about 20 minutes, reviews and live checks included. Read them as relative size: 4a, 4b, 4c and 4d
-are each a bit bigger than M3 finish. **M4 is the big one**: it is split into five milestones
-(4a–4e) because the game is not playable without a map, clans and conflict. Friends are invited
-only at **5b**.
+**The hour estimates are far too high for agent time.** M3 finish (~3 h on paper) took about 20 minutes and all of M4
+(~19 h on paper) about an hour. Friends are invited only at **5b**.
 Milestone is done when its "Done when" passes, not when the code exists.
 
 Tier tags: `core` = Opus author (this chat) + both reviews; `ui` = DeepSeek via `route.py run ui`;
@@ -23,182 +20,17 @@ copied. More admins: see "Admins" in OPERATIONS.md. Partial refresh failures sta
 
 ---
 
-## M4a — The world map and 40 hubs  (~4 h)  ← NEXT
-Why: hubs are a flat list; the game is about land. The map becomes the default screen.
-
-0. Settle first (found during M3 finish):
-   - **Two migration files.** Schema in `…_map.sql`, rows in `…_seed_map.sql`: the test harness
-     loads every migration except `_seed_*` and pg_cron. Give `startDb` an option to load seeds
-     for the "≥2 edges and connected" test.
-   - **Retired hubs keep their edges.** An admin can now retire a hub, which could cut the graph.
-     Keep the rows; the map and M4c must skip retired hubs.
-   - **Tabs at 375 px**: Map / Cards / Vault / Clans / Admin is five. Check they fit.
-1. `bulk` + `core review` — geography migration (`202612…_map.sql`):
-   - `alter table assets add column country_code text, lat numeric(8,4), lon numeric(8,4)`
-     for hubs only (check: cards have null). Extend to **40 hubs** (28 new: the 12 existing plus
-     other majors: LA, Chicago, Toronto, Vancouver, Mexico City, São Paulo, Buenos Aires, London,
-     Paris, Berlin, Madrid, Rome, Moscow, Istanbul, Cairo, Lagos, Johannesburg, Dubai, Mumbai,
-     Delhi, Singapore, Bangkok, Jakarta, Seoul, Tokyo, Beijing, Shanghai, Sydney, Melbourne,
-     Auckland…). Assign base_price 100–500 and rent 10%/day; keep existing 12 ids and slugs.
-   - `hub_edges(a_hub_id bigint, b_hub_id bigint, primary key, check a<b, FKs to assets)`:
-     an undirected graph. Seed ~80 edges: every hub links to its 2–4 nearest neighbours plus
-     land borders (Toronto–New York, Paris–London, Berlin–Paris, etc.). `bulk` seed with a test:
-     every hub has ≥2 edges and the graph is connected.
-   - RLS select for authenticated only; no client writes.
-2. `ui` — Map view:
-   - Stylized dark world basemap. Use a bundled low-res public-domain land outline (Natural
-     Earth 110m countries GeoJSON converted to a single SVG path in `web/src/assets/`,
-     ~50–150 KB, no network tile requests). Equirectangular projection `lat/lon → x/y`, viewBox
-     fitted to the window, no pan/zoom required (a simple zoom button is a stretch).
-   - Hub markers sized by price tier and coloured by owner (unowned grey, owned accent, later
-     clan colour). Label the 10 most expensive. Markers are buttons (tap target ≥ 32 px).
-   - Tapping a hub opens a side panel (desktop right sheet, phone bottom sheet) with the same
-     content/actions as a hub card today: name, price, owner, Earn/day, Buy with confirm,
-     Claim rent. The existing list view stays as a "List" toggle under the map; Tabs become
-     Map / Cards / Vault / Clans (Clans stub until M4b).
-   - Polling continues; a sale moves the marker colour within 5 s.
-3. `ui` — Map should not repaint the whole SVG every 5 s in a way that drops taps; keep
-   markers keyed by asset id.
-
-**Done when:** the map shows all 40 hubs at the right places, a tap on a phone opens the panel,
-a buy and a rent claim work from the map; `hub_edges` seeded and tests green; hosted page
-hard-reloaded shows it. Screenshots at 1440 px and 390 px.
+## M4 — Map, clans, territory, sieges, balance  ✅ DONE 2026-12-23
+All live. Rules and the defaults behind them are in `docs/DECISIONS.md`; what each migration adds is in STATE.md.
+- **4a** 40 hubs, 80 edges, map as the default screen with a hub panel. **4b** clans, roles, treasury, shared feed.
+- **4c** Strongholds (`stronghold_hubs` view, +10% rent). **4d** layers, sieges, breach window.
+- **4e** month-long simulation (numbers kept), Ranks tab, next-step guide.
+Not done live: two real accounts fighting on the hosted site. It was proven with two accounts on the local stack and by
+calling the RPCs on the hosted DB in a rolled-back transaction. The 5b playtest is the first real one.
 
 ---
 
-## M4b — Clans and the treasury  (~4 h, core-heavy)
-Why: clans are the social unit; the treasury is the war chest. No clan yet exists.
-
-Schema (new migration):
-- `clans(id uuid pk, tag text unique check ~ '^[A-Z0-9]{2,4}$', name text 2–32, leader_id uuid
-  references profiles, treasury bigint not null default 0 check >=0, created_at)`.
-- `clan_members(user_id uuid pk references profiles, clan_id uuid references clans, role text
-  check in ('leader','officer','member'), joined_at)`. One clan per player. Index on clan_id.
-- `profiles.last_clan_change_at timestamptz` for the 24 h switch cooldown.
-- Ledger: add `'clan'` to the account check and `clan_id` column; `private.post` handles the
-  clan account (locks the clan row). Treasury is real money in the ledger: `check_books()`
-  gains a clan_mismatch check (`treasury` vs ledger sum).
-- Functions (all security definer, `auth.uid()` only, revoke/public, grant to authenticated):
-  - `create_clan(p_tag, p_name)` — cost: 0 for now (flag: decide; a 100 T fee is a sink if
-    inflation appears). Creator becomes leader, joins as leader.
-  - `join_clan(p_clan_id)` — enforces cooldown, max size (default 20, config in
-    `economy_config` or a new `clan_config`), not already in a clan.
-  - `leave_clan()` — leader cannot leave while members remain (must kick or disband);
-    enforce cooldown.
-  - `promote_member(p_user, p_role)` / `kick_member(p_user)` — leader only (officers can kick
-    members only, optional).
-  - `donate_clan(p_amount)` — wallet → clan treasury, reason `clan_donate` (new reason check).
-  - `withdraw_clan(p_amount)` — leader/officer only, treasury → own wallet, reason `clan_withdraw`;
-    cannot go below 0 (lock clan row first).
-  - `disband_clan()` — leader only; refund treasury to leader (ledger), clear memberships.
-- Lock order update: wallets by user_id → clan row (or assets → market → clan → wallets; pick
-  one and write it into AGENTS.md; crossfire test must include clan functions).
-- Tests: join/leave/cooldown, donation and withdrawal ledger + books, two concurrent
-  withdrawals never overdraw, non-officer cannot withdraw, disband refund.
-
-UI (`ui`):
-- **Clans tab**: if in a clan → clan home (tag, name, treasury with Donate and — for
-  leader/officer — Withdraw, member list with roles and leader actions, Leave). If not →
-  browse list (name, tag, members, treasury) with Join, and a Create form (tag/name).
-- Header can show `[TAG]` next to username. Toasts for errors (`not_in_clan`,
-  `clan_full`, `cooldown`, `insufficient_tokens`, `not_officer`… map them in `format.ts`).
-- Clans visible to all signed-in players (RLS select all), writes only through RPCs.
-
-**Done when:** two accounts can create/join a clan, donate and withdraw with books balanced;
-runs of the crossfire test ×10 stay deadlock-free; hosted demo works with two browser
-profiles (or one + SQL-inserted second user).
-
-Pending decisions (ask Ryan only if he cares; defaults in brackets):
-- clan creation fee [free], max members [20], who can withdraw [leader & officers],
-  leave cooldown [24 h].
-
----
-
-## M4c — Territory: strongholds and adjacency  (~4 h, core-heavy)
-Why: clans own land through member-owned hubs; connected land makes a Stronghold and pays more.
-
-Mechanic (as decided: Power/overclaiming/encirclement/King tax are cut until after alpha):
-- A hub belongs to the clan of its owner (if the owner is in a clan). A **Stronghold** is a
-  connected component (via `hub_edges`) of ≥ 5 hubs whose owners share a clan.
-- Each hub in a Stronghold earns **+10% rent per adjacent same-clan hub**, capped at +30%
-  (decision to confirm: simple +10% flat is also fine — pick in chat, write it in DECISIONS).
-  Implement in `private.rent_due` or a new `private.rent_bonus(asset)` so `claim_rent` and
-  buyout rent payouts both use it; keep it pure SQL over ≤40 hubs (recursive CTE), no caching
-  table unless it gets slow. Tests: 4-hub cluster no bonus, 5-hub cluster bonus, mixed
-  ownership breaks the cluster, bonus applied to claimed rent and to buyout-settled rent.
-- `hub_edges` already exists from M4a; nothing new to lock beyond `assets` rows.
-- Feed entries: `clan_formed` / `stronghold_formed` in `asset_sales`? Add a small
-  `events` table or reuse a view — simplest: a `public.events(id, kind, clan_id, asset_id,
-  user_id, created_at, meta jsonb)` written by the RPCs and read by the feed. (Decide here;
-  the current feed reads `asset_sales` only.)
-
-UI (`ui`):
-- Map colours: hubs tinted by clan (clan colour derived from tag hash, 8-colour palette);
-  border strokes between adjacent hubs; Stronghold badge on qualifying hubs; a legend.
-- Clans tab shows the clan's hubs and strongholds count, total hubs.
-
-**Done when:** SQL tests for the cluster bonus pass ×10; map renders clan colours and the
-Stronghold badge on the hosted app with two clans; the feed shows a stronghold formed.
-
----
-
-## M4d — Fortification and sieges  (~4 h, core-heavy)
-Why: conflict needs teeth. Today anyone can buy any hub at any moment; sieges make a clan
-wall matter. This is the largest single design slice: decide the rule, write it in
-`docs/DECISIONS.md`, then build.
-
-Proposed minimal rule (confirm in chat before coding):
-- Fortification: an owner (or their clan) can add **layers** to a hub (max 5). Each layer costs
-  a % of current price in Tokens, burned (sink). A hub with ≥ 1 layer **cannot be bought out
-  directly** — `buyout` raises `fortified` (UI says "Fortified: siege it").
-- Siege: an officer/leader of clan A starts a siege on a fortified hub of clan B that is
-  adjacent (via `hub_edges`) to any hub owned by a member of A. Cost to start: a fixed
-  `siege_start` in economy_config (sink). Timer 4 h (`siege_ends_at`). During the siege:
-  - attackers pay Tokens into the siege to drain 1 layer per payment (burned);
-  - defenders may add layers (same cost as fortifying) or reinforce;
-  - when the last layer falls, or at timer end if layers = 0: the attacker's chosen member
-    becomes owner at a set price paid to the old owner (use the standard buyout split: fee
-    5%, pool 3%; or a siege split — decide). If the timer ends with layers > 0: siege fails,
-    nothing changes.
-- One siege per hub at a time; a hub can be in only one siege. Ledger reasons `siege_start`,
-  `siege_attack`, `fortify`. New tables: `hub_fortification(asset_id pk, layers int 0..5)`,
-  `sieges(id, asset_id unique, attacker_clan_id, defender_clan_id, started_by, started_at,
-  ends_at, status 'active|won|lost', drained int)`. Locks: `assets` by id first, then the
-  siege row, then clans by id, then wallets by user_id — update AGENTS.md and the crossfire test.
-- Tests: fortified hub refuses buyout; siege drains layer by layer; timer end both ways;
-  double start rejected; books balance; concurrent attack/reinforce race safe.
-
-UI (`ui`):
-- Hub panel: Fortify button with layer cost, layer pips; "Start siege" (if eligible) with
-  countdown, drain button for attackers, reinforce for defenders; map marker shows a siege ring
-  and timer. Events written to the feed.
-- Keep it async: no websockets; polling every 5 s is enough.
-
-**Done when:** two clans fight over a border hub end to end on the hosted app and the result
-is correct; tests ×10 green; both reviews on the migration (`core`).
-
----
-
-## M4e — Balance, profile and leaderboard (playable pass)  (~3 h)
-Why: even with the systems, it must feel like a game to a friend in the first 60 seconds.
-- `core` + `bulk`: tune `economy_config` and seed prices with a short simulation (script in
-  `scripts/` or a test): 1000 starting T at 40 hubs (avg 250 T) means players can buy ~2–3
-  hubs/cards; rent 10%/day and card pools need to make coming back tomorrow worth it. Pick
-  numbers, write them in DECISIONS, deploy as an `update economy_config` migration.
-- `ui`: first-session guidance: 3 short dismissible hints on the map (buy a hub, buy a card,
-  join a clan), empty states, clear "what to do next" line.
-- `ui` + read: **Profile / leaderboard**: `/f top` equivalent — one view listing players by
-  "Net worth" proxy that the client may compute for display only (sum of current_price of owned
-  assets + balance — display only, never sent to the server) — or simply hub count + card count.
-  Pick the simplest honest metric; label it.
-- `bulk`: README refresh, STATE refresh.
-
-**Done when:** economy numbers are written down and deployed; a new account has a clear first
-action within 60 s; leaderboard renders; 375 px pass.
-
----
-
-## M5 — Discord  (~4 h)
+## M5 — Discord  (~4 h)  ← NEXT
 Why: Discord is the social hub; friends need a reason to open it and a way back to the game.
 - Decisions to lock before coding: where the bot runs (options: Supabase Edge Function for the
   HTTP interactions endpoint + a tiny REST-only role sync on pg_cron/pg_net; or a small Node
@@ -206,7 +38,10 @@ Why: Discord is the social hub; friends need a reason to open it and a way back 
   into Supabase secrets / the env file — never in chat.
 - `core`: `profiles.discord_id` (from auth identity) + `clans.discord_role_id` mapping; admin
   to set role ids in a config table.
-- Alerts (one-way, simplest): Discord webhook URL in a `discord_config` table (admin-set);
+- `public.events` already records clans, Strongholds and sieges; `asset_sales` has buyouts. Post from those.
+- A webhook URL is a secret: anyone holding it can post. Keep it in Supabase Vault or function secrets, never in a
+  table players can read.
+- Alerts (one-way, simplest): Discord webhook URL (admin-set);
   edge function or DB trigger on events (buyout ≥ a threshold, stronghold, siege start/win)
   posts an embed with a deep link `…/culture-wars/?asset=<id>` (add query-param handling in
   the app so links open the right hub/card panel).

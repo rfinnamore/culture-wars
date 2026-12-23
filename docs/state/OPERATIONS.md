@@ -23,7 +23,8 @@ npm run test:db                                   # throwaway Postgres 17, no Do
 cd web && npm run build && npm run lint && cd ..  # lint warnings ok, errors not
 git push -q origin main                           # deploys the web app to Pages (Actions)
 ```
-Deploy watch: `gh run list --limit 3`, `gh run watch <id> --status`… `gh run watch <id> --exit-status`.
+A push starts two workflows, **CI** and **Deploy web to GitHub Pages**. Watch the second:
+`gh run list --workflow deploy-web.yml --limit 1`. Deploy watch: `gh run list --limit 3`, `gh run watch <id> --status`… `gh run watch <id> --exit-status`.
 After a deploy Chrome on Ryan's Mac serves the cached page: hard reload **⌘⇧R**.
 
 ## Database migrations
@@ -108,7 +109,8 @@ it is the only row, retire it, then delete the row. Unowned retires write no led
 ## Signed-in UI checks without the live game
 `scripts/local-stack.ts` runs the built app on a throwaway database with every seed, real PostgREST
 and no Discord. Its header has the commands; `/login/admin`, `/login/player` and `/fail/<table>` are
-the useful URLs. PostgREST is a static binary: github.com/PostgREST/postgrest/releases,
+the useful URLs, plus `/war` (two clans, a Stronghold, a fortified border hub) and `/skip/15` (move
+siege clocks on 15 minutes). PostgREST is a static binary: github.com/PostgREST/postgrest/releases,
 `linux-static-x86-64`, unpacked into the scratch `bin/`. For phone checks set 375×812 with
 `Emulation.setDeviceMetricsOverride`, and turn on `Emulation.setFocusEmulationEnabled`: a hidden tab
 does not poll, which looks like a broken refresh.

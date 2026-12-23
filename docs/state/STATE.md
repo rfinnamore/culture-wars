@@ -1,6 +1,6 @@
 # State of the project
 
-_Last updated: 2026-12-23, end of the chat that finished milestone 3 (admin retire + polish)._
+_Last updated: 2026-12-23, end of the chat that finished M3 and all of M4 (map, clans, war)._
 
 ## Live
 - **App**: https://rfinnamore.github.io/culture-wars/ (GitHub Pages, deployed from `main` by
@@ -19,6 +19,10 @@ _Last updated: 2026-12-23, end of the chat that finished milestone 3 (admin reti
   - `20261223000300_seed_hubs.sql` — 12 hubs (New York 500 … Lagos 100), rent 10% of base/day.
   - `20261223000400_seed_cards.sql` — 8 markets, 68 cards.
   - `20261224000100_admin.sql` — `profiles.is_admin`, `admin_retire`; `finnalips` is the admin.
+  - `20261224000200_map.sql`, `…300_seed_map.sql` — country and coordinates on hubs, `hub_edges`, 28 more hubs.
+  - `20261224000400_clans.sql` — `clans`, `clan_members`, `events`, treasury as a ledger account.
+  - `20261224000500_strongholds.sql` — `stronghold_hubs` view, rent bonus inside `private.rent_due`.
+  - `20261224000600_sieges.sql` — `hub_layers`, `sieges`, `assets.breached_until`, `buyout` refuses fortified hubs.
 - **Ops gotcha**: Chrome caches the old build; hard reload (cmd+shift+r) after a deploy.
 
 ## Data model (as deployed)
@@ -28,45 +32,54 @@ _Last updated: 2026-12-23, end of the chat that finished milestone 3 (admin reti
   base_price, list_price, price_set_at, last_paid, rent_per_day, rent_from, owner_id,
   retired_at)` plus computed `current_price(assets)`.
 - `asset_sales(asset_id, buyer_id, seller_id, price, created_at)` — doubles as provenance.
-- `ledger(txn_id, account 'wallet|pool|mint|burn', user_id, market_id, asset_id, amount, reason)`.
+- `ledger(txn_id, account 'wallet|pool|clan|mint|burn', user_id, market_id, asset_id, clan_id, amount, reason)`.
+- `clans(id, tag, name, treasury, disbanded_at)`, `clan_members(user_id, clan_id, role)`, `events` (feed, not money),
+  `hub_edges(a_hub_id, b_hub_id)`, `hub_layers(asset_id, expires_at)`, `sieges(asset_id, clan_id, ends_at,
+  next_strip_at, ended_at, outcome)`. A siege that ran out keeps `ended_at` null; open means `ends_at` is ahead too.
 - `economy_config`: starter 1000, fee 500 bps, pool 300 bps, bump 2500 bps, decay 500 bps/day,
-  rent cap 24 h.
+  rent cap 24 h; plus every clan, Stronghold, layer and siege number (see DECISIONS.md).
+- Clan and war RPCs: `create_clan`, `join_clan`, `leave_clan`, `set_clan_role`, `kick_member`, `donate_clan`,
+  `withdraw_clan`, `disband_clan`, `fortify`, `start_siege`, `strip_layer`.
 - RPCs: `buyout(asset_id, max_price)`, `claim_rent()`, `admin_retire(asset_id)` (`not_admin`
   unless the caller is admin); private: `pay_dividends()`,
   `retire_asset(id)`, `check_books()`, `post()`, `rent_due()`, `price_at()`.
 - Rules: see `AGENTS.md`. Every Token move is one ledger row; check_books() must be empty.
 
-## What works (tested live on the Pages URL)
-- Discord login/logout, header with balance, 3 tabs: Hubs, Cards (default), Vault.
-- Hubs: buy with two-tap confirm, claim rent, earn X/day, activity feed, 5 s polling.
+## What works
+- Discord login. Tabs: Map (default, with a List toggle), Cards, Vault, Clans, Ranks, and Admin for admins.
+- Map: 40 hubs, clan colours, Stronghold links, layer and siege rings, a panel to buy, claim, fortify and besiege.
+- Clans, Strongholds and sieges played through with two accounts on the local stack at 375 px and 1440 px, and by RPC on
+  the hosted DB (rolled back). **Nobody has used them signed in on the live site yet.**
+- Ranks: players by Holdings, clans by hubs. A next-step guide walks a new player to a hub, a card and a clan.
 - Cards: market chips with pools, 68 card tiles with rarity badges, card detail with
   provenance history, two-step buyout (same RPC), vault (owned cards + hubs).
 - Buying a card sends 3% of price to the market pool, burns 2% (verified: 70 T card → 2 pool,
-  68 burn). Daily dividend job is scheduled (has not paid a real day yet: first run 00:05 UTC).
+  68 burn). Daily dividend job is scheduled (ran on time 2026-12-23 00:05 UTC, before any card existed, so it has not paid anyone yet).
 - Admin tab (admins only): search, Retire, confirm. Live-tested 2026-12-23 on a temporary unowned
   hub, since deleted. The owner refund (price + rent) was proven on the hosted DB in a rolled-back
   transaction. No real asset has been retired.
 - Refresh: each query settles alone. One failing keeps the rest updating, silently; all failing
   shows a notice that clears on recovery.
-- Local test suite: 19 tests in `tests/db/` on a throwaway Postgres 17 (`npm run test:db`),
-  including 50-way concurrent buyouts and the crossfire deadlock test. 10/10 green.
+- Local test suite: 39 tests in `tests/db/` on a throwaway Postgres 17 (`npm run test:db`), including two crossfire
+  deadlock tests; the war one fails if too few sieges happened to prove anything. 10/10 green.
 - `scripts/local-stack.ts`: the whole app signed in on throwaway data (see OPERATIONS.md).
 
 ## Live data snapshot (re-check against the DB; Ryan plays)
-- 1 account: `finnalips` (Ryan's Discord). 80 assets (12 hubs, 68 cards), 0 retired.
+- 1 account: `finnalips` (Ryan's Discord). 108 assets (40 hubs, 68 cards), 0 retired. No clans or sieges yet.
 - Last seen: owns Tokyo (list 563), Seoul (375), card Very Demure; balance 180 T.
   Cost of that: Tokyo 450, Seoul 300, Very Demure 70; starter 1000.
 - `check_books()` empty on the hosted DB, 0 assets retired.
-- OpenRouter key: **$74.15 left** when these docs were written (started at $77.35; routed runs were
-  $0.37 of it, this chat the rest). Floor for routed runs: $2.
+- OpenRouter key: **$62.42 left** near the end of the M4 chat ($72.44 at its start). Routed runs were about $1.5 of
+  that, mostly Astra reviews; the four DeepSeek screen runs cost $0.18 in total. The chat itself is the big cost.
 
-## Known gaps and bugs (before milestone 4)
+## Known gaps and bugs
 - Retiring cannot be undone from the app, and no record says which admin did it. Fine with one
   admin; add an actor column before there is a second.
 - If the markets query fails on the very first load, the Cards tab is empty until the next 5 s poll.
-- The first scheduled dividend run (00:05 UTC) has not been seen to pay yet; check
-  `markets.last_payout_on` after it.
-- No map, no clans, no Discord bot, no season reset, no rate limits.
+- A pool smaller than its number of cards pays nothing that day and carries over (Memes holds 2 T for now).
+- `start_siege` charges the configured price without a "most I agreed to pay" check. Only we can change that price.
+- A siege continues if the attackers lose the hub that touched it. By design; watch it in the playtest.
+- No Discord bot, no season reset, no rate limits, no way to undo a disband.
 - The BigInt point from review (JS number for Tokens) was declined twice: prices are capped at
   1e12 by DB check, well inside JS exact integer range (9e15). Do not re-litigate unless a cap moves.
 - The `*.trycloudflare.com` redirect-URL entry in Supabase is stale.
@@ -75,8 +88,7 @@ _Last updated: 2026-12-23, end of the chat that finished milestone 3 (admin reti
 - DB password + Supabase vars: `/opt/data/profiles/app/secrets/culture-wars-dev.env` (outside the repo).
 - Local dev vars: `web/.env.local` (publishable key only, git-ignored).
 - GitHub CLI logged in as `rfinnamore` (container config); binary is not on PATH (see OPERATIONS.md).
-- Supabase dashboard is logged in in Ryan's Chrome; Kimi/Terra scripts live in the routing skill.
+- Supabase dashboard is logged in in Ryan's Chrome; routing scripts live in the routing skill.
 
 ## Next
-See `docs/state/ROADMAP.md`. Current milestone: **M4a** (world map and 40 hubs), then 4b–4e
-(clans, territory, sieges, balance), then **M5** (Discord). Friends are invited at **5b**.
+See `docs/state/ROADMAP.md`. Current milestone: **M5** (Discord), then **5b**: invite friends.
