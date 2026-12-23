@@ -34,8 +34,8 @@ calling the RPCs on the hosted DB in a rolled-back transaction. The 5b playtest 
 
 ## M4.5b — Fixed founder roster and habitats
 
-- [x] Species list: 12 approved, plus four Ryan asked for (2026-12-23). First-pass Base sprites for all 16 in `prototypes/roster/`, awaiting his sign-off.
-- [ ] `ui` + `bulk`: 16 species **total**, four per biome, four swappable slots, one signature palette per species. Only mutations change colour. Design two exclusive, fixed four-part kits per species for Glitch and Void. Freeze the manifest and 68 distinct founder recipes. Keep the four biome keys separate from the eight market pools.
+- [x] Species list: 12 approved, plus four Ryan asked for (2026-12-23). All 16 redrawn with two options per part, natures, stats and a 68-founder draft; awaiting his sign-off. See [REVIEW-LOG.md](REVIEW-LOG.md).
+- [ ] `ui` + `bulk`: 16 species **total**, four per biome, four swappable slots, one signature palette per species. Only mutations change colour. Proposed: exclusive Glitch kits only for Omen and Filament (the two Glitch founders); Void kits wait for breeding and are a hard gate for it. Freeze the manifest and 68 distinct founder recipes. Keep the four biome keys separate from the eight market pools.
 - [ ] `core`: new migrations and tests per CREATURES.md. Rehearse locally on existing purchases and retired rows. No reset. Keep 40 hubs and 80 routes. Reserve 100–250 hubs for a larger player population.
 - **Done when:** every founder renders consistently, every hub has a habitat, old and new reads work, the Astra review and ten straight DB runs pass, and the cutover comparison plus `private.check_books()` are clean. Hold any rollout for the integrated UI and Ryan's mapping approval.
 
@@ -71,6 +71,8 @@ Why: Discord is the social hub; friends need a reason to open it and a way back 
 game, `/f top` answers in the server, and a clan leader's role shows up. Confirm a signed-in clan and siege flow privately on a non-production stack before 5b.
 
 ## 5b — Private Alpha
+
+**Risk to plan for:** five people across 68 creatures and 40 hubs may never fight. Pre-split them into two clans with neighbouring hubs, book one siege window when everyone is online, and write down beforehand what the three days must answer.
 
 Only now may Ryan invite five friends for three days. Track first purchase, resale, returns to the Vault, clan formation, siege participation and supply. Ask which individual they would buy back and why. Decide whether collection plus war works **before** adding supply or another source of yield.
 

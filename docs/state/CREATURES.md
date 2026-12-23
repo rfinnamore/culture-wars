@@ -17,12 +17,12 @@ A player spots a creature in the exchange, sees its price and past owners, buys 
 | Geothermal | Seraph (burning angel) · Fafnir (hoard dragon) · Kraken (vent horror) · Ananta (endless guardian, after Vishnu) | `memes` / `eras` | 8 / 8 |
 | Solar Dunes | Sphinx (riddle keeper) · Ammit (heart eater) · Sirocco (sandstorm wyvern) · Ares (living war armour) | `parties` / `religions` | 8 / 8 |
 
-First-pass Base sprites, palettes, temperaments and notes: [`prototypes/roster/`](../../prototypes/roster/index.html). Art rules for this roster:
+Art, parts, palettes, notes and voice lines: [`prototypes/roster/`](../../prototypes/roster/index.html), content in `manifest.json`. Natures and stats: [STATS.md](STATS.md). Screens: [MENUS.md](MENUS.md). Art rules for this roster:
 
 - **Accuracy.** Seraph (Isaiah 6): six wings, two over the face, two over the feet, two flying, a live coal, no eyes on the wings. Ophan (Ezekiel 1, 10): wheel within a wheel, beryl, rims full of eyes, no head or body; it moves without turning, so never animate it turning to face someone.
 - **Names.** Gaja, Ananta and Talaria are deliberately not called Ganesh, Vishnu or Hermes. Hindu groups have protested deities in games (SMITE's Kali, 2012; the “Ganesha Gold” slot, 2019), and the fashion house Hermès won a permanent injunction over digital collectibles (MetaBirkins, 2023).
-- **Placement.** Keep Seraph, Ophan, Gaja and Ananta out of Solar Dunes, which inherits the old `religions` pool. The mapping migration is public, so review each old-to-new pair for how it reads.
-- **Proposed, not decided:** no Glitch or Void version of Gaja and Ananta (corrupting a worshipped figure is the likeliest thing to offend).
+- **Placement.** Keep Seraph, Ophan, Gaja and Ananta out of Solar Dunes, which inherits the old `religions` pool. The migration must never print an old-to-new pair: compute each row's place in its pool (price high to low, then slug) in SQL and join on pool and place. Still read all 68 pairs in `prototypes/roster/founders.json` before release.
+- **Proposed:** species drawn from living worship (Gaja, Ananta, Seraph, Ophan) never get a Glitch or Void version, and their voice lines never taunt.
 - **Colour.** No species is mainly gold, pale cream or purple; those signal Shiny, Albino and Void.
 
 Give each biome ten of the existing hubs. Keep city labels and actual routes. Show habitat with a glyph and name, not another competing map colour. Pair the pools for display, **never merge their balances**. One biome filter shows both exchanges; each individual names its exact pool, e.g. “Geothermal · Dawn”. Dawn and Dusk are labels, not payout times. All four native species can appear in either exchange. Stock by species as evenly as possible. Do not change a purchase price, base rarity or market assignment to force a visual match.
@@ -40,7 +40,7 @@ Example **value**, not a migration or a minted creature:
 {
   "v": 1, "species": "omen", "seed": 10472,
   "parts": {"face": "smug", "crest": "loop", "tail": "fork", "markings": "bars"},
-  "mutation": "none", "nature": "greedy", "note": "hoards-light"
+  "mutation": "none", "nature": "sneaky", "note": 0
 }
 ```
 
@@ -52,7 +52,7 @@ Example **value**, not a migration or a minted creature:
 
 ### Alpha Founder distribution
 
-**Zero Voids in the curated Alpha roster.** No custom Void handout, no founder recipe using Void art, and no mutation bonus on first purchase. No operator Void grants before the first player-earned discovery; after that, only a separately approved, logged exception, never a seeded recipe. Do not hand out the first one. Glitch may appear in a tiny reviewed share of founders (specific count to approve when the roster is frozen); Void enters only through later player activity. Ordinary Shiny and Albino founders follow the reviewed manifest. Do not make trading the only way to discover a Void.
+**Zero Voids in the curated Alpha roster.** No custom Void handout, no founder recipe using Void art, and no mutation bonus on first purchase. No operator Void grants before the first player-earned discovery; after that, only a separately approved, logged exception, never a seeded recipe. Do not hand out the first one. Glitch: two founders proposed, one Omen and one Filament; four Shiny and two Albino; Void enters only through later player activity. Ordinary Shiny and Albino founders follow the reviewed manifest. Do not make trading the only way to discover a Void.
 
 ### Void identity and discovery
 
