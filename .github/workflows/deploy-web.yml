@@ -1,0 +1,41 @@
+name: Deploy web to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Both values ship in the browser bundle anyway; they are not secrets.
+      VITE_SUPABASE_URL: https://lqpjrxpuacuifoyrcyxj.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_jde_tcbHi6iqpwCV7bHm4g_UKk39ciD
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 26 }
+      - run: npm ci --prefix web
+      - run: npm run build --prefix web
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web/dist }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

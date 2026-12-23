@@ -1,5 +1,7 @@
 # Culture Wars
 
+Play: https://rfinnamore.github.io/culture-wars/
+
     npm install && npm install --prefix web
     npm run test:db   # economy tests on a throwaway local Postgres, no Docker needed
     npm run dev       # web app (still the blank Vite starter)

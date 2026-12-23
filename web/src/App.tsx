@@ -189,7 +189,8 @@ function App() {
   const handleSignIn = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'discord',
-      options: { redirectTo: window.location.origin },
+      // Back to wherever the app is served from: the site root in dev, /culture-wars/ on Pages.
+      options: { redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` },
     })
     if (error) showError(error)
   }
