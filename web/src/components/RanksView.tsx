@@ -135,7 +135,7 @@ export function RanksView({ hubs, cards, clans, clanOf, strongholds, userId }: R
       {mode === 'players' && (
         <>
           <p className="ranks-intro">
-            Holdings are what your hubs and cards sell for right now. Wallets are private.
+            Holdings are the current prices of a player's hubs and cards. Wallets are private.
           </p>
           {playerRows.length === 0 ? (
             <p className="empty-state">Nobody owns anything yet.</p>

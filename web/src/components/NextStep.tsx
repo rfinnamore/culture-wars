@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Card, Hub } from '../lib/api'
+import type { Card, GameConfig, Hub } from '../lib/api'
 import type { View } from './Tabs'
 
 interface NextStepProps {
@@ -7,6 +7,7 @@ interface NextStepProps {
   hubs: Hub[]
   cards: Card[]
   inClan: boolean
+  config: GameConfig | null
   ready: boolean
   onGo: (view: View) => void
 }
@@ -45,7 +46,7 @@ function writeDismissed(userId: string, dismissed: StepId[]): void {
   }
 }
 
-export function NextStep({ userId, hubs, cards, inClan, ready, onGo }: NextStepProps) {
+export function NextStep({ userId, hubs, cards, inClan, config, ready, onGo }: NextStepProps) {
   const [saved, setSaved] = useState<{ userId: string; ids: StepId[] }>(() => ({
     userId,
     ids: readDismissed(userId),
@@ -77,7 +78,9 @@ export function NextStep({ userId, hubs, cards, inClan, ready, onGo }: NextStepP
     steps.push({
       id: 'clan',
       label: 'STEP 3 OF 3',
-      text: 'Next: join a clan. Five connected hubs earn 10% more, and only clans can lay siege.',
+      text: config
+        ? `Next: join a clan. ${config.stronghold_min_hubs} connected hubs earn ${config.stronghold_bonus_bps / 100}% more, and only clans can lay siege.`
+        : 'Next: join a clan. Connected hubs earn more, and only clans can lay siege.',
       action: { label: 'See clans', view: 'clans' },
     })
   }

@@ -376,6 +376,7 @@ function App() {
                 hubs={hubs}
                 cards={cards}
                 inClan={myClan !== null}
+                config={config}
                 ready={ready}
                 onGo={(view) => setActiveView(view)}
               />
