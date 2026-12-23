@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchCardHistory } from '../lib/api'
 import type { Card, CardSale, Market } from '../lib/api'
-import { formatTokens, timeAgo } from '../lib/format'
+import { formatTokens, ownerLabel, timeAgo } from '../lib/format'
 
 interface CardDetailProps {
   card: Card
@@ -52,7 +52,9 @@ export function CardDetail({ card, market, isMine, armed, busy, locked, onBuyCli
       if (event.target === event.currentTarget) onClose()
     }}>
       <section className="card-detail" role="dialog" aria-modal="true" aria-labelledby="card-detail-name">
-        <button className="detail-close text-button" type="button" onClick={onClose} autoFocus>Close</button>
+        <div className="detail-close-row">
+          <button className="detail-close text-button" type="button" onClick={onClose} autoFocus>Close</button>
+        </div>
         <div className={`detail-card rarity-${card.rarity}${isMine ? ' owned' : ''}`}>
           <div className="culture-card-topline">
             <span className={`rarity-badge rarity-${card.rarity}`}>{card.rarity}</span>
@@ -60,7 +62,7 @@ export function CardDetail({ card, market, isMine, armed, busy, locked, onBuyCli
           </div>
           <h1 id="card-detail-name">{card.name}</h1>
           <div className="detail-price">{formatTokens(card.current_price)} <span>T</span></div>
-          <p className="detail-owner">Owner <strong>{isMine ? 'You' : card.owner?.username ?? 'Unowned'}</strong></p>
+          <p className="detail-owner">Owner <strong>{ownerLabel(card, isMine)}</strong></p>
         </div>
         {market && (
           <div className="detail-market-info">

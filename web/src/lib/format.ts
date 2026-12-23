@@ -6,6 +6,15 @@ export function formatTokens(value: number): string {
   return tokenFormatter.format(value)
 }
 
+export function ownerLabel(
+  asset: { owner_id: string | null; owner: { username: string } | null },
+  isMine: boolean,
+): string {
+  if (isMine) return 'You'
+  if (asset.owner_id === null) return 'Unowned'
+  return asset.owner?.username ?? 'Unknown owner'
+}
+
 export function timeAgo(dateString: string, now = Date.now()): string {
   const timestamp = Date.parse(dateString)
   if (Number.isNaN(timestamp)) return 'just now'

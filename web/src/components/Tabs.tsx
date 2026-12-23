@@ -1,7 +1,8 @@
-export type View = 'hubs' | 'cards' | 'vault'
+export type View = 'hubs' | 'cards' | 'vault' | 'admin'
 
 interface TabsProps {
   active: View
+  isAdmin: boolean
   onChange: (view: View) => void
 }
 
@@ -9,12 +10,13 @@ const views: { id: View; label: string }[] = [
   { id: 'hubs', label: 'Hubs' },
   { id: 'cards', label: 'Cards' },
   { id: 'vault', label: 'Vault' },
+  { id: 'admin', label: 'Admin' },
 ]
 
-export function Tabs({ active, onChange }: TabsProps) {
+export function Tabs({ active, isAdmin, onChange }: TabsProps) {
   return (
     <nav className="view-tabs" aria-label="Game views">
-      {views.map((view) => (
+      {views.filter((view) => view.id !== 'admin' || isAdmin).map((view) => (
         <button
           type="button"
           key={view.id}

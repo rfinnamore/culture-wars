@@ -115,6 +115,7 @@
 .text-button,
 .first-hint button,
 .toast button {
+  min-height: 44px;
   padding: 5px;
   border: 0;
   background: transparent;

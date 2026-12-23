@@ -1,4 +1,4 @@
-import { formatTokens } from '../lib/format'
+import { formatTokens, ownerLabel } from '../lib/format'
 import type { Hub } from '../lib/api'
 
 interface HubCardProps {
@@ -12,7 +12,7 @@ interface HubCardProps {
 }
 
 export function HubCard({ hub, isMine, armed, busy, locked, onBuyClick, onClaim }: HubCardProps) {
-  const ownerName = isMine ? 'You' : hub.owner?.username ?? 'Unowned'
+  const ownerName = ownerLabel(hub, isMine)
 
   return (
     <article className={`hub-card${isMine ? ' owned' : ''}`}>

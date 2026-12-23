@@ -1,4 +1,4 @@
-import { formatTokens } from '../lib/format'
+import { formatTokens, ownerLabel } from '../lib/format'
 import type { Card } from '../lib/api'
 
 interface CultureCardProps {
@@ -24,7 +24,7 @@ export function CultureCard({
   onBuyClick,
   onOpen,
 }: CultureCardProps) {
-  const ownerName = isMine ? 'You' : card.owner?.username ?? 'Unowned'
+  const ownerName = ownerLabel(card, isMine)
 
   return (
     <article className={`culture-card rarity-${card.rarity}${isMine ? ' owned' : ''}`}>

@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import './App.css'
 import './Culture.css'
-import { buyout, claimRent, fetchBalance, fetchCards, fetchHubs, fetchMarkets, fetchSales, GameError } from './lib/api'
+import { adminRetire, buyout, claimRent, fetchBalance, fetchCards, fetchHubs, fetchIsAdmin, fetchMarkets, fetchSales, GameError } from './lib/api'
 import type { Card, Hub, Market, Sale } from './lib/api'
 import { formatTokens, friendlyError } from './lib/format'
 import { supabase } from './lib/supabase'
+import { AdminView } from './components/AdminView'
 import { CardDetail } from './components/CardDetail'
 import { CardsView } from './components/CardsView'
 import { Feed } from './components/Feed'
@@ -47,6 +48,7 @@ function App() {
   const [markets, setMarkets] = useState<Market[]>([])
   const [sales, setSales] = useState<Sale[]>([])
   const [balance, setBalance] = useState<number | null>(null)
+  const [isAdmin, setIsAdmin] = useState(false)
   const [activeView, setActiveView] = useState<View>('cards')
   const [activeMarket, setActiveMarket] = useState<string | null>(null)
   const [openCardId, setOpenCardId] = useState<string | null>(null)
@@ -91,11 +93,29 @@ function App() {
     setMarkets([])
     setSales([])
     setBalance(null)
+    setIsAdmin(false)
     setActiveView('cards')
     setActiveMarket(null)
     setOpenCardId(null)
     setArmed(null)
     setBusy(null)
+  }, [userId])
+
+  useEffect(() => {
+    if (!userId) return
+    let active = true
+    void fetchIsAdmin(userId)
+      .then((nextIsAdmin) => {
+        if (active) setIsAdmin(nextIsAdmin)
+      })
+      .catch((error: unknown) => {
+        if (!active) return
+        console.error(error)
+        setIsAdmin(false)
+      })
+    return () => {
+      active = false
+    }
   }, [userId])
 
   const notify = useCallback((text: string, kind: ToastMessage['kind']) => {
@@ -207,6 +227,21 @@ function App() {
     }
   }
 
+  const handleRetire = async (asset: Hub | Card) => {
+    if (busy !== null) return
+    setBusy(`retire:${asset.id}`)
+    try {
+      await adminRetire(asset.id)
+      notify(`Retired ${asset.name}`, 'success')
+      await refresh()
+    } catch (error) {
+      showError(error)
+      if (error instanceof GameError && error.code === 'asset_unavailable') await refresh()
+    } finally {
+      setBusy(null)
+    }
+  }
+
   const handleSignIn = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'discord',
@@ -236,7 +271,7 @@ function App() {
   return (
     <div className="game-shell">
       <Header username={displayName(session)} balance={balance} onSignOut={() => void handleSignOut()} />
-      <Tabs active={activeView} onChange={setActiveView} />
+      <Tabs active={activeView} isAdmin={isAdmin} onChange={setActiveView} />
       {activeView === 'hubs' && (
         <main className="game-layout">
           <section className="board-panel" aria-labelledby="board-heading">
@@ -296,6 +331,17 @@ function App() {
             userId={session.user.id}
             onBuyClick={(card) => void handleBuyClick(card)}
             onOpen={setOpenCardId}
+          />
+        </main>
+      )}
+      {isAdmin && activeView === 'admin' && (
+        <main className="cards-layout">
+          <AdminView
+            assets={[...hubs, ...cards]}
+            markets={markets}
+            userId={session.user.id}
+            busy={busy}
+            onRetire={(asset) => void handleRetire(asset)}
           />
         </main>
       )}
