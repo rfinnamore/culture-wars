@@ -19,6 +19,7 @@ import type { ToastMessage } from './components/Toasts'
 import { Vault } from './components/Vault'
 
 interface ArmedBuy {
+  kind: string
   assetId: string
   price: number
 }
@@ -45,7 +46,7 @@ function App() {
   const [cards, setCards] = useState<Card[]>([])
   const [markets, setMarkets] = useState<Market[]>([])
   const [sales, setSales] = useState<Sale[]>([])
-  const [balance, setBalance] = useState(0)
+  const [balance, setBalance] = useState<number | null>(null)
   const [activeView, setActiveView] = useState<View>('cards')
   const [activeMarket, setActiveMarket] = useState<string | null>(null)
   const [openCardId, setOpenCardId] = useState<string | null>(null)
@@ -89,7 +90,7 @@ function App() {
     setCards([])
     setMarkets([])
     setSales([])
-    setBalance(0)
+    setBalance(null)
     setActiveView('cards')
     setActiveMarket(null)
     setOpenCardId(null)
@@ -117,12 +118,12 @@ function App() {
       if (gen === refreshGen.current) apply(value)
     }
     // Keep an armed Confirm only while its price is still the one on screen.
-    const disarmIfRepriced = (assets: (Hub | Card)[]) => setArmed((prev) =>
-      prev && assets.some((asset) => asset.id === prev.assetId && asset.current_price !== prev.price) ? null : prev)
+    const checkArmed = (kind: string, assets: (Hub | Card)[]) => setArmed((prev) =>
+      prev?.kind === kind && !assets.some((asset) => asset.id === prev.assetId && asset.current_price === prev.price) ? null : prev)
 
     const results = await Promise.allSettled([
-      load(fetchHubs(), (next) => { setHubs(next); disarmIfRepriced(next) }),
-      load(fetchCards(), (next) => { setCards(next); disarmIfRepriced(next) }),
+      load(fetchHubs(), (next) => { setHubs(next); checkArmed('hub', next) }),
+      load(fetchCards(), (next) => { setCards(next); checkArmed('card', next) }),
       load(fetchMarkets(), setMarkets),
       load(fetchBalance(), setBalance),
       load(fetchSales(), setSales),
@@ -173,7 +174,7 @@ function App() {
   const handleBuyClick = async (asset: Hub | Card) => {
     if (busy !== null) return
     if (!armed || armed.assetId !== asset.id || armed.price !== asset.current_price) {
-      setArmed({ assetId: asset.id, price: asset.current_price })
+      setArmed({ kind: asset.kind, assetId: asset.id, price: asset.current_price })
       return
     }
 

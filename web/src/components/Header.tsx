@@ -2,7 +2,7 @@ import { formatTokens } from '../lib/format'
 
 interface HeaderProps {
   username: string
-  balance: number
+  balance: number | null // null until the first load
   onSignOut: () => void
 }
 
@@ -12,8 +12,8 @@ export function Header({ username, balance, onSignOut }: HeaderProps) {
       <div className="wordmark">CULTURE WARS</div>
       <div className="player-status">
         <span className="username">{username}</span>
-        <span className="balance" aria-label={`${formatTokens(balance)} Tokens`}>
-          {formatTokens(balance)} <span>T</span>
+        <span className="balance" aria-label={balance === null ? 'Balance loading' : `${formatTokens(balance)} Tokens`}>
+          {balance === null ? '–' : formatTokens(balance)} <span>T</span>
         </span>
         <button className="text-button" type="button" onClick={onSignOut}>
           Sign out

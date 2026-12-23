@@ -34,7 +34,7 @@ export async function startDb() {
   await pool.query(SUPABASE_STUB)
   // Every migration except seed data (tests make their own) and pg_cron, which only Supabase has.
   for (const file of readdirSync('supabase/migrations').sort()) {
-    if (!/_(seed_\w+|dividend_schedule)\.sql$/.test(file)) await pool.query(readFileSync(`supabase/migrations/${file}`, 'utf8'))
+    if (file.endsWith('.sql') && !/_(seed_\w+|dividend_schedule)\.sql$/.test(file)) await pool.query(readFileSync(`supabase/migrations/${file}`, 'utf8'))
   }
 
   const one = async (sql: string, args: unknown[] = []) => (await pool.query(sql, args)).rows[0]

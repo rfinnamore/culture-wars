@@ -3,11 +3,10 @@
 -- Readable like the rest of profiles. No client role has a write grant, so only SQL can set it.
 alter table public.profiles add column is_admin boolean not null default false;
 
--- Usernames come from Discord display names and are not unique, so promote only an unambiguous
--- match. On a fresh database there is no such player yet and this does nothing.
+-- Usernames are Discord display names anyone can copy, so the account id decides, not the name.
+-- On a fresh database that account does not exist and this does nothing.
 update public.profiles set is_admin = true
-where username = 'finnalips'
-  and (select count(*) from public.profiles where username = 'finnalips') = 1;
+where id = '803f6916-02f8-4ec3-98e7-0f89e3018a55' and username = 'finnalips';
 
 create function public.admin_retire(p_asset_id bigint) returns void
 language plpgsql security definer set search_path = '' as $$
