@@ -14,7 +14,7 @@ A hooded moth with burning eyes, hugging the last bulb from somebody’s street.
 - **Glitch kit:** Error X, Split signal, Data cable, Circuit traces
 - **Notes:** Takes the last light from every street it warns. / The bulb is still warm. It will not say whose it was.
 - **Says:** “The lights on your street are nice.” · “Something is coming. I brought snacks.” · “New street. New bulbs.” · “I warned you. You were asleep.” · “Shiny. Mine.” · “It got dark, so I stayed.”
-- **Founders:** Sodium, Last Bus, Brownout (glitch), Curfew, Wick
+- **Founders:** Sodium, Last Bus, Brownout (glitch), Afterglow, Wick
 
 ### Ophan: wheel angel
 
@@ -49,7 +49,7 @@ A masked runner with winged heels, flipping a coin that was yours a second ago. 
 - **Parts:** face Smirk or Wink; crest Winged helm or Flat brim; tail Long scarf or Split cape; markings Sash or Star
 - **Notes:** Delivers everything. Check your pockets. / Three letters arrived early. One was not addressed to you.
 - **Says:** “Is this your wallet? Kidding. Is it?” · “Heads I win.” · “Special delivery. It is me.” · “Nothing personal. Faster buyer.” · “I counted it for you. Mostly.” · “You moved? I found you anyway.”
-- **Founders:** Quicksilver, Next Day (shiny), Pickpocket, Signed For
+- **Founders:** Quicksilver, Next Day (shiny), Express, Signed For
 
 ## Canopy
 
@@ -62,7 +62,7 @@ Three heads on one coil. One is furious, one is scheming, one is hungry. **Venge
 - **Parts:** face Roar or Grin; crest Horns or Frills; tail Spade or Rattle; markings Bands or Spots
 - **Notes:** Take something from it and two come to collect. / The heads vote on everything. It is never unanimous.
 - **Says:** “We were here first. All three of us.” · “He started it. No, HE did.” · “Two of us like you.” · “We will remember this. Three times.” · “Split it three ways.” · “We ate the calendar.”
-- **Founders:** Tiebreaker, Three Minds, Hydrophobia (shiny), Majority Rule, Third Opinion
+- **Founders:** Tiebreaker, Three Minds, Riverhead (shiny), Majority Rule, Third Opinion
 
 ### Hart: deathless stag
 
@@ -84,7 +84,7 @@ Half out of the ground, one claw up, mouth open wider than its head should allow
 - **Parts:** face Scream or Grin; crest Broad leaf or Bramble; tail Root whip or Root fork; markings Bark or Knots
 - **Notes:** No one has woken it twice. / The gardener left. The garden stayed.
 - **Says:** “AAAAAAAAAAAA.” · “I WAS ASLEEP.” · “WHO PULLED ME UP? YOU? GOOD.” · “AAAAA (sad).” · “AAAA! (happy)” · “aaa.”
-- **Founders:** Do Not Disturb, Rude Awakening (albino), Deep Root, Compost
+- **Founders:** Do Not Disturb, Rude Awakening (albino), Deep Root, Old Growth
 
 ### Gaja: threshold guardian
 
