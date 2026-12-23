@@ -162,7 +162,7 @@ def write_sheets(out_dir, open_sprites, manifest):
     sheet(solid_tiles, 4, 4, out / 'solid.png')
     for key in DRAW:
         tiles = [make_tile(key, code) for code in VARIANTS]
-        sheet(tiles, 4, 4, out / 'parts-%s.png' % key)
+        sheet(tiles, 4, 4, out / ('parts-%s.png' % key))
 
 
 def main(argv):
