@@ -76,7 +76,8 @@ Only now may Ryan invite five friends for three days. Track first purchase, resa
 ## Phase 2 and later — retained, not shipped
 
 - First test one station per hub, native habitat bonus and siege defence; then one migration/weather event. Model overlapping Strongholds and the proposed +40% before paying anything. Species demand and resource output need explicit funding rules.
-- Breeding/fusion: **Phase 2 recommendation**, not a launch blocker. Cosmetic offspring first, outside dividend shares. Model the small Glitch/Void parent bonus without making Voids farmable. See CREATURES.md for proposed odds, dilution and concurrency gates.
+- Breeding/fusion: **Phase 2 recommendation**, not a launch blocker. Cosmetic offspring first, outside dividend shares. The small Glitch/Void parent bonus does not stack: only Shiny and Albino become slightly more likely, while Void stays at 1 in 100,000. Model this against breeding volume before enabling it.
+- Void recognition: immutable discovery serial and first-breeder credit, dedicated animated Vault background behind the creature, one retry-safe global Discord announcement on issuance. No stat or payout advantages. No Void in the Alpha founder roster; first discovery through play. Full rules and failure boundaries are in CREATURES.md; they are not Alpha requirements.
 - Keep a true bonding-curve share market as a separate design track: define the traded unit, reserve, redemption and relationship to forced buyouts before implementing. The current model has no sell-back or reserve.
 - Retain Power and overclaiming, encirclement, treasury raids, PM/King politics, clan net-value `/f top`, seven-day Turf Seasons, trophies and reset policy. These require separate rules and tests, not theme edits. Expand the map only if scarcity warrants it.
 - No real-world buzz feed. Payments, push notifications and paid protection are outside Alpha.

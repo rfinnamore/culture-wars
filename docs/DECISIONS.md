@@ -8,6 +8,12 @@
 
 - **Breeding direction (Phase 2):** A Glitch or Void parent gives a small boost to rare offspring. Void must remain exceptionally rare. Exact rates are proposals, not live settings.
 
+## Creature breeding and Void status (Ryan, 2026-12-23; Phase 2 design)
+- **Breeding is planned.** A Void or Glitch parent gives a **small boost** to the chance of a rare offspring. Two qualifying parents do not stack.
+- **Void is exceptionally rare and never a launch Founder.** Curated Alpha founders contain **no Void**, and no free mutation roll bumps them up. The first Void is earned through play. Proposed Phase 2 odds: 1 in 100,000 for Void, unchanged by parents; only Shiny and Albino chances rise.
+- **Void recognition is permanent and cosmetic.** One server-wide Discord announcement on discovery, an immutable record of the first breeder, a distinct animated Vault background, and a visible serial number in discovery order. No extra rent, dividends, Power, strength or protection.
+- **Exact odds and mechanics are still proposals.** No breeding, announcement system or relabelling of existing assets is live. See [the proposed odds and discovery rules](state/CREATURES.md).
+
 ## Live M4 economy, retained for the Alpha plan
 - A collectible (`assets.kind='card'`) has one owner at most and one fixed share in its market. Rarity is collector status only. Existing pool demand is not per-species yield.
 - On resale the seller gets price less the 5% fee; 3% of price goes to the pool, the net fee burns (subject to rounding). On first sale the entire remainder after the pool contribution burns.
