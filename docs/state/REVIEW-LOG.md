@@ -1,25 +1,47 @@
-# Review log: autonomous run, 2026-12-23
+# Review log
 
+Decisions made on Ryan's behalf, newest first, with what still needs him. Everything is on `prototype/relay-moth`; the live
+game is unchanged.
+
+## Second run, 2026-12-23: conversion and real screens
+Ryan said yes to all five picks and asked not to be consulted on choices like these.
+
+**Look at:** the real app now has the new interface (`web/`). It runs locally on throwaway data with `scripts/local-stack.ts`.
+
+**Needs Ryan**
+1. **Go-ahead for the live release.** Steps in [RELEASE-CREATURES.md](RELEASE-CREATURES.md).
+2. **GitHub Support request**, if he wants the old commits gone completely. The branch is clean, but an old commit still opens
+   for anyone who has its exact link, and only the account owner can ask GitHub to purge it.
+
+| Decision | Why |
+|---|---|
+| Rewrote the prototype branch to drop the old-to-new list | It was public. A private backup of the old history is kept outside the repo |
+| Each Solar Dunes pool uses only two of the four species | The even walk produced pairings that read badly |
+| Renamed about a dozen founders | Same reason. I read all 68 pairs privately |
+| Gaja and Seraph redrawn once more | Gaja: calmer face, balanced ears, open hand. Seraph: wider wings, clearer eyes |
+| The conversion locks both tables and changes nothing if the catalogue differs at all | Safer than a partial change |
+| A creature's genome can be changed by a later migration, not by players | Astra suggested a trigger to forbid it for Glitch. Nothing can write genomes yet; add the rule with breeding |
+| The old screens were deleted | Nothing used them |
+| Bell counts only what happened to you or your clan | A new player would have started with 30 unread |
+
+**Outside review (Astra, twice, $0.82).** Fixed: a typed 1.50 donated 150 Tokens; account switch during an action; slow
+connections never loading; buying before the wallet loaded; hidden promotion and removal alerts; several smaller ones.
+Declined: BigInt for prices and totals. The database caps a price at a trillion, so even all 108 assets together stay well
+inside what a browser counts exactly.
+
+**Not checked:** a real phone, Safari, a screen reader, Discord sign-in, and anything on the live project.
+
+The old-to-new pairs are private, but not a secret anyone could rely on: the old cards and the ordering rule are both public in
+the repo, so a determined reader could work them out. What is gone is a ready-made list.
+
+---
+
+## First run, 2026-12-23: designs
 Ryan asked for full designs of the menus, species, natures and stats, plus better faces and stances, and left the
-decisions to me, with Fable as a second opinion. Everything is on `prototype/relay-moth`.
+decisions to me, with Fable as a second opinion. He has since approved the roster, the stats line and the names.
 
-**Limits I kept:** no hosted data, no deploy, no merge to `main`, no Discord setup, no invitations, no migrations.
-
-## Look at these first
-1. **Roster:** `prototypes/roster/index.html`. Tap a creature; try its parts, forms, natures and voice lines.
-2. **Menus:** `prototypes/menus/index.html`. Opens on the title screen. Add `?scene=war`, `new`, `empty` or `offline` for other states.
-3. **Showdown:** `prototypes/showdown/index.html`. A quick fight that shows what the stats do.
-4. Rules and numbers: [STATS.md](STATS.md) · [SPECIES.md](SPECIES.md) · [MENUS.md](MENUS.md).
-
-## Still yours to decide
-| # | Question | My pick |
-|---|---|---|
-| 1 | Sign off the 16 creatures, or name the ones to redraw | Sign off; Seraph and Gaja are the two I'd polish next |
-| 2 | Names Gaja (Ganesh), Ananta (Vishnu), Talaria (Hermes) | Keep. Fable adds: the bigger question is whether figures people worship should be owned and bought at all |
-| 3 | No Glitch or Void for Gaja, Ananta, Seraph and Ophan | Yes |
-| 4 | Show stats in Alpha although they do nothing yet | Yes, with one quiet line saying so |
-| 5 | Showdown as the first thing after Alpha | Yes, never with Tokens on it |
-| 6 | The 68 old-to-new pairs in `prototypes/roster/founders.json` | Read them all. The Ammit pairs in Solar Dunes are the ones I'd look at hardest |
+- **Roster:** `prototypes/roster/index.html` · **Menus:** `prototypes/menus/index.html` · **Showdown:** `prototypes/showdown/index.html`
+- Rules and numbers: [STATS.md](STATS.md) · [SPECIES.md](SPECIES.md) · [MENUS.md](MENUS.md)
 
 ## Decisions I made for you
 | Decision | Why | Fable |
