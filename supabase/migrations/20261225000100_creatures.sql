@@ -2,11 +2,11 @@
 -- No ids, owners, prices, clocks, rarity, markets, sales, pools, wallets or ledger rows change.
 
 alter table public.assets
-  add column if not exists biome text,
-  add column if not exists genome jsonb;
+  add column biome text,
+  add column genome jsonb;
 
 -- Never null, never raises on any jsonb input. Version 1 has no Void mutation.
-create or replace function private.genome_ok(g jsonb) returns boolean
+create function private.genome_ok(g jsonb) returns boolean
 language sql immutable set search_path = '' as $$
   select case
     when jsonb_typeof(g) is distinct from 'object' then false
@@ -40,32 +40,14 @@ $$;
 
 revoke all on function private.genome_ok(jsonb) from public, anon, authenticated;
 
--- Idempotent so the schema can be applied before the content switch in a test that later
--- runs the remaining migration range from the same starting point.
-do $$ begin
-  if not exists (select 1 from pg_constraint
-                 where conname = 'assets_biome_known' and conrelid = 'public.assets'::regclass) then
-    alter table public.assets add constraint assets_biome_known
-      check (biome is null or biome in ('neon-grid', 'canopy', 'geothermal', 'solar-dunes'));
-  end if;
-  if not exists (select 1 from pg_constraint
-                 where conname = 'assets_biome_hubs_only' and conrelid = 'public.assets'::regclass) then
-    alter table public.assets add constraint assets_biome_hubs_only
-      check (biome is null or kind = 'hub');
-  end if;
-  if not exists (select 1 from pg_constraint
-                 where conname = 'assets_genome_creatures_only' and conrelid = 'public.assets'::regclass) then
-    alter table public.assets add constraint assets_genome_creatures_only
-      check (genome is null or kind = 'card');
-  end if;
-  if not exists (select 1 from pg_constraint
-                 where conname = 'assets_genome_valid' and conrelid = 'public.assets'::regclass) then
-    alter table public.assets add constraint assets_genome_valid
-      check (genome is null or private.genome_ok(genome));
-  end if;
-end $$;
+alter table public.assets
+  add constraint assets_biome_known check (biome is null or biome in ('neon-grid', 'canopy', 'geothermal', 'solar-dunes')),
+  add constraint assets_biome_hubs_only check (biome is null or kind = 'hub'),
+  add constraint assets_genome_creatures_only check (genome is null or kind = 'card'),
+  add constraint assets_genome_valid check (genome is null or private.genome_ok(genome));
 
-create table if not exists private.creature_conversion (
+-- What each creature was before, for support questions. Never exposed to players.
+create table private.creature_conversion (
   asset_id bigint primary key references public.assets (id),
   old_slug text not null,
   old_name text not null,

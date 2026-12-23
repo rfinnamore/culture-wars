@@ -51,7 +51,8 @@ export async function startDb({ seeds = false, until = '~' } = {}) {
   const apply = async (list: string[]) => {
     for (const file of list) await pool.query(readFileSync(`supabase/migrations/${file}`, 'utf8'))
   }
-  await apply(files.filter((file) => file < until))
+  let next = files.filter((file) => file < until).length
+  await apply(files.slice(0, next))
 
   const one = async (sql: string, args: unknown[] = []) => (await pool.query(sql, args)).rows[0]
 
@@ -82,7 +83,12 @@ export async function startDb({ seeds = false, until = '~' } = {}) {
 
   return {
     pool, one, as, user,
-    migrate: (to = '~') => apply(files.filter((file) => file >= until && file < to)),
+    /** Applies the pending migrations that sort before `to`, each one once. */
+    migrate: async (to = '~') => {
+      const end = files.filter((file) => file < to).length
+      await apply(files.slice(next, end))
+      next = Math.max(next, end)
+    },
     async admin() {
       const id = await user()
       await pool.query('update profiles set is_admin = true where id = $1', [id])

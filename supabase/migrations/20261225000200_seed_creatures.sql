@@ -153,7 +153,7 @@ begin
     select id, kind, market_id, slug, name, base_price, genome
     from public.assets
     order by id
-    for no key update
+    for update -- slugs are a unique key, so the weaker lock would have to upgrade
   loop
     if v_asset.kind = 'card' then
       insert into locked_cards (id, market_id, old_slug, old_name, base_price, genome)

@@ -71,7 +71,7 @@ test('every card is the creature the published rule gives it', async () => {
   assert.equal(new Set(live.map((c) => c.name)).size, 68)
 })
 
-test('species live in their own habitat pools, and no religion card became Ammit or Ares', async () => {
+test('species live in their own habitat pools, split the way the rule says', async () => {
   const pools = await rows(db, "select market_id, genome->>'species' as species, count(*)::int as n from assets where kind = 'card' group by 1, 2")
   const names = Object.fromEntries((await rows(db, 'select id, name from markets')).map((m) => [m.id, m.name]))
   for (const p of pools) {
