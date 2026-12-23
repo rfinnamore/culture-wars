@@ -502,69 +502,6 @@
     background: var(--lime);
   }
 
-  .swatches {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .swatch {
-    position: relative;
-    height: 54px;
-    padding: 4px;
-    appearance: none;
-    background: var(--panel-2);
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    cursor: pointer;
-  }
-
-  .swatch:hover { border-color: var(--line-hot); }
-
-  .swatch[aria-pressed="true"] {
-    border-color: var(--lime);
-    box-shadow: 0 0 0 1px var(--lime);
-  }
-
-  .chip {
-    display: flex;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    border-radius: 1px;
-  }
-
-  .chip .c1 { flex: 1.55; display: block; }
-  .chip .c2 { flex: 1; display: block; }
-
-  .tick {
-    position: absolute;
-    right: 7px;
-    bottom: 7px;
-    width: 16px;
-    height: 16px;
-    display: grid;
-    place-items: center;
-    background: var(--lime);
-    color: #10160a;
-    border-radius: 1px;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .swatch[aria-pressed="true"] .tick { opacity: 1; }
-
-  .tick svg {
-    width: 11px;
-    height: 11px;
-    display: block;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
   .rows {
     display: flex;
     flex-direction: column;
@@ -766,7 +703,7 @@
 
     .opt { min-height: 44px; }
     .options .opt { min-height: 44px; font-size: 12px; }
-    .swatch { height: 54px; }
+
 
     .shuffle-row { padding-top: 15px; }
     #shuffle { min-height: 52px; }
@@ -777,7 +714,7 @@
   }
 
   @media (max-width: 351px) {
-    .swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
     .options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .row { grid-template-columns: 70px minmax(0, 1fr); }
   }
@@ -821,8 +758,8 @@
 body { background: var(--bg); }
 
 /* Crisp square hardware edges, no rounded corners in the console. */
-.motion-btn, .icon-btn, .pair, .swatch, .options .opt, .chip, .tick, #mini, .specimen-info { border-radius: 0; }
-.motion-btn, .icon-btn, .pair, .swatch, .options .opt { box-shadow: inset 1px 1px 0 var(--bevel-hi), inset -1px -1px 0 var(--bevel-lo); }
+.motion-btn, .icon-btn, .pair, .options .opt, #mini, .specimen-info { border-radius: 0; }
+.motion-btn, .icon-btn, .pair, .options .opt { box-shadow: inset 1px 1px 0 var(--bevel-hi), inset -1px -1px 0 var(--bevel-lo); }
 .specimen, .inspector { border-radius: 0; box-shadow: inset 2px 2px 0 var(--bevel-hi), inset -2px -2px 0 var(--bevel-lo), 4px 4px 0 var(--shadow); }
 
 /* Desaturated navy stage: flat, no grid or texture; artwork is layered on top by the host page. */
@@ -855,9 +792,9 @@ h1 { color: var(--ink); }
 .opt { font-family: var(--mono); letter-spacing: 0.02em; }
 .options .opt:hover { border-color: var(--line-hot); }
 
-/* Luminous aqua pressed states; palette chips keep their inline colours */
-.swatch[aria-pressed="true"] { border-color: var(--aqua); box-shadow: 0 0 0 1px var(--aqua), 0 0 10px rgba(99, 243, 226, 0.35), inset 1px 1px 0 rgba(255, 255, 255, 0.18); }
-.tick { background: var(--aqua); color: var(--lime-ink); box-shadow: 1px 1px 0 var(--shadow); }
+/* Luminous aqua pressed states */
+
+
 .pair .opt[aria-pressed="true"], .options .opt[aria-pressed="true"] { color: var(--aqua); background: var(--aqua-soft); border-color: var(--aqua); box-shadow: inset 1px 1px 0 rgba(99, 243, 226, 0.28), inset -1px -1px 0 rgba(6, 34, 31, 0.5), 0 0 8px rgba(99, 243, 226, 0.22); }
 
 /* Warm apricot primary action */
@@ -885,6 +822,9 @@ body[data-motion=on] #art-full canvas{animation:bob 2.4s steps(4,end) infinite}
 @media(max-width:600px){.brand-sub,.brand-sep {display:none}.topbar{gap:6px}.motion-btn{padding:0 6px;letter-spacing:0}#compare{padding:0 7px;letter-spacing:0}.stage-tag{font-size:10px}.nature{padding:3px 5px}.title-row{gap:6px}}
 @media(max-width:400px){.brand-mark{display:none}.brand-name{letter-spacing:.04em;font-size:11px}.motion-btn svg{display:none!important}.field-note{font-size:12px}}
 @media(max-width:355px){.topbar{gap:3px}.brand-name{font-size:10px}.motion-btn,#compare{font-size:10px;padding-inline:4px}}
+  .options .opt {flex-direction:column; gap:5px; padding:7px 0; font-size:12px}
+  .options canvas {width:48px; height:48px; image-rendering:pixelated}
+  @media(max-width:351px){.options{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.options .opt{font-size:11px}.options canvas{width:44px;height:44px}}
 </style>
 <link rel="icon" href="data:,">
 </head>
@@ -971,37 +911,18 @@ body[data-motion=on] #art-full canvas{animation:bob 2.4s steps(4,end) infinite}
 
       <section class="group" aria-labelledby="label-palette">
         <div class="group-head">
-          <h3 class="label" id="label-palette">Palette</h3>
+          <h3 class="label" id="label-palette">Forms</h3>
           <span class="palette-active" aria-live="polite">
             <span class="palette-pip" aria-hidden="true"></span>
             <span id="palette-name">Oxidized Mint</span>
           </span>
         </div>
-        <div class="swatches" role="group" aria-labelledby="label-palette">
-          <button class="swatch" type="button" data-key="palette" data-value="mint" aria-label="Oxidized Mint palette" aria-pressed="true">
-            <span class="chip" aria-hidden="true"><span class="c1" style="background:#53ebcd"></span><span class="c2" style="background:#16546a"></span></span>
-            <span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.2 6.3 4.8 8.8 9.8 3.4"/></svg></span>
-          </button>
-          <button class="swatch" type="button" data-key="palette" data-value="citrus" aria-label="Acid Citrus palette" aria-pressed="false">
-            <span class="chip" aria-hidden="true"><span class="c1" style="background:#dafa5d"></span><span class="c2" style="background:#43853f"></span></span>
-            <span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.2 6.3 4.8 8.8 9.8 3.4"/></svg></span>
-          </button>
-          <button class="swatch" type="button" data-key="palette" data-value="peach" aria-label="Ember Peach palette" aria-pressed="false">
-            <span class="chip" aria-hidden="true"><span class="c1" style="background:#ff925a"></span><span class="c2" style="background:#ad334d"></span></span>
-            <span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.2 6.3 4.8 8.8 9.8 3.4"/></svg></span>
-          </button>
-          <button class="swatch" type="button" data-key="palette" data-value="iris" aria-label="Night Iris palette" aria-pressed="false">
-            <span class="chip" aria-hidden="true"><span class="c1" style="background:#b69aff"></span><span class="c2" style="background:#5848b8"></span></span>
-            <span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.2 6.3 4.8 8.8 9.8 3.4"/></svg></span>
-          </button>
-          <button class="swatch" type="button" data-key="palette" data-value="frost" aria-label="Polar Blue palette" aria-pressed="false">
-            <span class="chip" aria-hidden="true"><span class="c1" style="background:#88cfff"></span><span class="c2" style="background:#2051a7"></span></span>
-            <span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.2 6.3 4.8 8.8 9.8 3.4"/></svg></span>
-          </button>
-          <button class="swatch" type="button" data-key="palette" data-value="rose" aria-label="Wild Rose palette" aria-pressed="false">
-            <span class="chip" aria-hidden="true"><span class="c1" style="background:#ff89b7"></span><span class="c2" style="background:#a12563"></span></span>
-            <span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.2 6.3 4.8 8.8 9.8 3.4"/></svg></span>
-          </button>
+        <div class="options" role="group" aria-labelledby="label-palette">
+          <button class="opt" type="button" data-key="mutation" data-value="none" aria-pressed="true">Base</button>
+          <button class="opt" type="button" data-key="mutation" data-value="shiny" aria-pressed="false">Shiny</button>
+          <button class="opt" type="button" data-key="mutation" data-value="albino" aria-pressed="false">Albino</button>
+          <button class="opt" type="button" data-key="mutation" data-value="glitch" aria-pressed="false">Glitch</button>
+          <button class="opt" type="button" data-key="mutation" data-value="void" aria-pressed="false">Void</button>
         </div>
       </section>
 
@@ -1038,25 +959,12 @@ body[data-motion=on] #art-full canvas{animation:bob 2.4s steps(4,end) infinite}
         </div>
       </section>
 
-      <section class="group" aria-labelledby="label-mutation">
-        <div class="group-head">
-          <h3 class="label" id="label-mutation">Mutation</h3>
-        </div>
-        <div class="options" role="group" aria-labelledby="label-mutation">
-          <button class="opt" type="button" data-key="mutation" data-value="none" aria-pressed="true">None</button>
-          <button class="opt" type="button" data-key="mutation" data-value="shiny" aria-pressed="false">Shiny</button>
-          <button class="opt" type="button" data-key="mutation" data-value="albino" aria-pressed="false">Albino</button>
-          <button class="opt" type="button" data-key="mutation" data-value="glitch" aria-pressed="false">Glitch</button>
-          <button class="opt" type="button" data-key="mutation" data-value="void" aria-pressed="false">Void</button>
-        </div>
-      </section>
-
       <div class="shuffle-row">
         <button id="shuffle" type="button">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M1.5 4h2.3c1.6 0 2.6.7 3.5 1.8l3 4.4c.9 1.1 1.9 1.8 3.5 1.8h1.2M1.5 12h2.3c1.2 0 2.1-.4 2.9-1.1M9.6 5.1c.8-.7 1.7-1.1 2.9-1.1h1.2M12.6 2.1 14.9 4l-2.3 1.9M12.6 9.9l2.3 1.9-2.3 1.9"/>
           </svg>
-          <span>Shuffle traits</span>
+          <span>Shuffle parts</span>
         </button>
       </div>
 
@@ -1071,16 +979,9 @@ body[data-motion=on] #art-full canvas{animation:bob 2.4s steps(4,end) infinite}
   'use strict';
 
 // Hand-placed half sprites. Each symbol is exactly one pixel; no SVG sampling.
+const BASE_PALETTE = Object.freeze(['#53ebcd','#16546a','#238d96','#c3fff0','#ffc14d','#ff8359']);
 function sprite(t, blink=false, flap=false) {
-  const colours = {
-    mint: ['#53ebcd','#16546a','#238d96','#c3fff0','#ffc14d','#ff8359'],
-    citrus: ['#dafa5d','#30563d','#65a449','#f8ffb3','#ff9261','#ed5853'],
-    peach: ['#ff925a','#802d54','#be4948','#ffe1a1','#ffda57','#fe5564'],
-    iris: ['#b69aff','#393378','#6957bd','#e8d7ff','#ffbc72','#fb729a'],
-    frost: ['#88cfff','#203d83','#387cc5','#ddf6ff','#afffe9','#48e3de'],
-    rose: ['#ff89b7','#732357','#ba3e77','#ffe2ea','#ffe568','#ff8f52']
-  };
-  const [sky,deep,mid,ice,sun,fire]=colours[t.palette];
+  const [sky,deep,mid,ice,sun,fire]=BASE_PALETTE;
   const p={k:'#0c0921',v:'#262041',b:deep,c:mid,a:sky,d:ice,w:'#fff8df',s:'#ffd99b',r:'#b36566',g:sun,h:fire,e:sky,f:'#fffce8'};
   if(t.mutation==='shiny') Object.assign(p,{a:'#ffca49',d:'#fffcb1',c:'#df7841',b:'#883d4e',g:'#fffb97',h:sky});
   if(t.mutation==='albino') Object.assign(p,{a:'#ffe6df',d:'#fffdf6',c:'#e996a5',b:'#965273',e:'#ff517a',s:'#ffc8ca',h:sky,g:sky});
@@ -1167,18 +1068,10 @@ city();pixelName();
 
 function drawMoth(t, prefix) {
   // A Gen-0 Relay Moth. All geometry is local; values select finished parts, never markup.
-  const colours = {
-    mint: ['#53ebcd','#16546a','#238d96','#c3fff0','#ffc14d','#ff8359'],
-    citrus: ['#dafa5d','#30563d','#65a449','#f8ffb3','#ff9261','#ed5853'],
-    peach: ['#ff925a','#802d54','#be4948','#ffe1a1','#ffda57','#fe5564'],
-    iris: ['#b69aff','#393378','#6957bd','#e8d7ff','#ffbc72','#fb729a'],
-    frost: ['#88cfff','#203d83','#387cc5','#ddf6ff','#afffe9','#48e3de'],
-    rose: ['#ff89b7','#732357','#ba3e77','#ffe2ea','#ffe568','#ff8f52']
-  };
   const mut=t.mutation, voided=mut==='void', shiny=mut==='shiny', glitch=mut==='glitch';
-  const hue=colours[t.palette][0];
+  const hue=BASE_PALETTE[0];
   const [a,b,c,d,g,h]=mut==='albino' ? ['#ffede6','#995579','#d58d9f','#ffffff','#ff517a',hue] :
-    voided ? ['#945bfe','#151125','#3c2572','#f6abff',hue,'#ac70f9'] : colours[t.palette];
+    voided ? ['#945bfe','#151125','#3c2572','#f6abff',hue,'#ac70f9'] : BASE_PALETTE;
   const ink=voided?'#060511':'#101527', cream=voided?'#463469':'#fff3d3', shadow=voided?'#2b2052':'#edb58c';
   const edge=shiny?'#ffda65':voided?'#bb91ff':d, eye=voided?g:a;
   const twin=s=>`<g>${s}</g><g transform="translate(440 0) scale(-1 1)">${s}</g>`;
@@ -1254,7 +1147,6 @@ function drawMoth(t, prefix) {
 
   // Fixed v1 founder fixture (seed 10472). Local selections are previews only.
   const DEFAULTS = {
-    palette: 'mint',
     face: 'smug',
     crest: 'loop',
     tail: 'fork',
@@ -1263,7 +1155,6 @@ function drawMoth(t, prefix) {
   };
 
   const CHOICES = {
-    palette: ['mint', 'citrus', 'peach', 'iris', 'frost', 'rose'],
     face: ['smug', 'curious'],
     crest: ['loop', 'plume'],
     tail: ['fork', 'ribbon'],
@@ -1271,16 +1162,7 @@ function drawMoth(t, prefix) {
     mutation: ['none', 'shiny', 'albino', 'glitch', 'void']
   };
 
-  const PALETTE_NAMES = {
-    mint: 'Oxidized Mint',
-    citrus: 'Acid Citrus',
-    peach: 'Ember Peach',
-    iris: 'Night Iris',
-    frost: 'Polar Blue',
-    rose: 'Wild Rose'
-  };
-
-  const VISIBLE_TRAITS = ['palette', 'face', 'crest', 'tail', 'markings'];
+  const VISIBLE_TRAITS = ['face', 'crest', 'tail', 'markings'];
   const STORAGE_KEY = 'relay-pixel-traits-v1';
 
   const body = document.body;
@@ -1372,7 +1254,13 @@ function drawMoth(t, prefix) {
       const value = btn.getAttribute('data-value');
       btn.setAttribute('aria-pressed', traits[key] === value ? 'true' : 'false');
     }
-    paletteName.textContent = PALETTE_NAMES[traits.palette];
+    for (const button of choiceButtons) {
+      if (button.dataset.key !== 'mutation') continue;
+      const thumb = sprite({...traits, mutation:button.dataset.value});
+      thumb.setAttribute('aria-hidden','true');
+      button.replaceChildren(thumb, button.textContent);
+    }
+    paletteName.textContent = traits.mutation === 'none' ? 'Oxidized Mint' : traits.mutation.toUpperCase();
     const label = [paletteName.textContent, traits.face, traits.crest + ' crest', traits.tail + ' tail', traits.markings, traits.mutation === 'none' ? 'unmutated' : traits.mutation].join(', ');
     portrait.setAttribute('aria-label', 'Relay Moth: ' + label + '. Tap to react.');
     mini.setAttribute('aria-label', '48 pixel Relay Moth: ' + label);
