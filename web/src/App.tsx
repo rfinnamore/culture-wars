@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import './App.css'
 import './Clans.css'
 import './Culture.css'
+import './Ranks.css'
 import { adminRetire, buyout, claimRent, fetchBalance, fetchCards, fetchClans, fetchConfig, fetchEvents, fetchHubEdges, fetchHubs, fetchIsAdmin, fetchMarkets, fetchSales, fetchSieges, fetchStrongholds, GameError } from './lib/api'
 import type { Card, Clan, GameConfig, GameEvent, Hub, HubEdge, Market, Sale, Siege, StrongholdHub } from './lib/api'
 import { formatTokens, friendlyError } from './lib/format'
@@ -18,6 +19,8 @@ import { HubCard } from './components/HubCard'
 import { HubPanel } from './components/HubPanel'
 import { Landing } from './components/Landing'
 import { MapView } from './components/MapView'
+import { NextStep } from './components/NextStep'
+import { RanksView } from './components/RanksView'
 import { Tabs } from './components/Tabs'
 import type { View } from './components/Tabs'
 import { Toasts } from './components/Toasts'
@@ -71,7 +74,6 @@ function App() {
   const [armed, setArmed] = useState<ArmedBuy | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [toast, setToast] = useState<ToastMessage | null>(null)
-  const [hintVisible, setHintVisible] = useState(true)
   const toastId = useRef(0)
   const refreshGen = useRef(0)
   const failing = useRef(false)
@@ -332,6 +334,7 @@ function App() {
   const openCard = cards.find((card) => card.id === openCardId)
   const openHub = hubs.find((hub) => hub.id === openHubId)
   const myClan = clans?.find((clan) => clan.members.some((member) => member.user_id === session?.user.id)) ?? null
+  const ready = hubs.length > 0 && cards.length > 0 && clans !== null
 
   if (!session) {
     return (
@@ -367,6 +370,15 @@ function App() {
                   </div>
                 </div>
               </div>
+              <NextStep
+                key={session.user.id}
+                userId={session.user.id}
+                hubs={hubs}
+                cards={cards}
+                inClan={myClan !== null}
+                ready={ready}
+                onGo={(view) => setActiveView(view)}
+              />
               {mapMode === 'map' ? (
                 <MapView
                   hubs={hubs}
@@ -395,12 +407,6 @@ function App() {
                       onClaim={(assetId) => void handleClaim(assetId)}
                     />
                   ))}
-                </div>
-              )}
-              {hintVisible && (
-                <div className="first-hint map-hint">
-                  <p>Anyone can buy your hub if they pay its price. Keep some Tokens spare.</p>
-                  <button type="button" onClick={() => setHintVisible(false)}>Dismiss</button>
                 </div>
               )}
             </section>
@@ -463,6 +469,18 @@ function App() {
             onMarketSelect={setActiveMarket}
             onBuyClick={(card) => void handleBuyClick(card)}
             onOpen={setOpenCardId}
+          />
+        </main>
+      )}
+      {activeView === 'ranks' && (
+        <main className="cards-layout">
+          <RanksView
+            hubs={hubs}
+            cards={cards}
+            clans={clans}
+            clanOf={clanOf}
+            strongholds={strongholds}
+            userId={session.user.id}
           />
         </main>
       )}

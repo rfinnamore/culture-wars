@@ -1,4 +1,4 @@
-export type View = 'map' | 'cards' | 'vault' | 'clans' | 'admin'
+export type View = 'map' | 'cards' | 'vault' | 'clans' | 'ranks' | 'admin'
 
 interface TabsProps {
   active: View
@@ -11,6 +11,7 @@ const views: { id: View; label: string }[] = [
   { id: 'cards', label: 'Cards' },
   { id: 'vault', label: 'Vault' },
   { id: 'clans', label: 'Clans' },
+  { id: 'ranks', label: 'Ranks' },
   { id: 'admin', label: 'Admin' },
 ]
 
