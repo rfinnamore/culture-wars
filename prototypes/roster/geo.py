@@ -41,7 +41,7 @@ def seraph(o):
     for f in (flip, lambda q: q):
         wing(poly(*f(up)), [f(r) for r in vein], 'fdda', 'a')
     if o.f == 0:
-        s.put(21, 7, ['..kk..', '.kggk.', '.kffk.', 'kgffgk', 'kgkkgk', 'kgkkgk', 'kgffgk', '.kffk.', '.kggk.', '..kk..'])
+        s.put(21, 7, ['..kk..', '.kggk.', '.kffk.', 'kgffgk', 'kgkkgk', 'kgkkgk', 'kgffgk', '.kffk.', '.kggk.', '..kk..'] if not o.blink else ['......', '..kk..', '..kk..', '..gk..', '..kk..', '..gk..', '..kk..', '..gk..', '..kk..', '......'])
     if o.m == 1:
         for f in (lambda q: q, flip):
             for x, y in f([(1, 3), (1, 13), (3, 21), (10, 44), (15, 45), (13, 3)]):
