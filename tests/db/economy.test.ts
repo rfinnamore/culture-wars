@@ -166,13 +166,24 @@ test('random crossfire of buyouts, claims, dividends and retirements never deadl
   const users = await Promise.all(Array.from({ length: 12 }, () => db.user()))
   const ids = await Promise.all(Array.from({ length: 10 }, (_, i) =>
     db.asset(i % 2 ? { market: `m${i % 3}`, price: 10n } : { price: 10n, rent: 5000000n })))
-  const ok = /already_owner|insufficient_tokens|asset_unavailable/
+  const clans = [await db.clan(users[0]), await db.clan(users[1])]
+  await db.pool.query('update economy_config set clan_wait_hours = 0')
+  const ok = /already_owner|insufficient_tokens|asset_unavailable|already_in_clan|not_in_clan|clan_full|clan_missing|leader_cannot_leave|not_leader|not_officer|not_a_member|treasury_short/
   const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
   let sales = 0
   const jobs = Array.from({ length: 600 }, (_, i) => {
     if (i % 60 === 0) return payDay()
     if (i === 200 || i === 400) return db.as(admin, 'select admin_retire($1)', [ids[i / 200 - 1]]) // a card, a hub
     if (i % 5 === 0) return db.as(pick(users), 'select claim_rent()')
+    if (i % 3 === 0) {
+      const [sql, args] = pick<[string, unknown[]]>([
+        ['join_clan($1)', [pick(clans)]], ['join_clan($1)', [pick(clans)]], ['donate_clan($1)', [5n]], ['donate_clan($1)', [5n]],
+        ['withdraw_clan($1)', [7n]], ['leave_clan()', []], ['kick_member($1)', [pick(users)]],
+        ['set_clan_role($1, $2)', [pick(users), pick(['leader', 'officer', 'member'])]],
+      ])
+      return db.as(pick(users), `select ${sql}`, args)
+    }
+    if (i === 592) return db.as(users[0], 'select disband_clan()')
     return db.buy(pick(users), pick(ids)).then(() => { sales++ })
   })
   for (const x of await Promise.allSettled(jobs)) if (x.status === 'rejected') assert.match(x.reason.message, ok)

@@ -9,7 +9,8 @@
 - Buyouts take the most the player agreed to pay and fail if the price is higher.
 - TypeScript strict. Small modules. No new dependency unless the brief names it.
 - Never commit secrets. Never touch production.
-- Lock order is assets by id, then market, then wallets by user_id. A function touching several
+- Lock order is assets by id, then market, then clans by id, then profiles by id, then wallets by
+  user_id. Lock a clan before changing its members or treasury, and check roles after the lock. A function touching several
   markets or assets takes all its locks first. Work from the rows you locked; never re-read them.
 - Change balances only through `private.post()`. New economy code extends `tests/db/`, whose
   crossfire test catches deadlocks. Never edit a migration that has been deployed; add a new one.

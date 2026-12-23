@@ -67,6 +67,7 @@ export async function startDb({ seeds = false } = {}) {
     }
   }
 
+  let clanTags = 0
   async function user(provider = 'discord') {
     const id = randomUUID()
     await pool.query('insert into auth.users values ($1, $2, $3)', [id, { provider }, { full_name: 'Tester' }])
@@ -87,6 +88,11 @@ export async function startDb({ seeds = false } = {}) {
         `insert into assets (kind, market_id, slug, name, base_price, list_price, rent_per_day)
          values ($1, $2, $3, 'Test', $4, $4, $5) returning id`,
         [o.market ? 'card' : 'hub', o.market ?? null, randomUUID(), price, o.rent ?? 0n])).id as bigint
+    },
+    /** Makes a clan with a unique tag and returns its id. */
+    clan: async (leader: string, name = randomUUID().slice(0, 30)) => {
+      const tag = (clanTags++).toString(36).toUpperCase().padStart(4, '0')
+      return (await as(leader, 'select create_clan($1, $2) as id', [tag, name]))[0].id as bigint
     },
     buy: (user: string | null, asset: bigint, max = 10n ** 15n) =>
       as(user, 'select buyout($1, $2) as paid', [asset, max]).then((r) => r[0].paid as bigint),
