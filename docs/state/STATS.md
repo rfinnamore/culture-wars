@@ -88,37 +88,39 @@ Nothing new. `genome` already holds species and nature, and stats are worked out
 
 ## Balance check
 ```text
-Species, average result against the field with best play on both sides:
-  kraken    7/7/6/4  avg 52.5%  worst 49.8%  best 57.5%
-  fafnir    7/9/4/4  avg 51.6%  worst 44.0%  best 57.2%
-  sirocco   8/4/8/4  avg 50.8%  worst 44.1%  best 57.1%
-  lerna     8/6/4/6  avg 50.6%  worst 43.7%  best 56.6%
+Species, estimated average result against the field with best play on both sides:
+  kraken    7/7/6/4  avg 52.5%  worst 49.8%  best 57.4%
+  fafnir    7/9/4/4  avg 51.6%  worst 44.3%  best 57.2%
+  sirocco   8/4/8/4  avg 50.8%  worst 44.3%  best 57.0%
+  lerna     8/6/4/6  avg 50.6%  worst 43.7%  best 56.3%
   hart      5/5/8/6  avg 50.5%  worst 44.8%  best 54.1%
-  gaja      4/9/6/5  avg 50.5%  worst 46.0%  best 56.3%
-  ophan     4/7/8/5  avg 50.0%  worst 44.0%  best 57.1%
-  ares      9/6/3/6  avg 49.7%  worst 42.5%  best 57.9%
-  talaria   6/3/9/6  avg 49.7%  worst 43.0%  best 56.3%
-  sphinx    4/6/9/5  avg 49.7%  worst 43.7%  best 56.0%
-  seraph    7/5/4/8  avg 49.6%  worst 43.8%  best 55.1%
-  omen      4/5/9/6  avg 49.6%  worst 42.9%  best 55.3%
-  ammit     9/5/4/6  avg 49.2%  worst 42.8%  best 56.3%
-  ananta    4/8/4/8  avg 49.0%  worst 42.9%  best 55.5%
-  mandrake  8/5/3/8  avg 48.6%  worst 42.8%  best 56.1%
-  filament  8/3/7/6  avg 48.3%  worst 42.1%  best 54.6%
-Nature, average change in result:
+  gaja      4/9/6/5  avg 50.4%  worst 46.1%  best 56.3%
+  ophan     4/7/8/5  avg 50.0%  worst 44.0%  best 57.0%
+  talaria   6/3/9/6  avg 49.8%  worst 43.1%  best 56.4%
+  ares      9/6/3/6  avg 49.8%  worst 42.6%  best 57.8%
+  sphinx    4/6/9/5  avg 49.6%  worst 43.6%  best 55.9%
+  omen      4/5/9/6  avg 49.6%  worst 43.0%  best 54.7%
+  seraph    7/5/4/8  avg 49.6%  worst 43.8%  best 55.2%
+  ammit     9/5/4/6  avg 49.3%  worst 42.8%  best 56.1%
+  ananta    4/8/4/8  avg 49.0%  worst 43.0%  best 55.0%
+  mandrake  8/5/3/8  avg 48.7%  worst 42.8%  best 56.4%
+  filament  8/3/7/6  avg 48.4%  worst 42.2%  best 54.8%
+Nature, estimated average change in result:
   wary       +0.6 points
-  hotheaded  +0.5 points
-  twitchy    +0.5 points
+  hotheaded  +0.4 points
+  twitchy    +0.4 points
   stoic      +0.1 points
   sneaky     -0.1 points
-  stubborn   -0.3 points
+  stubborn   -0.4 points
   smug       -0.6 points
-  blunt      -0.7 points
-  nosy       -0.8 points
+  nosy       -0.7 points
+  blunt      -0.8 points
   brash      -0.8 points
-  loyal      -1.0 points
   dramatic   -1.0 points
-Siege: five layers fall in 50 to 100 minutes (75 today); least time left over 106 minutes.
+  loyal      -1.1 points
+Largest best-response gap: 2.71% (0.0271; limit 3%, blunt fafnir vs ophan)
+Siege (estimated): five layers fall in 50 to 100 minutes (75 today); least time left over 106 minutes.
+Multi-attacker (estimated): gap uses the highest Might among besiegers (10-20 minutes); adding a weaker champion never lengthens it.
 PASS
 ```
 
