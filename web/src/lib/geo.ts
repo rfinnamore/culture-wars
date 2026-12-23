@@ -61,3 +61,18 @@ export function link(a: Point, b: Point): [Point, Point][] {
     [{ x: west.x + MAP_WIDTH, y: west.y }, east],
   ]
 }
+
+/** Baseline-centred label spots, trying below, above, right and left until nothing overlaps. */
+export function placeLabels(labels: { point: Point; radius: number; text: string }[], markers: { point: Point; radius: number }[]): Point[] {
+  const taken = markers.map(({ point, radius }) => ({ x: point.x, y: point.y, w: radius * 2, h: radius * 2 }))
+  return labels.map(({ point, radius, text }) => {
+    const w = text.length * 7.4 + 4
+    const side = radius + 5 + w / 2
+    const spots = [[0, radius + 11], [0, -radius - 9], [side, 0], [-side, 0]].map(([dx, dy]) => ({ x: point.x + dx, y: point.y + dy, w, h: 13 }))
+    const overlap = (spot: (typeof spots)[number]) => taken.reduce((sum, box) => sum
+      + Math.max(0, (spot.w + box.w) / 2 - Math.abs(spot.x - box.x)) * Math.max(0, (spot.h + box.h) / 2 - Math.abs(spot.y - box.y)), 0)
+    const best = spots.reduce((a, b) => (overlap(b) < overlap(a) ? b : a))
+    taken.push(best)
+    return { x: best.x, y: best.y + 4 }
+  })
+}
