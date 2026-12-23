@@ -1,33 +1,7 @@
-# Next chat
+# Next chat — M4.5a: one creature, not the whole roster
 
-_For the chat after the one that finished milestone 4 (map, clans, war)._
+Culture Wars repo: `/opt/data/projects/culture-wars`. Load `culture-wars-model-routing`, read `docs/state/README.md` then the state, roadmap, operations, decisions, `AGENTS.md`, `docs/state/PIVOT-AUDIT.md` and `docs/state/CREATURES.md`. Check git status and route.py budget; report credit left.
 
-Copy the block below into a fresh chat as the first message.
+Start the **art proof only**. Use DeepSeek 1214 for UI. Build a standalone local SVG specimen sheet with one original Neon Grid relay moth, four slots (face, crest, tail, markings), two distinct expressions, six shared palettes, a temperament and short field note. Show the same individual at 48 px and detail size. Blink and bounce with a reduced-motion option. Use deterministic v1 fixture values, not on-demand image generation. Verify on desktop and at 375 px, reload, and show Ryan the artwork. Stop for his direction before the other eleven species.
 
----
-
-**Culture Wars — start M5 (Discord).**
-
-You are the Lead Dev / PM for Culture Wars. Repo: `/opt/data/projects/culture-wars`.
-
-Before doing anything:
-1. Load the skill `culture-wars-model-routing` and follow it for every code task. Screens go to DeepSeek 1214, not Kimi.
-2. Read `docs/state/README.md`, then `STATE.md`, `ROADMAP.md` (section "M5"), `OPERATIONS.md`, `docs/DECISIONS.md` and `AGENTS.md`.
-3. Check `git status` and `route.py budget`. Tell me what's left on the key.
-4. Ask me, in one form: which Discord server; whether to start with alerts only (my suggestion) or roles and commands too;
-   which events get posted; where a bot would run (Supabase Edge Function is my suggestion: no server to look after).
-
-Then build, smallest useful piece first:
-1. Links into the game: `?hub=<id>` and `?card=<id>` open the right panel, also after signing in.
-2. Alerts: buyouts over a set price, Strongholds formed or broken, sieges started and won, each with such a link. Source: `events` and
-   `asset_sales`. A Discord outage must never block or roll back a game action. Player and clan names are untrusted: no @everyone pings.
-3. A slash command for the standings, checking Discord's signature on every request.
-4. Roles: clan role, clan leader, biggest hub owner.
-
-I have to create the bot or webhook in Discord. Give me exact clicks, and put secrets in Supabase, never in chat, the repo, or a
-table players can read.
-
-After M5 comes 5b: I invite 5 friends for 3 days. Before that, sign in on the live site and play a clan and a siege once for real.
-
-Constraints: no friends until 5b. Never commit secrets; never print the DB password; never lower the budget floor without asking me.
-If the roadmap contradicts the code or the DB, say so and fix the roadmap before coding.
+No hosted data changes, game deployment, Discord setup or invitations. M4 is live; the pivot is a plan, not a completed migration. Preserve ownership and provenance. Never print or commit secrets or lower the budget floor. No friends before 5b.

@@ -1,16 +1,11 @@
-# Roadmap from here to milestone 5
+# Roadmap to Alpha
 
-_Last updated: 2026-12-23. Done: M0 Setup, M1 Economy core, M2 Core screens, M3 Culture cards + admin, M4 War (4a to 4e)._
-_This file is the plan of record. `docs/ROADMAP.md` is a one-line pointer to this one._
+_2026-12-23 · Plan of record. M0–M4 shipped. The creature pivot is **planned**, not live. No invitations until 5b._
 
-**The hour estimates are far too high for agent time.** M3 finish (~3 h on paper) took about 20 minutes and all of M4
-(~19 h on paper) about an hour. Friends are invited only at **5b**.
-Milestone is done when its "Done when" passes, not when the code exists.
+**Order:** M4.5a art proof → M4.5b roster and data → M4.5c collection and map → M5 Discord → 5b private Alpha. Deferred features stay on the roadmap without blocking the first playable test. No economy rewrite in the theme pass.
 
-Tier tags: `core` = Opus author (this chat) + both reviews; `ui` = DeepSeek via `route.py run ui`;
-`bulk` = DeepSeek via `route.py run bulk`; small fixes in chat. See OPERATIONS.md.
-
----
+- [x] Audit existing assets, modules and economy. [Inventory](PIVOT-AUDIT.md) · [proposed data and art contract](CREATURES.md).
+- `core` = Opus + both reviews. `ui` and `bulk` = DeepSeek 1214. See OPERATIONS.md for review, test and deploy gates.
 
 ## M3 finish — Polish and admin switch  ✅ DONE 2026-12-23
 Shipped: `is_admin` + `admin_retire` (migration `20261224000100_admin.sql`), Admin tab with search
@@ -30,7 +25,24 @@ calling the RPCs on the hosted DB in a rolled-back transaction. The 5b playtest 
 
 ---
 
-## M5 — Discord  (~4 h)  ← NEXT
+## M4.5a — Art proof ← NEXT
+
+- [ ] `ui`: one original relay moth (working concept) in a standalone local sheet, one base silhouette, four slots (face, crest, tail, markings), six shared palettes. Show two expressions, a personality note, motion off/on and the same individual at tile and detail sizes. No schema or live changes.
+- **Done when:** Ryan picks the visual direction, it reads at 48 px and on a 375 px phone, and reloading preserves the individual. Stop here for art feedback before drawing the other eleven.
+
+## M4.5b — Fixed founder roster and habitats
+
+- [ ] `ui` + `bulk`: 12 species **total**, three per biome, four swappable slots, six shared palettes. Freeze the manifest and 68 distinct founder recipes. Keep the four biome keys separate from the eight market pools.
+- [ ] `core`: new migrations and tests per CREATURES.md. Rehearse locally on existing purchases and retired rows. No reset. Keep 40 hubs and 80 routes. Reserve 100–250 hubs for a larger player population.
+- **Done when:** every founder renders consistently, every hub has a habitat, old and new reads work, both reviews and ten straight DB runs pass, and the cutover comparison plus `private.check_books()` are clean. Hold hosted rollout for the integrated UI and Ryan's mapping approval.
+
+## M4.5c — Playable creature loop
+
+- [ ] `ui`: exchange → individual → buyout → Vault → resale history; update rank, feed, guide, admin and map/list detail. Confirmed reactions, reduced motion, habitat icons, no legacy figures or categories in player-facing content.
+- [ ] Verify seeded local stack with two accounts, 375 px and desktop. Test a forced resale, price confirmation under polling, dividends, retirement and unchanged siege behaviour. Verify private wallet boundaries. No breeding, weather, garrison, habitat buffs or shield in Alpha.
+- **Done when:** release the backwards-compatible data update and UI, verify Pages hard reload with sign-in, compare content and books, and confirm current owners can recognize their converted assets. Do not invite anyone yet.
+
+## M5 — Discord
 Why: Discord is the social hub; friends need a reason to open it and a way back to the game.
 - Decisions to lock before coding: where the bot runs (options: Supabase Edge Function for the
   HTTP interactions endpoint + a tiny REST-only role sync on pg_cron/pg_net; or a small Node
@@ -42,21 +54,26 @@ Why: Discord is the social hub; friends need a reason to open it and a way back 
 - A webhook URL is a secret: anyone holding it can post. Keep it in Supabase Vault or function secrets, never in a
   table players can read.
 - Alerts (one-way, simplest): Discord webhook URL (admin-set);
-  edge function or DB trigger on events (buyout ≥ a threshold, stronghold, siege start/win)
+  asynchronous delivery after commit (Discord downtime cannot block trades) for events (buyout ≥ a threshold, stronghold, siege start/win)
   posts an embed with a deep link `…/culture-wars/?asset=<id>` (add query-param handling in
-  the app so links open the right hub/card panel).
+  the app so links open the right hub/creature panel, including after login).
 - `/f top` slash command and any clan chat: HTTP interactions endpoint verifying the Discord
-  signature; reply ephemeral with the leaderboard or clan summary.
+  signature. Use public standings first, labelled Holdings, not private net worth. Define a separate clan net-value formula before advertising it; never expose private wallets.
 - Roles: sync `@clan-[tag]`, `@Prime Minister` (clan leader), `@King` (largest hub owner) — via
   bot REST calls on a schedule until it's stable.
 - `ui`: "Link Discord" state on the profile/clan page; no new chat UI in the app.
 
 **Done when:** a buyout posts to Ryan's Discord server with a working link back into the
-game, `/f top` answers in the server, and a clan leader's role shows up. Then **5b**: invite
-5 friends for 3 days and decide go/no-go.
+game, `/f top` answers in the server, and a clan leader's role shows up. Confirm a signed-in hosted clan and siege flow privately before 5b.
 
----
+## 5b — Private Alpha
 
-## Cut until after alpha
-Share trading and bonding curve, live culture-data yields, sector booms, Power and
-overclaiming, encirclement, King tax, insiding, payments, push notifications.
+Only now may Ryan invite five friends for three days. Track first purchase, resale, returns to the Vault, clan formation, siege participation and supply. Ask which individual they would buy back and why. Decide whether collection plus war works **before** adding supply or another source of yield.
+
+## Phase 2 and later — retained, not shipped
+
+- First test one station per hub, native habitat bonus and siege defence; then one migration/weather event. Model overlapping Strongholds and the proposed +40% before paying anything. Species demand and resource output need explicit funding rules.
+- Breeding/fusion: **Phase 2 recommendation**, not a launch blocker. Cosmetic offspring first, outside dividend shares. See CREATURES.md for dilution and concurrency gates.
+- Keep a true bonding-curve share market as a separate design track: define the traded unit, reserve, redemption and relationship to forced buyouts before implementing. The current model has no sell-back or reserve.
+- Retain Power and overclaiming, encirclement, treasury raids, PM/King politics, clan net-value `/f top`, seven-day Turf Seasons, trophies and reset policy. These require separate rules and tests, not theme edits. Expand the map only if scarcity warrants it.
+- No real-world buzz feed. Payments, push notifications and paid protection are outside Alpha.

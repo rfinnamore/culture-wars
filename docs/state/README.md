@@ -5,17 +5,17 @@ Everything a new chat needs to work on the project. Read in this order, then the
 | # | File | What it is |
 |---|---|---|
 | 1 | `docs/state/STATE.md` | What exists right now: live URL, database, data, accounts, costs, known gaps |
-| 2 | `docs/state/ROADMAP.md` | Detailed plan from here to milestone 5: tasks, tiers, done-when, estimates |
+| 2 | `docs/state/ROADMAP.md` | Alpha plan and acceptance gates; see also [inventory](PIVOT-AUDIT.md) and [creature design](CREATURES.md) |
 | 3 | `docs/state/OPERATIONS.md` | Runbook: commands, secrets locations, deploy, model routing, computer use |
 | 4 | `docs/DECISIONS.md` | Ryan's locked decisions and open questions; do not re-open locked ones |
-| 5 | `docs/HANDOFF.md` | Ryan's original concept handoff |
+| 5 | `docs/HANDOFF.md` | Historical concept only; see DECISIONS.md for overrides |
 | 6 | `AGENTS.md` | Hard rules for all code (money, locks, RLS, tests) |
 | 7 | `docs/state/NEXT-CHAT.md` | The opening message for a fresh chat on the next milestone |
 
 ## Project in one paragraph
-**Culture Wars** is a web-first multiplayer game: buy the world's cities out from under each
-other (Stolen!-style escalating buyouts), collect pop-culture culture cards that are shares of
-their markets, and (from milestone 4) fight over a world map with player-founded clans. Discord
+**Culture Wars** is a web-first game of escalating buyouts, collecting and clan warfare. M4 ships
+with pop-culture cards; the next milestone replaces them with original modular creatures and adds
+habitats to the map. Read [CREATURES.md](CREATURES.md) before art or schema work. Discord
 is the social hub. React + Vite + TypeScript PWA on GitHub Pages, Supabase (Postgres, Auth,
 Realtime-free polling) for everything stateful. Live: https://rfinnamore.github.io/culture-wars/
 

@@ -1,6 +1,8 @@
 # State of the project
 
-_Last updated: 2026-12-23, end of the chat that finished M3 and all of M4 (map, clans, war)._
+_2026-12-23 · M4 is the live build. The original-creature pivot is a design decision, not a deployed migration._
+
+[Audit](PIVOT-AUDIT.md) · [Data model and conversion proposal](CREATURES.md) · [Roadmap](ROADMAP.md). No live assets, names, ownership, balances or game rules changed during planning.
 
 ## Live
 - **App**: https://rfinnamore.github.io/culture-wars/ (GitHub Pages, deployed from `main` by
@@ -43,7 +45,7 @@ _Last updated: 2026-12-23, end of the chat that finished M3 and all of M4 (map, 
 - RPCs: `buyout(asset_id, max_price)`, `claim_rent()`, `admin_retire(asset_id)` (`not_admin`
   unless the caller is admin); private: `pay_dividends()`,
   `retire_asset(id)`, `check_books()`, `post()`, `rent_due()`, `price_at()`.
-- Rules: see `AGENTS.md`. Every Token move is one ledger row; check_books() must be empty.
+- Rules: see `AGENTS.md`. Every Token movement produces balanced ledger entries; check_books() must be empty.
 
 ## What works
 - Discord login. Tabs: Map (default, with a List toggle), Cards, Vault, Clans, Ranks, and Admin for admins.
@@ -53,7 +55,7 @@ _Last updated: 2026-12-23, end of the chat that finished M3 and all of M4 (map, 
 - Ranks: players by Holdings, clans by hubs. A next-step guide walks a new player to a hub, a card and a clan.
 - Cards: market chips with pools, 68 card tiles with rarity badges, card detail with
   provenance history, two-step buyout (same RPC), vault (owned cards + hubs).
-- Buying a card sends 3% of price to the market pool, burns 2% (verified: 70 T card → 2 pool,
+- A card resale sends 3% to its pool and burns the rest of the fee, subject to rounding. First sale burns the full remainder (70 T → 2 pool,
   68 burn). Daily dividend job is scheduled (ran on time 2026-12-23 00:05 UTC, before any card existed, so it has not paid anyone yet).
 - Admin tab (admins only): search, Retire, confirm. Live-tested 2026-12-23 on a temporary unowned
   hub, since deleted. The owner refund (price + rent) was proven on the hosted DB in a rolled-back
@@ -64,13 +66,12 @@ _Last updated: 2026-12-23, end of the chat that finished M3 and all of M4 (map, 
   deadlock tests; the war one fails if too few sieges happened to prove anything. 10/10 green.
 - `scripts/local-stack.ts`: the whole app signed in on throwaway data (see OPERATIONS.md).
 
-## Live data snapshot (re-check against the DB; Ryan plays)
+## Last hosted snapshot (M4; not re-queried for the pivot)
 - 1 account: `finnalips` (Ryan's Discord). 108 assets (40 hubs, 68 cards), 0 retired. No clans or sieges yet.
 - Last seen: owns Tokyo (list 563), Seoul (375), card Very Demure; balance 180 T.
   Cost of that: Tokyo 450, Seoul 300, Very Demure 70; starter 1000.
 - `check_books()` empty on the hosted DB, 0 assets retired.
-- OpenRouter key: **$62.42 left** near the end of the M4 chat ($72.44 at its start). Routed runs were about $1.5 of
-  that, mostly Astra reviews; the four DeepSeek screen runs cost $0.18 in total. The chat itself is the big cost.
+- OpenRouter: $59.14 available at the planning check ($60.97 at start); floor unchanged.
 
 ## Known gaps and bugs
 - Retiring cannot be undone from the app, and no record says which admin did it. Fine with one
@@ -91,4 +92,4 @@ _Last updated: 2026-12-23, end of the chat that finished M3 and all of M4 (map, 
 - Supabase dashboard is logged in in Ryan's Chrome; routing scripts live in the routing skill.
 
 ## Next
-See `docs/state/ROADMAP.md`. Current milestone: **M5** (Discord), then **5b**: invite friends.
+**M4.5a: one original SVG art proof**, not the Discord bot yet. M5 stays on the plan; no friends before 5b. [Next chat](NEXT-CHAT.md).
