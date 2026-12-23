@@ -10,7 +10,7 @@ Everything a new chat needs to work on the project. Read in this order, then the
 | 4 | `docs/DECISIONS.md` | Ryan's locked decisions and open questions; do not re-open locked ones |
 | 5 | `docs/HANDOFF.md` | Historical concept only; see DECISIONS.md for overrides |
 | 6 | `AGENTS.md` | Hard rules for all code (money, locks, RLS, tests) |
-| 7 | `docs/state/STATS.md`, `docs/state/MENUS.md` | Proposed natures, stats and every screen |
+| 7 | `docs/state/STATS.md`, `docs/state/MENUS.md` | Proposed natures, stats and every screen; species in `SPECIES.md`; what Ryan must check in `REVIEW-LOG.md` |
 | 8 | `docs/state/NEXT-CHAT.md` | The opening message for a fresh chat on the next milestone |
 
 ## Project in one paragraph

@@ -7,7 +7,7 @@ _Design proposal, 2026-12-23. Prototype: `prototypes/menus/index.html`. Style an
 **Map of the game:** five tabs: Map, Exchange, Vault, Clan, Ranks. The purse, Activity (with an unread count) and Settings sit in the header. Admin and How to play live inside Settings. Details open as sheets: from the bottom on phones, docked right on desktop.
 
 **Rules for every screen**
-- Every price button takes two taps. The first arms it and shows the exact price; a price change or five seconds disarms it.
+- Buying and founding take two taps: the first arms the button and shows the exact price, and a price change disarms it. Layers and strikes take one tap with the cost on the button, as in the live game, because sieges are timed.
 - A blocked action stays visible, disabled, and says why ("You need 40 more Tokens").
 - Colour is never the only signal: rarity has a mark and a word, stats have arrows, sieges have an icon and a word.
 - Touch targets are 44 px or more. No sideways scrolling at 375 px except inside the map.
@@ -28,6 +28,11 @@ _Design proposal, 2026-12-23. Prototype: `prototypes/menus/index.html`. Style an
 | **Activity** | Bought out, sold, payday, siege, clan news. Losses first, each with a way back | nothing new |
 | **Settings** | Motion, plain font, How to play, Admin (admins only), sign out | |
 | **Admin** | Search and retire, with a confirm step | no match |
+
+## Building it for real
+The prototype proves layout, wording and flow on made-up data. For M4.5c, rebuild these screens in the React app against the existing `api.ts` calls; do not import the prototype. Suggested order, one brief each: style and shared parts, creature sheet and Taken, Exchange, Vault, map and hub sheet, clan, ranks and activity, settings and admin.
+
+New needs the live app does not have yet: read and unread activity (browser storage is enough) and a clear notice for the person who was bought out. Keep the live app's five-second disarm on armed buttons; the prototype does not have it.
 
 ## Later, not in Alpha
 Garrison and Showdown screens wait for their systems ([STATS.md](STATS.md)). Alpha shows stats with one quiet line: they don't change price, dividends or rent.

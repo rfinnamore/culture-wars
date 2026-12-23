@@ -11,26 +11,21 @@ Paste this as the opening message:
 
 ## Where things stand
 - **Live game:** M4 on `main` (map, 40 hubs, clans, Strongholds, sieges, Ranks). Still pop-culture cards.
-- **Roster:** 16 species, four per biome. 12 approved by Ryan, four added at his request. First-pass Base sprites:
-  `prototypes/roster/index.html`. Relay Moth is now Omen; its original proof stays in `prototypes/relay-moth/`.
+- **Designs, all waiting for Ryan:** roster, natures and stats, menus, Showdown, 68 founders. Start with `docs/state/REVIEW-LOG.md`.
+- **How Ryan wants it run:** Opus designs and checks, DeepSeek codes, and Fable gives a second opinion on choices he would normally make when he is away.
 - **Rules chosen:** one signature palette per species; only mutations change colour. Base, Shiny and
   Albino have 16 part combinations each; Glitch and Void each have one exclusive fixed set (50 looks).
 - **Void:** super rare, none in the Alpha founders. Parent bonus and odds (1 in 100,000), serial,
   first-breeder credit, Vault background and Discord announcement are Phase 2 proposals. Nothing is built.
 
 ## Order of work
-1. Ryan signs off the 16 sprites and the names Gaja, Ananta and Talaria.
-2. Ryan decides: delay Void art to Phase 2 (recommended, no Void can exist in Alpha)? No Glitch or Void for Gaja and Ananta?
-3. Second option for each of the four parts, per species. Then Glitch kits only where a founder needs one.
-4. Glitch founder count, then freeze the 68 founder recipes (4 or 5 per species) and the old-to-new mapping (Ryan approves).
-   Suggestion: give Ophan and Seraph the two crown-rarity slots in their biomes. No price or rarity changes.
-   The mapping migration is public, so check how each old card and new creature read side by side.
-5. M4.5b `core` migrations and tests, local rehearsal only.
-6. M4.5c playable creature loop. Plan the pixel restyle of map, hubs and UI here; it is not scoped yet.
+1. Go through "Still yours to decide" in `docs/state/REVIEW-LOG.md` with Ryan.
+2. Redraw anything he rejects. Freeze the manifest and the 68 founders once he has read every pair.
+3. M4.5b `core` migrations and tests, local rehearsal only. The migration never prints an old-to-new pair.
+4. M4.5c: rebuild the approved menus in the React app, in the order given in `docs/state/MENUS.md`.
 
 ## Open items
 - `prototype/relay-moth` is not merged. A push to `main` deploys the live site, so ask before merging.
-- The exclusive Glitch/Void art for the moth was browser-checked but had no model review, and it was drawn for the old face.
 - The last docs review's two findings were fixed but not re-reviewed; it warned it may have skipped part.
 - Live game: Ranks bigint precision/pagination concern; two-account clan/siege UI not exercised on hosted.
 
