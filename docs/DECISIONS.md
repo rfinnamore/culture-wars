@@ -1,8 +1,8 @@
 # Decisions
 
 ## Direction from Ryan — 2026-12-23, supersedes the real-world launch brief
-- **Original creatures replace pop-culture collectibles.** No celebrities, athletes, political or religious sets or third-party character art. Handcrafted SVG parts, curated palettes, temperament and field notes. No on-demand image generation. Keep the project name for now.
-- **Alpha art scope:** 12 species total across four biomes, four modular slots, six palettes. Habitat is a property of land, not a replacement for the clan. Preserve escalating buyouts, history, warfare and Discord direction.
+- **Original creatures replace pop-culture collectibles.** No celebrities, athletes, political or religious sets or third-party character art. Handcrafted 16-bit pixel art, one signature palette per species, temperament and field notes. No on-demand image generation. Keep the project name for now.
+- **Alpha art scope:** 12 species total across four biomes, four modular slots, one fixed base palette per species. Only mutations change colour. No independent palette roll or colour picker. Habitat is a property of land, not a replacement for the clan. Preserve escalating buyouts, history, warfare and Discord direction.
 - **Clans are player-founded.** Use “clan” for player organizations. Keep geography distinct from clan control.
 - **Buyout prices decay** to a floor; initial rate 5% daily. Keep admin retirement with logged refund.
 

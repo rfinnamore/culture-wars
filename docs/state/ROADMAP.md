@@ -25,16 +25,16 @@ calling the RPCs on the hosted DB in a rolled-back transaction. The 5b playtest 
 
 ---
 
-## M4.5a — Art proof ← Awaiting Ryan’s art decision
+## M4.5a — Art proof · 16-bit direction chosen
 
-- [x] [16-bit comparison](../../prototypes/relay-moth/pixel.html): hand-pixelled 48×48 sprite and city, matched vector toggle. Await direction before changing the game art contract.
+- [x] [16-bit comparison](../../prototypes/relay-moth/pixel.html): hand-pixelled 48×48 sprite and city, matched vector toggle. Ryan chose pixel art with a fixed palette per species. The vector switch is only for comparison.
 - [x] [Interactive Relay Moth](../../prototypes/relay-moth/index.html) built and tested locally, outside the game.
-- [x] `ui`: one original relay moth (working concept) in a standalone local sheet, one base silhouette, four slots (face, crest, tail, markings), six shared palettes. Show two expressions, a personality note, motion off/on and the same individual at tile and detail sizes. No schema or live changes.
+- [x] `ui`: one original relay moth (working concept) in a standalone local sheet, one base silhouette, four slots (face, crest, tail, markings), one signature palette and mutation previews. Show two expressions, a personality note, motion off/on and the same individual at tile and detail sizes. No schema or live changes.
 - **Done when:** Ryan picks the visual direction, it reads at 48 px and on a 375 px phone, and reloading preserves the individual. Stop here for art feedback before drawing the other eleven.
 
 ## M4.5b — Fixed founder roster and habitats
 
-- [ ] `ui` + `bulk`: 12 species **total**, three per biome, four swappable slots, six shared palettes. Freeze the manifest and 68 distinct founder recipes. Keep the four biome keys separate from the eight market pools.
+- [ ] `ui` + `bulk`: 12 species **total**, three per biome, four swappable slots, one signature palette per species. Only mutations change colour. Freeze the manifest and 68 distinct founder recipes. Keep the four biome keys separate from the eight market pools.
 - [ ] `core`: new migrations and tests per CREATURES.md. Rehearse locally on existing purchases and retired rows. No reset. Keep 40 hubs and 80 routes. Reserve 100–250 hubs for a larger player population.
 - **Done when:** every founder renders consistently, every hub has a habitat, old and new reads work, both reviews and ten straight DB runs pass, and the cutover comparison plus `private.check_books()` are clean. Hold any rollout for the integrated UI and Ryan's mapping approval.
 

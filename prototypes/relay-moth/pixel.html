@@ -825,6 +825,13 @@ body[data-motion=on] #art-full canvas{animation:bob 2.4s steps(4,end) infinite}
   .options .opt {flex-direction:column; gap:5px; padding:7px 0; font-size:12px}
   .options canvas {width:48px; height:48px; image-rendering:pixelated}
   @media(max-width:351px){.options{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.options .opt{font-size:11px}.options canvas{width:44px;height:44px}}
+  @media(max-width:319px){
+    body{min-width:0}.console{padding-inline:5px}.topbar,.group-head,.specimen-info{flex-wrap:wrap}
+    .brand{width:100%}#compare{margin-left:0}.inspector{padding:8px}.options{grid-template-columns:repeat(auto-fit,minmax(54px,1fr))}
+    .row{grid-template-columns:1fr}.pair .opt{padding:0;font-size:11px}h1 canvas{width:118px;height:14px}
+    .stage-tag{letter-spacing:0}.stage-tag.tl{left:14px}.stage-tag.tr{right:14px}.mini-wrap{flex-direction:row}
+    .specimen-info{padding-inline:6px}.frame{display:none}#portrait{padding-inline:3px}
+  }
 </style>
 <link rel="icon" href="data:,">
 </head>
