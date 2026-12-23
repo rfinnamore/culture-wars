@@ -26,6 +26,13 @@ function displayName(session: Session): string {
   return 'Player'
 }
 
+/** Removes OAuth callback parameters so a retry starts clean. */
+function stripAuthParams(): void {
+  const url = new URL(window.location.href)
+  for (const key of ['code', 'error', 'error_code', 'error_description', 'state']) url.searchParams.delete(key)
+  history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
+}
+
 function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const [hubs, setHubs] = useState<Hub[]>([])
@@ -36,28 +43,42 @@ function App() {
   const [toast, setToast] = useState<ToastMessage | null>(null)
   const [hintVisible, setHintVisible] = useState(true)
   const toastId = useRef(0)
+  const refreshGen = useRef(0)
+  const failing = useRef(false)
+  const userId = session?.user.id ?? null
   const hasAuthCode = new URLSearchParams(window.location.search).has('code')
 
   useEffect(() => {
     let active = true
     void supabase.auth.getSession().then(({ data }) => {
-      if (active) setSession(data.session)
+      if (!active) return
+      if (!data.session && new URLSearchParams(window.location.search).has('code')) {
+        // The code exchange failed (expired link, provider error, closed tab and reopened).
+        stripAuthParams()
+        toastId.current += 1
+        setToast({ id: toastId.current, text: 'Sign in did not finish. Try again.', kind: 'error' })
+      }
+      setSession(data.session)
     })
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession)
-      if (nextSession) {
-        const url = new URL(window.location.href)
-        if (url.searchParams.has('code')) {
-          url.searchParams.delete('code')
-          history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
-        }
-      }
+      if (nextSession) stripAuthParams()
     })
     return () => {
       active = false
       data.subscription.unsubscribe()
     }
   }, [])
+
+  // Switching accounts (or signing out) must never show the previous account's data.
+  useEffect(() => {
+    refreshGen.current += 1
+    failing.current = false
+    setHubs([])
+    setSales([])
+    setBalance(0)
+    setArmed(null)
+  }, [userId])
 
   const notify = useCallback((text: string, kind: ToastMessage['kind']) => {
     toastId.current += 1
@@ -71,12 +92,15 @@ function App() {
   }, [toast])
 
   const refresh = useCallback(async () => {
+    const gen = ++refreshGen.current
     try {
       const [nextHubs, nextBalance, nextSales] = await Promise.all([
         fetchHubs(),
         fetchBalance(),
         fetchSales(),
       ])
+      if (gen !== refreshGen.current) return // a newer refresh or an account change superseded this one
+      failing.current = false
       setHubs(nextHubs)
       setBalance(nextBalance)
       setSales(nextSales)
@@ -85,9 +109,14 @@ function App() {
         prev && nextHubs.some((h) => h.id === prev.assetId && h.current_price === prev.price) ? prev : null,
       )
     } catch (error) {
+      if (gen !== refreshGen.current) return
       console.error(error)
+      if (!failing.current) {
+        failing.current = true
+        notify('Could not reach the server. Retrying.', 'error')
+      }
     }
-  }, [])
+  }, [notify])
 
   useEffect(() => {
     if (!session) return
@@ -122,6 +151,7 @@ function App() {
   }, [notify])
 
   const handleBuyClick = async (hub: Hub) => {
+    if (busy !== null) return
     if (!armed || armed.assetId !== hub.id || armed.price !== hub.current_price) {
       setArmed({ assetId: hub.id, price: hub.current_price })
       return
@@ -143,6 +173,7 @@ function App() {
   }
 
   const handleClaim = async (assetId: string) => {
+    if (busy !== null) return
     setBusy(`claim:${assetId}`)
     try {
       const claimed = await claimRent()
@@ -203,6 +234,7 @@ function App() {
                 isMine={hub.owner_id === session.user.id}
                 armed={armed?.assetId === hub.id && armed.price === hub.current_price}
                 busy={busy === `buy:${hub.id}` || busy === `claim:${hub.id}`}
+                locked={busy !== null}
                 onBuyClick={(selectedHub) => void handleBuyClick(selectedHub)}
                 onClaim={(assetId) => void handleClaim(assetId)}
               />

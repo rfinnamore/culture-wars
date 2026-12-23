@@ -71,7 +71,11 @@ export async function fetchHubs(): Promise<Hub[]> {
 export async function fetchBalance(): Promise<number> {
   const { data, error } = await supabase.from('wallets').select('balance').maybeSingle()
   throwIfError(error)
-  return data?.balance ?? 0
+  if (!data) {
+    console.error('wallet missing for signed-in player')
+    throw new GameError('unknown')
+  }
+  return data.balance
 }
 
 export async function fetchSales(): Promise<Sale[]> {

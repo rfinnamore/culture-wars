@@ -6,11 +6,12 @@ interface HubCardProps {
   isMine: boolean
   armed: boolean
   busy: boolean
+  locked: boolean
   onBuyClick: (hub: Hub) => void
   onClaim: (assetId: string) => void
 }
 
-export function HubCard({ hub, isMine, armed, busy, onBuyClick, onClaim }: HubCardProps) {
+export function HubCard({ hub, isMine, armed, busy, locked, onBuyClick, onClaim }: HubCardProps) {
   const ownerName = isMine ? 'You' : hub.owner?.username ?? 'Unowned'
 
   return (
@@ -28,14 +29,14 @@ export function HubCard({ hub, isMine, armed, busy, onBuyClick, onClaim }: HubCa
         {isMine && <span>Earn {formatTokens(hub.rent_per_day)} T/day</span>}
       </div>
       {isMine ? (
-        <button type="button" className="card-button claim-button" disabled={busy} onClick={() => onClaim(hub.id)}>
+        <button type="button" className="card-button claim-button" disabled={locked} onClick={() => onClaim(hub.id)}>
           {busy ? 'Claiming...' : 'Claim rent'}
         </button>
       ) : (
         <button
           type="button"
           className={`card-button${armed ? ' armed' : ''}`}
-          disabled={busy}
+          disabled={locked}
           onClick={() => onBuyClick(hub)}
         >
           {busy ? 'Buying...' : armed ? `Confirm ${formatTokens(hub.current_price)} T` : `Buy for ${formatTokens(hub.current_price)} T`}
