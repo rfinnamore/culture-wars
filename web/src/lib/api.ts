@@ -15,6 +15,7 @@ export interface Hub {
   owner_id: string | null
   current_price: number
   owner: { username: string } | null
+  biome: string | null
   /** Price of adding or stripping one layer right now. */
   layer_cost: number
   /** While in the future, nobody can fortify this hub. */
@@ -25,6 +26,9 @@ export interface Hub {
 
 export interface Sale {
   id: string
+  asset_id: string
+  buyer_id: string
+  seller_id: string | null
   price: number
   created_at: string
   buyer: { username: string } | null
@@ -49,6 +53,7 @@ export interface Card {
   market_id: string
   owner_id: string | null
   owner: { username: string } | null
+  genome: unknown
 }
 
 export interface CardSale {
@@ -120,7 +125,7 @@ function throwIfError(error: PostgrestErrorLike | null): void {
 export async function fetchHubs(): Promise<Hub[]> {
   const { data, error } = await supabase
     .from('assets')
-    .select('id, kind, name, rarity, base_price, rent_per_day, rent_from, country_code, lat, lon, owner_id, current_price, layer_cost, breached_until, owner:profiles(username), layers:hub_layers(expires_at)')
+    .select('id, kind, name, rarity, base_price, rent_per_day, rent_from, country_code, lat, lon, owner_id, current_price, biome, layer_cost, breached_until, owner:profiles(username), layers:hub_layers(expires_at)')
     .eq('kind', 'hub')
     .is('retired_at', null)
     .order('current_price', { ascending: false })
@@ -160,9 +165,22 @@ export async function fetchIsAdmin(userId: string): Promise<boolean> {
 export async function fetchSales(): Promise<Sale[]> {
   const { data, error } = await supabase
     .from('asset_sales')
-    .select('id, price, created_at, buyer:profiles!buyer_id(username), seller:profiles!seller_id(username), asset:assets(name)')
+    .select('id, asset_id, buyer_id, seller_id, price, created_at, buyer:profiles!buyer_id(username), seller:profiles!seller_id(username), asset:assets(name)')
     .order('created_at', { ascending: false })
     .limit(30)
+
+  throwIfError(error)
+  return (data ?? []) as unknown as Sale[]
+}
+
+/** The 20 latest sales where the player was the seller. */
+export async function fetchLosses(userId: string): Promise<Sale[]> {
+  const { data, error } = await supabase
+    .from('asset_sales')
+    .select('id, asset_id, buyer_id, seller_id, price, created_at, buyer:profiles!buyer_id(username), seller:profiles!seller_id(username), asset:assets(name)')
+    .eq('seller_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(20)
 
   throwIfError(error)
   return (data ?? []) as unknown as Sale[]
@@ -181,7 +199,7 @@ export async function fetchMarkets(): Promise<Market[]> {
 export async function fetchCards(): Promise<Card[]> {
   const { data, error } = await supabase
     .from('assets')
-    .select('id, kind, name, rarity, base_price, current_price, market_id, owner_id, owner:profiles(username)')
+    .select('id, kind, name, rarity, base_price, current_price, market_id, owner_id, genome, owner:profiles(username)')
     .eq('kind', 'card')
     .is('retired_at', null)
     .order('current_price', { ascending: false })
@@ -245,6 +263,9 @@ export interface GameEvent {
   kind: string
   amount: number | null
   created_at: string
+  user_id: string | null
+  clan_id: string | null
+  asset_id: string | null
   user: { username: string } | null
   clan: { tag: string; name: string } | null
   asset: { name: string } | null
@@ -252,6 +273,10 @@ export interface GameEvent {
 
 /** Tunable rules, loaded once so the UI never hard-codes a number the database decides. */
 export interface GameConfig {
+  fee_bps: number
+  pool_bps: number
+  bump_bps: number
+  decay_bps_per_day: number
   clan_cost: number
   clan_max_members: number
   clan_wait_hours: number
@@ -268,7 +293,7 @@ export interface GameConfig {
 export async function fetchConfig(): Promise<GameConfig> {
   const { data, error } = await supabase
     .from('economy_config')
-    .select('clan_cost, clan_max_members, clan_wait_hours, stronghold_min_hubs, stronghold_bonus_bps, max_layers, layer_hours, siege_cost, siege_hours, strip_minutes, breach_minutes')
+    .select('fee_bps, pool_bps, bump_bps, decay_bps_per_day, clan_cost, clan_max_members, clan_wait_hours, stronghold_min_hubs, stronghold_bonus_bps, max_layers, layer_hours, siege_cost, siege_hours, strip_minutes, breach_minutes')
     .single()
   throwIfError(error)
   return data as GameConfig
@@ -287,7 +312,7 @@ export async function fetchClans(): Promise<Clan[]> {
 export async function fetchEvents(): Promise<GameEvent[]> {
   const { data, error } = await supabase
     .from('events')
-    .select('id, kind, amount, created_at, user:profiles(username), clan:clans(tag, name), asset:assets(name)')
+    .select('id, kind, amount, created_at, asset_id, user_id, clan_id, user:profiles(username), clan:clans(tag, name), asset:assets(name)')
     .order('id', { ascending: false })
     .limit(30)
   throwIfError(error)
