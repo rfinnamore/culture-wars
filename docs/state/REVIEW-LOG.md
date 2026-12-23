@@ -3,12 +3,18 @@
 Decisions made on Ryan's behalf, newest first, with what still needs him. Everything is on `prototype/relay-moth`; the live
 game is unchanged.
 
+## Waiting on Ryan
+1. **War:** play one war. Did you want another? Was Red too hard?
+2. **Release:** "ship it" for the creatures and the new interface.
+3. **Audit report:** keep it private, or publish it? It lists open weaknesses and this repo is public.
+4. Optional: ask GitHub Support to erase the old commits that listed the old-to-new cards.
+
 ## Third run, 2026-12-23: making it a game
 Ryan: "right now its just a bidding simulator", then asked for types with strengths and weaknesses, more unique than Pokémon.
 
 **Play:** `prototypes/war/index.html`. Rules and numbers: [BRIEF.md](../../prototypes/war/BRIEF.md).
 
-**Needs Ryan:** play one war, then say keep, change or drop. Nothing reaches the database before that.
+Nothing reaches the database before he has played it and said keep, change or drop.
 
 | Decision | Why |
 |---|---|
@@ -20,6 +26,14 @@ Ryan: "right now its just a bidding simulator", then asked for types with streng
 | Scouts reveal two moves, not one | One was never worth a creature's day |
 | War points, never Tokens | Alts can't farm it |
 | Proposed, not locked: the winning clan gets first claim on a hub, and seven-day seasons | They change locked rules, so they wait for his verdict |
+| If the war is kept, it comes before Discord alerts | Alerts bring people back to a game; the game has to be worth coming back to |
+| Economy hardening is its own step before 5b, not a blocker for the creature release | An audit from another chat put it before the release. The gaps already exist in the live game and Ryan is the only player, so releasing changes nothing; inviting people would |
+
+**How it was tested:** every matchup solved, 200 bot wars for each of seven ways to play, one full war played through the real buttons at phone size,
+and the fight screen at 320, 667, 812 and 1280 px wide.
+**Not checked:** whether it is fun, a real phone, Safari, a screen reader. No outside review, since it is throwaway code.
+**Worth knowing:** the DeepSeek job that wrote the engine ended with an error code and no stated reason, and its last edit was untested. I ran the tests on
+the finished code before merging and have rewritten much of it since.
 
 ---
 
@@ -28,10 +42,8 @@ Ryan said yes to all five picks and asked not to be consulted on choices like th
 
 **Look at:** the real app now has the new interface (`web/`). It runs locally on throwaway data with `scripts/local-stack.ts`.
 
-**Needs Ryan**
-1. **Go-ahead for the live release.** Steps in [RELEASE-CREATURES.md](RELEASE-CREATURES.md).
-2. **GitHub Support request**, if he wants the old commits gone completely. The branch is clean, but an old commit still opens
-   for anyone who has its exact link, and only the account owner can ask GitHub to purge it.
+**Old commits:** the branch is clean, but an old commit still opens for anyone who has its exact link, and only the account owner can ask GitHub
+to purge it. Release steps: [RELEASE-CREATURES.md](RELEASE-CREATURES.md).
 
 | Decision | Why |
 |---|---|

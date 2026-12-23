@@ -1,8 +1,8 @@
 # State of the project
 
-_2026-12-23 · M4 is the live build. The original-creature pivot is a design decision, not a deployed migration._
+_Checked 2026-12-23, 19:53 UTC. **Live:** M4, with pop-culture cards and the old interface. **Built, not released:** the creatures and the new interface. **Prototype:** the war game. The last two are only on `prototype/relay-moth`._
 
-[Audit](PIVOT-AUDIT.md) · [Data model and conversion proposal](CREATURES.md) · [Roadmap](ROADMAP.md). No live assets, names, ownership, balances or game rules changed during planning.
+[Roadmap](ROADMAP.md) · [Release steps](RELEASE-CREATURES.md) · [Creatures](CREATURES.md) · [Decisions made for Ryan](REVIEW-LOG.md). Nothing on the live project has changed since M4.
 
 ## Live
 - **App**: https://rfinnamore.github.io/culture-wars/ (GitHub Pages, deployed from `main` by
@@ -47,7 +47,7 @@ _2026-12-23 · M4 is the live build. The original-creature pivot is a design dec
   `retire_asset(id)`, `check_books()`, `post()`, `rent_due()`, `price_at()`.
 - Rules: see `AGENTS.md`. Every Token movement produces balanced ledger entries; check_books() must be empty.
 
-## What works
+## What works (live M4 build)
 - Discord login. Tabs: Map (default, with a List toggle), Cards, Vault, Clans, Ranks, and Admin for admins.
 - Map: 40 hubs, clan colours, Stronghold links, layer and siege rings, a panel to buy, claim, fortify and besiege.
 - Clans, Strongholds and sieges played through with two accounts on the local stack at 375 px and 1440 px, and by RPC on
@@ -62,16 +62,16 @@ _2026-12-23 · M4 is the live build. The original-creature pivot is a design dec
   transaction. No real asset has been retired.
 - Refresh: each query settles alone. One failing keeps the rest updating, silently; all failing
   shows a notice that clears on recovery.
-- Local test suite: 39 tests in `tests/db/` on a throwaway Postgres 17 (`npm run test:db`), including two crossfire
-  deadlock tests; the war one fails if too few sieges happened to prove anything. 10/10 green.
+- Local tests: 48 in `tests/db/` on a throwaway Postgres 17 (`npm run test:db`; 39 of them cover the live build), including
+  two crossfire deadlock tests; the war one fails if too few sieges happened to prove anything. Another 6 in `tests/web/`
+  (`npm run test:web`) check that rent on screen matches the database. Both run in CI.
 - `scripts/local-stack.ts`: the whole app signed in on throwaway data (see OPERATIONS.md).
 
-## Last hosted snapshot (M4; not re-queried for the pivot)
-- 1 account: `finnalips` (Ryan's Discord). 108 assets (40 hubs, 68 cards), 0 retired. No clans or sieges yet.
-- Last seen: owns Tokyo (list 563), Seoul (375), card Very Demure; balance 180 T.
-  Cost of that: Tokyo 450, Seoul 300, Very Demure 70; starter 1000.
-- `check_books()` empty on the hosted DB, 0 assets retired.
-- OpenRouter: $59.14 available at the planning check ($60.97 at start); floor unchanged.
+## Live snapshot (read-only query, 2026-12-23 19:53 UTC)
+- 1 account: `finnalips` (Ryan's Discord), owning 2 hubs (Tokyo, Seoul) and 1 card (Very Demure).
+- 108 assets (40 hubs, 68 cards), none retired. 3 sales ever, the last on 2026-12-23 at 00:53 UTC. No clans, no sieges.
+- `check_books()` empty. 10 migrations applied, the latest `20261224000600`.
+- OpenRouter: $39.60 left; floor unchanged.
 
 ## Known gaps and bugs
 - Retiring cannot be undone from the app, and no record says which admin did it. Fine with one
@@ -91,13 +91,20 @@ _2026-12-23 · M4 is the live build. The original-creature pivot is a design dec
 - GitHub CLI logged in as `rfinnamore` (container config); binary is not on PATH (see OPERATIONS.md).
 - Supabase dashboard is logged in in Ryan's Chrome; routing scripts live in the routing skill.
 
-## Next
-**M4.6 war prototype is playable, waiting for Ryan's verdict (2026-12-23).** `prototypes/war/index.html`: types, myths and guard fights against a bot. No live or database effect. See [ROADMAP.md](ROADMAP.md).
-
-**M4.5b and M4.5c are built on `prototype/relay-moth`, not released (2026-12-23).** The live game still has the pop-culture cards and the old interface.
-- **Database:** three migrations, `20261225000100` to `…300`, turn the 68 cards into creatures in place and give 40 hubs a habitat. Owners, prices, sales, pools, wallets and the ledger do not change. Ten straight local runs pass (48 tests), and the real Supabase CLI applied them to a throwaway database.
+## Built on `prototype/relay-moth`, not released
+**Creatures and the new interface (M4.5b, M4.5c)**
+- **Database:** migrations `20261225000100` to `…300` turn the 68 cards into creatures in place and give the 40 hubs a habitat. Owners, prices, sales, pools, wallets and the ledger do not change. Ten straight local runs passed, and the real Supabase CLI applied them to a throwaway database.
 - **Interface:** `web/` has the approved pixel design on real data: `App.tsx` (session), `Shell.tsx` (player data and actions), `game.ts` (the contract screens use), `ui/`, `screens/`. Creature data comes from `scripts/make-creature-data.mjs`.
 - **Played locally** with two accounts: buyout, being bought out, rent display, clan, siege to breach to buyout, admin search, offline and recovery, a 7-second connection, account switch during a purchase; 320, 375, 812 and 1280 px.
-- **Next:** Ryan's go-ahead for [RELEASE-CREATURES.md](RELEASE-CREATURES.md). Decisions made for him: [REVIEW-LOG.md](REVIEW-LOG.md).
+- **Not checked:** a real phone, Safari, a screen reader, Discord sign-in, anything on the live project.
 
-Earlier: **M4.5a: 16-bit direction chosen.** `prototype/relay-moth` contains a standalone [Relay Moth specimen](../../prototypes/relay-moth/index.html). Local proof only, no game deploy. 480 combinations checked for SVG bounds; browser tested at 375 px with emulated taps and 48 px thumbnail. Ryan liked the design and requested a 16-bit direction. [Pixel comparison](../../prototypes/relay-moth/pixel.html) renders a separate native 48×48 sprite with the same traits. The new version removes the six-way palette selector. Each species has a fixed palette; only mutations change it. The earlier 480 count is historical. Budget at this step’s start: $47.99. Glitch and Void now each have a fixed exclusive four-part set (50 distinct looks total including the three modular forms). Phase 2 breeding and Void identity rules are recorded as proposals in CREATURES.md and DECISIONS.md: no Alpha Void founders, non-stacking parental bonus, immutable serial/breeder record, cosmetic background, one durable announcement. Nothing is implemented, and no hosted inventory was changed. Next: M4.5b roster planning. No friends before 5b. [Next chat](NEXT-CHAT.md).
+**War prototype (M4.6)**
+- `prototypes/war/index.html`: a seven-day war against a bot called Red. Eight types, one special rule per species, guards with secret plans. Rules, balance and test results: [BRIEF.md](../../prototypes/war/BRIEF.md).
+- Throwaway code. Nothing in the real game imports it, and it has no database side. No outside review; it is covered by `test_engine.mjs` and played through once in a browser.
+
+**Earlier prototypes**, kept for reference: `prototypes/relay-moth/` (first art proof), `roster/` (the art and founder source), `menus/` (interface design), `showdown/` (first fight, replaced by the war prototype).
+
+## Next
+1. Ryan plays one war and says keep, change or drop.
+2. Ryan says "ship it" for the creature release.
+3. Economy hardening before anyone is invited. See the roadmap.

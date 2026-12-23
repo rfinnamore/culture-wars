@@ -20,12 +20,28 @@ Everything below is proven from earlier chats. Commands run inside the Hermes co
 cd /opt/data/projects/culture-wars
 npm install && npm install --prefix web          # first time only
 npm run test:db                                   # throwaway Postgres 17, no Docker; run x10 after SQL changes
+npm run test:web                                  # rent on screen matches the database
 cd web && npm run build && npm run lint && cd ..  # lint warnings ok, errors not
 git push -q origin main                           # deploys the web app to Pages (Actions)
 ```
 A push starts two workflows, **CI** and **Deploy web to GitHub Pages**. Watch the second:
 `gh run list --workflow deploy-web.yml --limit 1`. Deploy watch: `gh run list --limit 3`, `gh run watch <id> --status`… `gh run watch <id> --exit-status`.
 After a deploy Chrome on Ryan's Mac serves the cached page: hard reload **⌘⇧R**.
+
+## Prototypes and generated files
+```bash
+node prototypes/war/build.mjs          # rebuild war/index.html after editing its rules, engine, app or style
+node prototypes/war/test_engine.mjs    # rules, engine and 120 bot seasons
+node prototypes/war/balance.mjs        # all 256 matchups (add --grid)
+node prototypes/war/strategies.mjs     # does skill win, and is any shortcut too strong? about a minute
+node prototypes/menus/build.mjs && node prototypes/showdown/build.mjs
+node scripts/make-creature-data.mjs    # creature data for the web app, from the roster manifest
+```
+- Each `index.html` under `prototypes/` is one offline file: open it directly, no server needed. Add `?seed=12` to the war to replay the same one.
+- After a rebuild, look at the page. The roster page once broke after it had been approved and nobody noticed.
+- `docs/state/SPECIES.md` comes from `prototypes/roster/species_doc.py`. Python with Pillow is `/opt/hermes/.venv/bin/python`.
+- One chat per branch. Two chats sharing this folder swept each other's staged files into the wrong commit.
+- Before pushing, run `git log origin/<branch>..HEAD` and read what is going out. The repo is public.
 
 ## Database migrations
 ```bash

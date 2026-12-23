@@ -10,13 +10,18 @@ Everything a new chat needs to work on the project. Read in this order, then the
 | 4 | `docs/DECISIONS.md` | Ryan's locked decisions and open questions; do not re-open locked ones |
 | 5 | `docs/HANDOFF.md` | Historical concept only; see DECISIONS.md for overrides |
 | 6 | `AGENTS.md` | Hard rules for all code (money, locks, RLS, tests) |
-| 7 | `docs/state/STATS.md`, `docs/state/MENUS.md` | Proposed natures, stats and every screen; species in `SPECIES.md`; decisions made for Ryan in `REVIEW-LOG.md`; release steps in `RELEASE-CREATURES.md` |
-| 8 | `docs/state/NEXT-CHAT.md` | The opening message for a fresh chat on the next milestone |
+| 7 | `prototypes/war/BRIEF.md` | The war prototype: types, fight rules, balance and what the playtest must answer |
+| 8 | `docs/state/RELEASE-CREATURES.md` | Release steps for the creatures and the new interface |
+| 9 | `docs/state/REVIEW-LOG.md` | Every decision made on Ryan's behalf, and why |
+| 10 | `docs/state/NEXT-CHAT.md` | The opening message for a fresh chat on the next milestone |
+
+Reference, when you need it: `STATS.md` (natures and stats), `SPECIES.md` (generated), `MENUS.md` (every screen), `CREATURES.md` (data and art contract),
+`PIVOT-AUDIT.md` (what the old game contained).
 
 ## Project in one paragraph
-**Culture Wars** is a web-first game of escalating buyouts, collecting and clan warfare. M4 ships
-with pop-culture cards; the next milestone replaces them with original modular creatures and adds
-habitats to the map. Read [CREATURES.md](CREATURES.md) before art or schema work. Discord
+**Culture Wars** is a web-first game of escalating buyouts, collecting and clan warfare. The live
+build (M4) still has pop-culture cards. Original pixel-art creatures, habitats and a new interface are built and
+waiting for release, and a war prototype gives those creatures something to do. Read [CREATURES.md](CREATURES.md) before art or schema work. Discord
 is the social hub. React + Vite + TypeScript PWA on GitHub Pages, Supabase (Postgres, Auth,
 Realtime-free polling) for everything stateful. Live: https://rfinnamore.github.io/culture-wars/
 

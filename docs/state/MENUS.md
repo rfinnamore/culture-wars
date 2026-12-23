@@ -1,6 +1,6 @@
 # Menus: full design
 
-_Design proposal, 2026-12-23. Prototype: `prototypes/menus/index.html`. Style and shared parts: `shell.css`, `kit.js`, `app.js`. Reference screen: `screens/creature.js`._
+_Approved and built in `web/`, not released (2026-12-23). Where the two differ, the app is right. Prototype: `prototypes/menus/index.html`. Style and shared parts: `shell.css`, `kit.js`, `app.js`. Reference screen: `screens/creature.js`._
 
 **Feel:** a 16-bit night market. Stepped window frames, one gold button per window (the main action), a mint cursor on the focused item, creatures that breathe and talk. Pixel font for names, prices and buttons; plain font for small text. Settings can switch everything to the plain font.
 
@@ -29,10 +29,9 @@ _Design proposal, 2026-12-23. Prototype: `prototypes/menus/index.html`. Style an
 | **Settings** | Motion, plain font, How to play, Admin (admins only), sign out | |
 | **Admin** | Search and retire, with a confirm step | no match |
 
-## Building it for real
-The prototype proves layout, wording and flow on made-up data. For M4.5c, rebuild these screens in the React app against the existing `api.ts` calls; do not import the prototype. Suggested order, one brief each: style and shared parts, creature sheet and Taken, Exchange, Vault, map and hub sheet, clan, ranks and activity, settings and admin.
-
-New needs the live app does not have yet: read and unread activity (browser storage is enough) and a clear notice for the person who was bought out. Keep the live app's five-second disarm on armed buttons; the prototype does not have it.
+## The real screens
+Built in `web/src/screens/` against the existing `api.ts` calls; the prototype is not imported. Read and unread activity is kept in browser storage, and
+armed buttons disarm after five seconds.
 
 ## Later, not in Alpha
-Garrison and Showdown screens wait for their systems ([STATS.md](STATS.md)). Alpha shows stats with one quiet line: they don't change price, dividends or rent.
+Guard fights have their own screens in `prototypes/war/`; they join this list only if Ryan keeps that prototype. Alpha shows stats with one quiet line: they don't change price, dividends or rent.

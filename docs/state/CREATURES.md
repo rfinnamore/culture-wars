@@ -1,6 +1,6 @@
 # Creature Alpha: collection and data contract
 
-**Proposed design, not deployed.** [Audit](PIVOT-AUDIT.md) · [Release gates](ROADMAP.md). The art and exchange names below are working suggestions, not cleared brand names. Ryan approved the 12-species list and asked for the last four; see the table for what is still a proposal.
+**Built on `prototype/relay-moth`, not released.** [Release steps](RELEASE-CREATURES.md) · [Audit of the old game](PIVOT-AUDIT.md). Ryan approved all 16 species, their names and the founder rule. The names have had light web searches, not a trademark check. Everything about breeding, Void and habitat bonuses is still a proposal.
 
 ## One creature, one existing asset
 
@@ -21,13 +21,15 @@ Art, parts, palettes, notes and voice lines: [`prototypes/roster/`](../../protot
 
 - **Accuracy.** Seraph (Isaiah 6): six wings, two over the face, two over the feet, two flying, a live coal, no eyes on the wings. Ophan (Ezekiel 1, 10): wheel within a wheel, beryl, rims full of eyes, no head or body; it moves without turning, so never animate it turning to face someone.
 - **Names.** Gaja, Ananta and Talaria are deliberately not called Ganesh, Vishnu or Hermes. Hindu groups have protested deities in games (SMITE's Kali, 2012; the “Ganesha Gold” slot, 2019), and the fashion house Hermès won a permanent injunction over digital collectibles (MetaBirkins, 2023).
-- **Placement.** Keep Seraph, Ophan, Gaja and Ananta out of Solar Dunes, which inherits the old `religions` pool. The migration must never print an old-to-new pair: compute each row's place in its pool (price high to low, then slug) in SQL and join on pool and place. Still read all 68 pairs in `prototypes/roster/founders.json` before release.
-- **Proposed:** species drawn from living worship (Gaja, Ananta, Seraph, Ophan) never get a Glitch or Void version, and their voice lines never taunt.
+- **Placement.** Keep Seraph, Ophan, Gaja and Ananta out of Solar Dunes, which inherits the old `religions` pool. The migration must never print an old-to-new pair: compute each row's place in its pool (price high to low, then slug) in SQL and join on pool and place. All 68 pairs were read privately on 2026-12-23 and about a dozen founders renamed; the list lives outside the repo.
+- Species drawn from living worship (Gaja, Ananta, Seraph, Ophan) never get a Glitch or Void version, and their voice lines never taunt.
 - **Colour.** No species is mainly gold, pale cream or purple; those signal Shiny, Albino and Void.
 
 Give each biome ten of the existing hubs. Keep city labels and actual routes. Show habitat with a glyph and name, not another competing map colour. Pair the pools for display, **never merge their balances**. One biome filter shows both exchanges; each individual names its exact pool, e.g. “Geothermal · Dawn”. Dawn and Dusk are labels, not payout times. All four native species can appear in either exchange. Stock by species as evenly as possible. Do not change a purchase price, base rarity or market assignment to force a visual match.
 
-## Storage proposal: two additional columns on `public.assets`
+## Storage: two columns on `public.assets`
+
+Built in migrations `20261225000100` to `…300`, with `private.genome_ok` checking every value.
 
 | Field | Contract |
 |---|---|
@@ -70,7 +72,9 @@ These are **Phase 2**, with breeding, played for the first time after Alpha. The
 
 **Before turning this on, define and test:** the exact species scope and arithmetic for the bonus; eligible parent ownership at commit; affordable price consent and a max cost; who pays and who loses what; slot reuse or parent cooldown and whether parents leave ownership; concurrency against a sale/retire; semantic idempotency for one breeding intent; all-or-nothing serial, asset, ledger and outbox writes; and the visible “Void in existence” count from committed assets. Run a simulated economy at expected breeding volume before release. Void odds remain 1 in 100,000 even after 1,000 attempts: no pity timer and no “boosted odds” marketing.
 
-## Safe content cutover (future work)
+## Safe content cutover
+
+The rules the migrations were built to. The steps to run are in [RELEASE-CREATURES.md](RELEASE-CREATURES.md).
 
 1. Inventory the actual target just before migration. Compare by legacy slug, kind and pool, not assumed contiguous IDs. Include retired rows. Stop for any missing, duplicate, extra or conflicting mappings. Save a reversible content mapping; keep deployed migrations intact. Their historical text and old market IDs remain visible to developers, not game copy. A full purge of legacy internal identifiers is a separate project.
 2. Expand with a new schema migration; keep seed-only updates in a new `_seed_` migration. Adapt unseeded factories before final constraints. Lock assets by ID then markets by ID, in one transaction for the content switch. Apply original names, collision-free neutral slugs, approved genomes, habitat keys and market display names. **No retirement, inserts of new shares, ledger edits or refunds.** A bought asset converts with its owner and history. Confirm the exact old-to-new mapping with Ryan before hosted cutover.

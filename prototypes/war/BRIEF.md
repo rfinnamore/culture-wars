@@ -21,7 +21,26 @@ Every creature has two. Its first powers **Strike**, its second powers **Trick**
 | Dream | Law, Hunger | Flame, War |
 | War | Dream, Storm | Deep, Hunger |
 
-No two species share a pair, and each has a **myth**: one rule only it has. Both live in `rules.js`.
+No two species share a pair, and each has a **myth**: one rule only it has. Both live in `rules.js`; this table is copied from it.
+
+| Species | Strike | Trick | Myth |
+|---|---|---|---|
+| Omen | Dream | Flame | **Foretold.** It sees strong hits coming, so they only count as normal. |
+| Ophan | Law | Storm | **Eyes all round.** When both pick the same move, it always wins the round, by at least 3. |
+| Filament | Flame | Storm | **Power surge.** Its first win scores half again. |
+| Talaria | Storm | Deep | **Already gone.** It starts 2 points further ahead, and losing never tires it. |
+| Lerna | War | Root | **Two more heads.** After losing a round, its next win scores half again. |
+| Hart | Root | Dream | **Never caught.** No single round can score more than 12 against it. |
+| Mandrake | Root | Deep | **The scream.** If it loses the fight, the winner is tired too. |
+| Gaja | Law | Root | **Obstacle.** The first round it loses scores a third less. |
+| Seraph | Flame | Law | **Burning coal.** All its strong hits count double. |
+| Fafnir | Hunger | Flame | **Compound interest.** Each round it wins adds 4 to its next win. |
+| Kraken | Deep | War | **Drag under.** Winning the last round scores half again. |
+| Ananta | Deep | Dream | **Endless.** It starts 3 points further ahead. |
+| Sphinx | Dream | Hunger | **Answer me.** A move you repeat scores half against it. |
+| Ammit | Hunger | Law | **Weighed.** When it’s behind, its wins score 3 more. |
+| Sirocco | Storm | War | **Dry season.** Block scores half against it. |
+| Ares | War | Hunger | **Front foot.** Its Strikes score 4 more. |
 
 ## The fight
 Three rounds. Strike beats Trick, Trick beats Block, Block beats Strike. The winner scores double its stat, more or less by domain.

@@ -1,6 +1,8 @@
 # Natures and stats
 
-_Design proposal, 2026-12-23. Nothing here is live and nothing needs a new table for Alpha. Numbers live in `prototypes/roster/manifest.json`; `scripts/simulate-stats.mjs` checks them._
+_2026-12-23. Stats and natures are approved and shown in the unreleased interface, where they have no effect. Numbers live in `prototypes/roster/manifest.json`; `scripts/simulate-stats.mjs` checks them._
+
+**Two ideas for using them:** the war prototype ([BRIEF.md](../../prototypes/war/BRIEF.md)), which adds types and is waiting for Ryan's playtest, and the older siege clocks under *Garrison* below. If the war prototype is kept, it replaces Showdown and Garrison.
 
 ## The one rule
 **Stats move clocks, never Tokens.** No stat, nature, rarity or mutation changes a price, a dividend, rent or a fee. A creature is worth more only because someone wants it.
@@ -58,7 +60,9 @@ A nature also picks the idle motion (lunge, stomp, shake, still, glance, sway), 
 | Sirocco | 8 | 4 | 8 | 4 | Striker |
 | Ares | 9 | 6 | 3 | 6 | Bruiser |
 
-## Showdown: first thing after Alpha
+## Showdown: replaced by the war prototype
+The first, simpler fight, without types. Kept because the war prototype builds on its rules.
+
 Pick a creature and lock three moves. Strike beats Trick, Trick beats Block, Block beats Strike. The winner of an exchange scores double its stat. Same move: the higher stat scores double the difference. Nerve is the head start. Highest score wins.
 
 - **Works without being online together.** The defender fights with a saved plan or its instinct, so the result is instant and fits a polling game.
@@ -66,7 +70,7 @@ Pick a creature and lock three moves. Strike beats Trick, Trick beats Block, Blo
 - The server must draw the instinct's random move and resolve the fight. The client sends only the creature and three moves.
 - Playable now: `prototypes/showdown/index.html`.
 
-## Garrison: later, and only if sieges need it
+## Garrison: only if the war prototype is dropped
 One creature per hub, posted by an owner who holds both. An attacking clan may name one champion. A missing side counts as 6 in everything.
 
 | Clock | Today | With creatures | Limits |

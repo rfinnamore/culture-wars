@@ -4,8 +4,11 @@
 - **Original creatures replace pop-culture collectibles.** No celebrities, athletes, political sets or third-party character art. Mythological and religious figures are allowed (Ryan, 2026-12-23). Handcrafted 16-bit pixel art, one signature palette per species, temperament and field notes. No on-demand image generation. Keep the project name for now.
 - **Species drawn from living worship** (Gaja, Ananta, Seraph, Ophan) never get a Glitch or Void version and never taunt (Ryan, 2026-12-23).
 - **Stats show in Alpha with one line saying they don't change price, dividends or rent** (Ryan, 2026-12-23).
+- **Species get types with strengths and weaknesses** (Ryan, 2026-12-23): "closer to like types in pokemon but more unique". The eight types and 16 special rules in [`prototypes/war/`](../prototypes/war/BRIEF.md) are my design for that, not locked until he has played it.
+- **The game needs more than bidding** (Ryan, 2026-12-23). Creatures should do something, not only be owned.
+- **How to work with Ryan:** decide design, naming and taste calls and log them in [REVIEW-LOG.md](state/REVIEW-LOG.md). Ask only before anything live, public or irreversible.
 - **No old-to-new founder list in the repo.** It lives outside it; migrations and tests join on pool and place.
-- **Alpha roster (Ryan, 2026-12-23):** 16 species, four per biome, leaning on dragons and myth. He approved the 12-species list (Relay Moth renamed **Omen**), including a text-accurate Seraph and Ophan, then asked for four more based on Ganesh, Vishnu and two Olympians. Names Gaja, Ananta, Talaria (Hermes) and Ares, and the first-pass sprites, are proposals until he signs off. Still 68 founders. List: [CREATURES.md](state/CREATURES.md).
+- **Alpha roster (Ryan, 2026-12-23):** 16 species, four per biome, leaning on dragons and myth. Relay Moth became **Omen**; Seraph and Ophan are accurate to the text; Gaja, Ananta, Talaria and Ares were added at his request, after Ganesh, Vishnu, Hermes and Ares. He approved the names and the redrawn sprites. 68 founders. List: [CREATURES.md](state/CREATURES.md).
 - **Alpha art scope:** 16 species total across four biomes, four modular slots, one fixed base palette per species. Only mutations change colour. No independent palette roll or colour picker. Glitch and Void each have a species-specific, exclusive and immutable face, crest, tail and markings. Base, Shiny and Albino retain modular parts. Habitat is a property of land, not a replacement for the clan. Preserve escalating buyouts, history, warfare and Discord direction.
 - **Clans are player-founded.** Use “clan” for player organizations. Keep geography distinct from clan control.
 - **Buyout prices decay** to a floor; initial rate 5% daily. Keep admin retirement with logged refund.
@@ -46,6 +49,8 @@
 - The leaderboard ranks by the current price of what a player owns. Wallets are private, so it is called Holdings, not net worth.
 
 ## Open
+1. **Which war system?** Live sieges are won by spending, prototype guard fights by reading the opponent. Decide after Ryan's playtest whether one replaces the other. If guard fights stay, two locked rules are up for change: "anyone can buy a breached hub" (first claim for the winning clan) and the season length (seven days).
+2. **Do stats matter in the live game?** Today they don't, and the app says so. If guard fights ship, that line has to go. Stats would still never change a price, dividend or rent.
 4. **Multi-accounts.** Discord login only for alpha, small starting balance, minimum account age. Otherwise alts buy the main account's hubs to funnel it their starting Tokens.
 5. **Does being bought out hurt?** Decay mostly answers this: a quick buyout pays the old owner about 19%, but after about 3 days of 5% decay it pays less than they spent, before dividends. Check in playtest.
 7. **Paid Vault Shields.** Drop; sell cosmetics only. Paid protection is pay-to-win.
