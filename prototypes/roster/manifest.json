@@ -258,7 +258,14 @@
      "e": "#53ebcd",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Curfew",
+    "Last Bus",
+    "Brownout",
+    "Sodium",
+    "Wick"
+   ]
   },
   "ophan": {
    "name": "Ophan",
@@ -268,7 +275,7 @@
    "temper": "Watchful",
    "notes": [
     "Has never turned around. Has never needed to.",
-    "Every eye blinked once, in 1987. Nobody asked why."
+    "The wheels do not turn. Everything else does."
    ],
    "parts": {
     "face": [
@@ -298,7 +305,7 @@
    "floats": true,
    "voice": {
     "idle": "WE SEE YOU SEEING US.",
-    "idle2": "DO NOT BE AFRAID. OR DO.",
+    "idle2": "DO NOT BE AFRAID.",
     "bought": "WE SAW THIS COMING. WE SEE EVERYTHING COMING.",
     "taken": "WE WILL STILL BE WATCHING.",
     "payday": "COUNTED. TWICE. WITH ALL OF THEM.",
@@ -321,7 +328,15 @@
      "k": "#0c0921",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Tarshish",
+    "Rimfire",
+    "Galgal",
+    "Meridian",
+    "Chebar"
+   ],
+   "noCorruption": true
   },
   "filament": {
    "name": "Filament",
@@ -384,7 +399,14 @@
      "k": "#0c0921",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Open Late",
+    "Vacancy",
+    "Live Wire",
+    "Flicker Tax",
+    "No Refunds"
+   ]
   },
   "talaria": {
    "name": "Talaria",
@@ -447,7 +469,14 @@
      "k": "#0c0921",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Quicksilver",
+    "Next Day",
+    "Pickpocket",
+    "Signed For",
+    "Loose Change"
+   ]
   },
   "lerna": {
    "name": "Lerna",
@@ -510,7 +539,14 @@
      "k": "#0c0921",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Tiebreaker",
+    "Bad Council",
+    "Hydrophobia",
+    "Majority Rule",
+    "Third Opinion"
+   ]
   },
   "hart": {
    "name": "Hart",
@@ -573,7 +609,14 @@
      "k": "#0c0921",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Hollow King",
+    "Snowblind",
+    "Nobody’s Trophy",
+    "Old Moss",
+    "Last Seen North"
+   ]
   },
   "mandrake": {
    "name": "Mandrake",
@@ -636,7 +679,14 @@
      "k": "#0c0921",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Do Not Disturb",
+    "Rude Awakening",
+    "Deep Root",
+    "Compost",
+    "First Scream"
+   ]
   },
   "gaja": {
    "name": "Gaja",
@@ -699,7 +749,15 @@
      "k": "#0c0921",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Broken Tusk",
+    "Open Gate",
+    "Good Beginning",
+    "Scribe",
+    "Kind Obstacle"
+   ],
+   "noCorruption": true
   },
   "seraph": {
    "name": "Seraph",
@@ -762,7 +820,15 @@
      "k": "#0c0921",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Live Coal",
+    "Threshold",
+    "Sixfold",
+    "Altar Light",
+    "Unburnt"
+   ],
+   "noCorruption": true
   },
   "fafnir": {
    "name": "Fafnir",
@@ -825,7 +891,14 @@
      "k": "#0c0921",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Mine",
+    "Also Mine",
+    "Gnitaheath",
+    "Compound Interest",
+    "Nine Counts"
+   ]
   },
   "kraken": {
    "name": "Kraken",
@@ -888,7 +961,14 @@
      "k": "#0c0921",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Eighth Arm",
+    "Undertow",
+    "Black Smoker",
+    "Harbourmaster",
+    "Pressure"
+   ]
   },
   "ananta": {
    "name": "Ananta",
@@ -951,7 +1031,15 @@
      "k": "#0c0921",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Long Breath",
+    "Milk Ocean",
+    "Still Water",
+    "Remainder",
+    "Seventh Hood"
+   ],
+   "noCorruption": true
   },
   "sphinx": {
    "name": "Sphinx",
@@ -1014,7 +1102,14 @@
      "k": "#0c0921",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Wrong Answer",
+    "Left Paw",
+    "Thebes",
+    "Rhetorical",
+    "Footnote"
+   ]
   },
   "ammit": {
    "name": "Ammit",
@@ -1077,7 +1172,14 @@
      "k": "#0c0921",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Heavy Heart",
+    "Second Helping",
+    "Counterweight",
+    "No Appeal",
+    "Feather"
+   ]
   },
   "sirocco": {
    "name": "Sirocco",
@@ -1140,7 +1242,14 @@
      "k": "#0c0921",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Red Horizon",
+    "Dust Devil",
+    "Roofless",
+    "Haboob",
+    "Shutters"
+   ]
   },
   "ares": {
    "name": "Ares",
@@ -1203,7 +1312,14 @@
      "k": "#0c0921",
      "f": "#fffce8"
     }
-   }
+   },
+   "names": [
+    "Empty Suit",
+    "Front Foot",
+    "No Survivors",
+    "Old Bronze",
+    "Casus Belli"
+   ]
   }
  }
 }
