@@ -1,0 +1,24 @@
+/* Exchange controls, the Vault shelf and Activity rows. */
+.hab{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.hab-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 10px;border:0;cursor:pointer;background:var(--well);color:var(--muted);font:600 14px/1.1 var(--px);box-shadow:inset 0 0 0 2px var(--edge-lo)}
+.hab-btn:hover{background:var(--win-hi);color:var(--ink)}
+.hab-btn[aria-pressed=true]{background:#33276a;color:var(--ink);box-shadow:inset 0 -3px 0 var(--mint)}
+.filters{display:grid;gap:10px;grid-template-columns:1fr}
+.check{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--mint);margin:0}
+.pool{margin:2px 4px}
+@media(min-width:600px){.filters{grid-template-columns:1fr 1fr auto;align-items:end}}
+
+/* A shelf: each tile sits on a dashed pixel plank. */
+.shelf{display:grid;gap:16px}
+.shelf-row{display:grid;gap:14px 10px;grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
+.shelf-item,.shelf-feature{padding-bottom:12px;background:repeating-linear-gradient(90deg,var(--edge-lo) 0 4px,transparent 4px 8px) bottom left/100% 4px no-repeat}
+.shelf-item{display:grid}
+.shelf-item .tile{height:100%}
+.shelf-feature{justify-self:center;width:min(100%,228px)}
+.tile.feature .stage{width:100%;height:180px}
+.tile.feature .name{font-size:18px}
+
+/* Activity rows: text can wrap beside the see button. */
+.activity-row{align-items:flex-start}
+.activity-row .btn{flex:none;margin:0 0 0 auto}
