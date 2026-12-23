@@ -81,6 +81,8 @@ test('roles: who can promote, kick and withdraw', async () => {
   const id = await create(lead)
   await join(off, id); await join(mem, id)
   await setRole(lead, off, 'officer')
+  await setRole(lead, off, 'officer') // already one: no second feed entry
+  assert.equal((await db.one("select count(*) n from events where kind = 'clan_promoted' and clan_id = $1", [id])).n, 1n)
   await donate(mem, 300n)
   await assert.rejects(setRole(off, mem, 'officer'), /not_leader/)
   await assert.rejects(setRole(lead, out, 'officer'), /not_a_member/)
@@ -127,6 +129,7 @@ test('simultaneous withdrawals never overdraw', async () => {
   await donate(a, 500n)
   const r = await Promise.allSettled(Array.from({ length: 20 }, (_, i) => withdraw(i % 2 ? a : b, 100n)))
   assert.equal(r.filter((x) => x.status === 'fulfilled').length, 5)
+  for (const x of r) if (x.status === 'rejected') assert.match(x.reason.message, /treasury_short/)
   assert.equal(await treasury(id), 0n)
 })
 

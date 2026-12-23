@@ -107,8 +107,6 @@ export function ClansView({ clans, userId, balance, config, busy, onAction }: Cl
     if (!canCreate || config === null) return
     const nextTag = tag
     const nextName = trimmedName
-    setTag('')
-    setName('')
     onAction(
       `clan-create`,
       () => createClan(nextTag, nextName),

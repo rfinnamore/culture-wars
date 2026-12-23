@@ -137,13 +137,14 @@ end $$;
 -- Locks the player's profile so two requests cannot both pass the wait.
 create function private.check_can_join(p_user uuid) returns void
 language plpgsql set search_path = '' as $$
-declare v_left timestamptz;
+declare v_left timestamptz; v_wait int;
 begin
+  select clan_wait_hours into strict v_wait from public.economy_config;
   if p_user is null then raise exception 'not_signed_in'; end if;
   select left_clan_at into v_left from public.profiles where id = p_user for no key update;
   if not found then raise exception 'not_signed_in'; end if;
   if exists (select 1 from public.clan_members where user_id = p_user) then raise exception 'already_in_clan'; end if;
-  if v_left + make_interval(hours => (select clan_wait_hours from public.economy_config)) > clock_timestamp() then
+  if v_left + make_interval(hours => v_wait) > clock_timestamp() then
     raise exception 'clan_wait';
   end if;
 end $$;
@@ -179,13 +180,13 @@ end $$;
 
 create function public.join_clan(p_clan_id bigint) returns void
 language plpgsql security definer set search_path = '' as $$
-declare v_user uuid := auth.uid();
+declare v_user uuid := auth.uid(); v_max int;
 begin
+  select clan_max_members into strict v_max from public.economy_config;
   perform 1 from public.clans where id = p_clan_id and disbanded_at is null for update;
   if not found then raise exception 'clan_missing'; end if;
   perform private.check_can_join(v_user);
-  if (select count(*) from public.clan_members where clan_id = p_clan_id)
-    >= (select clan_max_members from public.economy_config) then raise exception 'clan_full'; end if;
+  if (select count(*) from public.clan_members where clan_id = p_clan_id) >= v_max then raise exception 'clan_full'; end if;
   insert into public.clan_members (user_id, clan_id) values (v_user, p_clan_id);
   perform private.note('clan_joined', p_clan_id, v_user);
 end $$;
@@ -203,13 +204,13 @@ end $$;
 -- Leader only. Naming a new leader makes the old one an officer.
 create function public.set_clan_role(p_user_id uuid, p_role text) returns void
 language plpgsql security definer set search_path = '' as $$
-declare v_me public.clan_members := private.lock_my_clan();
+declare v_me public.clan_members := private.lock_my_clan(); v_old text;
 begin
   if v_me.role <> 'leader' then raise exception 'not_leader'; end if;
   if p_role is null or p_role not in ('leader', 'officer', 'member') then raise exception 'bad_role'; end if;
-  if p_user_id is null or p_user_id = v_me.user_id or not exists
-    (select 1 from public.clan_members where user_id = p_user_id and clan_id = v_me.clan_id)
-  then raise exception 'not_a_member'; end if;
+  select role into v_old from public.clan_members where user_id = p_user_id and clan_id = v_me.clan_id;
+  if not found or p_user_id = v_me.user_id then raise exception 'not_a_member'; end if;
+  if v_old = p_role then return; end if;
   if p_role = 'leader' then
     update public.clan_members set role = 'officer' where user_id = v_me.user_id;
   end if;
