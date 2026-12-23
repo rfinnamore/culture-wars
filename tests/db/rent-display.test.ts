@@ -15,8 +15,8 @@ test('displayed rent equals private.rent_due at every age, price and Stronghold 
   const now = Date.parse('2027-03-01T12:00:00Z')
   let checked = 0
   for (const rent of [1, 7, 10, 25, 45, 50, 333]) {
-    const id = await db.asset(100n, { rent: BigInt(rent) })
-    await db.pool.query('update assets set owner_id = $1 where id = $2', [user, id])
+    const id = await db.asset({ price: 100n, rent: BigInt(rent) })
+    await db.pool.query('update assets set owner_id = $1, last_paid = 100, rent_from = now() where id = $2', [user, id])
     for (const seconds of [-5, 0, 1, 59, 3600, 8640, 43199, 43200, 86399, 86400, 86401, 500000]) {
       const from = new Date(now - seconds * 1000).toISOString()
       await db.pool.query('update assets set rent_from = $1 where id = $2', [from, id])
