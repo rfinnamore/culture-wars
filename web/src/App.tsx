@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import './App.css'
+import './Clans.css'
 import './Culture.css'
-import { adminRetire, buyout, claimRent, fetchBalance, fetchCards, fetchHubEdges, fetchHubs, fetchIsAdmin, fetchMarkets, fetchSales, GameError } from './lib/api'
-import type { Card, Hub, HubEdge, Market, Sale } from './lib/api'
+import { adminRetire, buyout, claimRent, fetchBalance, fetchCards, fetchClans, fetchConfig, fetchEvents, fetchHubEdges, fetchHubs, fetchIsAdmin, fetchMarkets, fetchSales, GameError } from './lib/api'
+import type { Card, Clan, GameConfig, GameEvent, Hub, HubEdge, Market, Sale } from './lib/api'
 import { formatTokens, friendlyError } from './lib/format'
 import { supabase } from './lib/supabase'
 import { AdminView } from './components/AdminView'
 import { CardDetail } from './components/CardDetail'
 import { CardsView } from './components/CardsView'
+import { ClansView } from './components/ClansView'
 import { Feed } from './components/Feed'
 import { Header } from './components/Header'
 import { HubCard } from './components/HubCard'
@@ -52,6 +54,9 @@ function App() {
   const [cards, setCards] = useState<Card[]>([])
   const [markets, setMarkets] = useState<Market[]>([])
   const [sales, setSales] = useState<Sale[]>([])
+  const [clans, setClans] = useState<Clan[] | null>(null)
+  const [events, setEvents] = useState<GameEvent[]>([])
+  const [config, setConfig] = useState<GameConfig | null>(null)
   const [balance, setBalance] = useState<number | null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
   const [activeView, setActiveView] = useState<View>('map')
@@ -67,6 +72,7 @@ function App() {
   const refreshGen = useRef(0)
   const failing = useRef(false)
   const edgesRef = useRef<HubEdge[] | null>(null)
+  const configRef = useRef<GameConfig | null>(null)
   const userId = session?.user.id ?? null
   const hasAuthCode = new URLSearchParams(window.location.search).has('code')
 
@@ -97,11 +103,15 @@ function App() {
     refreshGen.current += 1
     failing.current = false
     edgesRef.current = null
+    configRef.current = null
     setHubs([])
     setEdges(null)
     setCards([])
     setMarkets([])
     setSales([])
+    setClans(null)
+    setEvents([])
+    setConfig(null)
     setBalance(null)
     setIsAdmin(false)
     setActiveView('map')
@@ -155,14 +165,20 @@ function App() {
 
     // Edges never change during a season, so fetch them only until the first success.
     const edgeQuery = edgesRef.current === null ? fetchHubEdges() : null
+    const configQuery = configRef.current === null ? fetchConfig() : null
     const results = await Promise.allSettled([
       load(fetchHubs(), (next) => { setHubs(next); checkArmed('hub', next) }),
       load(fetchCards(), (next) => { setCards(next); checkArmed('card', next) }),
       load(fetchMarkets(), setMarkets),
       load(fetchBalance(), setBalance),
       load(fetchSales(), setSales),
+      load(fetchClans(), setClans),
+      load(fetchEvents(), setEvents),
       ...(edgeQuery
         ? [load(edgeQuery, (next) => { edgesRef.current = next; setEdges(next) })]
+        : []),
+      ...(configQuery
+        ? [load(configQuery, (next) => { configRef.current = next; setConfig(next) })]
         : []),
     ])
     if (gen !== refreshGen.current) return
@@ -208,6 +224,21 @@ function App() {
       notify(friendlyError('unknown'), 'error')
     }
   }, [notify])
+
+  const runAction = async (key: string, action: () => Promise<void>, success: string) => {
+    if (busy !== null) return
+    setBusy(key)
+    try {
+      await action()
+      notify(success, 'success')
+      await refresh()
+    } catch (error) {
+      showError(error)
+      await refresh()
+    } finally {
+      setBusy(null)
+    }
+  }
 
   const handleBuyClick = async (asset: Hub | Card) => {
     if (busy !== null) return
@@ -278,6 +309,7 @@ function App() {
   const closeHub = useCallback(() => setOpenHubId(null), [])
   const openCard = cards.find((card) => card.id === openCardId)
   const openHub = hubs.find((hub) => hub.id === openHubId)
+  const myClan = clans?.find((clan) => clan.members.some((member) => member.user_id === session?.user.id)) ?? null
 
   if (!session) {
     return (
@@ -290,7 +322,7 @@ function App() {
 
   return (
     <div className="game-shell">
-      <Header username={displayName(session)} balance={balance} onSignOut={() => void handleSignOut()} />
+      <Header username={displayName(session)} balance={balance} clanTag={myClan?.tag} onSignOut={() => void handleSignOut()} />
       <Tabs active={activeView} isAdmin={isAdmin} onChange={setActiveView} />
       {activeView === 'map' && (
         <>
@@ -344,7 +376,7 @@ function App() {
                 </div>
               )}
             </section>
-            <Feed sales={sales} />
+            <Feed sales={sales} events={events} />
           </main>
           {mapMode === 'map' && openHub && (
             <HubPanel
@@ -362,14 +394,14 @@ function App() {
       )}
       {activeView === 'clans' && (
         <main className="cards-layout">
-          <section className="board-panel" aria-labelledby="clans-heading">
-            <div className="section-heading board-heading">
-              <div>
-                <h1 id="clans-heading">Clans</h1>
-              </div>
-            </div>
-            <p className="empty-state">Clans open soon.</p>
-          </section>
+          <ClansView
+            clans={clans}
+            userId={session.user.id}
+            balance={balance}
+            config={config}
+            busy={busy}
+            onAction={(key, action, success) => void runAction(key, action, success)}
+          />
         </main>
       )}
       {activeView === 'cards' && (
