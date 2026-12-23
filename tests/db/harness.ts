@@ -1,0 +1,82 @@
+// Starts a throwaway Postgres with the parts of Supabase the migrations rely on.
+import EmbeddedPostgres from 'embedded-postgres'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import pg from 'pg'
+
+pg.types.setTypeParser(20, BigInt) // int8
+pg.types.setTypeParser(1700, String)
+
+const SUPABASE_STUB = `
+  create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+  grant usage on schema public to anon, authenticated, service_role;
+  create schema auth; grant usage on schema auth to anon, authenticated;
+  create table auth.users (id uuid primary key, raw_app_meta_data jsonb, raw_user_meta_data jsonb);
+  create function auth.uid() returns uuid language sql stable as
+    $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+`
+
+export async function startDb() {
+  const dir = mkdtempSync(join(tmpdir(), 'cw-pg-'))
+  const port = 54000 + Math.floor(Math.random() * 900)
+  const server = new EmbeddedPostgres({
+    databaseDir: dir, port, user: 'postgres', password: 'test', persistent: false, autoRehydrateSymlinks: true,
+    postgresFlags: ['-c', 'max_connections=120'], onLog: () => {}, onError: () => {},
+  })
+  await server.initialise()
+  await server.start()
+  const pool = new pg.Pool({ host: 'localhost', port, user: 'postgres', password: 'test', database: 'postgres', max: 60 })
+  let stopping = false // shutting the server down kills idle connections; that is not a failure
+  pool.on('connect', (c) => c.on('error', (e) => { if (!stopping) throw e }))
+  pool.on('error', (e) => { if (!stopping) throw e })
+  await pool.query(SUPABASE_STUB)
+  await pool.query(readFileSync('supabase/migrations/20261223000100_economy_core.sql', 'utf8'))
+
+  const one = async (sql: string, args: unknown[] = []) => (await pool.query(sql, args)).rows[0]
+
+  /** Runs one statement the way the API would: as a role, with a user id. */
+  async function as(user: string | null, sql: string, args: unknown[] = []) {
+    const c = await pool.connect()
+    try {
+      await c.query('begin')
+      await c.query("select set_config('request.jwt.claim.sub', $1, true)", [user ?? ''])
+      await c.query(`set local role ${user ? 'authenticated' : 'anon'}`)
+      const r = await c.query(sql, args)
+      await c.query('commit')
+      return r.rows
+    } catch (e) {
+      await c.query('rollback')
+      throw e
+    } finally {
+      c.release()
+    }
+  }
+
+  return {
+    pool, one, as,
+    async user(provider = 'discord') {
+      const id = randomUUID()
+      await pool.query('insert into auth.users values ($1, $2, $3)', [id, { provider }, { full_name: 'Tester' }])
+      return id
+    },
+    async asset(o: { market?: string; price?: bigint; rent?: bigint } = {}) {
+      if (o.market) await pool.query('insert into markets (id, name) values ($1, $1) on conflict do nothing', [o.market])
+      const price = o.price ?? 100n
+      return (await one(
+        `insert into assets (kind, market_id, slug, name, base_price, list_price, rent_per_day)
+         values ($1, $2, $3, 'Test', $4, $4, $5) returning id`,
+        [o.market ? 'card' : 'hub', o.market ?? null, randomUUID(), price, o.rent ?? 0n])).id as bigint
+    },
+    buy: (user: string | null, asset: bigint, max = 10n ** 15n) =>
+      as(user, 'select buyout($1, $2) as paid', [asset, max]).then((r) => r[0].paid as bigint),
+    balance: async (user: string) => (await one('select balance from wallets where user_id = $1', [user])).balance as bigint,
+    async stop() {
+      stopping = true
+      await pool.end()
+      await server.stop()
+      rmSync(dir, { recursive: true, force: true })
+    },
+  }
+}

@@ -6,6 +6,10 @@
 - Every table has RLS. Clients have no direct INSERT/UPDATE/DELETE on economy tables.
 - Every Token movement writes a ledger row. Balances must reconcile to the ledger.
 - Round against the player and in favour of the sink.
-- Buyouts take an expected price or version and fail if it changed.
+- Buyouts take the most the player agreed to pay and fail if the price is higher.
 - TypeScript strict. Small modules. No new dependency unless the brief names it.
 - Never commit secrets. Never touch production.
+- Lock order is assets by id, then market, then wallets by user_id. A function touching several
+  markets or assets takes all its locks first. Work from the rows you locked; never re-read them.
+- Change balances only through `private.post()`. New economy code extends `tests/db/`, whose
+  crossfire test catches deadlocks. Never edit a migration that has been deployed; add a new one.

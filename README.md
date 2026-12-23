@@ -1,0 +1,12 @@
+# Culture Wars
+
+    npm install && npm install --prefix web
+    npm run test:db   # economy tests on a throwaway local Postgres, no Docker needed
+    npm run dev       # web app (still the blank Vite starter)
+
+- `supabase/migrations/` database schema and all game rules that move Tokens
+- `tests/db/` economy tests, including concurrency
+- `web/` React app
+- `docs/` roadmap, decisions, original handoff
+
+Tunable numbers (fees, decay, starter Tokens) live in the `economy_config` table.

@@ -12,6 +12,10 @@ Rule: a milestone is finished when its test passes, not when its code exists.
 | 5 | Discord | Account link, clan roles, buyout and siege alerts | A buyout posts to Discord and links back into the game |
 | 6 | Closed alpha | One 7-day season, reset, admin tools, rate limits, exploit pass | 20-30 friends finish a season with no manual database fixes |
 
+## Status
+- 0 Setup: app builds, tests run, database deployed. Still needs hosting and a GitHub remote.
+- 1 Economy core: done, including card dividends pulled forward from milestone 3.
+
 ## Cut until after alpha
 Separate share trading and the bonding curve, live culture-data yields, sector booms, Power and
 overclaiming, encirclement, King tax, insiding, payments, push notifications.
