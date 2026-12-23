@@ -25,7 +25,7 @@ calling the RPCs on the hosted DB in a rolled-back transaction. The 5b playtest 
 
 ---
 
-## M4.5a — Art proof · 16-bit direction chosen
+## M4.5a — Art proof ✅ 16-bit direction chosen
 
 - [x] [16-bit comparison](../../prototypes/relay-moth/pixel.html): hand-pixelled 48×48 sprite and city, matched vector toggle. Ryan chose pixel art with a fixed palette per species. The vector switch is only for comparison.
 - [x] [Interactive Relay Moth](../../prototypes/relay-moth/index.html) built and tested locally, outside the game.
