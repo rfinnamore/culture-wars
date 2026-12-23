@@ -27,7 +27,11 @@ const freePort = () => new Promise<number>((resolve, reject) => {
   })
 })
 
-export async function startDb({ seeds = false } = {}) {
+/** A plain valid creature, for tests that need any card at all. */
+export const GENOME = { v: 1, species: 'hart', parts: '0000', mutation: 'none', nature: 'stoic', note: 0 }
+
+/** `until` stops before the first migration whose name sorts at or after it; `migrate()` then applies the rest. */
+export async function startDb({ seeds = false, until = '~' } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'cw-pg-'))
   const port = await freePort()
   const server = new EmbeddedPostgres({
@@ -42,10 +46,12 @@ export async function startDb({ seeds = false } = {}) {
   pool.on('error', (e) => { if (!stopping) throw e })
   await pool.query(SUPABASE_STUB)
   // Everything except pg_cron schedules, which only Supabase has. Seeds are opt-in: most tests make their own rows.
-  for (const file of readdirSync('supabase/migrations').sort()) {
-    if (!file.endsWith('.sql') || file.endsWith('_schedule.sql') || (!seeds && file.includes('_seed_'))) continue
-    await pool.query(readFileSync(`supabase/migrations/${file}`, 'utf8'))
+  const files = readdirSync('supabase/migrations').sort()
+    .filter((file) => file.endsWith('.sql') && !file.endsWith('_schedule.sql') && (seeds || !file.includes('_seed_')))
+  const apply = async (list: string[]) => {
+    for (const file of list) await pool.query(readFileSync(`supabase/migrations/${file}`, 'utf8'))
   }
+  await apply(files.filter((file) => file < until))
 
   const one = async (sql: string, args: unknown[] = []) => (await pool.query(sql, args)).rows[0]
 
@@ -76,6 +82,7 @@ export async function startDb({ seeds = false } = {}) {
 
   return {
     pool, one, as, user,
+    migrate: (to = '~') => apply(files.filter((file) => file >= until && file < to)),
     async admin() {
       const id = await user()
       await pool.query('update profiles set is_admin = true where id = $1', [id])
@@ -85,9 +92,9 @@ export async function startDb({ seeds = false } = {}) {
       if (o.market) await pool.query('insert into markets (id, name) values ($1, $1) on conflict do nothing', [o.market])
       const price = o.price ?? 100n
       return (await one(
-        `insert into assets (kind, market_id, slug, name, base_price, list_price, rent_per_day)
-         values ($1, $2, $3, 'Test', $4, $4, $5) returning id`,
-        [o.market ? 'card' : 'hub', o.market ?? null, randomUUID(), price, o.rent ?? 0n])).id as bigint
+        `insert into assets (kind, market_id, slug, name, base_price, list_price, rent_per_day, biome, genome)
+         values ($1, $2, $3, 'Test', $4, $4, $5, $6, $7) returning id`,
+        [o.market ? 'card' : 'hub', o.market ?? null, randomUUID(), price, o.rent ?? 0n, o.market ? null : 'canopy', o.market ? GENOME : null])).id as bigint
     },
     /** Makes a clan with a unique tag and returns its id. */
     clan: async (leader: string, name = randomUUID().slice(0, 30)) => {
