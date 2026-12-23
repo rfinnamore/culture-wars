@@ -1,0 +1,101 @@
+import { supabase } from './supabase'
+import type { ErrorCode } from './format'
+
+export interface Hub {
+  id: string
+  kind: string
+  name: string
+  rarity: string
+  base_price: number
+  rent_per_day: number
+  rent_from: string | null
+  owner_id: string | null
+  current_price: number
+  owner: { username: string } | null
+}
+
+export interface Sale {
+  id: string
+  price: number
+  created_at: string
+  buyer: { username: string } | null
+  seller: { username: string } | null
+  asset: { name: string } | null
+}
+
+export class GameError extends Error {
+  readonly code: ErrorCode
+
+  constructor(code: ErrorCode) {
+    super(code)
+    this.name = 'GameError'
+    this.code = code
+  }
+}
+
+interface PostgrestErrorLike {
+  message: string
+  details?: string | null
+}
+
+const knownCodes: ErrorCode[] = [
+  'price_changed',
+  'insufficient_tokens',
+  'already_owner',
+  'asset_unavailable',
+  'not_signed_in',
+]
+
+function gameError(error: PostgrestErrorLike): GameError {
+  const code = knownCodes.find((candidate) => error.message.includes(candidate)) ?? 'unknown'
+  if (code === 'unknown') console.error(error)
+  return new GameError(code)
+}
+
+function throwIfError(error: PostgrestErrorLike | null): void {
+  if (error) throw gameError(error)
+}
+
+export async function fetchHubs(): Promise<Hub[]> {
+  const { data, error } = await supabase
+    .from('assets')
+    .select('id, kind, name, rarity, base_price, rent_per_day, rent_from, owner_id, current_price, owner:profiles(username)')
+    .eq('kind', 'hub')
+    .is('retired_at', null)
+    .order('current_price', { ascending: false })
+
+  throwIfError(error)
+  return (data ?? []) as unknown as Hub[]
+}
+
+export async function fetchBalance(): Promise<number> {
+  const { data, error } = await supabase.from('wallets').select('balance').maybeSingle()
+  throwIfError(error)
+  return data?.balance ?? 0
+}
+
+export async function fetchSales(): Promise<Sale[]> {
+  const { data, error } = await supabase
+    .from('asset_sales')
+    .select('id, price, created_at, buyer:profiles!buyer_id(username), seller:profiles!seller_id(username), asset:assets(name)')
+    .order('created_at', { ascending: false })
+    .limit(30)
+
+  throwIfError(error)
+  return (data ?? []) as unknown as Sale[]
+}
+
+export async function buyout(assetId: string, maxPrice: number): Promise<number> {
+  const { data, error } = await supabase.rpc('buyout', {
+    p_asset_id: assetId,
+    p_max_price: maxPrice,
+  })
+  throwIfError(error)
+  return data as number
+}
+
+export async function claimRent(): Promise<number> {
+  const { data, error } = await supabase.rpc('claim_rent')
+  throwIfError(error)
+  return data as number
+}
