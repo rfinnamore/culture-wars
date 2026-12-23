@@ -277,6 +277,8 @@ export interface GameConfig {
   pool_bps: number
   bump_bps: number
   decay_bps_per_day: number
+  /** Rent stops building up after this long without collecting. */
+  rent_cap_hours: number
   clan_cost: number
   clan_max_members: number
   clan_wait_hours: number
@@ -293,7 +295,7 @@ export interface GameConfig {
 export async function fetchConfig(): Promise<GameConfig> {
   const { data, error } = await supabase
     .from('economy_config')
-    .select('fee_bps, pool_bps, bump_bps, decay_bps_per_day, clan_cost, clan_max_members, clan_wait_hours, stronghold_min_hubs, stronghold_bonus_bps, max_layers, layer_hours, siege_cost, siege_hours, strip_minutes, breach_minutes')
+    .select('fee_bps, pool_bps, bump_bps, decay_bps_per_day, rent_cap_hours, clan_cost, clan_max_members, clan_wait_hours, stronghold_min_hubs, stronghold_bonus_bps, max_layers, layer_hours, siege_cost, siege_hours, strip_minutes, breach_minutes')
     .single()
   throwIfError(error)
   return data as GameConfig

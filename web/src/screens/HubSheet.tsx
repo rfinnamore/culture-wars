@@ -1,9 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { useGame } from '../game'
 import { fortify, startSiege, stripLayer } from '../lib/api'
-import type { GameConfig, Hub } from '../lib/api'
+import type { Hub } from '../lib/api'
 import { BIOMES } from '../lib/creatures'
 import { formatTokens } from '../lib/format'
+import { rentTotal } from '../lib/rent'
 import { activeLayers, clanColor, clanTouches, timeLeft } from '../lib/war'
 import { Btn } from '../ui/Btn'
 import { BuyButton } from '../ui/BuyButton'
@@ -19,21 +20,8 @@ export interface HubSheetProps {
   id: string
 }
 
-// economy_config.rent_cap_hours is not exposed by GameConfig; the database default is 24 hours.
-const RENT_CAP_SECONDS = 24 * 3600
-
 function bps(value: number): string {
   return `${Number((value / 100).toFixed(2))}%`
-}
-
-function rentDue(hub: Hub, now: number, isStronghold: boolean, config: GameConfig | null): number {
-  if (hub.owner_id === null || hub.rent_per_day === 0 || hub.rent_from === null) return 0
-  const started = Date.parse(hub.rent_from)
-  if (!Number.isFinite(started)) return 0
-  const elapsed = Math.max(0, (now - started) / 1000)
-  const capped = Math.min(elapsed, RENT_CAP_SECONDS)
-  const bonus = isStronghold && config ? 10000 + config.stronghold_bonus_bps : 10000
-  return Math.floor((hub.rent_per_day * capped * bonus) / (86400 * 10000))
 }
 
 function ownerName(hub: Hub, mine: string): string {
@@ -88,14 +76,7 @@ export function HubSheet({ id }: HubSheetProps) {
   const rentBase = Math.floor(hub.rent_per_day || 0)
   const layerCost = hub.layer_cost
 
-  const totalDue = game.hubs
-    .filter((entry) => entry.owner_id === game.me)
-    .reduce((sum, entry) => sum + rentDue(
-      entry,
-      now,
-      game.strongholds.some((item) => String(item.asset_id) === String(entry.id)),
-      config,
-    ), 0)
+  const totalDue = rentTotal(game.hubs, game.me, now, config, game.strongholds)
 
   const colour = ownerClan ? clanColor(ownerClan.id) : '#6d6590'
   const biome = hub.biome ?? 'solar-dunes'
@@ -175,6 +156,8 @@ export function HubSheet({ id }: HubSheetProps) {
         {wait ? `Next strike in ${timeLeft(nextStrip, now)}` : `Strike for ${formatTokens(layerCost)} Tokens`}
       </Btn>
     )
+  } else if (config && !fortified) {
+    action = <p className="small muted">Nothing protects it. Anyone can buy it.</p>
   } else if (config) {
     const treasury = myClan ? myClan.treasury : 0
     const touches = myClan !== null && clanTouches(hub.id, myClan.id, game.hubs, game.edges, game.clanOf)
@@ -183,15 +166,8 @@ export function HubSheet({ id }: HubSheetProps) {
     else if (busy) why = busyNote
     else if (!myClan) why = 'Join a clan to besiege this hub.'
     else if (!officer) why = 'Only your leader or an officer can start a siege.'
-    else if (layerCount === 0) why = 'That hub is not fortified.'
-    else if (ownerClan && ownerClan.id === myClan.id) why = 'That hub belongs to your clan.'
-    else if (!ownerClan) why = 'That hub is not held by a rival clan.'
     else if (!touches) why = "Your clan needs a hub next to this one to besiege it."
-    else if (siege) {
-      why = myClan && siege.clan_id === myClan.id
-        ? 'Your clan is already besieging that hub.'
-        : 'That hub is already under siege.'
-    } else if (treasury < config.siege_cost) {
+    else if (treasury < config.siege_cost) {
       why = `The treasury needs ${formatTokens(config.siege_cost - treasury)} more Tokens.`
     }
     action = (

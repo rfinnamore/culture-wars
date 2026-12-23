@@ -21,7 +21,7 @@ export function HelpSheet() {
           },
           {
             id: 'hubs',
-            text: `Hubs collect rent once a day. A Stronghold adds ${percent(config.stronghold_bonus_bps)} to rent on its hubs.`,
+            text: `Hubs earn rent all day. It stops building up after ${config.rent_cap_hours} hours, so come back and collect. A Stronghold adds ${percent(config.stronghold_bonus_bps)}.`,
           },
           {
             id: 'pools',

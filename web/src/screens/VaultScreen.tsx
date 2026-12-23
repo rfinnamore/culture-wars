@@ -1,6 +1,7 @@
 import { useGame } from '../game'
 import { readGenome, speciesOf } from '../lib/creatures'
 import { formatTokens } from '../lib/format'
+import { rentDue, rentTotal } from '../lib/rent'
 import { activeLayers } from '../lib/war'
 import { Btn } from '../ui/Btn'
 import { Empty } from '../ui/Empty'
@@ -56,7 +57,7 @@ export function VaultScreen() {
 
   const value = creatures.reduce((sum, item) => sum + item.card.current_price, 0)
     + hubs.reduce((sum, hub) => sum + hub.current_price, 0)
-  const rent = hubs.reduce((sum, hub) => sum + hub.rent_per_day, 0)
+  const rent = rentTotal(game.hubs, game.me, game.now, game.config, game.strongholds)
 
   let claimNote: string | undefined
   if (rent <= 0) claimNote = 'Nothing to collect yet'
@@ -164,7 +165,7 @@ export function VaultScreen() {
                       <span className="grow">
                         <b>{hub.name}</b>
                         <span className="small muted mk-sub">
-                          {`Rent ${formatTokens(hub.rent_per_day)} Tokens a day · ${layers} ${layers === 1 ? 'layer' : 'layers'}`}
+                          {`${formatTokens(rentDue(hub, game.now, game.config, game.strongholds))} to collect · ${formatTokens(hub.rent_per_day)} a day · ${layers} ${layers === 1 ? 'layer' : 'layers'}`}
                         </span>
                       </span>
                     </button>
