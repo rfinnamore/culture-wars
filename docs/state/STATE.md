@@ -92,4 +92,4 @@ _2026-12-23 · M4 is the live build. The original-creature pivot is a design dec
 - Supabase dashboard is logged in in Ryan's Chrome; routing scripts live in the routing skill.
 
 ## Next
-**M4.5a: one original SVG art proof**, not the Discord bot yet. M5 stays on the plan; no friends before 5b. [Next chat](NEXT-CHAT.md).
+**M4.5a: awaiting art feedback.** `prototype/relay-moth` contains a standalone [Relay Moth specimen](../../prototypes/relay-moth/index.html). Local proof only, no game deploy. 480 combinations checked for SVG bounds; browser tested at 375 px with emulated taps and 48 px thumbnail. Budget at proof check: $54.00. Do not start M4.5b until Ryan picks the direction. No friends before 5b. [Next chat](NEXT-CHAT.md).
