@@ -1,0 +1,56 @@
+/* Clan, ranks, activity, settings, help and admin. Reuses the shell parts. */
+
+.so-block{display:block}
+
+/* Clan banners: a pixel pennant cut at the bottom. */
+.so-clan-pennant{display:grid;place-items:center;width:100%;max-width:320px;height:104px;padding:0 12px 22px;text-align:center;
+  background:var(--c,var(--edge));color:#0b0714;font:600 40px/1 var(--px);letter-spacing:.04em;overflow-wrap:anywhere;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+.so-clan-pennant span{max-width:100%}
+.so-clan-swatch{display:grid;place-items:center;flex:none;width:60px;height:44px;padding:0 4px 8px;text-align:center;
+  background:var(--c,var(--edge));color:#0b0714;font:600 15px/1 var(--px);overflow-wrap:anywhere;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+.so-clan-swatch span{max-width:100%}
+.so-clan-list .line{align-items:flex-start}
+.so-clan-list .line .btn{flex:none;max-width:140px;margin-top:2px}
+
+/* Hero facts and action rows. */
+.so-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:0}
+.so-facts>div{min-width:0}
+.so-facts dt{font-size:13px;color:var(--muted)}
+.so-facts dd{margin:0;font:600 18px/1.2 var(--px);overflow-wrap:anywhere}
+.so-actions{display:flex;gap:8px;flex-wrap:wrap}
+.so-actions .btn{flex:1 1 120px}
+
+/* Ranks. */
+.so-rank-plate{display:inline-grid;place-items:center;flex:none;min-width:40px;height:40px;padding:0 6px;
+  background:var(--well);color:var(--ink);font:600 18px/1 var(--px);box-shadow:inset 0 0 0 2px var(--edge-lo)}
+.so-rank-plate.so-gold{background:var(--gold);color:#2b1503;box-shadow:inset 0 0 0 2px #fff0b8}
+.so-rank-plate.so-silver{background:#d7dce6;color:#1b1c26;box-shadow:inset 0 0 0 2px #fff}
+.so-rank-plate.so-bronze{background:#d38b56;color:#241206;box-shadow:inset 0 0 0 2px #f3c59f}
+.so-rank-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.so-rank-name b{min-width:0}
+.so-rank-swatch{display:inline-block;flex:none;width:14px;height:14px;box-shadow:inset 0 0 0 1px var(--edge-lo)}
+
+/* Help rules need their numbers back. */
+.so-rules{list-style:decimal;padding-left:22px}
+.so-rules>li{padding:8px 0;overflow-wrap:anywhere}
+.so-rules>li::marker{color:var(--muted);font-family:var(--px)}
+
+/* Admin results. */
+.so-admin-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:8px 4px}
+.so-admin-row>.grow{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.so-admin-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-start}
+.so-admin-actions .btn{max-width:100%;overflow-wrap:anywhere}
+
+/* Activity rows: text can wrap beside the See button. */
+.so-activity-row{align-items:flex-start;flex-wrap:wrap}
+.so-activity-row .btn{flex:none;max-width:100%;margin:0 0 0 auto}
+.so-activity-text{overflow-wrap:anywhere}
+.so-unread{margin-left:6px;--c:var(--mint)}
+.so-price{color:var(--gold);font-family:var(--px)}
+
+@media(max-width:360px){
+  .so-admin-actions{width:100%}
+  .so-admin-actions .btn{flex:1 1 120px}
+}
