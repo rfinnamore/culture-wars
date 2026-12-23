@@ -1,11 +1,13 @@
 # Roadmap from here to milestone 5
 
-_Last updated: 2026-12-23. Done: M0 Setup, M1 Economy core, M2 Core screens, M3 Culture cards._
+_Last updated: 2026-12-23. Done: M0 Setup, M1 Economy core, M2 Core screens, M3 Culture cards + admin._
 _This file is the plan of record. `docs/ROADMAP.md` is a one-line pointer to this one._
 
-Sizing rule: each milestone is about **3–4 hours of agent work** (roughly twice what we got done
-in the m2/m3 chats). **M4 is the big one**: it is split into five milestones (4a–4e) because the
-game is not playable without a map, clans and conflict. Friends are invited only at **5b**.
+**The hour estimates below are far too high for agent time.** M3 finish was sized at ~3 h and took
+about 20 minutes, reviews and live checks included. Read them as relative size: 4a, 4b, 4c and 4d
+are each a bit bigger than M3 finish. **M4 is the big one**: it is split into five milestones
+(4a–4e) because the game is not playable without a map, clans and conflict. Friends are invited
+only at **5b**.
 Milestone is done when its "Done when" passes, not when the code exists.
 
 Tier tags: `core` = Opus author (this chat) + both reviews; `ui` = Kimi via `route.py run ui`;
@@ -13,40 +15,24 @@ Tier tags: `core` = Opus author (this chat) + both reviews; `ui` = Kimi via `rou
 
 ---
 
-## M3 finish — Polish and admin switch  (~3 h)  ← NEXT
-Why: close the cards milestone properly and give us the admin retire tool Ryan asked for.
-
-1. `core` — admin retire.
-   - Migration `20261224…_admin.sql`: add `profiles.is_admin boolean not null default false`
-     (not client-writable; RLS grants select, no write grants exist). Add
-     `public.admin_retire(p_asset_id bigint)` security definer: raises `not_admin` unless
-     `auth.uid()` is admin; calls `private.retire_asset`; returns nothing. Revoke from
-     `public`/`anon`, grant to `authenticated`. Same for `private`-style grants as current RPCs.
-   - Tests (`tests/db/economy.test.ts` or new `admin.test.ts` in the harness): non-admin gets
-     `not_admin`; admin refunds last_paid + owed rent and sets retired_at; ledgers balance;
-     retired asset cannot be bought (`asset_unavailable`); repeat retire fails.
-   - Seed the first admin with a SQL `update profiles set is_admin = true where username = 'finnalips'`
-     in the same migration (idempotent, only that username).
-2. `core` (small) — partial refresh. `App.refresh` currently one `Promise.all`; a single failed
-   query (e.g. markets) discards everything. Settle each domain separately (Promise.allSettled)
-   and update what succeeded; keep the "could not reach" toast only when everything failed.
-3. `ui` (small) — owner fallback: `card.owner_id && !card.owner` → "Unknown owner" (card tile,
-   detail, hub card too). Mobile pass at 375 px (cards, card detail, vault, hubs); fix overflow.
-4. `ui` (small) — admin view: if the signed-in profile has `is_admin`, a small admin section
-   (tab or gear) listing assets with a "Retire" button + confirm → `rpc('admin_retire')`,
-   toast, refresh. Never show to non-admins.
-5. Docs: tick M3 in this file, update STATE.md, rewrite NEXT-CHAT.md for M4a.
-
-**Done when:** `npm run test:db` ×10 green plus the new admin tests; on the hosted URL an admin
-can retire a card (owner refunded, ledger balanced — verify with SQL) and a normal account
-can't. 375 px screenshots of every view look right.
-Open: whether retaining admin is by username seed or a separate `admins` table — default above.
+## M3 finish — Polish and admin switch  ✅ DONE 2026-12-23
+Shipped: `is_admin` + `admin_retire` (migration `20261224000100_admin.sql`), Admin tab with search
+and confirm, per-query refresh, "Unknown owner" fallback, 375 px pass, `scripts/local-stack.ts`.
+Settled: the admin is pinned by account id **and** username, because Discord display names can be
+copied. More admins: see "Admins" in OPERATIONS.md. Partial refresh failures stay silent by design.
 
 ---
 
-## M4a — The world map and 40 hubs  (~4 h)
+## M4a — The world map and 40 hubs  (~4 h)  ← NEXT
 Why: hubs are a flat list; the game is about land. The map becomes the default screen.
 
+0. Settle first (found during M3 finish):
+   - **Two migration files.** Schema in `…_map.sql`, rows in `…_seed_map.sql`: the test harness
+     loads every migration except `_seed_*` and pg_cron. Give `startDb` an option to load seeds
+     for the "≥2 edges and connected" test.
+   - **Retired hubs keep their edges.** An admin can now retire a hub, which could cut the graph.
+     Keep the rows; the map and M4c must skip retired hubs.
+   - **Tabs at 375 px**: Map / Cards / Vault / Clans / Admin is five. Check they fit.
 1. `bulk` + `core review` — geography migration (`202612…_map.sql`):
    - `alter table assets add column country_code text, lat numeric(8,4), lon numeric(8,4)`
      for hubs only (check: cards have null). Extend to **40 hubs** (28 new: the 12 existing plus

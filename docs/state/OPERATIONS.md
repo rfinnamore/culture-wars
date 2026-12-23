@@ -30,7 +30,7 @@ After a deploy Chrome on Ryan's Mac serves the cached page: hard reload **⌘⇧
 ```bash
 cd /opt/data/projects/culture-wars
 set -a; . /opt/data/profiles/app/secrets/culture-wars-dev.env; set +a
-export U=$(node -e 'const e=process.env;console.log(`postgresql://${e.PGUSER}:${encodeURIComponent(e.SUPABASE_DB_PASSWORD)}@${e.PGHOST}:${e.PGPORT}/postgres`)')
+export U=$(node -e 'const e=process.env;const p=encodeURIComponent(e.SUPABASE_DB_PASSWORD??e.PGPASSWORD);process.stdout.write("postgresql://"+e.PGUSER+":"+p+"@"+e.PGHOST+":"+e.PGPORT+"/postgres")')
 export SUPABASE_YES=1
 npx supabase db push --remote="$U" --dry-run        # check the file list
 npx supabase db push --remote="$U" --yes            # apply
@@ -40,13 +40,20 @@ npx supabase db push --remote="$U" --yes            # apply
 - Ad-hoc SQL against the hosted DB: a small node script in `$TMPDIR/pgt` using `pg.Client({
   password: process.env.SUPABASE_DB_PASSWORD, ssl: { rejectUnauthorized: false } })` with
   `set -a; . …; set +a` first. (Node 26 + `pg` are installed at the repo root.)
+- Test an RPC on the hosted DB inside `begin … rollback`: insert a user in `auth.users`, set
+  `request.jwt.claims`, `set local role authenticated`, call it, check the books, roll back.
 - Supabase dashboard edits (Auth settings, redirect URLs) are done in Ryan's Chrome through
   computer use. Web form fields ignore AX value writes: use real foreground keystrokes or
   clipboard + ⌘V; **Save buttons need a pixel click with `delivery_mode=foreground`**; always
   confirm by reloading the page and reading the value back. Supabase Site URL =
   `https://rfinnamore.github.io/culture-wars/`.
 
+## Admins
+Only SQL can grant admin. Look up the account id first; usernames can be copied:
+`update profiles set is_admin = true where id = '<account id>';`
+
 ## GitHub
+- Commits use `App <app@local>`, set in this repo's git config. A rebuilt container may lose it.
 - `gh` is not on PATH: `export PATH=/opt/data/profiles/app/cache/scratch/bin/gh_2.108.0_linux_amd64/bin:$PATH`
 - Logged in as `rfinnamore` (config in the container's home `.config/gh`). Credentials are the
   agent's own; don't print tokens. `git push` works without extra setup.
@@ -61,6 +68,7 @@ python3 $R run ui --brief FILE      # Kimi (screens)   — needs clean git tree
 python3 $R run bulk --brief FILE    # DeepSeek (mechanical: seeds, tests, docs)
 python3 $R review review --base <commit>       # GPT Terra
 python3 $R review review-core --base <commit>  # GPT Astra (core diffs, both required)
+#   add --context FILE for the functions the diff calls and docs/DECISIONS.md
 python3 $R report            # costs per tier
 ```
 - Write acceptance tests and the contract in the brief; verify the worker's output yourself
@@ -87,6 +95,23 @@ python3 $R report            # costs per tier
   `osascript -e 'tell application "Google Chrome" to set URL of active tab of front window to "…"'`.
 - Typing secrets/passwords: never in chat; clipboard paste only when needed for forms.
 - Gmail/GitHub device flows happen in Ryan's Chrome; ask him or read the code from the page.
+
+### Reloading after a deploy
+Chrome has several windows, so background shortcuts are refused and ⌘⇧R may not land. This works,
+and hashed asset names make it enough:
+`osascript -e 'tell application "Google Chrome" to reload active tab of front window'`. Confirm something new is on screen before testing.
+
+### Testing Retire live
+Never on a real card. Insert an unowned hub (`slug 'zz-qa-…'`), search for it in the Admin tab so
+it is the only row, retire it, then delete the row. Unowned retires write no ledger rows.
+
+## Signed-in UI checks without the live game
+`scripts/local-stack.ts` runs the built app on a throwaway database with every seed, real PostgREST
+and no Discord. Its header has the commands; `/login/admin`, `/login/player` and `/fail/<table>` are
+the useful URLs. PostgREST is a static binary: github.com/PostgREST/postgrest/releases,
+`linux-static-x86-64`, unpacked into the scratch `bin/`. For phone checks set 375×812 with
+`Emulation.setDeviceMetricsOverride`, and turn on `Emulation.setFocusEmulationEnabled`: a hidden tab
+does not poll, which looks like a broken refresh.
 
 ## Testing the live app end to end
 1. `osascript` set the active Chrome tab to `https://rfinnamore.github.io/culture-wars/` (hard reload

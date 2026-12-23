@@ -1,6 +1,6 @@
 # State of the project
 
-_Last updated: 2026-12-23, end of the chat that shipped milestone 3 (culture cards)._
+_Last updated: 2026-12-23, end of the chat that finished milestone 3 (admin retire + polish)._
 
 ## Live
 - **App**: https://rfinnamore.github.io/culture-wars/ (GitHub Pages, deployed from `main` by
@@ -18,10 +18,11 @@ _Last updated: 2026-12-23, end of the chat that shipped milestone 3 (culture car
   - `20261223000200_dividend_schedule.sql` — pg_cron `pay-dividends` at 00:05 UTC.
   - `20261223000300_seed_hubs.sql` — 12 hubs (New York 500 … Lagos 100), rent 10% of base/day.
   - `20261223000400_seed_cards.sql` — 8 markets, 68 cards.
+  - `20261224000100_admin.sql` — `profiles.is_admin`, `admin_retire`; `finnalips` is the admin.
 - **Ops gotcha**: Chrome caches the old build; hard reload (cmd+shift+r) after a deploy.
 
 ## Data model (as deployed)
-- `profiles(id, username)`, `wallets(user_id, balance)` — own wallet readable only (RLS).
+- `profiles(id, username, is_admin)` (readable by signed-in players, writable by nobody), `wallets(user_id, balance)` — own wallet readable only (RLS).
 - `markets(id, name, pool, last_payout_on)` — card pools.
 - `assets(id, kind 'hub'|'card', market_id, slug, name, rarity 'common|rare|epic|crown',
   base_price, list_price, price_set_at, last_paid, rent_per_day, rent_from, owner_id,
@@ -30,7 +31,8 @@ _Last updated: 2026-12-23, end of the chat that shipped milestone 3 (culture car
 - `ledger(txn_id, account 'wallet|pool|mint|burn', user_id, market_id, asset_id, amount, reason)`.
 - `economy_config`: starter 1000, fee 500 bps, pool 300 bps, bump 2500 bps, decay 500 bps/day,
   rent cap 24 h.
-- RPCs: `buyout(asset_id, max_price)`, `claim_rent()`; private: `pay_dividends()`,
+- RPCs: `buyout(asset_id, max_price)`, `claim_rent()`, `admin_retire(asset_id)` (`not_admin`
+  unless the caller is admin); private: `pay_dividends()`,
   `retire_asset(id)`, `check_books()`, `post()`, `rent_due()`, `price_at()`.
 - Rules: see `AGENTS.md`. Every Token move is one ledger row; check_books() must be empty.
 
@@ -41,23 +43,30 @@ _Last updated: 2026-12-23, end of the chat that shipped milestone 3 (culture car
   provenance history, two-step buyout (same RPC), vault (owned cards + hubs).
 - Buying a card sends 3% of price to the market pool, burns 2% (verified: 70 T card → 2 pool,
   68 burn). Daily dividend job is scheduled (has not paid a real day yet: first run 00:05 UTC).
-- Local test suite: 14 tests in `tests/db/economy.test.ts` on a throwaway Postgres 17
-  (`npm run test:db`), including 50-way concurrent buyouts and the crossfire deadlock test.
+- Admin tab (admins only): search, Retire, confirm. Live-tested 2026-12-23 on a temporary unowned
+  hub, since deleted. The owner refund (price + rent) was proven on the hosted DB in a rolled-back
+  transaction. No real asset has been retired.
+- Refresh: each query settles alone. One failing keeps the rest updating, silently; all failing
+  shows a notice that clears on recovery.
+- Local test suite: 19 tests in `tests/db/` on a throwaway Postgres 17 (`npm run test:db`),
+  including 50-way concurrent buyouts and the crossfire deadlock test. 10/10 green.
+- `scripts/local-stack.ts`: the whole app signed in on throwaway data (see OPERATIONS.md).
 
 ## Live data snapshot (re-check against the DB; Ryan plays)
 - 1 account: `finnalips` (Ryan's Discord). 80 assets (12 hubs, 68 cards), 0 retired.
 - Last seen: owns Tokyo (list 563), Seoul (375), card Very Demure; balance 180 T.
   Cost of that: Tokyo 450, Seoul 300, Very Demure 70; starter 1000.
-- `.routing/ledger.csv`: ui (Kimi) 2 runs $0.42, review (Terra) 2 runs $0.06.
-- OpenRouter key: **$77.39 left** at the end of this chat (floor for routed runs: $2).
+- `check_books()` empty on the hosted DB, 0 assets retired.
+- OpenRouter key: **$74.15 left** when these docs were written (started at $77.35; routed runs were
+  $0.37 of it, this chat the rest). Floor for routed runs: $2.
 
 ## Known gaps and bugs (before milestone 4)
-- No admin retire UI. `private.retire_asset(id)` exists and is tested; admin role and RPC are
-  milestone 3-finish work.
-- Card review leftovers not fixed: a failure in one query discards the whole refresh
-  (App.tsx `refresh` uses one Promise.all); an owned asset whose profile row is missing shows
-  "Unowned" instead of "Unknown owner".
-- No map, no clans, no Discord bot, no season reset, no admin tools, no rate limits.
+- Retiring cannot be undone from the app, and no record says which admin did it. Fine with one
+  admin; add an actor column before there is a second.
+- If the markets query fails on the very first load, the Cards tab is empty until the next 5 s poll.
+- The first scheduled dividend run (00:05 UTC) has not been seen to pay yet; check
+  `markets.last_payout_on` after it.
+- No map, no clans, no Discord bot, no season reset, no rate limits.
 - The BigInt point from review (JS number for Tokens) was declined twice: prices are capped at
   1e12 by DB check, well inside JS exact integer range (9e15). Do not re-litigate unless a cap moves.
 - The `*.trycloudflare.com` redirect-URL entry in Supabase is stale.
@@ -69,6 +78,5 @@ _Last updated: 2026-12-23, end of the chat that shipped milestone 3 (culture car
 - Supabase dashboard is logged in in Ryan's Chrome; Kimi/Terra scripts live in the routing skill.
 
 ## Next
-See `docs/state/ROADMAP.md`. Current milestone: **M3 finish** (polish + admin retire), then
-**M4** (map, clans, territory, sieges; split into 4a–4e), then **M5** (Discord). Friends are
-invited at **5b**, after Discord.
+See `docs/state/ROADMAP.md`. Current milestone: **M4a** (world map and 40 hubs), then 4b–4e
+(clans, territory, sieges, balance), then **M5** (Discord). Friends are invited at **5b**.
