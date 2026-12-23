@@ -71,7 +71,9 @@ export function placeLabels(labels: { point: Point; radius: number; text: string
     const spots = [[0, radius + 11], [0, -radius - 9], [side, 0], [-side, 0]].map(([dx, dy]) => ({ x: point.x + dx, y: point.y + dy, w, h: 13 }))
     const overlap = (spot: (typeof spots)[number]) => taken.reduce((sum, box) => sum
       + Math.max(0, (spot.w + box.w) / 2 - Math.abs(spot.x - box.x)) * Math.max(0, (spot.h + box.h) / 2 - Math.abs(spot.y - box.y)), 0)
-    const best = spots.reduce((a, b) => (overlap(b) < overlap(a) ? b : a))
+    const cost = (spot: (typeof spots)[number]) =>
+      overlap(spot) + (spot.x - w / 2 < 0 || spot.x + w / 2 > MAP_WIDTH || spot.y < 10 || spot.y > MAP_HEIGHT - 10 ? 1e6 : 0)
+    const best = spots.reduce((a, b) => (cost(b) < cost(a) ? b : a))
     taken.push(best)
     return { x: best.x, y: best.y + 4 }
   })

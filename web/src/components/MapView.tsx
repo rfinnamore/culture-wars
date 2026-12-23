@@ -136,6 +136,7 @@ export function MapView({ hubs, edges, userId, selectedId, onSelect }: MapViewPr
               return (
                 <g
                   key={hub.id}
+                  id={`hub-marker-${hub.id}`}
                   className={`map-marker ${stateClass}${isSelected ? ' selected' : ''}`}
                   role="button"
                   tabIndex={0}

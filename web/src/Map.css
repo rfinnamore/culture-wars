@@ -231,6 +231,8 @@
   box-shadow: 0 -12px 40px #000;
 }
 
+.hub-panel:focus { outline: none; }
+
 .hub-panel-top {
   display: flex;
   align-items: flex-start;

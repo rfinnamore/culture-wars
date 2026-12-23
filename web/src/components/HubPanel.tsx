@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import '../Map.css'
 import type { Hub } from '../lib/api'
 import { formatTokens, ownerLabel } from '../lib/format'
@@ -15,22 +15,31 @@ interface HubPanelProps {
 }
 
 export function HubPanel({ hub, isMine, armed, busy, locked, onBuyClick, onClaim, onClose }: HubPanelProps) {
+  const panelRef = useRef<HTMLElement>(null)
+
+  // Keyboard players land in the panel when it opens and back on the marker when it closes.
+  useEffect(() => panelRef.current?.focus({ preventScroll: true }), [hub.id])
+  const close = useCallback(() => {
+    document.getElementById(`hub-marker-${hub.id}`)?.focus({ preventScroll: true })
+    onClose()
+  }, [hub.id, onClose])
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') close()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  }, [close])
 
   return (
-    <section className="hub-panel" aria-labelledby="hub-panel-name">
+    <section className="hub-panel" ref={panelRef} tabIndex={-1} aria-labelledby="hub-panel-name">
       <div className="hub-panel-top">
         <div>
           {hub.country_code && <span className="hub-panel-country">{hub.country_code}</span>}
           <h2 id="hub-panel-name" className="hub-panel-name">{hub.name}</h2>
         </div>
-        <button type="button" className="hub-panel-close" onClick={onClose}>
+        <button type="button" className="hub-panel-close" onClick={close}>
           Close
         </button>
       </div>
