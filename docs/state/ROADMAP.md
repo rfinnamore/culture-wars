@@ -57,8 +57,9 @@ Why: Discord is the social hub; friends need a reason to open it and a way back 
   asynchronous delivery after commit (Discord downtime cannot block trades) for events (buyout ≥ a threshold, stronghold, siege start/win)
   posts an embed with a deep link `…/culture-wars/?asset=<id>` (add query-param handling in
   the app so links open the right hub/creature panel, including after login).
+  Treat player and clan names as untrusted text. Disable automatic mentions (`allowed_mentions.parse = []`); no user-supplied text may trigger pings.
 - `/f top` slash command and any clan chat: HTTP interactions endpoint verifying the Discord
-  signature. Use public standings first, labelled Holdings, not private net worth. Define a separate clan net-value formula before advertising it; never expose private wallets.
+  signature. Reply ephemerally to `/f top` and clan summaries. Use public standings first, labelled Holdings, not private net worth. Define a separate clan net-value formula before advertising it; never expose private wallets.
 - Roles: sync `@clan-[tag]`, `@Prime Minister` (clan leader), `@King` (largest hub owner) — via
   bot REST calls on a schedule until it's stable.
 - `ui`: "Link Discord" state on the profile/clan page; no new chat UI in the app.
