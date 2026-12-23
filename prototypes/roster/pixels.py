@@ -54,6 +54,20 @@ def tube(pts, r0, r1=None):
     return out
 
 
+def blob(*pts):
+    """Smooth closed shape through the points."""
+    n = len(pts)
+    out = []
+    for i in range(n):
+        q = [pts[(i + k) % n] for k in (-1, 0, 1, 2)]
+        for s in range(14):
+            u = s / 14
+            out.append(tuple(.5 * (2 * q[1][k] + (q[2][k] - q[0][k]) * u
+                                   + (2 * q[0][k] - 5 * q[1][k] + 4 * q[2][k] - q[3][k]) * u * u
+                                   + (3 * q[1][k] - q[0][k] - 3 * q[2][k] + q[3][k]) * u ** 3) for k in (0, 1)))
+    return _mask(lambda d: d.polygon([(round(x), round(y)) for x, y in out], fill=1, outline=1))
+
+
 def mir(m):
     return m | {(N - 1 - x, y) for x, y in m}
 
@@ -89,6 +103,40 @@ class Sprite:
                 else:
                     v = a
             self.g[y][x] = v
+        return self
+
+    def form(self, m, ramp='dacb', line='k'):
+        """Like paint, but shaded as a rounded volume lit from the top left."""
+        self.paint(m, ramp, line)
+        d, a, c, b = ramp
+        for x, y in m:
+            up = low = 0
+            while (x - up - 1, y - up - 1) in m:
+                up += 1
+            while (x + low + 1, y + low + 1) in m:
+                low += 1
+            size = up + low + 1
+            if size < 4:
+                continue
+            if up <= (1 if size > 9 else 0) and (x, y - 1) not in m or up == 0 and (x - 1, y) not in m:
+                v = d
+            elif low <= size * .12:
+                v = b
+            elif low <= size * .34:
+                v = c
+            else:
+                v = a
+            self.g[y][x] = v
+        return self
+
+    def eyes(self, blink, *eyes):
+        """Each eye is (x, y, rows). A blink keeps only a lid line across the widest row."""
+        for x, y, rows in eyes:
+            if blink:
+                j = max(range(len(rows)), key=lambda r: len(rows[r].replace('.', '')))
+                self.put(x, y + j, [''.join('k' if c != '.' else '.' for c in rows[j])])
+            else:
+                self.put(x, y, rows)
         return self
 
     def dots(self, colour, *pts, sym=False):
