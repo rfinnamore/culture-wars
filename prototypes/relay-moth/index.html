@@ -1239,7 +1239,8 @@ function drawMoth(t, prefix) {
   let motionOn = !(reduceMotion && reduceMotion.matches);
 
   try {
-    if (localStorage.getItem('relay-moth-motion') === 'off') motionOn = false;
+    const savedMotion = localStorage.getItem('relay-moth-motion');
+    if (savedMotion === 'on' || savedMotion === 'off') motionOn = savedMotion === 'on';
   } catch { /* The preview may be sandboxed. */ }
 
   function syncMotion() {
