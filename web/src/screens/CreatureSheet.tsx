@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useGame } from '../game'
 import { fetchCardHistory } from '../lib/api'
 import type { CardSale } from '../lib/api'
-import { BIOMES, STATS, natureOf, readGenome, speciesOf } from '../lib/creatures'
+import { BIOMES, STATS, natureOf, readCreature } from '../lib/creatures'
 import { formatTokens, timeAgo } from '../lib/format'
 import { Btn } from '../ui/Btn'
 import { Habitat } from '../ui/Habitat'
@@ -72,8 +72,10 @@ export function CreatureSheet({ id }: CreatureSheetProps) {
     }
   }, [cardId, requestKey])
 
-  const genome = card ? readGenome(card.genome) : null
-  if (!card || !genome) {
+  const creature = card ? readCreature(card.genome) : null
+  const genome = creature?.genome ?? null
+  const species = creature?.species ?? null
+  if (!card) {
     return (
       <div className="stack">
         <Win>
@@ -83,14 +85,13 @@ export function CreatureSheet({ id }: CreatureSheetProps) {
     )
   }
 
-  const species = speciesOf(genome)
-  const nature = natureOf(genome)
+  const nature = genome ? natureOf(genome) : null
   const mine = card.owner_id !== null && String(card.owner_id) === game.me
-  const mutation = MUTATIONS[genome.mutation]
+  const mutation = genome ? MUTATIONS[genome.mutation] : undefined
   const market = game.markets.find((item) => item.id === card.market_id) ?? null
   const exchange = market?.name.endsWith(' Dawn') ? 'Dawn' : market?.name.endsWith(' Dusk') ? 'Dusk' : null
   const shares = game.cards.filter((item) => item.market_id === card.market_id).length
-  const line = species.voice[mine ? 'idle2' : 'idle'] ?? ''
+  const line = species ? species.voice[mine ? 'idle2' : 'idle'] ?? '' : ''
   const armed = game.armed !== null
     && String(game.armed.assetId) === String(card.id)
     && game.armed.price === card.current_price
@@ -111,13 +112,64 @@ export function CreatureSheet({ id }: CreatureSheetProps) {
     : card.owner_id === null
       ? 'Nobody'
       : card.owner?.username ?? 'Unknown owner'
-  const owners = new Set(sales.map((sale) => sale.buyer?.username ?? 'Unknown player')).size
+  const buyerKey = (sale: CardSale): string => {
+    const id = (sale as CardSale & { buyer_id?: unknown }).buyer_id
+    if (typeof id === 'string' && id.length > 0) return id
+    return sale.buyer?.username ?? 'Unknown player'
+  }
+  const owners = new Set(sales.map(buyerKey)).size
   const topPrice = Math.max(0, ...sales.map((sale) => sale.price))
+  const limited = sales.length >= 30
+
+  const recordPanel = (
+    <>
+      <dl className="row small mk-record-stats">
+        <div>
+          <dt className="muted">{limited ? 'Owners, last 30 sales' : 'Owners'}</dt>
+          <dd className="px mk-record-number">{owners}</dd>
+        </div>
+        <div>
+          <dt className="muted">{limited ? 'Top price, last 30 sales' : 'Top price'}</dt>
+          <dd className="px mk-record-number">{formatTokens(topPrice)}</dd>
+        </div>
+      </dl>
+      {status === 'error' && (
+        <div className="stack mk-history-error">
+          <p className="small">Could not load history.</p>
+          <Btn onClick={() => setAttempt((value) => value + 1)}>Try again</Btn>
+        </div>
+      )}
+      {status === 'loading' && sales.length === 0 && (
+        <p className="muted">Loading history...</p>
+      )}
+      {status === 'ready' && sales.length === 0 && (
+        <p className="muted">Nobody has owned this one yet.</p>
+      )}
+      {sales.length > 0 && (
+        <ol className="list">
+          {sales.map((sale) => {
+            const buyer = sale.buyer?.username ?? 'Unknown player'
+            const seller = sale.seller?.username ?? null
+            return (
+              <li className="line" key={sale.id}>
+                <span className="grow">
+                  <b>{buyer}</b>
+                  {seller ? ` took it from ${seller}` : ' was the first owner'}
+                  <span className="muted small mk-sub">{` · ${timeAgo(sale.created_at, game.now)}`}</span>
+                </span>
+                <Tok n={sale.price} size={14} />
+              </li>
+            )
+          })}
+        </ol>
+      )}
+    </>
+  )
 
   return (
     <div className="stack">
       <div className="stage mk-stage">
-        <Scene biome={species.biome} />
+        <Scene biome={species?.biome ?? 'solar-dunes'} />
         <span className="shade" aria-hidden="true" />
         <div className="hero">
           <Sprite genome={card.genome} size={192} alive />
@@ -125,11 +177,11 @@ export function CreatureSheet({ id }: CreatureSheetProps) {
       </div>
       <Say name={card.name} line={line} />
       <div className="row">
-        <span className="px">{species.name}</span>
-        <span className="muted small">{species.kind}</span>
+        {species && <span className="px">{species.name}</span>}
+        {species && <span className="muted small">{species.kind}</span>}
         <Rarity rarity={card.rarity} />
         {mutation && <span className="tag mk-mut">{mutation}</span>}
-        <Habitat biome={species.biome} />
+        {species && <Habitat biome={species.biome} />}
       </div>
       <Win>
         <div className="row">
@@ -163,85 +215,48 @@ export function CreatureSheet({ id }: CreatureSheetProps) {
                 : 'Buy it out'}
           </Btn>
         )}
-        {market && exchange && (
+        {species && market && exchange && (
           <p className="small muted">
             {`One of ${shares} shares in ${BIOMES[species.biome] ?? species.biome} · ${exchange}. The pool holds ${formatTokens(market.pool)} Tokens and splits once a day.`}
           </p>
         )}
       </Win>
-      <Segments
-        label="Details"
-        items={[['about', 'About'], ['stats', 'Stats'], ['record', 'Record']]}
-        value={tab}
-        onPick={(next) => {
-          if (next === 'about' || next === 'stats' || next === 'record') setTab(next)
-        }}
-      />
-      <Win>
-        {tab === 'about' && (
-          <>
-            <p>{species.look}</p>
-            <p className="muted">{species.notes[genome.note]}</p>
-            <div className="well stack mk-nature">
-              <h3>{`${nature.name} nature`}</h3>
-              <p className="small">{nature.blurb}</p>
-            </div>
-          </>
-        )}
-        {tab === 'stats' && (
-          <>
-            <StatBars genome={genome} />
-            <p className="small muted">
-              {`${nature.name}: ▲ ${STATS[nature.up]?.name ?? ''}, ▼ ${STATS[nature.down]?.name ?? ''}. Every species starts with the same total.`}
-            </p>
-            <p className="note small">Stats don't change price, dividends or rent.</p>
-          </>
-        )}
-        {tab === 'record' && (
-          <>
-            <dl className="row small mk-record-stats">
-              <div>
-                <dt className="muted">Owners</dt>
-                <dd className="px mk-record-number">{owners}</dd>
-              </div>
-              <div>
-                <dt className="muted">Top price</dt>
-                <dd className="px mk-record-number">{formatTokens(topPrice)}</dd>
-              </div>
-            </dl>
-            {status === 'error' && (
-              <div className="stack mk-history-error">
-                <p className="small">Could not load history.</p>
-                <Btn onClick={() => setAttempt((value) => value + 1)}>Try again</Btn>
-              </div>
+      {species && genome && nature ? (
+        <>
+          <Segments
+            label="Details"
+            items={[['about', 'About'], ['stats', 'Stats'], ['record', 'Record']]}
+            value={tab}
+            onPick={(next) => {
+              if (next === 'about' || next === 'stats' || next === 'record') setTab(next)
+            }}
+          />
+          <Win>
+            {tab === 'about' && (
+              <>
+                <p>{species.look}</p>
+                <p className="muted">{species.notes[genome.note]}</p>
+                <div className="well stack mk-nature">
+                  <h3>{`${nature.name} nature`}</h3>
+                  <p className="small">{nature.blurb}</p>
+                </div>
+              </>
             )}
-            {status === 'loading' && sales.length === 0 && (
-              <p className="muted">Loading history...</p>
+            {tab === 'stats' && (
+              <>
+                <StatBars genome={genome} />
+                <p className="small muted">
+                  {`${nature.name}: ▲ ${STATS[nature.up]?.name ?? ''}, ▼ ${STATS[nature.down]?.name ?? ''}. Every species starts with the same total.`}
+                </p>
+                <p className="note small">Stats don't change price, dividends or rent.</p>
+              </>
             )}
-            {status === 'ready' && sales.length === 0 && (
-              <p className="muted">Nobody has owned this one yet.</p>
-            )}
-            {sales.length > 0 && (
-              <ol className="list">
-                {sales.map((sale) => {
-                  const buyer = sale.buyer?.username ?? 'Unknown player'
-                  const seller = sale.seller?.username ?? null
-                  return (
-                    <li className="line" key={sale.id}>
-                      <span className="grow">
-                        <b>{buyer}</b>
-                        {seller ? ` took it from ${seller}` : ' was the first owner'}
-                        <span className="muted small mk-sub">{` · ${timeAgo(sale.created_at, game.now)}`}</span>
-                      </span>
-                      <Tok n={sale.price} size={14} />
-                    </li>
-                  )
-                })}
-              </ol>
-            )}
-          </>
-        )}
-      </Win>
+            {tab === 'record' && recordPanel}
+          </Win>
+        </>
+      ) : (
+        <Win>{recordPanel}</Win>
+      )}
     </div>
   )
 }

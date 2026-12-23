@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useGame } from '../game'
 import type { Market } from '../lib/api'
-import { BIOMES, STATS, readGenome, speciesOf, statsOf } from '../lib/creatures'
+import { BIOMES, STATS, readCreature } from '../lib/creatures'
 import { Btn } from '../ui/Btn'
 import { Empty } from '../ui/Empty'
 import { Icon } from '../ui/Icon'
@@ -78,17 +78,15 @@ export function ExchangeScreen() {
   }
 
   const marketsById = new Map(game.markets.map((market) => [market.id, market]))
-  const all = game.cards.flatMap((card) => {
-    const genome = readGenome(card.genome)
-    if (!genome) return []
-    const species = speciesOf(genome)
+  const all = game.cards.map((card) => {
+    const creature = readCreature(card.genome)
     const market = marketsById.get(card.market_id) ?? null
-    return [{
+    return {
       card,
-      biome: species.biome,
+      biome: creature.species?.biome ?? null,
       exchange: exchangeOf(market),
-      stats: statsOf(genome),
-    }]
+      stats: creature.stats,
+    }
   })
 
   const filtered = all.filter((item) => {
@@ -103,7 +101,13 @@ export function ExchangeScreen() {
     let primary = 0
     if (sort === 'price-low') primary = a.card.current_price - b.card.current_price
     else if (sort === 'rarity') primary = (RANK[b.card.rarity] ?? 0) - (RANK[a.card.rarity] ?? 0)
-    else if (statIndex >= 0) primary = b.stats[statIndex] - a.stats[statIndex]
+    else if (statIndex >= 0) {
+      const av = a.stats ? a.stats[statIndex] : null
+      const bv = b.stats ? b.stats[statIndex] : null
+      if (av !== null && bv !== null) primary = bv - av
+      else if (av !== null) primary = -1
+      else if (bv !== null) primary = 1
+    }
     else primary = b.card.current_price - a.card.current_price
     if (primary !== 0) return primary
     if (sort !== 'price-low') {

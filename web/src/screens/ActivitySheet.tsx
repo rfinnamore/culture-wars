@@ -2,28 +2,11 @@ import type { ReactNode } from 'react'
 import { useGame } from '../game'
 import type { Sheet } from '../game'
 import type { GameEvent, Sale } from '../lib/api'
-import { concernsMe, unreadCount, unreadLosses } from '../lib/activity'
+import { concernsMe, FEED_KINDS, unreadCount, unreadLosses } from '../lib/activity'
 import { formatTokens, timeAgo } from '../lib/format'
 import { Btn } from '../ui/Btn'
 import { Icon } from '../ui/Icon'
 import './social.css'
-
-const eventKinds = new Set([
-  'clan_created',
-  'clan_disbanded',
-  'clan_joined',
-  'clan_left',
-  'clan_kicked',
-  'clan_promoted',
-  'clan_donated',
-  'clan_withdrew',
-  'stronghold_formed',
-  'stronghold_broken',
-  'hub_fortified',
-  'siege_started',
-  'siege_stripped',
-  'siege_won',
-])
 
 function timestamp(value: string): number {
   const parsed = Date.parse(value)
@@ -154,7 +137,7 @@ export function ActivitySheet() {
     sale,
   }))
   const eventItems: Item[] = game.events
-    .filter((event) => eventKinds.has(event.kind))
+    .filter((event) => FEED_KINDS.has(event.kind))
     .map((event) => ({ key: `event:${event.id}`, at: event.created_at, event }))
 
   const items = [...saleItems, ...eventItems].sort((a, b) => timestamp(b.at) - timestamp(a.at))

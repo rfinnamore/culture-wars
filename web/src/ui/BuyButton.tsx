@@ -17,16 +17,18 @@ export function BuyButton({ asset }: BuyButtonProps) {
   const offline = !game.online
   const busy = game.busy !== null
   const fortified = asset.kind === 'hub' && activeLayers(asset as Hub, game.now).length > 0
+  const loading = game.wallet === null
   const short = game.wallet !== null && game.wallet < price
 
   let note: string | undefined
   if (offline) note = "You're offline. Try again in a moment."
   else if (busy) note = 'One action at a time.'
+  else if (loading) note = 'Loading your wallet.'
   else if (fortified) note = 'Fortified. Its layers have to go first.'
   else if (short && game.wallet !== null) note = `You need ${formatTokens(price - game.wallet)} more Tokens`
   else if (armed) note = 'Tap again to pay'
 
-  const blocked = offline || busy || fortified || short
+  const blocked = offline || busy || loading || fortified || short
   const label = armed && !blocked
     ? `Confirm: ${formatTokens(price)} Tokens`
     : asset.owner_id ? 'Buy it out' : 'Buy'

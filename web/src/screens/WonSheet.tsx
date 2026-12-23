@@ -1,5 +1,5 @@
 import { useGame } from '../game'
-import { readGenome, speciesOf } from '../lib/creatures'
+import { readCreature } from '../lib/creatures'
 import { Btn } from '../ui/Btn'
 import { Say } from '../ui/Say'
 import { Scene } from '../ui/Scene'
@@ -24,8 +24,8 @@ function percent(bps: number): string {
 export function WonSheet({ id, from, paid }: WonSheetProps) {
   const game = useGame()
   const card = game.cards.find((item) => String(item.id) === String(id)) ?? null
-  const genome = card ? readGenome(card.genome) : null
-  if (!card || !genome) {
+  const creature = card ? readCreature(card.genome) : null
+  if (!card) {
     return (
       <div className="stack">
         <Win>
@@ -35,19 +35,19 @@ export function WonSheet({ id, from, paid }: WonSheetProps) {
     )
   }
 
-  const species = speciesOf(genome)
-  const line = species.voice.bought ?? ''
+  const species = creature?.species ?? null
+  const line = species ? species.voice.bought ?? '' : ''
 
   return (
     <div className="stack">
       <div className="stage mk-stage">
-        <Scene biome={species.biome} />
+        <Scene biome={species?.biome ?? 'solar-dunes'} />
         <span className="shade" aria-hidden="true" />
         <div className="hero">
           <Sprite genome={card.genome} size={216} alive />
         </div>
       </div>
-      <Say name={card.name} line={line} />
+      {creature?.genome && <Say name={card.name} line={line} />}
       <Win>
         <h3>{from ? `You took ${card.name} from ${from}` : `${card.name} is yours`}</h3>
         <div className="row">

@@ -123,7 +123,7 @@ export function HubSheet({ id }: HubSheetProps) {
         {config && <p className="small muted">Each layer lasts {config.layer_hours} hours.</p>}
       </>
     )
-  } else if (mySiege) {
+  } else if (mySiege && fortified) {
     const nextStrip = Date.parse(mySiege.next_strip_at)
     const wait = nextStrip > now
     const shortBy = wallet !== null ? layerCost - wallet : 0
