@@ -40,12 +40,12 @@ alter table public.events add constraint events_kind_check check (kind in ('clan
 -- Same as before plus the Stronghold bonus, judged at the moment rent is paid. Rounded down once.
 create or replace function private.rent_due(a public.assets, p_now timestamptz) returns bigint
 language sql stable set search_path = '' as $$
-  select case when a.owner_id is null or a.rent_per_day = 0 then 0 else floor(
+  select case when a.owner_id is null or a.rent_per_day = 0 then 0 else div(
     a.rent_per_day * least(c.rent_cap_hours * 3600.0,
       greatest(0, extract(epoch from p_now - a.rent_from)))
     * (10000 + case when exists (select 1 from public.stronghold_hubs s where s.asset_id = a.id)
-        then c.stronghold_bonus_bps else 0 end)
-    / 864000000
+        then c.stronghold_bonus_bps else 0 end),
+    864000000 -- seconds in a day x 10000; div() cuts off, where / then floor() could round up first
   )::bigint end
   from public.economy_config c
 $$;
@@ -57,7 +57,7 @@ language plpgsql set search_path = '' as $$
 declare v_clan bigint; v_block bigint;
 begin
   select clan_id, block into v_clan, v_block from public.stronghold_hubs where asset_id = p_asset;
-  if found and not exists (select 1 from public.stronghold_hubs where block = v_block and asset_id = any (p_before)) then
+  if found and not exists (select 1 from public.stronghold_hubs where block = v_block and asset_id <> p_asset and asset_id = any (p_before)) then
     perform private.note('stronghold_formed', v_clan, null, p_asset);
   end if;
   -- The seller's clan: the sold hub was in a Stronghold and no neighbour of it still is.
@@ -124,7 +124,7 @@ begin
     perform private.post(v_txn, 'mint', -v_rent, 'rent', null, null, v_asset.id);
   end if;
 
-  select array_agg(asset_id) into v_before from public.stronghold_hubs;
+  if v_asset.kind = 'hub' then select array_agg(asset_id) into v_before from public.stronghold_hubs; end if;
   update public.assets set
     owner_id = v_buyer, last_paid = v_price, price_set_at = v_now, rent_from = v_now,
     list_price = least(1000000000000,
@@ -132,7 +132,7 @@ begin
   where id = v_asset.id;
   insert into public.asset_sales (asset_id, buyer_id, seller_id, price)
   values (v_asset.id, v_buyer, v_asset.owner_id, v_price);
-  perform private.note_strongholds(v_asset.id, v_before);
+  if v_asset.kind = 'hub' then perform private.note_strongholds(v_asset.id, v_before); end if;
   return v_price;
 end $$;
 

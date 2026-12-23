@@ -10,7 +10,8 @@ alter table public.economy_config
   add column siege_cost bigint not null default 50 check (siege_cost between 0 and 1000000000),
   add column siege_hours int not null default 4 check (siege_hours between 1 and 168),
   add column strip_minutes int not null default 15 check (strip_minutes between 0 and 1440),
-  add column breach_minutes int not null default 60 check (breach_minutes between 0 and 1440);
+  add column breach_minutes int not null default 60 check (breach_minutes between 0 and 1440),
+  add constraint siege_leaves_time_to_strip check (strip_minutes < siege_hours * 60);
 
 -- After a siege wins, the hub cannot be fortified until this time, whoever owns it. Without it the
 -- defender would rebuild a second later and no siege could ever lead to a sale.
@@ -23,8 +24,9 @@ create table public.hub_layers (
 );
 create index hub_layers_asset_idx on public.hub_layers (asset_id, expires_at);
 
--- Open while ended_at is null and ends_at is ahead. Several clans can besiege one hub, each with its
--- own timer; a single slot could be held by a friendly clan as a shield.
+-- Open while ended_at is null and ends_at is ahead. Several clans can besiege one hub, because a
+-- single slot could be held by a friendly clan as a shield. They share one pace: a strip by any of
+-- them pushes back next_strip_at for all. Expired rows keep ended_at null.
 create table public.sieges (
   id bigint generated always as identity primary key,
   asset_id bigint not null references public.assets (id),
@@ -34,7 +36,7 @@ create table public.sieges (
   ends_at timestamptz not null,
   next_strip_at timestamptz not null,
   ended_at timestamptz,
-  outcome text check (outcome in ('won', 'sold')),
+  outcome text check (outcome in ('won', 'lost', 'sold')),
   check ((ended_at is null) = (outcome is null))
 );
 create index sieges_asset_idx on public.sieges (asset_id) where ended_at is null;
@@ -173,11 +175,14 @@ begin
   delete from public.hub_layers where id = (select id from public.hub_layers
     where asset_id = v_hub.id order by expires_at desc, id desc limit 1);
   if private.layers(v_hub.id, v_now) = 0 then
-    update public.sieges set ended_at = v_now, outcome = 'won' where asset_id = v_hub.id and ended_at is null;
+    -- One clan lands the last blow; the others' sieges end with it.
+    update public.sieges set ended_at = v_now, outcome = case when id = v_siege.id then 'won' else 'lost' end
+      where asset_id = v_hub.id and ended_at is null and ends_at > v_now;
     update public.assets set breached_until = v_now + make_interval(mins => v_cfg.breach_minutes) where id = v_hub.id;
     perform private.note('siege_won', v_siege.clan_id, v_user, v_hub.id, v_cost);
   else
-    update public.sieges set next_strip_at = v_now + make_interval(mins => v_cfg.strip_minutes) where id = v_siege.id;
+    update public.sieges set next_strip_at = v_now + make_interval(mins => v_cfg.strip_minutes)
+      where asset_id = v_hub.id and ended_at is null and ends_at > v_now;
     perform private.note('siege_stripped', v_siege.clan_id, v_user, v_hub.id, v_cost);
   end if;
   return v_cost;
@@ -234,17 +239,18 @@ begin
     perform private.post(v_txn, 'mint', -v_rent, 'rent', null, null, v_asset.id);
   end if;
 
-  select array_agg(asset_id) into v_before from public.stronghold_hubs;
+  if v_asset.kind = 'hub' then select array_agg(asset_id) into v_before from public.stronghold_hubs; end if;
   update public.assets set
     owner_id = v_buyer, last_paid = v_price, price_set_at = v_now, rent_from = v_now,
     list_price = least(1000000000000,
       greatest(v_price + 1, ceil(v_price::numeric * (10000 + v_cfg.bump_bps) / 10000)::bigint))
   where id = v_asset.id;
   -- Reachable with a siege still open only if every layer crumbled by itself.
-  update public.sieges set ended_at = v_now, outcome = 'sold' where asset_id = v_asset.id and ended_at is null;
+  update public.sieges set ended_at = v_now, outcome = 'sold'
+    where asset_id = v_asset.id and ended_at is null and ends_at > v_now;
   insert into public.asset_sales (asset_id, buyer_id, seller_id, price)
   values (v_asset.id, v_buyer, v_asset.owner_id, v_price);
-  perform private.note_strongholds(v_asset.id, v_before);
+  if v_asset.kind = 'hub' then perform private.note_strongholds(v_asset.id, v_before); end if;
   return v_price;
 end $$;
 

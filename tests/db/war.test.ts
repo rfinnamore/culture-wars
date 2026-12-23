@@ -84,6 +84,13 @@ test('the purchase that completes a stronghold is announced once', async () => {
   await give(ids.slice(0, 4), a)
   await db.buy(a, ids[4]); await db.buy(a, ids[5])
   assert.deepEqual(await events(clan), ['clan_created', 'stronghold_formed'])
+  // Taking a hub that finishes your block while breaking a rival's announces both.
+  const b = await db.user(); const rival = await db.clan(b)
+  const more = await line(4); await give(more, b)
+  await run('insert into hub_edges values ($1, $2)', [ids[1], more[0]])
+  await db.buy(b, ids[1])
+  assert.deepEqual((await events(rival)).slice(-1), ['stronghold_formed'])
+  assert.deepEqual((await events(clan)).slice(-1), ['stronghold_broken'])
 })
 
 test('only the owner and their clan can fortify; layers cost 10%, block buyers, cap at 5 and crumble', async () => {
@@ -160,10 +167,17 @@ test('several clans can besiege one hub, and a sale closes leftover sieges', asy
   const side = await db.asset(); await give([side], ally)
   await run('insert into hub_edges values (least($1::bigint, $2), greatest($1, $2))', [side, hub])
   await fortify(owner, hub)
+  await fortify(owner, hub); await fortify(owner, hub)
+  await siege(ally, hub); await skip(hub, 241) // ran out: must not be marked won or sold later
   await siege(ally, hub); await siege(lead, hub) // a friendly siege is not a shield
+  await skip(hub, 15); await strip(ally, hub)
+  await assert.rejects(strip(lead, hub), /siege_wait/, 'one layer per 15 minutes for the hub, not per clan')
   await run('delete from hub_layers where asset_id = $1', [hub])
   await db.buy(ally, hub)
-  assert.deepEqual((await run('select outcome from sieges where asset_id = $1', [hub])).rows, [{ outcome: 'sold' }, { outcome: 'sold' }])
+  const outcomes = async () => (await run('select outcome o from sieges where asset_id = $1 order by id', [hub])).rows.map((r) => r.o)
+  assert.deepEqual(await outcomes(), [null, 'sold', 'sold'])
+  await fortify(ally, hub); await siege(lead, hub); await skip(hub, 15); await strip(lead, hub)
+  assert.deepEqual(await outcomes(), [null, 'sold', 'sold', 'won'])
 })
 
 test('racing attackers and defenders: one strip per turn, never over the cap', async () => {
@@ -175,8 +189,33 @@ test('racing attackers and defenders: one strip per turn, never over the cap', a
     ...Array.from({ length: 10 }, () => fortify(owner, hub)),
   ])
   assert.equal(r.slice(0, 10).filter((x) => x.status === 'fulfilled').length, 1)
-  assert.equal(await layers(hub), 5)
+  const added = r.slice(10).filter((x) => x.status === 'fulfilled').length
+  assert.ok(added >= 1 && added <= 2)
+  assert.equal(await layers(hub), 4 + added - 1)
   for (const x of r) if (x.status === 'rejected') assert.match(x.reason.message, /siege_wait|max_layers/)
+})
+
+test('war crossfire: sieges, layers, sales, rent and treasuries at once never deadlock', async () => {
+  await run('update economy_config set strip_minutes = 0, siege_cost = 1, breach_minutes = 0, stronghold_min_hubs = 2')
+  const users = await Promise.all(Array.from({ length: 9 }, () => db.user()))
+  const clans = [await db.clan(users[0]), await db.clan(users[1]), await db.clan(users[2])]
+  for (let i = 3; i < 9; i++) { await join(users[i], clans[i % 3]); await db.as(users[i % 3], 'select set_clan_role($1, $2)', [users[i], 'officer']) }
+  for (let i = 0; i < 3; i++) await db.as(users[i], 'select donate_clan(300)')
+  const hubs = await line(9, 5000000n)
+  await run('update assets set base_price = 1, list_price = 1 where id = any($1)', [hubs])
+  for (let i = 0; i < 9; i++) await give([hubs[i]], users[i])
+  const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
+  const ok = /already_owner|insufficient_tokens|fortified|not_your_hub|max_layers|own_clan|not_adjacent|already_besieging|no_siege|treasury_short/
+  const moves = [
+    (u: string) => fortify(u, hubs[users.indexOf(u)]), (u: string) => fortify(u, pick(hubs)), (u: string) => siege(u, pick(hubs)), (u: string) => siege(u, pick(hubs)),
+    (u: string) => strip(u, pick(hubs)), (u: string) => strip(u, pick(hubs)), (u: string) => db.buy(u, pick(hubs)), (u: string) => db.as(u, 'select claim_rent()'),
+    (u: string) => db.as(u, 'select donate_clan(3)'), (u: string) => db.as(u, 'select withdraw_clan(2)'),
+  ]
+  const r = await Promise.allSettled(Array.from({ length: 900 }, (_, i) => moves[i % moves.length](pick(users))))
+  for (const x of r) if (x.status === 'rejected') assert.match(x.reason.message, ok)
+  const n = Object.fromEntries((await run('select kind, count(*)::int n from events where asset_id = any($1) group by 1', [hubs])).rows.map((e) => [e.kind, e.n]))
+  assert.ok(n.hub_fortified > 10 && n.siege_started > 10 && (n.siege_stripped ?? 0) + (n.siege_won ?? 0) > 5, `too quiet to prove anything: ${JSON.stringify(n)}`)
+  await assert.rejects(run('update economy_config set siege_hours = 1, strip_minutes = 60'), /siege_leaves_time/)
 })
 
 test('players cannot write war tables, call internals, or act signed out', async () => {

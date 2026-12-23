@@ -24,7 +24,11 @@
 ### Defaults I picked to make that work (all in `economy_config`, change freely)
 - A layer costs 10% of the hub's current price, burned, and **crumbles after 24 h**. Permanent walls would let one player lock a hub forever and kill the buyout loop.
 - Only clans touching the hub can besiege it. Starting costs 50 T from the treasury, burned, and is for officers. Stripping a layer costs the same as adding one and comes from the attacker's own wallet.
-- One layer can be stripped every 15 minutes, starting 15 minutes in, so defenders get a chance to respond.
+- One layer can be stripped every 15 minutes per hub, however many clans are attacking, starting 15 minutes in, so defenders get a chance to respond.
+- A siege lasts 4 h. Max 5 layers. Anyone in the owner's clan can add one.
+- After a siege wins, the hub cannot be fortified for 1 h, whoever owns it. Otherwise the defender rebuilds at once and "anyone can buy it" never happens.
+- Several clans can besiege the same hub. A single slot could be taken by a friendly clan as a shield.
+- Touching the hub is checked when the siege starts, not at every strip.
 
 ## Open
 4. **Multi-accounts.** Discord login only for alpha, small starting balance, minimum account age. Otherwise alts buy the main account's hubs to funnel it their starting Tokens.
