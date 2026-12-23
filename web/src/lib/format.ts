@@ -68,7 +68,7 @@ const errorMessages: Record<ErrorCode, string> = {
   clan_full: 'That clan is full.',
   clan_missing: 'That clan no longer exists.',
   clan_taken: 'That tag or name is taken.',
-  clan_wait: 'You left a clan recently. Wait a day before joining or starting another.',
+  clan_wait: 'You left a clan recently. You have to wait before joining or starting another.',
   bad_clan_tag: 'Tags are 2 to 4 letters or numbers.',
   bad_clan_name: 'Names are 2 to 32 characters.',
   leader_cannot_leave: 'Leaders cannot leave. Hand over the clan or disband it.',

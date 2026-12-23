@@ -83,6 +83,7 @@ export function ClansView({ clans, userId, balance, config, busy, onAction }: Cl
     return (
       <section className="board-panel clan-board">
         <ClanHome
+          key={myClan.id}
           clan={myClan}
           userId={userId}
           balance={balance}

@@ -4,6 +4,8 @@
 -- -> wallets by user_id.
 -- Every change to a clan's members or treasury locks that clan's row first, so a role checked
 -- after taking the lock stays true until commit.
+-- Clan locks are FOR NO KEY UPDATE: ledger and event rows pointing at a clan take a key-share lock
+-- on it late, after wallets, and a full FOR UPDATE would deadlock against that.
 
 create table public.clans (
   id bigint generated always as identity primary key,
@@ -127,7 +129,7 @@ begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
   select clan_id into v_clan from public.clan_members where user_id = auth.uid();
   if not found then raise exception 'not_in_clan'; end if;
-  perform 1 from public.clans where id = v_clan for update;
+  perform 1 from public.clans where id = v_clan for no key update;
   -- Kicked, or moved clan, while we waited for the lock.
   select * into v_me from public.clan_members where user_id = auth.uid() and clan_id = v_clan;
   if not found then raise exception 'not_in_clan'; end if;
@@ -161,7 +163,7 @@ begin
   if p_tag is null or upper(p_tag) !~ '^[A-Z0-9]{2,4}$' then raise exception 'bad_clan_tag'; end if;
   -- No control, invisible or direction-changing characters, which could imitate another clan.
   if p_name is null or char_length(btrim(p_name)) not between 2 and 32
-    or p_name ~ '[\u0001-\u001F\u007F-\u00A0\u00AD\u115F\u1160\u200B-\u200F\u2028-\u202F\u2060-\u206F\u3164\uFEFF]' then raise exception 'bad_clan_name'; end if;
+    or p_name ~ '[\u0001-\u001F\u007F-\u00A0\u00AD\u061C\u115F\u1160\u1680\u180E\u2000-\u200F\u2028-\u202F\u2060-\u206F\u3000\u3164\uFEFF]' then raise exception 'bad_clan_name'; end if;
   begin
     insert into public.clans (tag, name) values (upper(p_tag), btrim(p_name)) returning id into v_clan;
   exception when unique_violation then raise exception 'clan_taken';
@@ -183,7 +185,7 @@ language plpgsql security definer set search_path = '' as $$
 declare v_user uuid := auth.uid(); v_max int;
 begin
   select clan_max_members into strict v_max from public.economy_config;
-  perform 1 from public.clans where id = p_clan_id and disbanded_at is null for update;
+  perform 1 from public.clans where id = p_clan_id and disbanded_at is null for no key update;
   if not found then raise exception 'clan_missing'; end if;
   perform private.check_can_join(v_user);
   if (select count(*) from public.clan_members where clan_id = p_clan_id) >= v_max then raise exception 'clan_full'; end if;

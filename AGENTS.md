@@ -10,7 +10,8 @@
 - TypeScript strict. Small modules. No new dependency unless the brief names it.
 - Never commit secrets. Never touch production.
 - Lock order is assets by id, then market, then clans by id, then profiles by id, then wallets by
-  user_id. Lock a clan before changing its members or treasury, and check roles after the lock. A function touching several
+  user_id. Lock a clan before changing its members or treasury, and check roles after the lock
+  (`for no key update`, never `for update`, or foreign keys deadlock). A function touching several
   markets or assets takes all its locks first. Work from the rows you locked; never re-read them.
 - Change balances only through `private.post()`. New economy code extends `tests/db/`, whose
   crossfire test catches deadlocks. Never edit a migration that has been deployed; add a new one.

@@ -33,7 +33,7 @@ test('creating a clan costs 100, makes a leader, and refuses bad or taken names'
   await bad("select create_clan('ABC', 'Other')", /clan_taken/)
   await bad("select create_clan('XYZ', 'THE FIRM')", /clan_taken/)
   for (const tag of ["'A'", "'ABCDE'", "'A-B'", "''", 'null']) await bad(`select create_clan(${tag}, 'Fine')`, /bad_clan_tag/)
-  for (const name of ["'x'", "'   x   '", 'null', "repeat('x', 33)", "E'The\\u200B Firm'", "E'a\\nb'"]) await bad(`select create_clan('OK', ${name})`, /bad_clan_name/)
+  for (const name of ["'x'", "'   x   '", 'null', "repeat('x', 33)", "E'The\\u200B Firm'", "E'a\\nb'", "E'\\u3000\\u3000'", "E'a\\u061Cb'"]) await bad(`select create_clan('OK', ${name})`, /bad_clan_name/)
   await db.as(b, "select create_clan('SP', 'São Paulo 🔥')")
   await assert.rejects(db.as(a, "select create_clan('NEW', 'Second')"), /already_in_clan/)
   await assert.rejects(db.as(poor, "select create_clan('BRK', 'Broke')"), /insufficient_tokens/)
