@@ -1,0 +1,105 @@
+# Operations runbook
+
+Everything below is proven from earlier chats. Commands run inside the Hermes container
+(Linux) unless marked **Mac** (use the terminal tool with `device="user"`).
+
+## Paths
+- Repo: `/opt/data/projects/culture-wars` (git remote `origin` = github.com/rfinnamore/culture-wars)
+- Scratch: `/opt/data/profiles/app/cache/scratch` (`$TMPDIR`); tools in `…/scratch/bin/`
+  (`cloudflared`, `gh_2.108.0_linux_amd64/bin/gh`)
+- Secrets: `/opt/data/profiles/app/secrets/culture-wars-dev.env` (Supabase DB password plus
+  PGHOST/PGPORT/PGDATABASE/PGUSER/SUPABASE_URL). **Never print, never commit.** Load with
+  `set -a; . /opt/data/profiles/app/secrets/culture-wars-dev.env; set +a`. URLs need the
+  password percent-encoded.
+- Local dev vars: `web/.env.local` (publishable key + URL; git-ignored). In the Actions build
+  the same two values live in `.github/workflows/deploy-web.yml` (publishable key is public).
+- Routing skill: `/opt/data/profiles/app/skills/software-development/culture-wars-model-routing/`
+
+## Everyday commands
+```bash
+cd /opt/data/projects/culture-wars
+npm install && npm install --prefix web          # first time only
+npm run test:db                                   # throwaway Postgres 17, no Docker; run x10 after SQL changes
+cd web && npm run build && npm run lint && cd ..  # lint warnings ok, errors not
+git push -q origin main                           # deploys the web app to Pages (Actions)
+```
+Deploy watch: `gh run list --limit 3`, `gh run watch <id> --status`… `gh run watch <id> --exit-status`.
+After a deploy Chrome on Ryan's Mac serves the cached page: hard reload **⌘⇧R**.
+
+## Database migrations
+```bash
+cd /opt/data/projects/culture-wars
+set -a; . /opt/data/profiles/app/secrets/culture-wars-dev.env; set +a
+export U=$(node -e 'const e=process.env;console.log(`postgresql://${e.PGUSER}:${encodeURIComponent(e.SUPABASE_DB_PASSWORD)}@${e.PGHOST}:${e.PGPORT}/postgres`)')
+export SUPABASE_YES=1
+npx supabase db push --remote="$U" --dry-run        # check the file list
+npx supabase db push --remote="$U" --yes            # apply
+```
+- Never edit a migration that has been deployed — add a new timestamped file.
+- Supabase-only things (pg_cron) go in their own migration: the local test DB does not have them.
+- Ad-hoc SQL against the hosted DB: a small node script in `$TMPDIR/pgt` using `pg.Client({
+  password: process.env.SUPABASE_DB_PASSWORD, ssl: { rejectUnauthorized: false } })` with
+  `set -a; . …; set +a` first. (Node 26 + `pg` are installed at the repo root.)
+- Supabase dashboard edits (Auth settings, redirect URLs) are done in Ryan's Chrome through
+  computer use. Web form fields ignore AX value writes: use real foreground keystrokes or
+  clipboard + ⌘V; **Save buttons need a pixel click with `delivery_mode=foreground`**; always
+  confirm by reloading the page and reading the value back. Supabase Site URL =
+  `https://rfinnamore.github.io/culture-wars/`.
+
+## GitHub
+- `gh` is not on PATH: `export PATH=/opt/data/profiles/app/cache/scratch/bin/gh_2.108.0_linux_amd64/bin:$PATH`
+- Logged in as `rfinnamore` (config in the container's home `.config/gh`). Credentials are the
+  agent's own; don't print tokens. `git push` works without extra setup.
+- The repo is public; never commit secrets.
+
+## Model routing
+Load skill `culture-wars-model-routing` and follow it. Quick reference:
+```bash
+R=/opt/data/profiles/app/skills/software-development/culture-wars-model-routing/scripts/route.py
+python3 $R budget            # OpenRouter credit left; do not lower the $2 floor
+python3 $R run ui --brief FILE      # Kimi (screens)   — needs clean git tree
+python3 $R run bulk --brief FILE    # DeepSeek (mechanical: seeds, tests, docs)
+python3 $R review review --base <commit>       # GPT Terra
+python3 $R review review-core --base <commit>  # GPT Astra (core diffs, both required)
+python3 $R report            # costs per tier
+```
+- Write acceptance tests and the contract in the brief; verify the worker's output yourself
+  (build, lint, read the diff) — never trust its summary.
+- `core` diffs (anything that moves Tokens, grants power, or touches auth/RLS) need an Opus
+  author (this chat) and both reviews. Small core edits (<~30 lines) can be done in chat.
+- Reviewers' findings: confirm against code, sort into fix / intended / not applicable, and
+  tell Ryan which were declined and why. Known declined: BigInt-in-JS (prices capped 1e12).
+- Budget: check `budget` at start and end of a milestone and tell Ryan. Costs of past runs are
+  in `.routing/ledger.csv`.
+- New chat per milestone; keep state in `docs/state/`.
+
+## Controlling Ryan's Mac (computer use)
+- The `computer_use` tool's driver session idles out. Revive from **Mac** terminal:
+  `cd ~/.hermes/tools/cua-driver-0.21.0-darwin-arm64 && ./cua-driver call --socket /var/folders/n1/_pzj2w4175x019zt0rsny9t80000gn/T/hcua-4d876d3ae8.sock start_session '{"session":"hermes-2159c465d5b9"}'`
+  (check the socket path with `pgrep -fl cua-driver`; the session id appears in the error).
+- Helper scripts on the Mac's home: `~/.cws.py find|press|clickpx LABEL WINDOW` (window 14941 is
+  the big Chrome window normally) and `~/.cws_click.py LABEL WINDOW`. `clickpx` converts
+  native desktop coords to window pixels (window at 0,30, 1920×1050 → screenshot 1568×858).
+- The `computer_use` wrapper sometimes drops `element` / `keys` args; when it does, use the CLI
+  directly or the helper scripts (cua-driver `call click '{"element_token":…}'`, `hotkey`,
+  `press_key`).
+- Chrome JavaScript from Apple Events is off; drive the page via AX/cua or URLs with
+  `osascript -e 'tell application "Google Chrome" to set URL of active tab of front window to "…"'`.
+- Typing secrets/passwords: never in chat; clipboard paste only when needed for forms.
+- Gmail/GitHub device flows happen in Ryan's Chrome; ask him or read the code from the page.
+
+## Testing the live app end to end
+1. `osascript` set the active Chrome tab to `https://rfinnamore.github.io/culture-wars/` (hard reload
+   after deploys), or open the tunnel only for ad-hoc hosting. Quick tunnel:
+   `./cloudflared tunnel --url http://127.0.0.1:4173` after serving `web/dist` (see scratch
+   `serve.sh`); remember to add its URL to Supabase redirect allowlist or set Site URL.
+2. Drive with `~/.cws.py` (press "Buy for N T", then "Confirm N T" within 5 s — the armed state
+   expires after 5 s and a scheduled refresh may also clear it).
+3. Verify money in SQL: `select * from private.check_books()` returns 0 rows; check wallets,
+   markets.pool, asset_sales, ledger.
+
+## Local dev
+```bash
+cd /opt/data/projects/culture-wars && npm run dev   # vite on 5173, needs web/.env.local
+```
+Pages base path is `/culture-wars/` in production builds only; dev is `/`.

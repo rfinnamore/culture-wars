@@ -13,3 +13,6 @@
   markets or assets takes all its locks first. Work from the rows you locked; never re-read them.
 - Change balances only through `private.post()`. New economy code extends `tests/db/`, whose
   crossfire test catches deadlocks. Never edit a migration that has been deployed; add a new one.
+- Start every session by reading `docs/state/README.md` (state, roadmap to M5, runbook).
+  End every session by updating `docs/state/STATE.md`, ticking `docs/state/ROADMAP.md`, and
+  rewriting `docs/state/NEXT-CHAT.md` for the next milestone. Commit and push.
