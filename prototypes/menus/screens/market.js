@@ -75,8 +75,7 @@
         h('label', { class: 'field' }, h('span', { class: 'small muted' }, 'Exchange'),
           h('select', { 'data-key': 'ex-exchange', onchange: (e) => set('exExchange', e.target.value) }, EXCHANGES.map(([v, t]) => h('option', { value: v, selected: v === exchChoice }, t)))),
         h('label', { class: 'field' }, h('span', { class: 'small muted' }, 'Sort'),
-          h('select', { 'data-key': 'ex-sort', onchange: (e) => set('exSort', e.target.value) }, SORTS.map(([v, t]) => h('option', { value: v, selected: v === sort }, t)))),
-        h('label', { class: 'check' }, h('input', { type: 'checkbox', 'data-key': 'ex-afford', checked: afford, onchange: (e) => set('exAfford', e.target.checked) }), 'Can afford')))
+          h('select', { 'data-key': 'ex-sort', onchange: (e) => set('exSort', e.target.value) }, SORTS.map(([v, t]) => h('option', { value: v, selected: v === sort }, t))))))
 
     const clear = () => { App.ui.exHabitat = 'all'; App.ui.exExchange = 'all'; App.ui.exSort = 'price-high'; App.ui.exAfford = false; App.render() }
 
@@ -85,7 +84,9 @@
       h('p', { class: 'muted' }, `${all.length} creatures. Each one has a single owner.`),
       filters,
       pools,
-      h('p', { class: 'muted small' }, `${list.length} ${list.length === 1 ? 'creature' : 'creatures'}`),
+      h('div', { class: 'exchange-count' },
+        h('p', { class: 'muted small' }, `${list.length} ${list.length === 1 ? 'creature' : 'creatures'}`),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', 'data-key': 'ex-afford', checked: afford, onchange: (e) => set('exAfford', e.target.checked) }), 'Can afford')),
       list.length === 0
         ? h('div', { class: 'empty' }, h('p', {}, 'Nothing here right now.'), btn('Clear filters', { kind: 'gold', key: 'ex-clear', onclick: clear }))
         : h('div', { class: 'grid' }, list.map((c) => App.parts.creatureTile(c, { stat })))) 

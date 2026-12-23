@@ -60,6 +60,15 @@
     return cv
   }
 
+  function cheapestUnowned(state) {
+    let best = null
+    for (const hub of Object.values(state.hubs)) {
+      if (hub.owner || hub.price > state.wallet) continue
+      if (!best || hub.price < best.price) best = hub
+    }
+    return best
+  }
+
   const restoreMapScroll = () => {
     const well = document.querySelector('.map-well')
     if (!well) return
@@ -74,7 +83,8 @@
     }
     const { state, get } = App.store
     const mine = get.mine('hubs')
-    const point = GEO.points[mine[0] ? mine[0].slug : 'london'] || GEO.points.london
+    const hub = mine[0] || cheapestUnowned(state)
+    const point = GEO.points[hub ? hub.slug : 'london'] || GEO.points.london
     if (!point) return
     well.scrollLeft = Math.max(0, point.x * scale - (well.clientWidth || 0) / 2)
     well.scrollTop = Math.max(0, point.y * yScale - (well.clientHeight || 0) / 2)
@@ -89,6 +99,10 @@
       h('button', { type: 'button', class: 'btn', 'data-key': key, onclick }, label))
 
     if (mine.length === 0) {
+      const hub = cheapestUnowned(state)
+      if (hub) {
+        return step('Buy your first hub. It pays rent every day.', `Open ${hub.name}`, 'guide:map', () => App.open('hub', hub.slug))
+      }
       return step('Buy your first hub. It pays rent every day.', 'Open the map', 'guide:map', () => { App.ui.mapTab = 'map'; App.render() })
     }
     if (get.mine('creatures').length === 0) {
@@ -152,8 +166,17 @@
       },
         h('span', { class: 'marker', style: `--c:${colourOf(hub, get)}` }, icon(hub.biome, 14)),
         layers > 0 && h('span', { class: 'map-pips', 'aria-hidden': 'true' }, Array.from({ length: layers }, () => h('i', {}))),
-        siege && h('span', { class: 'map-siege', 'aria-hidden': 'true' }, icon('swords', 12)),
-        h('span', { class: 'hub-name', 'aria-hidden': 'true' }, hub.name))
+        siege && h('span', { class: 'map-siege', 'aria-hidden': 'true' }, icon('swords', 12)))
+    })
+
+    const labels = Object.values(state.hubs).map((hub) => {
+      const spot = GEO.labels[hub.slug]
+      if (!spot) return null
+      return h('span', {
+        class: 'map-label',
+        'aria-hidden': 'true',
+        style: `left:${(spot.x / GEO.width) * 100}%;top:${(spot.y / GEO.height) * 100}%`
+      }, hub.name)
     })
 
     const links = svg('svg', { class: 'map-links', viewBox: `0 0 ${GEO.width} ${GEO.height}`, 'aria-hidden': 'true' })
@@ -171,7 +194,7 @@
     }
 
     const world = h('div', { class: 'map-world', style: `aspect-ratio:${GEO.width} / ${GEO.height}` },
-      land(), links, rows)
+      land(), links, rows, labels)
     const well = h('div', {
       class: 'map-well', role: 'group', 'aria-label': 'World map of hubs',
       onscroll: (e) => { App.ui.mapScroll = { left: e.currentTarget.scrollLeft, top: e.currentTarget.scrollTop } }
@@ -308,7 +331,7 @@
       const wait = now < siege.nextStripAt
       const layerShort = s.wallet < layerCost
       const why = offline ? offlineNote
-        : wait ? `The siege lines are not ready yet. Costs ${num(layerCost)} Tokens.`
+        : wait ? `Costs ${num(layerCost)} Tokens.`
           : layerShort ? `You need ${num(layerCost - s.wallet)} more Tokens` : undefined
       action = btn(wait ? `Next strike in ${left(siege.nextStripAt, now)}` : `Strike for ${num(layerCost)} Tokens`, {
         kind: 'gold', wide: true, key: 'hub-strike', disabled: Boolean(why), note: why,

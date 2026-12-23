@@ -126,6 +126,13 @@ for (const scene of ['new', 'veteran', 'war', 'empty', 'offline', 'loading']) {
     assert.ok(p.exchange === 'dawn' || p.exchange === 'dusk')
     assert.ok(Number.isInteger(p.tokens))
   }
+  const poolTokens = Object.values(a.state.pools).map((p) => p.tokens)
+  if (scene === 'empty') {
+    assert.ok(poolTokens.every((t) => t === 0), `${scene} pools start empty`)
+  } else {
+    assert.ok(poolTokens.every((t) => t >= 40 && t <= 480), `${scene} pools start with 40 to 480 Tokens`)
+    assert.equal(new Set(poolTokens).size, poolTokens.length, `${scene} pool starting Tokens are all different`)
+  }
   assert.equal(a.state.clanWaitUntil, null)
   assertMoney(a)
 }
@@ -136,7 +143,12 @@ for (const scene of ['new', 'veteran', 'war', 'empty', 'offline', 'loading']) {
   assert.equal(s.state.online, true)
   assert.equal(s.state.loading, false)
   assert.equal(s.state.isAdmin, false)
-  assert.equal(Object.keys(s.state.clans).length, 0)
+  assert.equal(Object.keys(s.state.clans).length, 3)
+  assert.equal(s.get.myClan(), null)
+  for (const clan of Object.values(s.state.clans)) {
+    assert.ok(clan.members.length >= 3 && clan.members.length <= 5, 'new scene clans have 3 to 5 members')
+    assert.ok(clan.members.every((m) => m.player !== 'you'), 'new scene clans are all other players')
+  }
   assert.equal(s.state.activity.length, 0)
   assert.equal(s.get.mine('creatures').length, 0)
   assert.equal(s.get.mine('hubs').length, 0)
@@ -250,8 +262,14 @@ for (const scene of ['new', 'veteran', 'war', 'empty', 'offline', 'loading']) {
   assert.equal(s.get.clanOf('you').id, s.get.myClan().id)
   assert.equal(s.get.clanOf('missing'), null)
   assert.equal(s.get.myRole(), 'officer')
-  assert.equal(s.get.shares('politicians'), 3)
-  assert.equal(s.get.shares('parties'), 1)
+  assert.equal(s.get.shares('politicians'), 10)
+  assert.equal(s.get.shares('parties'), 8)
+  const retiredStore = store('war')
+  const poolKey = retiredStore.state.creatures.c1.pool
+  const poolShares = Object.values(retiredStore.state.creatures).filter((c) => c.pool === poolKey && !c.retired).length
+  assert.equal(retiredStore.get.shares(poolKey), poolShares)
+  expectOk(retiredStore, 'retire', ['c1'])
+  assert.equal(retiredStore.get.shares(poolKey), poolShares - 1)
   const hubs = s.get.mine('hubs')
   assert.equal(hubs.length, 4)
   assert.equal(s.get.layerCount(hubs[0].slug), 0)
@@ -546,11 +564,11 @@ for (const scene of ['new', 'veteran', 'war', 'empty', 'offline', 'loading']) {
   const beforeWallet = s.state.wallet
   expectOk(s, 'createClan', ['abc', 'Alpha Clan'])
   const clans = Object.values(s.state.clans)
-  assert.equal(clans.length, 1)
-  const clan = clans[0]
+  assert.equal(clans.length, 4)
+  const clan = clans.find((c) => c.tag === 'ABC')
   assert.equal(clan.tag, 'ABC')
   assert.equal(clan.name, 'Alpha Clan')
-  assert.equal(clan.colour, '#5cc8ff')
+  assert.equal(clan.colour, '#ff7ac6')
   assert.equal(clan.treasury, 0)
   assert.deepEqual(clan.members, [{ player: 'you', role: 'leader' }])
   assert.equal(s.state.wallet, beforeWallet - 100)
@@ -599,6 +617,10 @@ for (const scene of ['new', 'veteran', 'war', 'empty', 'offline', 'loading']) {
 
   expectFail(store('veteran'), 'joinClan', ['cl2'], 'You are already in a clan.')
   expectFail(store('new'), 'joinClan', ['nope'], 'That clan does not exist.')
+  const fresh = store('new')
+  expectOk(fresh, 'joinClan', ['cl1'])
+  assert.equal(fresh.get.myClan().id, 'cl1')
+  assert.equal(fresh.get.myClan().members.length, 4)
 
   const full = store('new')
   full.state.clans.cl9 = {

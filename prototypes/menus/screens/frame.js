@@ -14,10 +14,11 @@
     h('div', { class: 'title-sky' },
       scene('neon-grid'),
       h('span', { class: 'shade' }),
-      h('div', { class: 'title-cast' }, CAST.map((c, i) => sprite(c, i === 1 ? 148 : 104, true)))),
+      h('div', { class: 'title-head' },
+        h('h1', {}, 'Culture Wars'),
+        h('p', { class: 'title-line' }, 'Own the myth until someone takes it.')),
+      h('div', { class: 'title-cast' }, CAST.map((c, i) => sprite(c, i === 1 ? 176 : 88, true)))),
     h('div', { class: 'title-copy' },
-      h('h1', {}, 'Culture Wars'),
-      h('p', { class: 'title-line' }, 'Own the myth until someone takes it.'),
       h('button', { type: 'button', class: 'btn gold wide', 'data-key': 'title:signin', onclick: () => App.go('map') }, 'Sign in with Discord'),
       h('p', { class: 'small muted' }, 'Free to play. Tokens have no cash value.')))
 

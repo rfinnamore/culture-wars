@@ -91,6 +91,13 @@
       }
     })
 
+    if (scene !== 'empty') {
+      const poolTokens = [480, 415, 350, 290, 230, 175, 120, 60]
+      Object.values(state.pools).forEach((pool, i) => {
+        pool.tokens = poolTokens[i % poolTokens.length]
+      })
+    }
+
     const hubList = founders && Array.isArray(founders.hubs) ? founders.hubs : []
     const hubSlugs = []
     for (const h of hubList) {
@@ -161,6 +168,20 @@
         const playerId = 'p' + ((k % 9) + 1)
         if (ref.type === 'creature') state.creatures[ref.id].owner = playerId
         else state.hubs[ref.id].owner = playerId
+      }
+    }
+
+    function buildNewClans() {
+      const groups = [
+        ['cl1', 'MOTH', 'Lantern Watch', CLAN_COLOURS[0], 320, ['p1', 'p2', 'p3']],
+        ['cl2', 'WREN', 'Wren Court', CLAN_COLOURS[1], 210, ['p4', 'p5', 'p6']],
+        ['cl3', 'RIFT', 'Rift Guild', CLAN_COLOURS[2], 140, ['p7', 'p8', 'p9']]
+      ]
+      for (const [id, tag, name, colour, treasury, players] of groups) {
+        makeClan(id, tag, name, colour, treasury, players.map((player, i) => ({
+          player,
+          role: i === 0 ? 'leader' : 'member'
+        })))
       }
     }
 
@@ -324,6 +345,7 @@
 
     if (scene === 'new') {
       ownOthersNew()
+      buildNewClans()
     } else if (scene === 'empty') {
       // Nobody owns anything and there are no clans.
     } else if (scene === 'veteran' || scene === 'war' || scene === 'offline' || scene === 'loading') {
@@ -392,7 +414,7 @@
       shares(pool) {
         let n = 0
         for (const c of Object.values(state.creatures)) {
-          if (!c.retired && c.owner === 'you' && c.pool === pool) n++
+          if (!c.retired && c.pool === pool) n++
         }
         return n
       },

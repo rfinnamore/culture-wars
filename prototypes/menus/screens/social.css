@@ -28,7 +28,9 @@
 .rank-plate.gold{background:var(--gold);color:#2b1503;box-shadow:inset 0 0 0 2px #fff0b8}
 .rank-plate.silver{background:#d7dce6;color:#1b1c26;box-shadow:inset 0 0 0 2px #fff}
 .rank-plate.bronze{background:#d38b56;color:#241206;box-shadow:inset 0 0 0 2px #f3c59f}
-.rank-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.rank-name{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;overflow-wrap:anywhere}
+.rank-name b{min-width:0}
+.rank-name>span{flex:none}
 
 /* Help rules need their numbers back. */
 .rules{list-style:decimal;padding-left:22px}

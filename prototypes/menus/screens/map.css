@@ -2,14 +2,15 @@
 
 /* Title: full height, no scroll. */
 .title{height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;background:var(--night)}
-.title-sky{position:relative;min-height:0;overflow:hidden;display:grid;place-items:end center}
+.title-sky{position:relative;min-height:0;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;justify-items:center}
 .title-sky .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .title-sky .shade{position:absolute;inset:0;background:linear-gradient(180deg,#0b071400 55%,#0b0714cc)}
-.title-cast{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;max-width:100%;padding-bottom:8px}
+.title-head{position:relative;display:grid;gap:6px;justify-items:center;padding:14px 16px 0;text-align:center}
+.title-head h1{font-size:56px;line-height:1;text-shadow:3px 3px 0 #0b0714}
+.title-line{font:400 17px/1.3 var(--px);color:var(--muted);max-width:22ch}
+.title-cast{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;max-width:100%;padding-bottom:6px}
 .title-cast canvas{flex:none}
 .title-copy{display:grid;gap:10px;justify-items:center;padding:4px 16px calc(16px + env(safe-area-inset-bottom));text-align:center}
-.title-copy h1{font-size:38px;line-height:1}
-.title-line{font:400 17px/1.3 var(--px);color:var(--muted);max-width:22ch}
 .title-copy .btn{width:min(100%,340px);max-width:calc(100% - 4px)}
 .title-copy .small{max-width:30ch}
 
@@ -38,7 +39,7 @@
 .guide{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .guide p{flex:1 1 180px}
 .guide .btn{flex:none}
-.map-wrap{min-width:0}
+.map-wrap{min-width:0;display:grid;gap:10px;padding-bottom:12px}
 .map-well{position:relative;overflow:auto;max-height:62dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#11142e;box-shadow:inset 0 0 0 2px var(--edge-lo);scrollbar-width:thin;scrollbar-color:var(--edge-lo) var(--well)}
 .map-world{position:relative;width:1200px;flex:none}
 .map-land{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;pointer-events:none}
@@ -53,7 +54,8 @@
 .map-pips{position:absolute;top:36px;left:50%;transform:translateX(-50%);display:flex;gap:2px;pointer-events:none;z-index:2}
 .map-pips i{width:5px;height:5px;background:var(--ink);box-shadow:0 0 0 1px #0b0714}
 .map-siege{position:absolute;top:2px;right:2px;width:16px;height:16px;display:grid;place-items:center;background:#0b0714;box-shadow:0 0 0 1px var(--red);pointer-events:none;z-index:2}
-.map-hub .hub-name{position:absolute;top:44px;left:50%;transform:translateX(-50%);width:max-content;max-width:78px;text-align:center;font:600 10px/1.05 var(--px);color:var(--ink);text-shadow:1px 1px 0 #0b0714,-1px 1px 0 #0b0714,1px -1px 0 #0b0714,-1px -1px 0 #0b0714,0 2px 0 #0b0714;white-space:normal;overflow-wrap:anywhere;pointer-events:none}
+.map-hub .hub-name{display:none}
+.map-label{position:absolute;transform:translate(-50%,-0.8em);font:600 13px/1 var(--px);color:var(--ink);white-space:nowrap;pointer-events:none;text-shadow:1px 1px 0 #0b0714,-1px 1px 0 #0b0714,1px -1px 0 #0b0714,-1px -1px 0 #0b0714,0 2px 0 #0b0714;z-index:1}
 
 /* Hub list. */
 .hub-row{gap:10px}

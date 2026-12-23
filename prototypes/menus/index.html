@@ -95,14 +95,15 @@ body.still *{animation:none!important}
 
 /* Title: full height, no scroll. */
 .title{height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;background:var(--night)}
-.title-sky{position:relative;min-height:0;overflow:hidden;display:grid;place-items:end center}
+.title-sky{position:relative;min-height:0;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;justify-items:center}
 .title-sky .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .title-sky .shade{position:absolute;inset:0;background:linear-gradient(180deg,#0b071400 55%,#0b0714cc)}
-.title-cast{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;max-width:100%;padding-bottom:8px}
+.title-head{position:relative;display:grid;gap:6px;justify-items:center;padding:14px 16px 0;text-align:center}
+.title-head h1{font-size:56px;line-height:1;text-shadow:3px 3px 0 #0b0714}
+.title-line{font:400 17px/1.3 var(--px);color:var(--muted);max-width:22ch}
+.title-cast{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;max-width:100%;padding-bottom:6px}
 .title-cast canvas{flex:none}
 .title-copy{display:grid;gap:10px;justify-items:center;padding:4px 16px calc(16px + env(safe-area-inset-bottom));text-align:center}
-.title-copy h1{font-size:38px;line-height:1}
-.title-line{font:400 17px/1.3 var(--px);color:var(--muted);max-width:22ch}
 .title-copy .btn{width:min(100%,340px);max-width:calc(100% - 4px)}
 .title-copy .small{max-width:30ch}
 
@@ -131,7 +132,7 @@ body.still *{animation:none!important}
 .guide{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .guide p{flex:1 1 180px}
 .guide .btn{flex:none}
-.map-wrap{min-width:0}
+.map-wrap{min-width:0;display:grid;gap:10px;padding-bottom:12px}
 .map-well{position:relative;overflow:auto;max-height:62dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#11142e;box-shadow:inset 0 0 0 2px var(--edge-lo);scrollbar-width:thin;scrollbar-color:var(--edge-lo) var(--well)}
 .map-world{position:relative;width:1200px;flex:none}
 .map-land{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;pointer-events:none}
@@ -146,7 +147,8 @@ body.still *{animation:none!important}
 .map-pips{position:absolute;top:36px;left:50%;transform:translateX(-50%);display:flex;gap:2px;pointer-events:none;z-index:2}
 .map-pips i{width:5px;height:5px;background:var(--ink);box-shadow:0 0 0 1px #0b0714}
 .map-siege{position:absolute;top:2px;right:2px;width:16px;height:16px;display:grid;place-items:center;background:#0b0714;box-shadow:0 0 0 1px var(--red);pointer-events:none;z-index:2}
-.map-hub .hub-name{position:absolute;top:44px;left:50%;transform:translateX(-50%);width:max-content;max-width:78px;text-align:center;font:600 10px/1.05 var(--px);color:var(--ink);text-shadow:1px 1px 0 #0b0714,-1px 1px 0 #0b0714,1px -1px 0 #0b0714,-1px -1px 0 #0b0714,0 2px 0 #0b0714;white-space:normal;overflow-wrap:anywhere;pointer-events:none}
+.map-hub .hub-name{display:none}
+.map-label{position:absolute;transform:translate(-50%,-0.8em);font:600 13px/1 var(--px);color:var(--ink);white-space:nowrap;pointer-events:none;text-shadow:1px 1px 0 #0b0714,-1px 1px 0 #0b0714,1px -1px 0 #0b0714,-1px -1px 0 #0b0714,0 2px 0 #0b0714;z-index:1}
 
 /* Hub list. */
 .hub-row{gap:10px}
@@ -197,7 +199,9 @@ body.still *{animation:none!important}
 .rank-plate.gold{background:var(--gold);color:#2b1503;box-shadow:inset 0 0 0 2px #fff0b8}
 .rank-plate.silver{background:#d7dce6;color:#1b1c26;box-shadow:inset 0 0 0 2px #fff}
 .rank-plate.bronze{background:#d38b56;color:#241206;box-shadow:inset 0 0 0 2px #f3c59f}
-.rank-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.rank-name{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;overflow-wrap:anywhere}
+.rank-name b{min-width:0}
+.rank-name>span{flex:none}
 
 /* Help rules need their numbers back. */
 .rules{list-style:decimal;padding-left:22px}
@@ -211,15 +215,21 @@ body.still *{animation:none!important}
 .admin-row .btn{max-width:100%;overflow-wrap:anywhere}
 
 /* Exchange controls, the Vault shelf and Activity rows. */
-.hab{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
-.hab-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 10px;border:0;cursor:pointer;background:var(--well);color:var(--muted);font:600 14px/1.1 var(--px);box-shadow:inset 0 0 0 2px var(--edge-lo)}
+.hab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:2px 0 10px}
+.hab-btn{display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;min-height:44px;padding:4px 2px;border:0;cursor:pointer;background:var(--well);color:var(--muted);font:600 13px/1.1 var(--px);text-align:center;overflow-wrap:anywhere;box-shadow:inset 0 0 0 2px var(--edge-lo)}
 .hab-btn:hover{background:var(--win-hi);color:var(--ink)}
 .hab-btn[aria-pressed=true]{background:#33276a;color:var(--ink);box-shadow:inset 0 -3px 0 var(--mint)}
-.filters{display:grid;gap:10px;grid-template-columns:1fr}
+.filters{display:grid;gap:10px;grid-template-columns:1fr 1fr}
 .check{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
 .check input{width:22px;height:22px;accent-color:var(--mint);margin:0}
+.exchange-count{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.exchange-count p{white-space:nowrap}
 .pool{margin:2px 4px}
-@media(min-width:600px){.filters{grid-template-columns:1fr 1fr auto;align-items:end}}
+@media(min-width:600px){
+  .hab{display:flex;flex-wrap:wrap;gap:6px}
+  .hab-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;min-height:44px;font:600 14px/1.1 var(--px);text-align:left}
+  .filters{grid-template-columns:1fr 1fr;align-items:end}
+}
 
 /* A shelf: each tile sits on a dashed pixel plank. */
 .shelf{display:grid;gap:16px}
@@ -477,6 +487,13 @@ body.still *{animation:none!important}
       }
     })
 
+    if (scene !== 'empty') {
+      const poolTokens = [480, 415, 350, 290, 230, 175, 120, 60]
+      Object.values(state.pools).forEach((pool, i) => {
+        pool.tokens = poolTokens[i % poolTokens.length]
+      })
+    }
+
     const hubList = founders && Array.isArray(founders.hubs) ? founders.hubs : []
     const hubSlugs = []
     for (const h of hubList) {
@@ -547,6 +564,20 @@ body.still *{animation:none!important}
         const playerId = 'p' + ((k % 9) + 1)
         if (ref.type === 'creature') state.creatures[ref.id].owner = playerId
         else state.hubs[ref.id].owner = playerId
+      }
+    }
+
+    function buildNewClans() {
+      const groups = [
+        ['cl1', 'MOTH', 'Lantern Watch', CLAN_COLOURS[0], 320, ['p1', 'p2', 'p3']],
+        ['cl2', 'WREN', 'Wren Court', CLAN_COLOURS[1], 210, ['p4', 'p5', 'p6']],
+        ['cl3', 'RIFT', 'Rift Guild', CLAN_COLOURS[2], 140, ['p7', 'p8', 'p9']]
+      ]
+      for (const [id, tag, name, colour, treasury, players] of groups) {
+        makeClan(id, tag, name, colour, treasury, players.map((player, i) => ({
+          player,
+          role: i === 0 ? 'leader' : 'member'
+        })))
       }
     }
 
@@ -710,6 +741,7 @@ body.still *{animation:none!important}
 
     if (scene === 'new') {
       ownOthersNew()
+      buildNewClans()
     } else if (scene === 'empty') {
       // Nobody owns anything and there are no clans.
     } else if (scene === 'veteran' || scene === 'war' || scene === 'offline' || scene === 'loading') {
@@ -778,7 +810,7 @@ body.still *{animation:none!important}
       shares(pool) {
         let n = 0
         for (const c of Object.values(state.creatures)) {
-          if (!c.retired && c.owner === 'you' && c.pool === pool) n++
+          if (!c.retired && c.pool === pool) n++
         }
         return n
       },
@@ -1399,10 +1431,11 @@ body.still *{animation:none!important}
     h('div', { class: 'title-sky' },
       scene('neon-grid'),
       h('span', { class: 'shade' }),
-      h('div', { class: 'title-cast' }, CAST.map((c, i) => sprite(c, i === 1 ? 148 : 104, true)))),
+      h('div', { class: 'title-head' },
+        h('h1', {}, 'Culture Wars'),
+        h('p', { class: 'title-line' }, 'Own the myth until someone takes it.')),
+      h('div', { class: 'title-cast' }, CAST.map((c, i) => sprite(c, i === 1 ? 176 : 88, true)))),
     h('div', { class: 'title-copy' },
-      h('h1', {}, 'Culture Wars'),
-      h('p', { class: 'title-line' }, 'Own the myth until someone takes it.'),
       h('button', { type: 'button', class: 'btn gold wide', 'data-key': 'title:signin', onclick: () => App.go('map') }, 'Sign in with Discord'),
       h('p', { class: 'small muted' }, 'Free to play. Tokens have no cash value.')))
 
@@ -1480,6 +1513,15 @@ body.still *{animation:none!important}
     return cv
   }
 
+  function cheapestUnowned(state) {
+    let best = null
+    for (const hub of Object.values(state.hubs)) {
+      if (hub.owner || hub.price > state.wallet) continue
+      if (!best || hub.price < best.price) best = hub
+    }
+    return best
+  }
+
   const restoreMapScroll = () => {
     const well = document.querySelector('.map-well')
     if (!well) return
@@ -1494,7 +1536,8 @@ body.still *{animation:none!important}
     }
     const { state, get } = App.store
     const mine = get.mine('hubs')
-    const point = GEO.points[mine[0] ? mine[0].slug : 'london'] || GEO.points.london
+    const hub = mine[0] || cheapestUnowned(state)
+    const point = GEO.points[hub ? hub.slug : 'london'] || GEO.points.london
     if (!point) return
     well.scrollLeft = Math.max(0, point.x * scale - (well.clientWidth || 0) / 2)
     well.scrollTop = Math.max(0, point.y * yScale - (well.clientHeight || 0) / 2)
@@ -1509,6 +1552,10 @@ body.still *{animation:none!important}
       h('button', { type: 'button', class: 'btn', 'data-key': key, onclick }, label))
 
     if (mine.length === 0) {
+      const hub = cheapestUnowned(state)
+      if (hub) {
+        return step('Buy your first hub. It pays rent every day.', `Open ${hub.name}`, 'guide:map', () => App.open('hub', hub.slug))
+      }
       return step('Buy your first hub. It pays rent every day.', 'Open the map', 'guide:map', () => { App.ui.mapTab = 'map'; App.render() })
     }
     if (get.mine('creatures').length === 0) {
@@ -1572,8 +1619,17 @@ body.still *{animation:none!important}
       },
         h('span', { class: 'marker', style: `--c:${colourOf(hub, get)}` }, icon(hub.biome, 14)),
         layers > 0 && h('span', { class: 'map-pips', 'aria-hidden': 'true' }, Array.from({ length: layers }, () => h('i', {}))),
-        siege && h('span', { class: 'map-siege', 'aria-hidden': 'true' }, icon('swords', 12)),
-        h('span', { class: 'hub-name', 'aria-hidden': 'true' }, hub.name))
+        siege && h('span', { class: 'map-siege', 'aria-hidden': 'true' }, icon('swords', 12)))
+    })
+
+    const labels = Object.values(state.hubs).map((hub) => {
+      const spot = GEO.labels[hub.slug]
+      if (!spot) return null
+      return h('span', {
+        class: 'map-label',
+        'aria-hidden': 'true',
+        style: `left:${(spot.x / GEO.width) * 100}%;top:${(spot.y / GEO.height) * 100}%`
+      }, hub.name)
     })
 
     const links = svg('svg', { class: 'map-links', viewBox: `0 0 ${GEO.width} ${GEO.height}`, 'aria-hidden': 'true' })
@@ -1591,7 +1647,7 @@ body.still *{animation:none!important}
     }
 
     const world = h('div', { class: 'map-world', style: `aspect-ratio:${GEO.width} / ${GEO.height}` },
-      land(), links, rows)
+      land(), links, rows, labels)
     const well = h('div', {
       class: 'map-well', role: 'group', 'aria-label': 'World map of hubs',
       onscroll: (e) => { App.ui.mapScroll = { left: e.currentTarget.scrollLeft, top: e.currentTarget.scrollTop } }
@@ -1728,7 +1784,7 @@ body.still *{animation:none!important}
       const wait = now < siege.nextStripAt
       const layerShort = s.wallet < layerCost
       const why = offline ? offlineNote
-        : wait ? `The siege lines are not ready yet. Costs ${num(layerCost)} Tokens.`
+        : wait ? `Costs ${num(layerCost)} Tokens.`
           : layerShort ? `You need ${num(layerCost - s.wallet)} more Tokens` : undefined
       action = btn(wait ? `Next strike in ${left(siege.nextStripAt, now)}` : `Strike for ${num(layerCost)} Tokens`, {
         kind: 'gold', wide: true, key: 'hub-strike', disabled: Boolean(why), note: why,
@@ -1847,8 +1903,7 @@ body.still *{animation:none!important}
         h('label', { class: 'field' }, h('span', { class: 'small muted' }, 'Exchange'),
           h('select', { 'data-key': 'ex-exchange', onchange: (e) => set('exExchange', e.target.value) }, EXCHANGES.map(([v, t]) => h('option', { value: v, selected: v === exchChoice }, t)))),
         h('label', { class: 'field' }, h('span', { class: 'small muted' }, 'Sort'),
-          h('select', { 'data-key': 'ex-sort', onchange: (e) => set('exSort', e.target.value) }, SORTS.map(([v, t]) => h('option', { value: v, selected: v === sort }, t)))),
-        h('label', { class: 'check' }, h('input', { type: 'checkbox', 'data-key': 'ex-afford', checked: afford, onchange: (e) => set('exAfford', e.target.checked) }), 'Can afford')))
+          h('select', { 'data-key': 'ex-sort', onchange: (e) => set('exSort', e.target.value) }, SORTS.map(([v, t]) => h('option', { value: v, selected: v === sort }, t))))))
 
     const clear = () => { App.ui.exHabitat = 'all'; App.ui.exExchange = 'all'; App.ui.exSort = 'price-high'; App.ui.exAfford = false; App.render() }
 
@@ -1857,7 +1912,9 @@ body.still *{animation:none!important}
       h('p', { class: 'muted' }, `${all.length} creatures. Each one has a single owner.`),
       filters,
       pools,
-      h('p', { class: 'muted small' }, `${list.length} ${list.length === 1 ? 'creature' : 'creatures'}`),
+      h('div', { class: 'exchange-count' },
+        h('p', { class: 'muted small' }, `${list.length} ${list.length === 1 ? 'creature' : 'creatures'}`),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', 'data-key': 'ex-afford', checked: afford, onchange: (e) => set('exAfford', e.target.checked) }), 'Can afford')),
       list.length === 0
         ? h('div', { class: 'empty' }, h('p', {}, 'Nothing here right now.'), btn('Clear filters', { kind: 'gold', key: 'ex-clear', onclick: clear }))
         : h('div', { class: 'grid' }, list.map((c) => App.parts.creatureTile(c, { stat })))) 
