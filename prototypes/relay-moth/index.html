@@ -796,6 +796,15 @@
     .group + .group { margin-top: 10px; }
     .shuffle-row { padding-top: 10px; }
   }
+  @media (min-width: 741px) and (max-height: 510px) {
+    .specimen { position: sticky; top: 0; align-self: start; }
+    .stage { min-height: 0; height: max(180px, 100svh - 105px); flex: none; }
+    #portrait { padding-block: 26px 4px; }
+    .stage-tag { top: 14px; }
+    .specimen-info { padding: 9px 12px; align-items: center; }
+    h1 { font-size: 23px; }
+    .field-note { font-size: 12px; margin-top: 4px; }
+  }
   @media (prefers-reduced-motion: reduce) {
 
 

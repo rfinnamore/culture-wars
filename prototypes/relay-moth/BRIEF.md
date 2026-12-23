@@ -6,4 +6,6 @@ THROWAWAY: Yes. Standalone offline HTML, not imported by the game. Gen-0 fixture
 TIMEBOX: One proof in this session. Stop before any second species or live work.
 KEEP IF: Ryan picks a favourite combination and recognizes its silhouette and expression at market size.
 KILL IF: It reads as an interchangeable icon or needs a written description to sell the personality.
-RESULT: Pending visual review. No model, database, economy or production game changes implied.
+RESULT: 2026-12-23 — provisional, pending Ryan’s pick. All 480 SVG variants had valid bounds in Chromium. Swapped all parts using emulated touch at 375 px, kept selections after reload, exercised shuffle/reset and the 48 px icon. Desktop, reduced motion and phone landscape checked. No production assets changed.
+
+Open `index.html` directly; the self-contained prototype needs no server or account. Motion defaults to the OS setting, and explicit preferences and traits persist where local storage is available. The four special treatments are comparisons, not approved drop rates or a commitment to ship all four.
