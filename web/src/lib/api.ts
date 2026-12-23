@@ -23,6 +23,33 @@ export interface Sale {
   asset: { name: string } | null
 }
 
+export interface Market {
+  id: string
+  name: string
+  pool: number
+  last_payout_on: string | null
+}
+
+export interface Card {
+  id: string
+  kind: string
+  name: string
+  rarity: 'common' | 'rare' | 'epic' | 'crown'
+  base_price: number
+  current_price: number
+  market_id: string
+  owner_id: string | null
+  owner: { username: string } | null
+}
+
+export interface CardSale {
+  id: string
+  price: number
+  created_at: string
+  buyer: { username: string } | null
+  seller: { username: string } | null
+}
+
 export class GameError extends Error {
   readonly code: ErrorCode
 
@@ -87,6 +114,40 @@ export async function fetchSales(): Promise<Sale[]> {
 
   throwIfError(error)
   return (data ?? []) as unknown as Sale[]
+}
+
+export async function fetchMarkets(): Promise<Market[]> {
+  const { data, error } = await supabase
+    .from('markets')
+    .select('id, name, pool, last_payout_on')
+    .order('name')
+
+  throwIfError(error)
+  return (data ?? []) as Market[]
+}
+
+export async function fetchCards(): Promise<Card[]> {
+  const { data, error } = await supabase
+    .from('assets')
+    .select('id, kind, name, rarity, base_price, current_price, market_id, owner_id, owner:profiles(username)')
+    .eq('kind', 'card')
+    .is('retired_at', null)
+    .order('current_price', { ascending: false })
+
+  throwIfError(error)
+  return (data ?? []) as unknown as Card[]
+}
+
+export async function fetchCardHistory(assetId: string): Promise<CardSale[]> {
+  const { data, error } = await supabase
+    .from('asset_sales')
+    .select('id, price, created_at, buyer:profiles!buyer_id(username), seller:profiles!seller_id(username)')
+    .eq('asset_id', assetId)
+    .order('created_at', { ascending: false })
+    .limit(30)
+
+  throwIfError(error)
+  return (data ?? []) as unknown as CardSale[]
 }
 
 export async function buyout(assetId: string, maxPrice: number): Promise<number> {

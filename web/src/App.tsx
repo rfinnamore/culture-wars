@@ -1,16 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import './App.css'
-import { buyout, claimRent, fetchBalance, fetchHubs, fetchSales, GameError } from './lib/api'
-import type { Hub, Sale } from './lib/api'
+import './Culture.css'
+import { buyout, claimRent, fetchBalance, fetchCards, fetchHubs, fetchMarkets, fetchSales, GameError } from './lib/api'
+import type { Card, Hub, Market, Sale } from './lib/api'
 import { formatTokens, friendlyError } from './lib/format'
 import { supabase } from './lib/supabase'
+import { CardDetail } from './components/CardDetail'
+import { CardsView } from './components/CardsView'
 import { Feed } from './components/Feed'
 import { Header } from './components/Header'
 import { HubCard } from './components/HubCard'
 import { Landing } from './components/Landing'
+import { Tabs } from './components/Tabs'
+import type { View } from './components/Tabs'
 import { Toasts } from './components/Toasts'
 import type { ToastMessage } from './components/Toasts'
+import { Vault } from './components/Vault'
 
 interface ArmedBuy {
   assetId: string
@@ -36,8 +42,13 @@ function stripAuthParams(): void {
 function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const [hubs, setHubs] = useState<Hub[]>([])
+  const [cards, setCards] = useState<Card[]>([])
+  const [markets, setMarkets] = useState<Market[]>([])
   const [sales, setSales] = useState<Sale[]>([])
   const [balance, setBalance] = useState(0)
+  const [activeView, setActiveView] = useState<View>('cards')
+  const [activeMarket, setActiveMarket] = useState<string | null>(null)
+  const [openCardId, setOpenCardId] = useState<string | null>(null)
   const [armed, setArmed] = useState<ArmedBuy | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [toast, setToast] = useState<ToastMessage | null>(null)
@@ -75,9 +86,15 @@ function App() {
     refreshGen.current += 1
     failing.current = false
     setHubs([])
+    setCards([])
+    setMarkets([])
     setSales([])
     setBalance(0)
+    setActiveView('cards')
+    setActiveMarket(null)
+    setOpenCardId(null)
     setArmed(null)
+    setBusy(null)
   }, [userId])
 
   const notify = useCallback((text: string, kind: ToastMessage['kind']) => {
@@ -94,19 +111,23 @@ function App() {
   const refresh = useCallback(async () => {
     const gen = ++refreshGen.current
     try {
-      const [nextHubs, nextBalance, nextSales] = await Promise.all([
+      const [nextHubs, nextCards, nextMarkets, nextBalance, nextSales] = await Promise.all([
         fetchHubs(),
+        fetchCards(),
+        fetchMarkets(),
         fetchBalance(),
         fetchSales(),
       ])
       if (gen !== refreshGen.current) return // a newer refresh or an account change superseded this one
       failing.current = false
       setHubs(nextHubs)
+      setCards(nextCards)
+      setMarkets(nextMarkets)
       setBalance(nextBalance)
       setSales(nextSales)
       // Keep an armed Confirm only while its price is still the one on screen.
       setArmed((prev) =>
-        prev && nextHubs.some((h) => h.id === prev.assetId && h.current_price === prev.price) ? prev : null,
+        prev && [...nextHubs, ...nextCards].some((asset) => asset.id === prev.assetId && asset.current_price === prev.price) ? prev : null,
       )
     } catch (error) {
       if (gen !== refreshGen.current) return
@@ -150,19 +171,19 @@ function App() {
     }
   }, [notify])
 
-  const handleBuyClick = async (hub: Hub) => {
+  const handleBuyClick = async (asset: Hub | Card) => {
     if (busy !== null) return
-    if (!armed || armed.assetId !== hub.id || armed.price !== hub.current_price) {
-      setArmed({ assetId: hub.id, price: hub.current_price })
+    if (!armed || armed.assetId !== asset.id || armed.price !== asset.current_price) {
+      setArmed({ assetId: asset.id, price: asset.current_price })
       return
     }
 
     const maxPrice = armed.price
     setArmed(null)
-    setBusy(`buy:${hub.id}`)
+    setBusy(`buy:${asset.id}`)
     try {
-      const paid = await buyout(hub.id, maxPrice)
-      notify(`Bought ${hub.name} for ${formatTokens(paid)} T`, 'success')
+      const paid = await buyout(asset.id, maxPrice)
+      notify(`Bought ${asset.name} for ${formatTokens(paid)} T`, 'success')
       await refresh()
     } catch (error) {
       showError(error)
@@ -200,6 +221,9 @@ function App() {
     if (error) showError(error)
   }
 
+  const closeDetail = useCallback(() => setOpenCardId(null), [])
+  const openCard = cards.find((card) => card.id === openCardId)
+
   if (!session) {
     return (
       <>
@@ -212,38 +236,81 @@ function App() {
   return (
     <div className="game-shell">
       <Header username={displayName(session)} balance={balance} onSignOut={() => void handleSignOut()} />
-      <main className="game-layout">
-        <section className="board-panel" aria-labelledby="board-heading">
-          <div className="section-heading board-heading">
-            <div>
-              <span className="eyebrow">Global market</span>
-              <h1 id="board-heading">Hub board</h1>
+      <Tabs active={activeView} onChange={setActiveView} />
+      {activeView === 'hubs' && (
+        <main className="game-layout">
+          <section className="board-panel" aria-labelledby="board-heading">
+            <div className="section-heading board-heading">
+              <div>
+                <span className="eyebrow">Global market</span>
+                <h1 id="board-heading">Hub board</h1>
+              </div>
+              <span className="hub-count">{hubs.length} hubs</span>
             </div>
-            <span className="hub-count">{hubs.length} hubs</span>
-          </div>
-          {hintVisible && (
-            <div className="first-hint">
-              <p>Anyone can buy your hub if they pay its price. Keep some Tokens spare.</p>
-              <button type="button" onClick={() => setHintVisible(false)}>Dismiss</button>
+            {hintVisible && (
+              <div className="first-hint">
+                <p>Anyone can buy your hub if they pay its price. Keep some Tokens spare.</p>
+                <button type="button" onClick={() => setHintVisible(false)}>Dismiss</button>
+              </div>
+            )}
+            <div className="hub-grid">
+              {hubs.map((hub) => (
+                <HubCard
+                  key={hub.id}
+                  hub={hub}
+                  isMine={hub.owner_id === session.user.id}
+                  armed={armed?.assetId === hub.id && armed.price === hub.current_price}
+                  busy={busy === `buy:${hub.id}` || busy === `claim:${hub.id}`}
+                  locked={busy !== null}
+                  onBuyClick={(selectedHub) => void handleBuyClick(selectedHub)}
+                  onClaim={(assetId) => void handleClaim(assetId)}
+                />
+              ))}
             </div>
-          )}
-          <div className="hub-grid">
-            {hubs.map((hub) => (
-              <HubCard
-                key={hub.id}
-                hub={hub}
-                isMine={hub.owner_id === session.user.id}
-                armed={armed?.assetId === hub.id && armed.price === hub.current_price}
-                busy={busy === `buy:${hub.id}` || busy === `claim:${hub.id}`}
-                locked={busy !== null}
-                onBuyClick={(selectedHub) => void handleBuyClick(selectedHub)}
-                onClaim={(assetId) => void handleClaim(assetId)}
-              />
-            ))}
-          </div>
-        </section>
-        <Feed sales={sales} />
-      </main>
+          </section>
+          <Feed sales={sales} />
+        </main>
+      )}
+      {activeView === 'cards' && (
+        <main className="cards-layout">
+          <CardsView
+            cards={cards}
+            markets={markets}
+            userId={session.user.id}
+            activeMarket={activeMarket}
+            armedAssetId={armed?.assetId ?? null}
+            armedPrice={armed?.price ?? null}
+            busy={busy}
+            onMarketSelect={setActiveMarket}
+            onBuyClick={(card) => void handleBuyClick(card)}
+            onOpen={setOpenCardId}
+          />
+        </main>
+      )}
+      {activeView === 'vault' && (
+        <main className="cards-layout">
+          <Vault
+            cards={cards}
+            hubs={hubs}
+            markets={markets}
+            userId={session.user.id}
+            onBuyClick={(card) => void handleBuyClick(card)}
+            onOpen={setOpenCardId}
+          />
+        </main>
+      )}
+      {openCard && (
+        <CardDetail
+          card={openCard}
+          market={markets.find((market) => market.id === openCard.market_id)}
+          isMine={openCard.owner_id === session.user.id}
+          armed={armed?.assetId === openCard.id && armed.price === openCard.current_price}
+          busy={busy === `buy:${openCard.id}`}
+          locked={busy !== null}
+          onBuyClick={(card) => void handleBuyClick(card)}
+          onClose={closeDetail}
+        />
+      )}
       <Toasts toast={toast} onDismiss={() => setToast(null)} />
     </div>
   )
