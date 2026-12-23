@@ -1,0 +1,40 @@
+/* Exchange controls, creature tile marks and the Vault shelf. */
+.mk-hab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:2px 0 10px}
+.mk-hab-btn{display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;min-height:44px;padding:4px 2px;border:0;cursor:pointer;background:var(--well);color:var(--muted);font:600 13px/1.1 var(--px);text-align:center;overflow-wrap:anywhere;box-shadow:inset 0 0 0 2px var(--edge-lo)}
+.mk-hab-btn:hover{background:var(--win-hi);color:var(--ink)}
+.mk-hab-btn[aria-pressed=true]{background:#33276a;color:var(--ink);box-shadow:inset 0 -3px 0 var(--mint)}
+.mk-filters{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.mk-filters .field{min-width:0}
+.mk-check{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.mk-check input{width:22px;height:22px;accent-color:var(--mint);margin:0}
+.mk-exchange-count{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mk-exchange-count p{white-space:nowrap}
+.mk-pool{margin:2px 4px}
+.mk-tile{min-width:0}
+.mk-marks{justify-content:center;gap:4px}
+.mk-mut{--c:var(--mint)}
+.mk-stage{height:236px}
+.mk-price{font-size:24px}
+.mk-value{font-size:26px}
+.mk-owner{text-align:right}
+.mk-sub{display:block}
+.mk-nature{gap:4px}
+.mk-record-stats{gap:18px}
+.mk-record-number{font-size:20px}
+.mk-history-error{justify-items:start;gap:8px}
+
+/* A shelf: each tile sits on a dashed pixel plank. */
+.mk-shelf{display:grid;gap:16px}
+.mk-shelf-row{display:grid;gap:14px 10px;grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
+.mk-shelf-item,.mk-shelf-feature{padding-bottom:12px;background:repeating-linear-gradient(90deg,var(--edge-lo) 0 4px,transparent 4px 8px) bottom left/100% 4px no-repeat}
+.mk-shelf-item{display:grid}
+.mk-shelf-item .tile{height:100%}
+.mk-shelf-feature{justify-self:center;width:min(100%,228px)}
+.mk-feature .stage{width:100%;height:180px}
+.mk-feature .name{font-size:18px}
+
+@media(min-width:600px){
+  .mk-hab{display:flex;flex-wrap:wrap;gap:6px}
+  .mk-hab-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;font:600 14px/1.1 var(--px);text-align:left}
+  .mk-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}
+}
