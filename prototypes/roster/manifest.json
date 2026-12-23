@@ -1,0 +1,1209 @@
+{
+ "version": "1-draft",
+ "stats": [
+  {
+   "key": "might",
+   "name": "Might",
+   "short": "MGT",
+   "help": "How hard it hits."
+  },
+  {
+   "key": "guard",
+   "name": "Guard",
+   "short": "GRD",
+   "help": "How well it holds."
+  },
+  {
+   "key": "guile",
+   "name": "Guile",
+   "short": "GLE",
+   "help": "How well it cheats."
+  },
+  {
+   "key": "nerve",
+   "name": "Nerve",
+   "short": "NRV",
+   "help": "How long it stays standing."
+  }
+ ],
+ "biomes": {
+  "neon-grid": "Neon Grid",
+  "canopy": "Canopy",
+  "geothermal": "Geothermal",
+  "solar-dunes": "Solar Dunes"
+ },
+ "mutations": [
+  "none",
+  "shiny",
+  "albino",
+  "glitch"
+ ],
+ "natures": [
+  {
+   "key": "brash",
+   "name": "Brash",
+   "up": 0,
+   "down": 1,
+   "blurb": "Swings first. Asks who you are second.",
+   "instinct": [
+    "strike",
+    "strike",
+    "trick"
+   ],
+   "idle": "lunge"
+  },
+  {
+   "key": "blunt",
+   "name": "Blunt",
+   "up": 0,
+   "down": 2,
+   "blurb": "Says it to your face, with its fist.",
+   "instinct": [
+    "strike",
+    "strike",
+    "block"
+   ],
+   "idle": "stomp"
+  },
+  {
+   "key": "hotheaded",
+   "name": "Hotheaded",
+   "up": 0,
+   "down": 3,
+   "blurb": "One bad look away from an incident.",
+   "instinct": [
+    "strike",
+    "trick",
+    "strike"
+   ],
+   "idle": "shake"
+  },
+  {
+   "key": "stoic",
+   "name": "Stoic",
+   "up": 1,
+   "down": 0,
+   "blurb": "Has not moved since you started talking.",
+   "instinct": [
+    "block",
+    "block",
+    "strike"
+   ],
+   "idle": "still"
+  },
+  {
+   "key": "stubborn",
+   "name": "Stubborn",
+   "up": 1,
+   "down": 2,
+   "blurb": "Was told to move. That was the mistake.",
+   "instinct": [
+    "block",
+    "block",
+    "block"
+   ],
+   "idle": "still"
+  },
+  {
+   "key": "wary",
+   "name": "Wary",
+   "up": 1,
+   "down": 3,
+   "blurb": "Knows where all the exits are.",
+   "instinct": [
+    "block",
+    "trick",
+    "block"
+   ],
+   "idle": "glance"
+  },
+  {
+   "key": "sneaky",
+   "name": "Sneaky",
+   "up": 2,
+   "down": 0,
+   "blurb": "Was behind you a moment ago.",
+   "instinct": [
+    "trick",
+    "trick",
+    "block"
+   ],
+   "idle": "sway"
+  },
+  {
+   "key": "nosy",
+   "name": "Nosy",
+   "up": 2,
+   "down": 1,
+   "blurb": "Already read your messages. Has notes.",
+   "instinct": [
+    "trick",
+    "strike",
+    "trick"
+   ],
+   "idle": "glance"
+  },
+  {
+   "key": "twitchy",
+   "name": "Twitchy",
+   "up": 2,
+   "down": 3,
+   "blurb": "Heard something. So did you, now.",
+   "instinct": [
+    "trick",
+    "block",
+    "trick"
+   ],
+   "idle": "shake"
+  },
+  {
+   "key": "smug",
+   "name": "Smug",
+   "up": 3,
+   "down": 0,
+   "blurb": "Losing on purpose. Allegedly.",
+   "instinct": [
+    "block",
+    "trick",
+    "strike"
+   ],
+   "idle": "sway"
+  },
+  {
+   "key": "dramatic",
+   "name": "Dramatic",
+   "up": 3,
+   "down": 1,
+   "blurb": "Every scratch is a farewell scene.",
+   "instinct": [
+    "strike",
+    "block",
+    "trick"
+   ],
+   "idle": "lunge"
+  },
+  {
+   "key": "loyal",
+   "name": "Loyal",
+   "up": 3,
+   "down": 2,
+   "blurb": "Will remember your name through nine owners.",
+   "instinct": [
+    "strike",
+    "block",
+    "block"
+   ],
+   "idle": "stomp"
+  }
+ ],
+ "species": {
+  "omen": {
+   "name": "Omen",
+   "biome": "neon-grid",
+   "kind": "Harbinger moth",
+   "look": "A hooded moth with burning eyes, hugging the last bulb from somebody’s street.",
+   "temper": "Greedy",
+   "notes": [
+    "Takes the last light from every street it warns.",
+    "The bulb is still warm. It will not say whose it was."
+   ],
+   "parts": {
+    "face": [
+     "Glare",
+     "Grin"
+    ],
+    "crest": [
+     "Loop",
+     "Plume"
+    ],
+    "tail": [
+     "Fork",
+     "Ribbon"
+    ],
+    "markings": [
+     "Bars",
+     "Moons"
+    ]
+   },
+   "stats": [
+    4,
+    5,
+    9,
+    6
+   ],
+   "role": "Trickster",
+   "floats": true,
+   "voice": {
+    "idle": "The lights on your street are nice.",
+    "idle2": "Something is coming. I brought snacks.",
+    "bought": "New street. New bulbs.",
+    "taken": "I warned you. You were asleep.",
+    "payday": "Shiny. Mine.",
+    "lonely": "It got dark, so I stayed."
+   },
+   "palette": {
+    "name": "Oxidized Mint",
+    "colours": {
+     "k": "#0c0921",
+     "v": "#262041",
+     "b": "#16546a",
+     "c": "#238d96",
+     "a": "#53ebcd",
+     "d": "#c3fff0",
+     "w": "#fff8df",
+     "s": "#ffd99b",
+     "r": "#b36566",
+     "g": "#ffc14d",
+     "h": "#ff8359",
+     "e": "#53ebcd",
+     "f": "#fffce8"
+    }
+   }
+  },
+  "ophan": {
+   "name": "Ophan",
+   "biome": "neon-grid",
+   "kind": "Wheel angel",
+   "look": "A wheel inside a wheel, rims full of eyes, with a flame at the centre that looks back.",
+   "temper": "Watchful",
+   "notes": [
+    "Has never turned around. Has never needed to.",
+    "Every eye blinked once, in 1987. Nobody asked why."
+   ],
+   "parts": {
+    "face": [
+     "Fixed gaze",
+     "Scattered gaze"
+    ],
+    "crest": [
+     "Flame crown",
+     "Star crown"
+    ],
+    "tail": [
+     "Embers",
+     "Lightning"
+    ],
+    "markings": [
+     "Spokes",
+     "Studs"
+    ]
+   },
+   "stats": [
+    4,
+    7,
+    8,
+    5
+   ],
+   "role": "Sentinel",
+   "floats": true,
+   "voice": {
+    "idle": "WE SEE YOU SEEING US.",
+    "idle2": "DO NOT BE AFRAID. OR DO.",
+    "bought": "WE SAW THIS COMING. WE SEE EVERYTHING COMING.",
+    "taken": "WE WILL STILL BE WATCHING.",
+    "payday": "COUNTED. TWICE. WITH ALL OF THEM.",
+    "lonely": "WE DID NOT BLINK WHILE YOU WERE GONE."
+   },
+   "palette": {
+    "name": "Beryl",
+    "colours": {
+     "a": "#4fb8e8",
+     "d": "#cdf0ff",
+     "c": "#2f86c4",
+     "b": "#225089",
+     "g": "#ffc14d",
+     "h": "#ff7a3d",
+     "e": "#ffc14d",
+     "w": "#fff3d3",
+     "s": "#edb58c",
+     "r": "#7a3340",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8"
+    }
+   }
+  },
+  "filament": {
+   "name": "Filament",
+   "biome": "neon-grid",
+   "kind": "Neon dragon",
+   "look": "A long, wingless dragon bent like a neon sign, with a white-hot core.",
+   "temper": "Restless",
+   "notes": [
+    "If it stops moving, the district goes dark.",
+    "It used to spell something. It ate the letters."
+   ],
+   "parts": {
+    "face": [
+     "Snarl",
+     "Smirk"
+    ],
+    "crest": [
+     "Swept horns",
+     "Spark mane"
+    ],
+    "tail": [
+     "Bolt",
+     "Plug"
+    ],
+    "markings": [
+     "Solid core",
+     "Broken core"
+    ]
+   },
+   "stats": [
+    8,
+    3,
+    7,
+    6
+   ],
+   "role": "Striker",
+   "floats": false,
+   "voice": {
+    "idle": "Bzzt.",
+    "idle2": "Touch the wire. I dare you.",
+    "bought": "Finally. Fresh current.",
+    "taken": "Your bill is overdue anyway.",
+    "payday": "That buzz? That is payday.",
+    "lonely": "I left the sign on for you."
+   },
+   "palette": {
+    "name": "Neon Red",
+    "colours": {
+     "a": "#f0484e",
+     "d": "#ffb3a0",
+     "c": "#b52a4a",
+     "b": "#6d1a3c",
+     "g": "#ffd9a0",
+     "h": "#ff9d5c",
+     "e": "#ffe9a8",
+     "w": "#fff3d3",
+     "s": "#edb58c",
+     "r": "#7a3340",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8"
+    }
+   }
+  },
+  "talaria": {
+   "name": "Talaria",
+   "biome": "neon-grid",
+   "kind": "Winged messenger",
+   "look": "A masked runner with winged heels, flipping a coin that was yours a second ago.",
+   "temper": "Sly",
+   "notes": [
+    "Delivers everything. Check your pockets.",
+    "Three letters arrived early. One was not addressed to you."
+   ],
+   "parts": {
+    "face": [
+     "Smirk",
+     "Wink"
+    ],
+    "crest": [
+     "Winged helm",
+     "Flat brim"
+    ],
+    "tail": [
+     "Long scarf",
+     "Split cape"
+    ],
+    "markings": [
+     "Sash",
+     "Star"
+    ]
+   },
+   "stats": [
+    6,
+    3,
+    9,
+    6
+   ],
+   "role": "Trickster",
+   "floats": false,
+   "voice": {
+    "idle": "Is this your wallet? Kidding. Is it?",
+    "idle2": "Heads I win.",
+    "bought": "Special delivery. It is me.",
+    "taken": "Nothing personal. Faster buyer.",
+    "payday": "I counted it for you. Mostly.",
+    "lonely": "You moved? I found you anyway."
+   },
+   "palette": {
+    "name": "Quicksilver",
+    "colours": {
+     "a": "#d3dee8",
+     "d": "#ffffff",
+     "c": "#98a9bd",
+     "b": "#5c6a84",
+     "g": "#e2574c",
+     "h": "#a8324a",
+     "e": "#7ff0dc",
+     "w": "#ffe9b0",
+     "s": "#c9a25c",
+     "r": "#6d1f3a",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8"
+    }
+   }
+  },
+  "lerna": {
+   "name": "Lerna",
+   "biome": "canopy",
+   "kind": "Swamp hydra",
+   "look": "Three heads on one coil. One is furious, one is scheming, one is hungry.",
+   "temper": "Vengeful",
+   "notes": [
+    "Take something from it and two come to collect.",
+    "The heads vote on everything. It is never unanimous."
+   ],
+   "parts": {
+    "face": [
+     "Roar",
+     "Grin"
+    ],
+    "crest": [
+     "Horns",
+     "Frills"
+    ],
+    "tail": [
+     "Spade",
+     "Rattle"
+    ],
+    "markings": [
+     "Bands",
+     "Spots"
+    ]
+   },
+   "stats": [
+    8,
+    6,
+    4,
+    6
+   ],
+   "role": "Bruiser",
+   "floats": false,
+   "voice": {
+    "idle": "We were here first. All three of us.",
+    "idle2": "He started it. No, HE did.",
+    "bought": "Two of us like you.",
+    "taken": "We will remember this. Three times.",
+    "payday": "Split it three ways.",
+    "lonely": "We ate the calendar."
+   },
+   "palette": {
+    "name": "Venom",
+    "colours": {
+     "a": "#8fc63f",
+     "d": "#dcf29a",
+     "c": "#5b9434",
+     "b": "#33602f",
+     "g": "#f0d060",
+     "h": "#d9703b",
+     "e": "#ff5a3d",
+     "w": "#fff3d3",
+     "s": "#edb58c",
+     "r": "#7a3340",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8"
+    }
+   }
+  },
+  "hart": {
+   "name": "Hart",
+   "biome": "canopy",
+   "kind": "Deathless stag",
+   "look": "A bare skull under moss-hung antlers, one hoof already lifted to leave.",
+   "temper": "Elusive",
+   "notes": [
+    "Kings chased it for centuries. It let them.",
+    "No tracks in the snow. It walked right past you."
+   ],
+   "parts": {
+    "face": [
+     "Hollow",
+     "Kindled"
+    ],
+    "crest": [
+     "Branching",
+     "Crowned"
+    ],
+    "tail": [
+     "Tuft",
+     "Moss trail"
+    ],
+    "markings": [
+     "Ribs",
+     "Rune"
+    ]
+   },
+   "stats": [
+    5,
+    5,
+    8,
+    6
+   ],
+   "role": "Trickster",
+   "floats": false,
+   "voice": {
+    "idle": "...",
+    "idle2": "You are standing where a forest was.",
+    "bought": "You did not catch me. I stopped.",
+    "taken": "They always think they had me.",
+    "payday": "The moss grows a little.",
+    "lonely": "I was not waiting. I was near."
+   },
+   "palette": {
+    "name": "Lichen",
+    "colours": {
+     "a": "#aebcaa",
+     "d": "#e6eedc",
+     "c": "#7d8f80",
+     "b": "#4b5d59",
+     "g": "#6fd08a",
+     "h": "#2f8f6a",
+     "e": "#7dffc8",
+     "w": "#fff3d3",
+     "s": "#edb58c",
+     "r": "#7a3340",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8"
+    }
+   }
+  },
+  "mandrake": {
+   "name": "Mandrake",
+   "biome": "canopy",
+   "kind": "Root dragon",
+   "look": "Half out of the ground, one claw up, mouth open wider than its head should allow.",
+   "temper": "Furious",
+   "notes": [
+    "No one has woken it twice.",
+    "The gardener left. The garden stayed."
+   ],
+   "parts": {
+    "face": [
+     "Scream",
+     "Grin"
+    ],
+    "crest": [
+     "Broad leaf",
+     "Bramble"
+    ],
+    "tail": [
+     "Root whip",
+     "Root fork"
+    ],
+    "markings": [
+     "Bark",
+     "Knots"
+    ]
+   },
+   "stats": [
+    8,
+    5,
+    3,
+    8
+   ],
+   "role": "Bruiser",
+   "floats": false,
+   "voice": {
+    "idle": "AAAAAAAAAAAA.",
+    "idle2": "I WAS ASLEEP.",
+    "bought": "WHO PULLED ME UP? YOU? GOOD.",
+    "taken": "AAAAA (sad).",
+    "payday": "AAAA! (happy)",
+    "lonely": "aaa."
+   },
+   "palette": {
+    "name": "Bloodroot",
+    "colours": {
+     "a": "#a9592b",
+     "d": "#eba873",
+     "c": "#7c3b25",
+     "b": "#4d2320",
+     "g": "#5fae4a",
+     "h": "#2f6b3a",
+     "e": "#c4ee7a",
+     "w": "#fff3d3",
+     "s": "#edb58c",
+     "r": "#d9483b",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8"
+    }
+   }
+  },
+  "gaja": {
+   "name": "Gaja",
+   "biome": "canopy",
+   "kind": "Threshold guardian",
+   "look": "Seated at ease, four-armed, trunk curled around a sweet, one tusk broken off on purpose.",
+   "temper": "Wise",
+   "notes": [
+    "Clears the path for you. Or doesn’t.",
+    "It broke its own tusk to finish writing something down."
+   ],
+   "parts": {
+    "face": [
+     "Calm",
+     "Amused"
+    ],
+    "crest": [
+     "Tiered crown",
+     "Lotus crown"
+    ],
+    "tail": [
+     "Sash",
+     "Tasselled tail"
+    ],
+    "markings": [
+     "Painted dots",
+     "Painted vines"
+    ]
+   },
+   "stats": [
+    4,
+    9,
+    6,
+    5
+   ],
+   "role": "Wall",
+   "floats": false,
+   "voice": {
+    "idle": "Every door is open. Some are only heavy.",
+    "idle2": "Sit. The road will still be there.",
+    "bought": "A good beginning. Have a sweet.",
+    "taken": "Then that is where the path goes.",
+    "payday": "Enough for sweets.",
+    "lonely": "You came back. That is most of it."
+   },
+   "palette": {
+    "name": "Lotus",
+    "colours": {
+     "a": "#f5a3a0",
+     "d": "#ffe0d2",
+     "c": "#cf7080",
+     "b": "#8f4560",
+     "g": "#ffc14d",
+     "h": "#d9482f",
+     "e": "#3a1430",
+     "w": "#ffd98a",
+     "s": "#e08a3c",
+     "r": "#a34a34",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8"
+    }
+   }
+  },
+  "seraph": {
+   "name": "Seraph",
+   "biome": "geothermal",
+   "kind": "Burning angel",
+   "look": "Six wings: two over the face, two over the feet, two in flight. It is holding out a live coal.",
+   "temper": "Solemn",
+   "notes": [
+    "The veil isn’t for your protection, but it helps.",
+    "The coal has not gone out. Neither has the question."
+   ],
+   "parts": {
+    "face": [
+     "Veiled",
+     "Parted"
+    ],
+    "crest": [
+     "Flame crown",
+     "Ember ring"
+    ],
+    "tail": [
+     "Fire train",
+     "Serpent tail"
+    ],
+    "markings": [
+     "Plain feather",
+     "Ember tips"
+    ]
+   },
+   "stats": [
+    7,
+    5,
+    4,
+    8
+   ],
+   "role": "Endurer",
+   "floats": true,
+   "voice": {
+    "idle": "Holy. Holy. Holy.",
+    "idle2": "This will hurt. Then it will not.",
+    "bought": "Here I am.",
+    "taken": "I was never yours. I was near you.",
+    "payday": "Put it on the altar.",
+    "lonely": "The coal kept me company."
+   },
+   "palette": {
+    "name": "Live Coal",
+    "colours": {
+     "a": "#ff8b2e",
+     "d": "#ffe0b0",
+     "c": "#d95a26",
+     "b": "#8f2f2a",
+     "g": "#ffd36b",
+     "h": "#ff4a2a",
+     "e": "#fff3c0",
+     "w": "#fff3d3",
+     "s": "#edb58c",
+     "r": "#7a3340",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8"
+    }
+   }
+  },
+  "fafnir": {
+   "name": "Fafnir",
+   "biome": "geothermal",
+   "kind": "Hoard dragon",
+   "look": "Chin on its gold, arm around the rest of it, one eye open.",
+   "temper": "Possessive",
+   "notes": [
+    "It wasn’t always a dragon. Then it owned something.",
+    "It knows how many coins there are. It knows about the one you moved."
+   ],
+   "parts": {
+    "face": [
+     "Smirk",
+     "Bared teeth"
+    ],
+    "crest": [
+     "Swept horns",
+     "Ram horns"
+    ],
+    "tail": [
+     "Spike",
+     "Club"
+    ],
+    "markings": [
+     "Molten cracks",
+     "Plate scales"
+    ]
+   },
+   "stats": [
+    7,
+    9,
+    4,
+    4
+   ],
+   "role": "Wall",
+   "floats": false,
+   "voice": {
+    "idle": "Do not touch that one. Or that one.",
+    "idle2": "I was a person once. Boring.",
+    "bought": "I own you now. That is how this works.",
+    "taken": "You SOLD me? For THAT?",
+    "payday": "On the pile.",
+    "lonely": "I counted it nine times. I was not worried."
+   },
+   "palette": {
+    "name": "Obsidian",
+    "colours": {
+     "a": "#6b7080",
+     "d": "#bcc3d3",
+     "c": "#4a4f63",
+     "b": "#2f3245",
+     "g": "#ff9a2e",
+     "h": "#e0432a",
+     "e": "#ffb347",
+     "w": "#ffcf5a",
+     "s": "#edb58c",
+     "r": "#7a3340",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8"
+    }
+   }
+  },
+  "kraken": {
+   "name": "Kraken",
+   "biome": "geothermal",
+   "kind": "Vent horror",
+   "look": "Leaning over a volcanic vent with one arm raised, deciding.",
+   "temper": "Patient",
+   "notes": [
+    "It only needs you to look away.",
+    "Eight arms. You have counted seven."
+   ],
+   "parts": {
+    "face": [
+     "Snarl",
+     "Grin"
+    ],
+    "crest": [
+     "Fins",
+     "Spines"
+    ],
+    "tail": [
+     "Curled strike",
+     "Raised strike"
+    ],
+    "markings": [
+     "Rings",
+     "Barnacles"
+    ]
+   },
+   "stats": [
+    7,
+    7,
+    6,
+    4
+   ],
+   "role": "All-rounder",
+   "floats": false,
+   "voice": {
+    "idle": "Come closer to the edge.",
+    "idle2": "I can wait. I am very good at it.",
+    "bought": "I have had worse harbours.",
+    "taken": "I let go of you. Remember that.",
+    "payday": "Drop it in the vent.",
+    "lonely": "The water missed you. I did not."
+   },
+   "palette": {
+    "name": "Black Smoker",
+    "colours": {
+     "a": "#1a7a8c",
+     "d": "#7fd0d0",
+     "c": "#155a70",
+     "b": "#123c52",
+     "g": "#ff9d3c",
+     "h": "#e0532a",
+     "e": "#ffc14d",
+     "w": "#fff3d3",
+     "s": "#edb58c",
+     "r": "#7a3340",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8"
+    }
+   }
+  },
+  "ananta": {
+   "name": "Ananta",
+   "biome": "geothermal",
+   "kind": "Endless guardian",
+   "look": "Reclining on a seven-hooded serpent, four hands full, completely unbothered.",
+   "temper": "Serene",
+   "notes": [
+    "Has outlasted everything meant to end it.",
+    "The serpent is awake so that it does not have to be."
+   ],
+   "parts": {
+    "face": [
+     "Asleep",
+     "Half awake"
+    ],
+    "crest": [
+     "Tall crown",
+     "Petal crown"
+    ],
+    "tail": [
+     "Tail high",
+     "Tail low"
+    ],
+    "markings": [
+     "Garland",
+     "Jewel"
+    ]
+   },
+   "stats": [
+    4,
+    8,
+    4,
+    8
+   ],
+   "role": "Endurer",
+   "floats": false,
+   "voice": {
+    "idle": "The world is a long breath. This is the middle.",
+    "idle2": "Mm.",
+    "bought": "So the river turned. Good.",
+    "taken": "Nothing was lost. It moved.",
+    "payday": "It comes. It goes. It comes.",
+    "lonely": "Were you gone? I had not finished the thought."
+   },
+   "palette": {
+    "name": "Raincloud",
+    "colours": {
+     "a": "#9db0ea",
+     "d": "#e2eaff",
+     "c": "#6f80c4",
+     "b": "#3f4c8c",
+     "g": "#ffc94f",
+     "h": "#e0803a",
+     "e": "#ff9ab0",
+     "w": "#ffe9b0",
+     "s": "#c9a25c",
+     "r": "#ffd0dc",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8"
+    }
+   }
+  },
+  "sphinx": {
+   "name": "Sphinx",
+   "biome": "solar-dunes",
+   "kind": "Riddle keeper",
+   "look": "Paws crossed, chin up, stone face cracked down one side, eyes lit from behind.",
+   "temper": "Cunning",
+   "notes": [
+    "Already knows your answer. Wants to see if you do.",
+    "The last wrong answer is under its left paw."
+   ],
+   "parts": {
+    "face": [
+     "Smirk",
+     "Unimpressed"
+    ],
+    "crest": [
+     "Striped cloth",
+     "Low crown"
+    ],
+    "tail": [
+     "Tuft",
+     "Serpent"
+    ],
+    "markings": [
+     "Cracks",
+     "Glyphs"
+    ]
+   },
+   "stats": [
+    4,
+    6,
+    9,
+    5
+   ],
+   "role": "Trickster",
+   "floats": false,
+   "voice": {
+    "idle": "What costs more every time it is taken? Me.",
+    "idle2": "Wrong. Go on, though.",
+    "bought": "You answered with money. Acceptable.",
+    "taken": "I knew the date. I wrote it down.",
+    "payday": "A small tribute. It was in the riddle.",
+    "lonely": "I asked the sand about you. It laughed."
+   },
+   "palette": {
+    "name": "Lapis",
+    "colours": {
+     "a": "#3f7cff",
+     "d": "#a9ccff",
+     "c": "#2b56c8",
+     "b": "#22357f",
+     "g": "#f2cf8a",
+     "h": "#c98d3f",
+     "e": "#ffd23f",
+     "w": "#d9c7a0",
+     "s": "#b09a78",
+     "r": "#7d6a5c",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8"
+    }
+   }
+  },
+  "ammit": {
+   "name": "Ammit",
+   "biome": "solar-dunes",
+   "kind": "Heart eater",
+   "look": "Head thrown back, jaws open, tonight’s heart still in the air.",
+   "temper": "Merciless",
+   "notes": [
+    "Weighs your heart first. Still hungry after.",
+    "Nobody has ever failed the test twice."
+   ],
+   "parts": {
+    "face": [
+     "Feeding",
+     "Fixed stare"
+    ],
+    "crest": [
+     "Wild mane",
+     "Bound mane"
+    ],
+    "tail": [
+     "Croc tail",
+     "Tufted tail"
+    ],
+    "markings": [
+     "Back plates",
+     "Stripes"
+    ]
+   },
+   "stats": [
+    9,
+    5,
+    4,
+    6
+   ],
+   "role": "Striker",
+   "floats": false,
+   "voice": {
+    "idle": "Yours sounds heavy.",
+    "idle2": "I am not hungry. I am thorough.",
+    "bought": "I will start with the last owner.",
+    "taken": "Light as a feather, that deal. Pity.",
+    "payday": "Crunch.",
+    "lonely": "I waited to eat. Mostly."
+   },
+   "palette": {
+    "name": "Nile",
+    "colours": {
+     "a": "#1f8f5a",
+     "d": "#8fdc9a",
+     "c": "#187050",
+     "b": "#144a42",
+     "g": "#e8b45a",
+     "h": "#a8622f",
+     "e": "#ff6a3d",
+     "w": "#fff3d3",
+     "s": "#edb58c",
+     "r": "#6d3a2c",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8"
+    }
+   }
+  },
+  "sirocco": {
+   "name": "Sirocco",
+   "biome": "solar-dunes",
+   "kind": "Sandstorm wyvern",
+   "look": "Banking hard out of a sandstorm that is also the rest of its body.",
+   "temper": "Untamed",
+   "notes": [
+    "You’ll see the horizon move first.",
+    "It has never landed. Something has always been under it."
+   ],
+   "parts": {
+    "face": [
+     "Shriek",
+     "Sneer"
+    ],
+    "crest": [
+     "Twin horns",
+     "Frill"
+    ],
+    "tail": [
+     "Loose sand",
+     "Sand whip"
+    ],
+    "markings": [
+     "Streaks",
+     "Eyespots"
+    ]
+   },
+   "stats": [
+    8,
+    4,
+    8,
+    4
+   ],
+   "role": "Striker",
+   "floats": true,
+   "voice": {
+    "idle": "Close your windows.",
+    "idle2": "I was a desert this morning.",
+    "bought": "New wind. Hold on to something.",
+    "taken": "You cannot sell weather. You did, though.",
+    "payday": "It blew in.",
+    "lonely": "I took the roof off. It was in the way."
+   },
+   "palette": {
+    "name": "Blood Sand",
+    "colours": {
+     "a": "#a8466a",
+     "d": "#e79ab0",
+     "c": "#7d2f58",
+     "b": "#4c1f42",
+     "g": "#f2cf8a",
+     "h": "#c98a5a",
+     "e": "#ffd76a",
+     "w": "#fff3d3",
+     "s": "#edb58c",
+     "r": "#7a3340",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8"
+    }
+   }
+  },
+  "ares": {
+   "name": "Ares",
+   "biome": "solar-dunes",
+   "kind": "Living war armour",
+   "look": "An empty bronze helm on the front foot, spear level, cape still catching up.",
+   "temper": "Relentless",
+   "notes": [
+    "No one is inside the armour. It still wants a fight.",
+    "They buried the owner. The shield walked home."
+   ],
+   "parts": {
+    "face": [
+     "Slits",
+     "Ablaze"
+    ],
+    "crest": [
+     "Tall crest",
+     "Broad crest"
+    ],
+    "tail": [
+     "Torn cape",
+     "Long cape"
+    ],
+    "markings": [
+     "Burst shield",
+     "Viper shield"
+    ]
+   },
+   "stats": [
+    9,
+    6,
+    3,
+    6
+   ],
+   "role": "Bruiser",
+   "floats": false,
+   "voice": {
+    "idle": "Shields up.",
+    "idle2": "Peace is when you reload.",
+    "bought": "Who are we fighting?",
+    "taken": "Traded mid-battle. Bold.",
+    "payday": "Sharpen something with it.",
+    "lonely": "I held the line. There was no line."
+   },
+   "palette": {
+    "name": "War Bronze",
+    "colours": {
+     "a": "#9c7b3c",
+     "d": "#e8cf8a",
+     "c": "#705428",
+     "b": "#46341f",
+     "g": "#d9b45a",
+     "h": "#c22f3a",
+     "e": "#ff5a2a",
+     "w": "#fff3d3",
+     "s": "#edb58c",
+     "r": "#701f33",
+     "v": "#262041",
+     "k": "#0c0921",
+     "f": "#fffce8"
+    }
+   }
+  }
+ }
+}
