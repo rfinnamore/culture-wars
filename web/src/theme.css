@@ -93,6 +93,7 @@ main{padding:14px 10px calc(var(--tab) + 24px + env(safe-area-inset-bottom));max
   .toasts{bottom:20px}.cols.two{grid-template-columns:1.6fr 1fr;align-items:start}
 }
 @media(prefers-reduced-motion:no-preference){
+  .placeholder{animation:wait 1.2s steps(3) infinite alternate}@keyframes wait{to{opacity:.45}}
   .veil{animation:fade .12s steps(3)}.sheet{animation:rise .16s steps(4)}@keyframes fade{from{opacity:0}}@keyframes rise{from{transform:translateY(24px)}}
   .btn:focus-visible::before{animation:nudge .6s steps(2) infinite}@keyframes nudge{50%{transform:translateX(3px)}}
 }

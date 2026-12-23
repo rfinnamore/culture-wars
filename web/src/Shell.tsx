@@ -26,6 +26,7 @@ import { formatTokens, friendlyError } from './lib/format'
 import { supabase } from './lib/supabase'
 import { clansByPlayer } from './lib/war'
 import { Header } from './ui/Header'
+import { Loading } from './ui/Loading'
 import { SheetFrame } from './ui/SheetFrame'
 import { Tabs } from './ui/Tabs'
 import { Toasts } from './ui/Toasts'
@@ -495,14 +496,15 @@ export function Shell({ session, motion, setMotion, plainText, setPlainText }: S
         <main id="main">
           {!online && (
             <div className="note warn offline" role="status">
-              You're offline. Showing the last prices we have. Buying is paused.
+              {ready ? "You're offline. Showing the last prices we have. Buying is paused." : "Can't reach the server. Trying again."}
             </div>
           )}
-          {view === 'map' && <MapScreen />}
-          {view === 'exchange' && <ExchangeScreen />}
-          {view === 'vault' && <VaultScreen />}
-          {view === 'clan' && <ClanScreen />}
-          {view === 'ranks' && <RanksScreen />}
+          {!ready && <Loading />}
+          {ready && view === 'map' && <MapScreen />}
+          {ready && view === 'exchange' && <ExchangeScreen />}
+          {ready && view === 'vault' && <VaultScreen />}
+          {ready && view === 'clan' && <ClanScreen />}
+          {ready && view === 'ranks' && <RanksScreen />}
         </main>
         {top && (
           <SheetFrame key={`${sheets.length}:${top.name}`} title={sheetTitle} onClose={close} back={sheets.length > 1}>

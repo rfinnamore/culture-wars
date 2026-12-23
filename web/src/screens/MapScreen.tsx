@@ -17,19 +17,6 @@ export function MapScreen() {
   const game = useGame()
   const [tab, setTab] = useState<Tab>('map')
 
-  if (!game.ready) {
-    return (
-      <div className="mp-map">
-        <div className="mp-map-head">
-          <h1 className="mp-map-heading">Map</h1>
-        </div>
-        <div className="mp-loading">
-          <h2 role="status">Opening the market</h2>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="mp-map">
       <div className="mp-map-head">
