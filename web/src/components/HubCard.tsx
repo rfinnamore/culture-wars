@@ -1,9 +1,12 @@
 import { formatTokens, ownerLabel } from '../lib/format'
-import type { Hub } from '../lib/api'
+import type { Clan, Hub } from '../lib/api'
+import { activeLayers } from '../lib/war'
 
 interface HubCardProps {
   hub: Hub
   isMine: boolean
+  clan: Clan | null
+  now: number
   armed: boolean
   busy: boolean
   locked: boolean
@@ -11,8 +14,10 @@ interface HubCardProps {
   onClaim: (assetId: string) => void
 }
 
-export function HubCard({ hub, isMine, armed, busy, locked, onBuyClick, onClaim }: HubCardProps) {
+export function HubCard({ hub, isMine, clan, now, armed, busy, locked, onBuyClick, onClaim }: HubCardProps) {
   const ownerName = ownerLabel(hub, isMine)
+  const layerCount = activeLayers(hub, now).length
+  const fortified = layerCount > 0
 
   return (
     <article className={`hub-card${isMine ? ' owned' : ''}`}>
@@ -25,14 +30,18 @@ export function HubCard({ hub, isMine, armed, busy, locked, onBuyClick, onClaim 
         {formatTokens(hub.current_price)} <span>T</span>
       </div>
       <div className="hub-meta">
-        <span>Owner <strong>{ownerName}</strong></span>
+        <span>
+          Owner <strong>{ownerName}</strong>
+          {clan && <> <span className="hub-owner-tag">[{clan.tag}]</span></>}
+        </span>
+        {fortified && <span>Fortified, {layerCount} {layerCount === 1 ? 'layer' : 'layers'}</span>}
         {isMine && <span>Earn {formatTokens(hub.rent_per_day)} T/day</span>}
       </div>
       {isMine ? (
         <button type="button" className="card-button claim-button" disabled={locked} onClick={() => onClaim(hub.id)}>
           {busy ? 'Claiming...' : 'Claim rent'}
         </button>
-      ) : (
+      ) : !fortified && (
         <button
           type="button"
           className={`card-button${armed ? ' armed' : ''}`}

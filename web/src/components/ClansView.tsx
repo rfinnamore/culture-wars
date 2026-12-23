@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { createClan, joinClan } from '../lib/api'
-import type { Clan, GameConfig } from '../lib/api'
+import type { Clan, GameConfig, Hub, Siege, StrongholdHub } from '../lib/api'
 import { formatTokens } from '../lib/format'
+import { clanColor } from '../lib/war'
+import '../War.css'
 import { ClanHome } from './ClanHome'
 
 export type ClanAction = (key: string, action: () => Promise<void>, success: string) => void
@@ -13,16 +15,30 @@ interface ClansViewProps {
   config: GameConfig | null
   busy: string | null
   onAction: ClanAction
+  hubs: Hub[]
+  strongholds: StrongholdHub[]
+  sieges: Siege[]
+  now: number
+  onOpenHub: (hubId: string) => void
 }
 
 interface ClanListProps {
   clans: Clan[]
   config: GameConfig | null
   busy: string | null
+  hubs: Hub[]
+  strongholds: StrongholdHub[]
   onJoin?: (clan: Clan) => void
 }
 
-function ClanList({ clans, config, busy, onJoin }: ClanListProps) {
+function clanLandStats(clan: Clan, hubs: Hub[], strongholds: StrongholdHub[]) {
+  const memberIds = new Set(clan.members.map((member) => member.user_id))
+  const hubCount = hubs.filter((hub) => hub.owner_id !== null && memberIds.has(hub.owner_id)).length
+  const blocks = new Set(strongholds.filter((stronghold) => stronghold.clan_id === clan.id).map((stronghold) => stronghold.block))
+  return { hubCount, strongholdCount: blocks.size }
+}
+
+function ClanList({ clans, config, busy, hubs, strongholds, onJoin }: ClanListProps) {
   if (clans.length === 0) {
     return <p className="empty-state">No clans yet. Start the first one.</p>
   }
@@ -33,10 +49,12 @@ function ClanList({ clans, config, busy, onJoin }: ClanListProps) {
         const memberCount = config
           ? `${clan.members.length} / ${config.clan_max_members} members`
           : `${clan.members.length} members`
+        const { hubCount, strongholdCount } = clanLandStats(clan, hubs, strongholds)
         return (
           <li className="clan-row" key={clan.id}>
             <div className="clan-row-main">
               <div className="clan-row-name">
+                <span className="clan-swatch" style={{ background: clanColor(clan.id) }} aria-hidden="true" />
                 <span className="clan-tag">[{clan.tag}]</span>
                 <strong className="clan-name-text">{clan.name}</strong>
               </div>
@@ -45,6 +63,10 @@ function ClanList({ clans, config, busy, onJoin }: ClanListProps) {
                 <span>
                   Treasury <span className="clan-treasury-inline">{formatTokens(clan.treasury)} T</span>
                 </span>
+                <span>{hubCount} {hubCount === 1 ? 'hub' : 'hubs'}</span>
+                {strongholdCount > 0 && (
+                  <span>{strongholdCount} {strongholdCount === 1 ? 'Stronghold' : 'Strongholds'}</span>
+                )}
               </div>
             </div>
             {onJoin && (
@@ -64,7 +86,7 @@ function ClanList({ clans, config, busy, onJoin }: ClanListProps) {
   )
 }
 
-export function ClansView({ clans, userId, balance, config, busy, onAction }: ClansViewProps) {
+export function ClansView({ clans, userId, balance, config, busy, onAction, hubs, strongholds, sieges, now, onOpenHub }: ClansViewProps) {
   const [tag, setTag] = useState('')
   const [name, setName] = useState('')
 
@@ -90,12 +112,17 @@ export function ClansView({ clans, userId, balance, config, busy, onAction }: Cl
           config={config}
           busy={busy}
           onAction={onAction}
+          hubs={hubs}
+          strongholds={strongholds}
+          sieges={sieges}
+          now={now}
+          onOpenHub={onOpenHub}
         />
         <h2 className="clan-section-heading">Other clans</h2>
         {others.length === 0 ? (
           <p className="empty-state">No other clans yet.</p>
         ) : (
-          <ClanList clans={others} config={config} busy={busy} />
+          <ClanList clans={others} config={config} busy={busy} hubs={hubs} strongholds={strongholds} />
         )}
       </section>
     )
@@ -176,7 +203,7 @@ export function ClansView({ clans, userId, balance, config, busy, onAction }: Cl
           ? `You can switch clans ${config.clan_wait_hours} hours after leaving one.`
           : 'You can switch clans a day after leaving one.'}
       </p>
-      <ClanList clans={clans} config={config} busy={busy} onJoin={handleJoin} />
+      <ClanList clans={clans} config={config} busy={busy} hubs={hubs} strongholds={strongholds} onJoin={handleJoin} />
     </section>
   )
 }

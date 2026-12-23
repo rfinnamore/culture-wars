@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import './App.css'
 import './Clans.css'
 import './Culture.css'
-import { adminRetire, buyout, claimRent, fetchBalance, fetchCards, fetchClans, fetchConfig, fetchEvents, fetchHubEdges, fetchHubs, fetchIsAdmin, fetchMarkets, fetchSales, GameError } from './lib/api'
-import type { Card, Clan, GameConfig, GameEvent, Hub, HubEdge, Market, Sale } from './lib/api'
+import { adminRetire, buyout, claimRent, fetchBalance, fetchCards, fetchClans, fetchConfig, fetchEvents, fetchHubEdges, fetchHubs, fetchIsAdmin, fetchMarkets, fetchSales, fetchSieges, fetchStrongholds, GameError } from './lib/api'
+import type { Card, Clan, GameConfig, GameEvent, Hub, HubEdge, Market, Sale, Siege, StrongholdHub } from './lib/api'
 import { formatTokens, friendlyError } from './lib/format'
 import { supabase } from './lib/supabase'
+import { clansByPlayer } from './lib/war'
 import { AdminView } from './components/AdminView'
 import { CardDetail } from './components/CardDetail'
 import { CardsView } from './components/CardsView'
@@ -55,10 +56,13 @@ function App() {
   const [markets, setMarkets] = useState<Market[]>([])
   const [sales, setSales] = useState<Sale[]>([])
   const [clans, setClans] = useState<Clan[] | null>(null)
+  const [sieges, setSieges] = useState<Siege[]>([])
+  const [strongholds, setStrongholds] = useState<StrongholdHub[]>([])
   const [events, setEvents] = useState<GameEvent[]>([])
   const [config, setConfig] = useState<GameConfig | null>(null)
   const [balance, setBalance] = useState<number | null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
+  const [now, setNow] = useState(() => Date.now())
   const [activeView, setActiveView] = useState<View>('map')
   const [mapMode, setMapMode] = useState<'map' | 'list'>('map')
   const [openHubId, setOpenHubId] = useState<string | null>(null)
@@ -75,6 +79,7 @@ function App() {
   const configRef = useRef<GameConfig | null>(null)
   const userId = session?.user.id ?? null
   const hasAuthCode = new URLSearchParams(window.location.search).has('code')
+  const clanOf = useMemo(() => clansByPlayer(clans), [clans])
 
   useEffect(() => {
     let active = true
@@ -110,10 +115,13 @@ function App() {
     setMarkets([])
     setSales([])
     setClans(null)
+    setSieges([])
+    setStrongholds([])
     setEvents([])
     setConfig(null)
     setBalance(null)
     setIsAdmin(false)
+    setNow(Date.now())
     setActiveView('map')
     setMapMode('map')
     setOpenHubId(null)
@@ -173,6 +181,8 @@ function App() {
       load(fetchBalance(), setBalance),
       load(fetchSales(), setSales),
       load(fetchClans(), setClans),
+      load(fetchSieges(), setSieges),
+      load(fetchStrongholds(), setStrongholds),
       load(fetchEvents(), setEvents),
       ...(edgeQuery
         ? [load(edgeQuery, (next) => { edgesRef.current = next; setEdges(next) })]
@@ -182,6 +192,7 @@ function App() {
         : []),
     ])
     if (gen !== refreshGen.current) return
+    setNow(Date.now())
     const errors = results.flatMap((result) => (result.status === 'rejected' ? [result.reason as unknown] : []))
     for (const error of errors) console.error(error)
     if (errors.length < results.length) {
@@ -215,6 +226,12 @@ function App() {
     const timeout = window.setTimeout(() => setArmed(null), 5000)
     return () => window.clearTimeout(timeout)
   }, [armed])
+
+  useEffect(() => {
+    if (activeView !== 'map' || mapMode !== 'map' || openHubId === null) return
+    const interval = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(interval)
+  }, [activeView, mapMode, openHubId])
 
   const showError = useCallback((error: unknown) => {
     if (error instanceof GameError) {
@@ -307,6 +324,11 @@ function App() {
 
   const closeDetail = useCallback(() => setOpenCardId(null), [])
   const closeHub = useCallback(() => setOpenHubId(null), [])
+  const openHubOnMap = useCallback((hubId: string) => {
+    setActiveView('map')
+    setMapMode('map')
+    setOpenHubId(hubId)
+  }, [])
   const openCard = cards.find((card) => card.id === openCardId)
   const openHub = hubs.find((hub) => hub.id === openHubId)
   const myClan = clans?.find((clan) => clan.members.some((member) => member.user_id === session?.user.id)) ?? null
@@ -352,6 +374,10 @@ function App() {
                   userId={session.user.id}
                   selectedId={openHubId}
                   onSelect={setOpenHubId}
+                  clanOf={clanOf}
+                  sieges={sieges}
+                  strongholds={strongholds}
+                  now={now}
                 />
               ) : (
                 <div className="hub-grid">
@@ -360,6 +386,8 @@ function App() {
                       key={hub.id}
                       hub={hub}
                       isMine={hub.owner_id === session.user.id}
+                      clan={hub.owner_id !== null ? clanOf.get(hub.owner_id) ?? null : null}
+                      now={now}
                       armed={armed?.assetId === hub.id && armed.price === hub.current_price}
                       busy={busy === `buy:${hub.id}` || busy === `claim:${hub.id}`}
                       locked={busy !== null}
@@ -388,6 +416,19 @@ function App() {
               onBuyClick={(selectedHub) => void handleBuyClick(selectedHub)}
               onClaim={(assetId) => void handleClaim(assetId)}
               onClose={closeHub}
+              userId={session.user.id}
+              myClan={myClan}
+              clanOf={clanOf}
+              sieges={sieges}
+              strongholds={strongholds}
+              hubs={hubs}
+              edges={edges ?? []}
+              clans={clans ?? []}
+              config={config}
+              now={now}
+              balance={balance}
+              actionBusy={busy}
+              onAction={(key, action, success) => void runAction(key, action, success)}
             />
           )}
         </>
@@ -401,6 +442,11 @@ function App() {
             config={config}
             busy={busy}
             onAction={(key, action, success) => void runAction(key, action, success)}
+            hubs={hubs}
+            strongholds={strongholds}
+            sieges={sieges}
+            now={now}
+            onOpenHub={openHubOnMap}
           />
         </main>
       )}

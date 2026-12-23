@@ -7,8 +7,9 @@ import {
   setClanRole,
   withdrawClan,
 } from '../lib/api'
-import type { Clan, ClanMember, ClanRole, GameConfig } from '../lib/api'
-import { formatTokens } from '../lib/format'
+import type { Clan, ClanMember, ClanRole, GameConfig, Hub, Siege, StrongholdHub } from '../lib/api'
+import { formatTokens, ownerLabel } from '../lib/format'
+import { activeLayers, clanColor } from '../lib/war'
 import type { ClanAction } from './ClansView'
 
 interface ClanHomeProps {
@@ -18,6 +19,11 @@ interface ClanHomeProps {
   config: GameConfig | null
   busy: string | null
   onAction: ClanAction
+  hubs: Hub[]
+  strongholds: StrongholdHub[]
+  sieges: Siege[]
+  now: number
+  onOpenHub: (hubId: string) => void
 }
 
 const roleRank: Record<ClanRole, number> = {
@@ -30,7 +36,7 @@ function memberName(member: ClanMember): string {
   return member.profile?.username ?? 'Unknown player'
 }
 
-export function ClanHome({ clan, userId, balance, config, busy, onAction }: ClanHomeProps) {
+export function ClanHome({ clan, userId, balance, config, busy, onAction, hubs, strongholds, sieges, now, onOpenHub }: ClanHomeProps) {
   const [amountInput, setAmountInput] = useState('')
   const [confirming, setConfirming] = useState<string | null>(null)
 
@@ -38,6 +44,16 @@ export function ClanHome({ clan, userId, balance, config, busy, onAction }: Clan
   const isLeader = me?.role === 'leader'
   const isOfficer = me?.role === 'officer'
   const canWithdraw = isLeader || isOfficer
+
+  const memberIds = new Set(clan.members.map((member) => member.user_id))
+  const landHubs = hubs
+    .filter((hub) => hub.owner_id !== null && memberIds.has(hub.owner_id))
+    .sort((a, b) => Number(a.id) - Number(b.id))
+  const strongholdBlocks = new Set(
+    strongholds.filter((stronghold) => stronghold.clan_id === clan.id).map((stronghold) => stronghold.block),
+  )
+  const hubCount = landHubs.length
+  const strongholdCount = strongholdBlocks.size
 
   const sortedMembers = [...clan.members].sort((a, b) => {
     const byRole = roleRank[a.role] - roleRank[b.role]
@@ -77,18 +93,51 @@ export function ClanHome({ clan, userId, balance, config, busy, onAction }: Clan
   return (
     <div className="clan-home">
       <div className="clan-hero">
-        <span className="clan-hero-tag">[{clan.tag}]</span>
+        <div className="clan-hero-identity">
+          <span className="clan-swatch" style={{ background: clanColor(clan.id) }} aria-hidden="true" />
+          <span className="clan-hero-tag">[{clan.tag}]</span>
+        </div>
         <h1 className="clan-hero-name">{clan.name}</h1>
         <div className="clan-hero-meta">
           <span>
             {clan.members.length} {clan.members.length === 1 ? 'member' : 'members'}
           </span>
+          <span>{hubCount} {hubCount === 1 ? 'hub' : 'hubs'}</span>
+          {strongholdCount > 0 && (
+            <span>{strongholdCount} {strongholdCount === 1 ? 'Stronghold' : 'Strongholds'}</span>
+          )}
           <span>Treasury</span>
         </div>
         <div className="clan-treasury">
           {formatTokens(clan.treasury)} <span>T</span>
         </div>
       </div>
+
+      <h2 className="clan-section-heading">Land</h2>
+      {landHubs.length === 0 ? (
+        <p className="empty-state">No land yet. Hubs your members buy count for the clan.</p>
+      ) : (
+        <ul className="clan-land-list">
+          {landHubs.map((hub) => {
+            const layerCount = activeLayers(hub, now).length
+            const besieged = sieges.some((siege) => siege.asset_id === hub.id && Date.parse(siege.ends_at) > now)
+            return (
+              <li key={hub.id}>
+                <button type="button" className="clan-land-row" onClick={() => onOpenHub(hub.id)}>
+                  <span className="clan-land-main">
+                    <strong className="clan-land-name">{hub.name}</strong>
+                    <span className="clan-land-meta">
+                      <span>{ownerLabel(hub, hub.owner_id === userId)}</span>
+                      <span>{layerCount} {layerCount === 1 ? 'layer' : 'layers'}</span>
+                      {besieged && <span className="clan-land-siege">Under siege</span>}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
 
       <div className="clan-panel">
         <div className="clan-field">

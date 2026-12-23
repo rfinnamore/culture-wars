@@ -20,6 +20,12 @@ const eventKinds = new Set([
   'clan_promoted',
   'clan_donated',
   'clan_withdrew',
+  'stronghold_formed',
+  'stronghold_broken',
+  'hub_fortified',
+  'siege_started',
+  'siege_stripped',
+  'siege_won',
 ])
 
 function timestamp(value: string): number {
@@ -32,6 +38,7 @@ function eventText(event: GameEvent): ReactNode {
   const tag = event.clan?.tag ?? '???'
   const clanName = event.clan?.name ?? 'Unknown clan'
   const amount = formatTokens(event.amount ?? 0)
+  const hubName = event.asset?.name ?? 'a hub'
   switch (event.kind) {
     case 'clan_created':
       return (
@@ -79,6 +86,42 @@ function eventText(event: GameEvent): ReactNode {
       return (
         <>
           <strong>{username}</strong> took <span className="sale-price">{amount} T</span> from [{tag}]
+        </>
+      )
+    case 'stronghold_formed':
+      return (
+        <>
+          <strong>[{tag}]</strong> formed a Stronghold at {hubName}
+        </>
+      )
+    case 'stronghold_broken':
+      return (
+        <>
+          <strong>[{tag}]</strong> lost its Stronghold at {hubName}
+        </>
+      )
+    case 'hub_fortified':
+      return (
+        <>
+          <strong>{username}</strong> fortified {hubName}
+        </>
+      )
+    case 'siege_started':
+      return (
+        <>
+          <strong>[{tag}]</strong> laid siege to {hubName}
+        </>
+      )
+    case 'siege_stripped':
+      return (
+        <>
+          <strong>{username}</strong> stripped a layer from {hubName}
+        </>
+      )
+    case 'siege_won':
+      return (
+        <>
+          <strong>[{tag}]</strong> broke through at {hubName}. Anyone can buy it.
         </>
       )
     default:
