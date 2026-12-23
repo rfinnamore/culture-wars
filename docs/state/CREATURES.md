@@ -1,6 +1,6 @@
 # Creature Alpha: collection and data contract
 
-**Proposed design, not deployed.** [Audit](PIVOT-AUDIT.md) · [Release gates](ROADMAP.md). The art and exchange names below are working suggestions, not cleared brand names. Ryan chose original creatures, not these specific designs.
+**Proposed design, not deployed.** [Audit](PIVOT-AUDIT.md) · [Release gates](ROADMAP.md). The art and exchange names below are working suggestions, not cleared brand names. Ryan approved the 12-species list and asked for the last four; see the table for what is still a proposal.
 
 ## One creature, one existing asset
 
@@ -8,16 +8,24 @@ A player spots a creature in the exchange, sees its price and past owners, buys 
 
 ### Alpha art budget
 
-**12 species total**, three per biome, each with its own silhouette. Four swappable slots: **face** (eyes and mouth together), **crest** (horns/ears), **tail**, **markings**. One fixed signature palette per species (Relay Moth: Oxidized Mint). Resolve it by species and version; mutations alone can alter colours. Use two compatible options per slot for Base, Shiny and Albino. Glitch and Void each use a dedicated fixed four-part set, never rolled or inherited as loose parts. Resolve by version, species and mutation; require exact matching IDs at issuance. The inspector remembers the ordinary part choices only for switching back. This gives 50 distinct looks per species, not a supply target. The art budget counts parts, not issued assets. Only **68** carefully selected Gen-0 individuals go into the economy.
+**16 species total**, four per biome, each with its own silhouette. Four swappable slots: **face** (eyes and mouth together), **crest** (horns/ears), **tail**, **markings**. One fixed signature palette per species (Omen, formerly Relay Moth: Oxidized Mint). Resolve it by species and version; mutations alone can alter colours. Use two compatible options per slot for Base, Shiny and Albino. Glitch and Void each use a dedicated fixed four-part set, never rolled or inherited as loose parts. Resolve by version, species and mutation; require exact matching IDs at issuance. The inspector remembers the ordinary part choices only for switching back. This gives 50 distinct looks per species, not a supply target. The art budget counts parts, not issued assets. Only **68** carefully selected Gen-0 individuals go into the economy.
 
-| Biome | Three silhouette briefs | Dawn / Dusk pool keys (internal only) | Shares |
+| Biome | Species | Dawn / Dusk pool keys (internal only) | Shares |
 |---|---|---|---|
-| Neon Grid | Relay moth with a loop antenna · folded signal ray · spring-legged street beetle | `politicians` / `celebrities` | 10 / 8 |
-| Canopy | Cup-shaped moss grazer · leaf-sail glider · hanging seed bell | `countries` / `athletes` | 10 / 8 |
-| Geothermal | Kiln-backed crawler · chimney snail · ember skipping stone | `memes` / `eras` | 8 / 8 |
-| Solar Dunes | Kite-eared burrower · hourglass strider · solar fan lizard | `parties` / `religions` | 8 / 8 |
+| Neon Grid | Omen (harbinger moth) · Ophan (wheel angel) · Filament (neon dragon) · Talaria (winged messenger, after Hermes) | `politicians` / `celebrities` | 10 / 8 |
+| Canopy | Lerna (swamp hydra) · Hart (deathless stag) · Mandrake (root dragon) · Gaja (threshold guardian, after Ganesh) | `countries` / `athletes` | 10 / 8 |
+| Geothermal | Seraph (burning angel) · Fafnir (hoard dragon) · Kraken (vent horror) · Ananta (endless guardian, after Vishnu) | `memes` / `eras` | 8 / 8 |
+| Solar Dunes | Sphinx (riddle keeper) · Ammit (heart eater) · Sirocco (sandstorm wyvern) · Ares (living war armour) | `parties` / `religions` | 8 / 8 |
 
-Give each biome ten of the existing hubs. Keep city labels and actual routes. Show habitat with a glyph and name, not another competing map colour. Pair the pools for display, **never merge their balances**. One biome filter shows both exchanges; each individual names its exact pool, e.g. “Geothermal · Dawn”. Dawn and Dusk are labels, not payout times. All three native species can appear in either exchange. Stock by species as evenly as possible. Do not change a purchase price, base rarity or market assignment to force a visual match.
+First-pass Base sprites, palettes, temperaments and notes: [`prototypes/roster/`](../../prototypes/roster/index.html). Art rules for this roster:
+
+- **Accuracy.** Seraph (Isaiah 6): six wings, two over the face, two over the feet, two flying, a live coal, no eyes on the wings. Ophan (Ezekiel 1, 10): wheel within a wheel, beryl, rims full of eyes, no head or body; it moves without turning, so never animate it turning to face someone.
+- **Names.** Gaja, Ananta and Talaria are deliberately not called Ganesh, Vishnu or Hermes. Hindu groups have protested deities in games (SMITE's Kali, 2012; the “Ganesha Gold” slot, 2019), and the fashion house Hermès won a permanent injunction over digital collectibles (MetaBirkins, 2023).
+- **Placement.** Keep Seraph, Ophan, Gaja and Ananta out of Solar Dunes, which inherits the old `religions` pool. The mapping migration is public, so review each old-to-new pair for how it reads.
+- **Proposed, not decided:** no Glitch or Void version of Gaja and Ananta (corrupting a worshipped figure is the likeliest thing to offend).
+- **Colour.** No species is mainly gold, pale cream or purple; those signal Shiny, Albino and Void.
+
+Give each biome ten of the existing hubs. Keep city labels and actual routes. Show habitat with a glyph and name, not another competing map colour. Pair the pools for display, **never merge their balances**. One biome filter shows both exchanges; each individual names its exact pool, e.g. “Geothermal · Dawn”. Dawn and Dusk are labels, not payout times. All four native species can appear in either exchange. Stock by species as evenly as possible. Do not change a purchase price, base rarity or market assignment to force a visual match.
 
 ## Storage proposal: two additional columns on `public.assets`
 
@@ -30,14 +38,14 @@ Example **value**, not a migration or a minted creature:
 
 ```json
 {
-  "v": 1, "species": "relay-moth", "seed": 10472,
+  "v": 1, "species": "omen", "seed": 10472,
   "parts": {"face": "smug", "crest": "loop", "tail": "fork", "markings": "bars"},
   "mutation": "none", "nature": "greedy", "note": "hoards-light"
 }
 ```
 
 - **Keep already-normalized data out of JSON.** `assets.id` is identity, `name` the new display name, `rarity` the existing collector tier. Market, price, owner, retirement and clan state stay outside the genome. All Alpha originals are Gen-0 by issuance; no parent graph, cooldown or station table yet. Do not infer future lineage from appearance.
-- **Author once.** A small, versioned source manifest defines the 12 keys, home biome per species, compatible parts, its fixed base palette, mutation overrides and note templates. Generate the reviewed founder list offline from stable seeds, commit the exact resolved values in the new seed migration. No random rolls per request, sale, reload or client. The seed is a reproducibility aid, not identity, proof of rarity or a secret. Keep v1 assets/templates immutable; introduce v2 for incompatible changes. No procedural paid rolls.
+- **Author once.** A small, versioned source manifest defines the 16 keys, home biome per species, compatible parts, its fixed base palette, mutation overrides and note templates. Generate the reviewed founder list offline from stable seeds, commit the exact resolved values in the new seed migration. No random rolls per request, sale, reload or client. The seed is a reproducibility aid, not identity, proof of rarity or a secret. Keep v1 assets/templates immutable; introduce v2 for incompatible changes. No procedural paid rolls.
 - **Validate before writing.** Stage nullable columns first. Reject wrong-kind values; after backfill enforce exactly the appropriate value for each kind. Require a JSON object, exact keys and types, integer seed in 0…2147483647, known version, compatible IDs and explicit non-null fields. SQL `CHECK` must reject missing keys/JSON null, not pass on SQL UNKNOWN. Generate validation lists and test fixtures from the same manifest; verify native biome agrees with the assigned pool. RLS remains on, signed-in read only; no client insert/update or reroll RPC. No JSON index for this small read-all catalog.
 - **Render from allowlisted parts only.** A pure component renders a native 48×48 sprite from the genome, not raw SVG/URLs. Scale in integer steps. Paint tail → body → clipped markings → crest → expressive face on a common viewBox with named attachment points. Namespace masks per rendered instance, including two copies on one page. Missing versions get a neutral silhouette and a readable name, not a new roll. No runtime network art requests. Keep editable originals and source/licence records.
 - **Personality without power.** Example: “It collects the last flicker from every streetlight on its route.” Pick the note by stored template ID and immutable inputs, never the current owner or clock. Blink at rest, bounce on confirmed purchase, shake locally on buy intent; respect reduced motion. No cross-client notification of failed attempts. Shiny/Albino/Glitch/Void are optional curated treatments, not extra base palettes or yield multipliers. The inspector previews Base (`none`), Shiny, Albino, Glitch and Void. In play the mutation is fixed, not a user selection. No Void appears in curated Alpha founders. Proposed Phase 2 odds are below. Check silhouette and text labels without colour. Review the visible trait combinations for accidental duplicates; different seeds alone do not make two individuals visually distinct.

@@ -1,8 +1,9 @@
 # Decisions
 
 ## Direction from Ryan — 2026-12-23, supersedes the real-world launch brief
-- **Original creatures replace pop-culture collectibles.** No celebrities, athletes, political or religious sets or third-party character art. Handcrafted 16-bit pixel art, one signature palette per species, temperament and field notes. No on-demand image generation. Keep the project name for now.
-- **Alpha art scope:** 12 species total across four biomes, four modular slots, one fixed base palette per species. Only mutations change colour. No independent palette roll or colour picker. Glitch and Void each have a species-specific, exclusive and immutable face, crest, tail and markings. Base, Shiny and Albino retain modular parts. Habitat is a property of land, not a replacement for the clan. Preserve escalating buyouts, history, warfare and Discord direction.
+- **Original creatures replace pop-culture collectibles.** No celebrities, athletes, political sets or third-party character art. Mythological and religious figures are allowed (Ryan, 2026-12-23). Handcrafted 16-bit pixel art, one signature palette per species, temperament and field notes. No on-demand image generation. Keep the project name for now.
+- **Alpha roster (Ryan, 2026-12-23):** 16 species, four per biome, leaning on dragons and myth. He approved the 12-species list (Relay Moth renamed **Omen**), including a text-accurate Seraph and Ophan, then asked for four more based on Ganesh, Vishnu and two Olympians. Names Gaja, Ananta, Talaria (Hermes) and Ares, and the first-pass sprites, are proposals until he signs off. Still 68 founders. List: [CREATURES.md](state/CREATURES.md).
+- **Alpha art scope:** 16 species total across four biomes, four modular slots, one fixed base palette per species. Only mutations change colour. No independent palette roll or colour picker. Glitch and Void each have a species-specific, exclusive and immutable face, crest, tail and markings. Base, Shiny and Albino retain modular parts. Habitat is a property of land, not a replacement for the clan. Preserve escalating buyouts, history, warfare and Discord direction.
 - **Clans are player-founded.** Use “clan” for player organizations. Keep geography distinct from clan control.
 - **Buyout prices decay** to a floor; initial rate 5% daily. Keep admin retirement with logged refund.
 

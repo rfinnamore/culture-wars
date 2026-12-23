@@ -21,10 +21,10 @@ Realtime-free polling) for everything stateful. Live: https://rfinnamore.github.
 
 ## How the work is done
 - **Model routing**: load the skill `culture-wars-model-routing` before any code or planning.
-  Planning/`core` in the chat, `ui` and `bulk` = DeepSeek 1214, reviews = GPT Terra (and Astra
-  for `core`). Run work through `route.py`; verify yourself; commit with the tier tag.
+  Orchestration and design in the chat (Opus), `core`, `ui` and `bulk` = DeepSeek 1214, Astra reviews
+  every `core` diff. Run work through `route.py`; verify yourself; commit with the tier tag.
 - **Database changes**: never edit a deployed migration; add a new file in
-  `supabase/migrations/`; run `npm run test:db` at least 10 times; get both reviews for `core`;
+  `supabase/migrations/`; run `npm run test:db` at least 10 times; get the Astra review for `core`;
   deploy with the dry-run then `--yes` (see OPERATIONS.md).
 - **Deploy**: push to `main` → GitHub Actions builds and deploys the web app to Pages.
 - **Players are not invited until milestone 5b.** Do not share the link for playtests before then.

@@ -67,15 +67,15 @@ R=/opt/data/profiles/app/skills/software-development/culture-wars-model-routing/
 python3 $R budget            # OpenRouter credit left; do not lower the $2 floor
 python3 $R run ui --brief FILE      # DeepSeek (screens) — needs clean git tree
 python3 $R run bulk --brief FILE    # DeepSeek (mechanical: seeds, tests, docs)
-python3 $R review review --base <commit>       # GPT Terra
-python3 $R review review-core --base <commit>  # GPT Astra (core diffs, both required)
+python3 $R review review --base <commit>       # GPT Astra; required for every core diff
 #   add --context FILE for the functions the diff calls and docs/DECISIONS.md
 python3 $R report            # costs per tier
 ```
 - Write acceptance tests and the contract in the brief; verify the worker's output yourself
   (build, lint, read the diff) — never trust its summary.
-- `core` diffs (anything that moves Tokens, grants power, or touches auth/RLS) need an Opus
-  author (this chat) and both reviews. Small core edits (<~30 lines) can be done in chat.
+- `core` diffs (anything that moves Tokens, grants power, or touches auth/RLS) go to the `core` tier
+  (DeepSeek, high reasoning) from an Opus design, then the Astra review. Small core edits (<~30 lines)
+  can be done in chat, but still need that review.
 - Reviewers' findings: confirm against code, sort into fix / intended / not applicable, and
   tell Ryan which were declined and why. Known declined: BigInt-in-JS (prices capped 1e12).
 - Budget: check `budget` at start and end of a milestone and tell Ryan. Costs of past runs are

@@ -5,7 +5,7 @@ _2026-12-23 · Plan of record. M0–M4 shipped. The creature pivot is **planned*
 **Order:** M4.5a art proof → M4.5b roster and data → M4.5c collection and map → M5 Discord → 5b private Alpha. Deferred features stay on the roadmap without blocking the first playable test. No economy rewrite in the theme pass.
 
 - [x] Audit existing assets, modules and economy. [Inventory](PIVOT-AUDIT.md) · [proposed data and art contract](CREATURES.md).
-- `core` = Opus + both reviews. `ui` and `bulk` = DeepSeek 1214. See OPERATIONS.md for review, test and deploy gates.
+- Tiers follow the `culture-wars-model-routing` skill: `core`, `ui` and `bulk` = DeepSeek 1214, schema and RPC design = Opus, every `core` diff gets the Astra `review`. See OPERATIONS.md for test and deploy gates.
 
 ## M3 finish — Polish and admin switch  ✅ DONE 2026-12-23
 Shipped: `is_admin` + `admin_retire` (migration `20261224000100_admin.sql`), Admin tab with search
@@ -34,9 +34,10 @@ calling the RPCs on the hosted DB in a rolled-back transaction. The 5b playtest 
 
 ## M4.5b — Fixed founder roster and habitats
 
-- [ ] `ui` + `bulk`: 12 species **total**, three per biome, four swappable slots, one signature palette per species. Only mutations change colour. Design two exclusive, fixed four-part kits per species for Glitch and Void. Freeze the manifest and 68 distinct founder recipes. Keep the four biome keys separate from the eight market pools.
+- [x] Species list: 12 approved, plus four Ryan asked for (2026-12-23). First-pass Base sprites for all 16 in `prototypes/roster/`, awaiting his sign-off.
+- [ ] `ui` + `bulk`: 16 species **total**, four per biome, four swappable slots, one signature palette per species. Only mutations change colour. Design two exclusive, fixed four-part kits per species for Glitch and Void. Freeze the manifest and 68 distinct founder recipes. Keep the four biome keys separate from the eight market pools.
 - [ ] `core`: new migrations and tests per CREATURES.md. Rehearse locally on existing purchases and retired rows. No reset. Keep 40 hubs and 80 routes. Reserve 100–250 hubs for a larger player population.
-- **Done when:** every founder renders consistently, every hub has a habitat, old and new reads work, both reviews and ten straight DB runs pass, and the cutover comparison plus `private.check_books()` are clean. Hold any rollout for the integrated UI and Ryan's mapping approval.
+- **Done when:** every founder renders consistently, every hub has a habitat, old and new reads work, the Astra review and ten straight DB runs pass, and the cutover comparison plus `private.check_books()` are clean. Hold any rollout for the integrated UI and Ryan's mapping approval.
 
 ## M4.5c — Playable creature loop
 
