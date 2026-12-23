@@ -23,7 +23,7 @@ for (const [k, d] of Object.entries(War.DOMAINS)) {
 assert.deepEqual(Object.keys(War.SPECIES).sort(), Object.keys(manifest.species).sort())
 assert.equal(new Set(Object.values(War.SPECIES).map((s) => [...s.domains].sort().join())).size, 16, 'every pair is unique')
 assert.equal(War.PLANS.length, 24); assert.equal(War.goodPlan(['block', 'block', 'block']), false)
-const s0 = War.begin(side('kraken'), side('mandrake')); assert.deepEqual(s0.score, [4, 12])
+const s0 = War.begin(side('kraken'), side('mandrake')); assert.deepEqual(s0.score, [4, 8 + War.HOME])
 assert.deepEqual(War.begin(side('kraken'), side('mandrake'), false).score, [4, 8], 'a tired guard has no home edge')
 const frozen = copy(s0); War.step(s0, 'strike', 'trick'); assert.deepEqual(copy(s0), frozen, 'step never changes its input')
 assert.equal(War.result(play('ares', 'ophan', ['strike', 'strike', 'strike'], ['block', 'block', 'strike'])).winner, 1)

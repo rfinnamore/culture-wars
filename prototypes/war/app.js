@@ -746,7 +746,7 @@
     if (round.winner === null) {
       bits.push(`${LABEL[aMove]} vs ${LABEL[gMove]}: no winner.`)
     } else if (aMove === gMove) {
-      bits.push(`${LABEL[aMove]} vs ${LABEL[gMove]}: ${round.winner === 0 ? 'You' : guardWord} wins the tie.`)
+      bits.push(`Both picked ${LABEL[aMove]}. ${round.winner === 0 ? 'Yours' : 'Theirs'} was better.`)
     } else {
       const winMove = round.moves[round.winner]
       const loseMove = round.moves[1 - round.winner]
@@ -756,7 +756,10 @@
       const winner = sides[round.winner]
       const loser = sides[1 - round.winner]
       const winMove = round.moves[round.winner]
-      for (const w of War.why(winner.species, winMove, loser.species)) bits.push(sentence(w.text))
+      const net = War.edge(winner.species, winMove, loser.species).net
+      const reasons = War.why(winner.species, winMove, loser.species).filter((w) => w.good === net > 0).map((w) => sentence(w.text))
+      if (net > 0) bits.push('Strong hit.', ...reasons)
+      if (net < 0) bits.push('Weak hit.', ...reasons)
     }
     if (round.points > 0) bits.push(`${round.points} points.`)
     else bits.push('No points.')
@@ -808,11 +811,14 @@
     const maxScore = Math.max(sideState.score[0], sideState.score[1], 1)
     const pct = (n) => Math.max(0, Math.min(100, (n / maxScore) * 100))
 
-    const guardBase = grd.stats[3] + (grd.species === 'ananta' ? 3 : grd.species === 'talaria' ? 2 : 0)
-    const homeEdge = sideState.score[1] - guardBase
-    const headText = homeEdge > 0
-      ? `${guardWord} starts ${homeEdge} ahead at home.`
-      : `${guardWord} has no home edge: the guard is tired.`
+    // The start score is the current score minus everything won since.
+    const guardStart = sideState.score[1] - rounds.reduce((sum, r) => sum + (r.winner === 1 ? r.points : 0), 0)
+    const atHome = guardStart === War.begin(sideState.sides[0], sideState.sides[1]).score[1]
+    const left = war.get.candidates(f.guard).filter((plan) => rounds.every((r, i) => plan[i] === r.moves[1]))
+    const possible = done ? [] : MOVES.filter((m) => left.some((plan) => plan[rounds.length] === m))
+    const headText = possible.length === 1 && !animating ? `Its next move has to be ${LABEL[possible[0]]}.`
+      : possible.length === 2 && !animating ? `Its next move is ${LABEL[possible[0]]} or ${LABEL[possible[1]]}.`
+        : atHome ? `Guards start ${War.HOME} ahead at home.` : 'This guard is tired, so it has no home edge.'
 
     const atkAnim = animating ? (lastRound.winner === 0 ? 'wr-lunge-r' : lastRound.winner === 1 ? 'wr-shake' : '') : ''
     const grdAnim = animating ? (lastRound.winner === 1 ? 'wr-lunge-l' : lastRound.winner === 0 ? 'wr-shake' : '') : ''
@@ -832,11 +838,11 @@
 
     const scores = h('div', { class: 'wr-scores', role: 'status', 'aria-live': 'polite' },
       h('div', { class: 'wr-score-row' },
-        h('span', { class: 'wr-score-label' }, `You · ${atk.name}`),
+        h('span', { class: 'wr-score-label' }, `You · ${atk.name}`, h('small', {}, War.SPECIES[atk.species].domains.map(domainName).join(', '))),
         h('div', { class: 'wr-bar' }, h('div', { class: 'wr-bar-fill', style: `width:${pct(sideState.score[0])}%` })),
         h('span', { class: 'wr-score-num' }, String(sideState.score[0]))),
       h('div', { class: 'wr-score-row' },
-        h('span', { class: 'wr-score-label' }, `${guardWord} · ${grd.name}`),
+        h('span', { class: 'wr-score-label' }, `${guardWord} · ${grd.name}`, h('small', {}, War.SPECIES[grd.species].domains.map(domainName).join(', '))),
         h('div', { class: 'wr-bar' }, h('div', { class: 'wr-bar-fill wr-red', style: `width:${pct(sideState.score[1])}%` })),
         h('span', { class: 'wr-score-num' }, String(sideState.score[1]))),
       h('p', { class: 'wr-headstart' }, headText))

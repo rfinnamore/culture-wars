@@ -25,7 +25,7 @@ No two species share a pair, and each has a **myth**: one rule only it has. Both
 
 ## The fight
 Three rounds. Strike beats Trick, Trick beats Block, Block beats Strike. The winner scores double its stat, more or less by domain.
-Same move: the better one scores the difference. Nerve is the head start, and a guard at home starts 4 further ahead. A tie holds the hub.
+Same move: the better one scores the difference. Nerve is the head start, and a guard at home starts 6 further ahead. A tie holds the hub.
 The guard's three moves are set in advance, never all the same. The attacker chooses one round at a time.
 After a fight the guard keeps the same three moves in a new order, so a second attacker knows what is coming but not when.
 
@@ -36,7 +36,7 @@ hub for 60 Tokens. Hubs pay 2 points and 15 Tokens a day, each fight won 1 point
 sides at once and starts work the next day.
 
 ## Balance
-`node prototypes/war/balance.mjs` solves all 256 matchups with near-perfect play on both sides. Today: no sure wins, matchups from about 17% to 82%,
+`node prototypes/war/balance.mjs` solves all 256 matchups with near-perfect play on both sides. Today: no sure wins, matchups from about 13% to 80%,
 species 47% to 56% overall except Mandrake at 42%, whose myth costs its killer a day.
 
 ## What it does not test
