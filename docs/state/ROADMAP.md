@@ -34,13 +34,13 @@ calling the RPCs on the hosted DB in a rolled-back transaction. The 5b playtest 
 
 - [ ] `ui` + `bulk`: 12 species **total**, three per biome, four swappable slots, six shared palettes. Freeze the manifest and 68 distinct founder recipes. Keep the four biome keys separate from the eight market pools.
 - [ ] `core`: new migrations and tests per CREATURES.md. Rehearse locally on existing purchases and retired rows. No reset. Keep 40 hubs and 80 routes. Reserve 100–250 hubs for a larger player population.
-- **Done when:** every founder renders consistently, every hub has a habitat, old and new reads work, both reviews and ten straight DB runs pass, and the cutover comparison plus `private.check_books()` are clean. Hold hosted rollout for the integrated UI and Ryan's mapping approval.
+- **Done when:** every founder renders consistently, every hub has a habitat, old and new reads work, both reviews and ten straight DB runs pass, and the cutover comparison plus `private.check_books()` are clean. Hold any rollout for the integrated UI and Ryan's mapping approval.
 
 ## M4.5c — Playable creature loop
 
 - [ ] `ui`: exchange → individual → buyout → Vault → resale history; update rank, feed, guide, admin and map/list detail. Confirmed reactions, reduced motion, habitat icons, no legacy figures or categories in player-facing content.
 - [ ] Verify seeded local stack with two accounts, 375 px and desktop. Test a forced resale, price confirmation under polling, dividends, retirement and unchanged siege behaviour. Verify private wallet boundaries. No breeding, weather, garrison, habitat buffs or shield in Alpha.
-- **Done when:** release the backwards-compatible data update and UI, verify Pages hard reload with sign-in, compare content and books, and confirm current owners can recognize their converted assets. Do not invite anyone yet.
+- **Done when:** rehearse the backwards-compatible data update and UI on a disposable non-production stack, hard reload signed in, compare content and books, and confirm owners can recognize their converted assets. Any production release is a separate owner-controlled step, not authorized by this plan. Do not invite anyone yet.
 
 ## M5 — Discord
 Why: Discord is the social hub; friends need a reason to open it and a way back to the game.
@@ -64,7 +64,7 @@ Why: Discord is the social hub; friends need a reason to open it and a way back 
 - `ui`: "Link Discord" state on the profile/clan page; no new chat UI in the app.
 
 **Done when:** a buyout posts to Ryan's Discord server with a working link back into the
-game, `/f top` answers in the server, and a clan leader's role shows up. Confirm a signed-in hosted clan and siege flow privately before 5b.
+game, `/f top` answers in the server, and a clan leader's role shows up. Confirm a signed-in clan and siege flow privately on a non-production stack before 5b.
 
 ## 5b — Private Alpha
 
