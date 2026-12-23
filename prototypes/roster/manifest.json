@@ -260,10 +260,10 @@
     }
    },
    "names": [
-    "Curfew",
+    "Sodium",
     "Last Bus",
     "Brownout",
-    "Sodium",
+    "Curfew",
     "Wick"
    ]
   },
@@ -542,7 +542,7 @@
    },
    "names": [
     "Tiebreaker",
-    "Bad Council",
+    "Three Minds",
     "Hydrophobia",
     "Majority Rule",
     "Third Opinion"
@@ -751,11 +751,11 @@
     }
    },
    "names": [
-    "Broken Tusk",
-    "Open Gate",
     "Good Beginning",
+    "Open Gate",
     "Scribe",
-    "Kind Obstacle"
+    "Kind Obstacle",
+    "Broken Tusk"
    ],
    "noCorruption": true
   },
@@ -1174,11 +1174,11 @@
     }
    },
    "names": [
-    "Heavy Heart",
-    "Second Helping",
     "Counterweight",
-    "No Appeal",
-    "Feather"
+    "Second Helping",
+    "Scales",
+    "Feather",
+    "Heavy Heart"
    ]
   },
   "sirocco": {
@@ -1314,9 +1314,9 @@
     }
    },
    "names": [
-    "Empty Suit",
+    "Shield Wall",
     "Front Foot",
-    "No Survivors",
+    "Night Watch",
     "Old Bronze",
     "Casus Belli"
    ]
