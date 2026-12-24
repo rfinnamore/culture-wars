@@ -198,3 +198,19 @@ decisions to me, with Fable as a second opinion. He has since approved the roste
 DeepSeek wrote the store, tests, generators, Showdown, the viewer and every menu screen except the creature sheet
 (10 runs, $0.13). I did the art, rules, copy, style, shared parts and checking. Fable advised once ($0.22) and Astra
 reviewed the stats and founder rules once ($0.20). Declined from Astra: BigInt for seed prices, which top out at 500.
+
+## M5.1, the fight screen, 2026-12-24
+| Decision | Why |
+|---|---|
+| pixelfx lives in `web/src/fx`, behind one module | The real app can import the same files; no new dependency |
+| Swapped the first picks for war and root; chose law, dream and hunger on the real screen | Stock spark too faint, spore cloud too tall, falling stars hit both fighters |
+| Rounds are a small table; the three moves are fixed at the bottom | Nothing jumps between rounds, and the window fits without scrolling |
+| Hits are staged: wind-up, hold, flash, knock-back; effects go behind after the impact | A hit should read, and the creature stays visible |
+| **Added to the locked look:** a shadow under each creature, and they breathe out of step | They floated and moved as one. Ryan can veto |
+| A captured creature is shown as its card | The reward is the creature |
+| Reserved the clock as a full bar marked "No clock in practice" | Room for the real clock without faking one |
+| Learned from codixel and pixelcore without installing either | Their methods help; pixelcore's engine would replace the locked look |
+| Left Omen's blank blink for the polish step | Creature art shows on every screen, and he asked to see the fight first |
+
+Not checked: a real phone, Safari, a screen reader. No outside code review: nothing here moves Tokens. Opus attacked the fight rules on the subscription; DeepSeek coded the screen and module ($0.03 on the key).
+

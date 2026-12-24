@@ -12,6 +12,8 @@ _M5.1, 2026-12-24. My design, on paper: no server work yet. The numbers are prop
 | **Round 3 tell** | Rolled once, stored, and sent only after round 2 |
 | **End** | One transaction: land, creature, wall and rest, all together, exactly once |
 
+**A repeat is not a second action.** Sending the same march or the same round again returns the stored answer. A phone that lost the reply just asks again.
+
 ## The clock
 - **45 seconds a round**, timed by the server, plus 3 seconds for a slow connection. The phone only draws it.
 - A fight is at most about two and a half minutes. No march can start in the last 5 minutes before night, so no fight is ever open when night falls.
@@ -23,9 +25,15 @@ _M5.1, 2026-12-24. My design, on paper: no server work yet. The numbers are prop
 - There is no "give up" button and no way to close the window.
 
 ## While a fight is open
-- One open fight per player.
+- One open fight per player. A creature can be in one open fight, as attacker or guard, and the database enforces it (a guard that is free to march could otherwise be in two).
+- Moves, the timeout job and nightfall all lock the fight first, then check it is still open. Night settles any overdue fight before it scores.
 - The attacking creature, the guard and the territory are locked: no recall, sale, trade, wall or second attack. Otherwise the defender could build a wall after seeing the fight going badly.
 - The defender may change their plan; it changes nothing in this fight.
+
+## Other marches
+- **Hunting a visitor** is a fight like any other: the visitor is locked and can't leave mid-fight.
+- **Unguarded land** changes hands at the start, with no fight and no rest.
+- **A Signal Hill look** is stored with its fight and round, so asking twice shows the same move.
 
 ## What the attacker's phone is ever sent
 The rounds already played, the guard's habit (public), the round 3 tell, and a Signal Hill look if they used one. **Never the plan**, not even in an error message. Rounds that were never played stay secret.
@@ -39,7 +47,13 @@ The rounds already played, the guard's habit (public), the round 3 tell, and a S
 | The tell is stored | reload for a second tell, which names the move exactly |
 | Leaving is a loss | scout every guard for free |
 
-## Open for M5.2: the friendly shield
-Today each territory can be fought **once a day**. With real people, a friend or a second account can attack your land early with their worst creature and lose on purpose. Nobody else can touch it until tomorrow, and your guard scores tonight.
+## Open for M5.2
+Each needs a simulation or Ryan before it is built. The friendly shield turned up while writing this page. The other four, and the numbers against one try per attacker, came from an Opus review (2026-12-24).
 
-**My recommendation:** one try per attacker per territory per day, and land still changes hands at most once a day. Guards will face more attacks, so `strategies.mjs` has to check the balance first.
+| Problem | Where I'd start |
+|---|---|
+| **The friendly shield.** Land can be fought once a day, so a friend can lose on purpose early and nobody else can touch it | After a hold, close the land for a few hours, not the day. **Not** one try per attacker: a fresh home guard holds 47% of the time against one attacker, 22% against two, 10% against three |
+| **A second account buys the plan.** It loses on purpose, sees all three moves, and the main account wins next | A guard still standing draws a new plan from its habit, unless its owner changed it. This changes what "my plan" means, so it is Ryan's call |
+| **An open fight is a free lock** on the land and the guard until it ends | A fight that times out never closes the land |
+| **Mandrake tires a guard that holds,** against "a guard that holds is not tired" | Decide whether the myth or the rule wins |
+| **A long dead spot loses the fight** even with repeats handled | One 3-minute clock for the whole fight instead of 45 s a round |

@@ -8,6 +8,7 @@ Everything a new chat needs to work on the project. Read in this order, then the
 | 2 | `docs/state/ROADMAP.md` | The plan of record: M5 the Alpha, step by step, with checks |
 | 2b | `docs/state/ALPHA.md` | **What we are building now** and why: front door, tutorial, Vault, profile, collecting, exchange, trades, items, economy, admin |
 | 2c | `docs/state/VISUAL-STYLE.md` | **The locked look** and how pixelfx is used. Read before drawing or building any screen |
+| 2d | `docs/state/FIGHT.md` | How a real fight will run on the server, and what is still open about it |
 | 3 | `docs/state/OPERATIONS.md` | Runbook: commands, secrets locations, deploy, model routing, computer use |
 | 4 | `docs/DECISIONS.md` | Ryan's locked decisions and open questions; do not re-open locked ones |
 | 5 | `docs/HANDOFF.md` | Historical concept only; see DECISIONS.md for overrides |

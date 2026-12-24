@@ -34,7 +34,7 @@ Working source: `prototypes/look/paint.py` (art), `prototypes/turf/ui/kit.js` an
 ## pixelfx: what it is and how we use it
 [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) 0.3.1, checked at commit `5294518ce7c72e48b6100a744596e0acf57f2826`. 244 effects, all code, MIT, no dependencies. Ryan approved it on 2026-12-24, which is the exception AGENTS.md asks for.
 
-**Copy it in, don't install it.** Put `src/core` and only the effects we use in one vendor folder, with its `LICENSE` and `NOTICE.md` and the commit above. Its README allows this, it can't change under us, and it avoids a GitHub download in every build. Never copy `gallery/fonts`; that font isn't under the MIT licence.
+**Copy it in, don't install it.** `src/core` and only the effects we use are in [`web/src/fx/pixelfx`](../../web/src/fx/pixelfx/VERSION.md), with its `LICENSE` and `NOTICE.md` and the commit above. Its README allows this, it can't change under us, and it avoids a GitHub download in every build. Never copy `gallery/fonts`; that font isn't under the MIT licence.
 
 **One door.** Screens call a small module of ours, such as `fx.play('hit.flame', element)`. Only that module knows pixelfx. It holds the colours, the volume, the one-at-a-time rule, reduced motion, and stopping when hidden or off screen.
 
@@ -46,27 +46,35 @@ Working source: `prototypes/look/paint.py` (art), `prototypes/turf/ui/kit.js` an
 | Too heavy for us | `explosions/nuke` 19 ms, `explosions/big-explosion` 16 ms, `impacts/ground-slam` 13 ms |
 | Fits inside a 132 x 84 fight scene | 80 of 244. Most are drawn for a bigger stage |
 | Take our colours | 232 of 244. The 12 whole "moves" don't |
-| **Draw their own grey man** | **73.** They need a body: most of `melee`, `status`, `holy`, all `moves`. Skip them, unless our creature can be passed in as `actor` (it accepts a mask and pixels; not tried) |
+| **Draw their own grey man** | **73.** They need a body: most of `melee`, `status`, `holy`, all `moves`. Our creatures can be that body in most of them (see below) |
 | See-through background | yes, `composite(frame, data, null)`. Glow looks right over dark, weaker over sand |
 
 **Text inside effects:** some draw their own letters in their own font. Don't use `ui/quest-complete`, `ui/achievement` or `ui/countdown`; their words can't be changed through an option. Ours are drawn in Jersey 10.
 
-### First picks, to be tried and thrown out freely
-Sizes are what is actually drawn, in drawn pixels. A creature is 48.
+### Picks in the fight (M5.1, tried on the real screen; waiting for Ryan)
+Timing, colours and placement live in [`web/src/fx/picks.js`](../../web/src/fx/picks.js). Change them there.
 
 | Where | Effect | Volume | Note |
 |---|---|---|---|
-| Fight, a hit by type | war `impacts/hit-spark` 97x57, storm `lightning/zap-hit` 110x61, flame `fire/fireball` 101x32, deep `water/splash` 127x96, root `nature/spore-burst` 92x100 | speak | The effect teaches the type. Law, dream and hunger still need one that fits |
-| Fight, a block that holds | `impacts/blunt-hit` 87x57 | speak | `impacts/parry` is nicer but 172 wide; crop or skip |
-| Fight, a trick | `spawn/poof` 82x72 | speak | |
-| Creature won | `pickups/collect-burst` 70x77, then the card | shout | |
-| A Crown appears | `shadow/eclipse` 149x135 behind the card | shout | Matches the black sun on its crest |
-| Rarity in the exchange | `pickups/loot-beam` 54x161 in the crest's colour | whisper | Only on the one you opened, never on all four |
-| Tokens paid | `pickups/coin-spin` 28x30, one coin into the counter | speak | |
-| Tonic, Lure | `pickups/potion` 16x58, `critters/wisp` 94x88 | speak | |
-| Season won | `ui/confetti` 161x86 | shout | |
-| Front door | `weather/fireflies` or `weather/shooting-stars` | whisper | About 4 to 5 ms a frame here. May need half the frame rate |
-| Into a fight | `transitions/iris`, closing half only | speak | Stock is 2.2 s; ours must be under 350 ms |
+| War / Storm / Flame / Deep hit | `melee/double-slash`, `lightning/zap-hit`, `fire/fireball`, `water/splash` | speak | The effect teaches the type |
+| Root / Law / Dream / Hunger hit | `nature/thorns`, `holy/smite`, `holy/feather-burst`, `melee/claw-swipe` | speak | Dream is violet feathers |
+| A block that holds | `impacts/blunt-hit` | speak | At the point of contact |
+| A trick | `spawn/poof` | speak | Behind the creature, in the trickster's colour |
+| Creature won | `pickups/collect-burst`, then its card | shout | |
+| A Crown won | `shadow/eclipse` behind it, then its card | shout | |
+
+Tried and dropped: `impacts/hit-spark` (too faint), `arcane/star-fall` (lands on both fighters), `nature/spore-burst` (taller than the stage).
+
+Still to try, outside the fight: rarity in the exchange `pickups/loot-beam` (only the one you opened) · Tokens paid `pickups/coin-spin` · Tonic and Lure `pickups/potion`, `critters/wisp` · season won `ui/confetti` · front door `weather/fireflies` (may need half the frame rate) · into a fight `transitions/iris`, closing half, under 350 ms.
+
+### How a hit is staged
+1. The attacker pulls back, strikes, and both hold for a beat. The effect waits for the strike (`lead`).
+2. The one hit flashes inside its outline and is knocked back. Never a flat white shape.
+3. An effect is in front for the impact only, then goes behind. Anything that hides a whole creature (smoke, a column of light) goes behind almost at once.
+4. Creatures cast a stepped contact shadow and breathe out of step.
+
+### Our creatures as pixelfx's `actor`: yes
+Tried 2026-12-24 at 48 px: freeze, burning, halo, divine shield, petrify, stun, root snare, disintegrate, warp-in and hit flash all wrap our silhouettes correctly. Pass `actor = { mask, pixels, x, y, w, h, k: 2, head, chest }` built from the sprite, with the feet at (0, 0), and honour the effect's `actorAlpha` (hide our own sprite when it is 0). The 12 `moves` and the posed part of `melee` still animate a skeleton we don't have: their slash or blow works without the body.
 
 - **The world map keeps its own painted movement.** Its drawings are 24 to 35 pixels wide and most effects are bigger than that.
 - **Lists, tables and forms get nothing.** Exchange rows, the Vault grid, Settings and Admin stay still.

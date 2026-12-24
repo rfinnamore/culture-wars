@@ -22,18 +22,20 @@ Set by Ryan, 2026-12-24: bring everything together around the core mechanics int
 - Tiers follow `culture-wars-model-routing`. Anything that moves Tokens or creatures, or grants power, is `core` and gets the Astra review.
 - One new chat per step.
 
-### M5.1 The look, proven on one screen ← next
+### M5.1 The look, proven on one screen ← now, waiting for Ryan
 Prototype only. Needs no decisions from Ryan.
-- [ ] `design`: how a real fight runs, on one page: starting it spends the march, a timer, leaving is a loss. The screen has to have room for this before it is locked.
-- [ ] `ui`: copy pixelfx in (core and about eight effects) behind one small `fx` module, as VISUAL-STYLE.md describes.
-- [ ] `design`: the turf fight with effects: a hit for each of the eight types, a block, a trick, a capture. Our colours, one thing at a time.
-- [ ] Find out whether our creatures can be passed to pixelfx as `actor`. That decides whether 73 more effects are usable.
-- [ ] Fix: at 375 x 667 the fight window scrolls and cuts off the bottom of the three move buttons. It must fit.
-- [ ] One quiet UI screen in the same pass, the exchange, to prove "heavily used" can still be calm.
+- [x] `design`: how a real fight runs: [FIGHT.md](FIGHT.md).
+- [x] `ui`: pixelfx copied into `web/src/fx/pixelfx` (core and 12 effects) behind `web/src/fx/fx.js`.
+- [x] `design`: a hit for each of the eight types, a block, a trick, a capture and a Crown, staged with wind-up, hit-stop and recoil.
+- [x] Our creatures work as pixelfx's `actor`.
+- [x] The fight window fits with no scrolling at 375 x 667, 390 x 844, 320 x 568, 375 x 548 and 1280 x 800.
+- [ ] **Ryan's verdict on the fight**, on his phone. Publishing to `/turf/` means merging to `main`, which needs his yes.
+- [ ] One quiet UI screen, the exchange. **Held until he has seen the fight** (his instruction, 2026-12-24).
 - **Done when:** Ryan has played a fight on his own phone and says yes, and both screens pass the five checks. Then the fight, the `fx` module and the volumes are frozen.
 
 ### M5.2 Design on paper, and simulate it
 - [ ] Ryan's three decisions, listed at the bottom of this page.
+- [ ] The open list in [FIGHT.md](FIGHT.md): friendly shield, plan scouting by a second account, fights as locks, Mandrake, one clock or three.
 - [ ] Real time: when night falls, guards that stay a night, the timer, players who are away, server-run rivals. Change the prototype engine to match and run `strategies.mjs` at 200 seasons on both levels. **The one-night guard rule changes the balance; don't assume it holds.**
 - [ ] Economy: the four fixes in ALPHA.md, one at a time. First target: a player who shops ends a season with less than three nights' income unspent.
 - [ ] Exchange range, trade limits and waiting times, with second accounts in the simulation.
@@ -69,6 +71,7 @@ Prototype only. Needs no decisions from Ryan.
 - [ ] Every screen through the five checks in VISUAL-STYLE.md, still first, then with effects.
 - [ ] A real phone, Safari, a screen reader, reduced motion, 320 px. None has been checked yet.
 - [ ] Empty, loading, offline and error states for every screen.
+- [ ] Omen's blink removes its eyes, so the face goes blank about one beat in nine. Draw closed eyes.
 
 ### M5.8 Rehearsal and switch
 - [ ] The finish line in ALPHA.md, on a private copy.

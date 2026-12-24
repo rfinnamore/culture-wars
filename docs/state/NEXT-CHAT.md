@@ -1,48 +1,32 @@
-# Next chat: M5.1, the look proven on one screen
+# Next chat: M5.1, finish it
 
 Paste this as the opening message:
 
-> Culture Wars: start M5, the Alpha, with step M5.1. You are my Lead Dev / PM.
+> Culture Wars: finish M5.1. You are my Lead Dev / PM.
 > Repo: `/opt/data/projects/culture-wars`, branch `prototype/relay-moth`.
 > Load `culture-wars-model-routing`, `prototype-fast` and `web-game-playtest`. Read `docs/state/NEXT-CHAT.md` first, then `docs/state/VISUAL-STYLE.md`,
-> `docs/state/ALPHA.md`, `docs/state/ROADMAP.md`, `docs/DECISIONS.md`, `AGENTS.md`, `prototypes/turf/BRIEF.md` and `prototypes/turf/ui/SCREENS.md`.
-> Check git status and route.py budget, tell me what's left, then build the fight screen with pixelfx effects and show it to me before touching any other screen.
+> `docs/state/FIGHT.md`, `docs/state/ROADMAP.md`, `docs/DECISIONS.md`, `AGENTS.md` and `prototypes/turf/ui/SCREENS.md`.
+> Check git status and route.py budget, then tell me what's left.
 
-**Before you paste it: pick the subscription model for the chat** (`claude-subscription-directsdk-experimental`, the profile's default). The last chat ran through OpenRouter and used about $5 of the workers' budget in one turn.
+**Pick the subscription model for the chat** (`claude-subscription-directsdk-experimental`, the profile's default), so it doesn't spend the workers' budget.
 
 ## Where things stand
-- **Kept:** the turf war. Playable at https://rfinnamore.github.io/culture-wars/turf/. Ryan called the look fantastic and locked it.
-- **Live game:** still the old rules (hubs, buyouts, sieges). Ryan is the only player. **Leave it alone until M5.8.**
-- **M5 so far:** planned, nothing built. ALPHA.md is my design from Ryan's list; DECISIONS.md has what he actually decided.
-- **pixelfx:** read, measured and tried on two of our screens. Nothing is copied into the repo yet.
+- **The new fight screen is built and on the branch, not published.** Ryan has been sent a video of one fight. His verdict isn't in yet.
+- **Live game and `/turf/`:** unchanged. **A push to `main` deploys both.** Leave the live game alone until M5.8.
+- Effects: `web/src/fx/` (pixelfx copied in, `fx.js`, `picks.js`). The page build packs it with the Vite in `web/`, so run `npm ci --prefix web` first.
+- Checks: `node --test prototypes/turf/test_fight.mjs prototypes/turf/test_engine.mjs prototypes/turf/ui/test_screens.mjs prototypes/turf/ui/test_fx.mjs`.
 
-## Your job: M5.1
-Prototype only, in `prototypes/turf/`. The full checklist is in ROADMAP.md. In this order:
-1. **One page on how a real fight runs:** starting spends the march, a timer each round, leaving is a loss. Leave room for the timer on the screen. No server work.
-2. **Copy pixelfx in** at commit `5294518ce7c72e48b6100a744596e0acf57f2826`, core and about eight effects, with `LICENSE` and `NOTICE.md`. Put our `fx` module in front of it.
-   - It is written as ES modules. The prototype page is classic scripts packed by `ui/build.mjs`, so it needs a bundling step. pixelfx itself uses `esbuild`, which worked in my test.
-   - Decide where the copy lives so the real app in `web/` can use the same files later.
-3. **The fight with effects.** First picks and their real sizes are in VISUAL-STYLE.md. Law, dream and hunger have no pick yet.
-4. **Fix the fight window's height** at 375 x 667. The three move buttons are cut off at the bottom.
-5. **Try our creature as pixelfx's `actor`.** Yes or no, written down in VISUAL-STYLE.md.
-6. **The exchange, quietly.** At most one whisper and one speak.
-7. **Show Ryan**, on his phone. He decides by looking.
-
-Stop there. M5.2 is a new chat.
+## Your job
+1. Ryan's notes on the fight. To put it on his phone, ask him first, then merge to `main`.
+2. The quiet screen: the exchange. At most one whisper and one speak. **Only after he has seen the fight.**
+3. Ask the three M5.2 decisions at the bottom of the M5 section in ROADMAP.md as numbered questions, if he hasn't answered. M5.2 is a new chat.
 
 ## Don't get caught by these
-- **"Heavily used" and "not busy" pull against each other.** Ryan's rule wins ties: not busy. Use effects in many places, one at a time. The test picture is `prototypes/look/fx-calm-or-busy.png`.
-- Stock colours clash with ours. The default pickup burst is bright pink.
-- 73 effects draw a grey man. If one turns up on screen, that is why.
-- Speeds in VISUAL-STYLE.md are from the server. Nothing has been timed on a phone.
-- Tests in Node have no eyes. A missing backdrop and a squashed picture once passed all of them. Look at every screen yourself, at 375 px.
-- My layout check missed the cut-off buttons because the window can scroll. Check that the fight does **not** scroll.
-- The headless browser tab goes blank between calls; open the page again at the start of each one. A 70 KB script sent as one message failed; load big ones with a script tag from a local server.
-- Effects must not slow the tests down: whole seasons are played through the buttons, so a press can never wait for an animation.
-
-## Ask Ryan, but not before he has seen the fight
-Three decisions for M5.2, with my recommendations, are at the bottom of the M5 section in ROADMAP.md: the old game at the switch, what survives a season, whether the server's rivals stay. Ask them as numbered questions.
-In passing: which creature would he want back? He never said.
+- Read `references/pixel-art-and-effects.md` in the routing skill before touching effects or filming the page (`scripts/film_fight.py`).
+- "Heavily used" and "not busy" pull against each other. Ryan's rule wins ties: not busy.
+- Never tested on a real phone or in Safari. Speed was checked only on a slowed desktop processor.
+- Effects must not slow the tests down: a press can never wait for an animation.
+- In passing: which creature would he want back? He never said.
 
 ## How Ryan wants it run
 - Opus designs, draws and checks. DeepSeek codes from a written contract. Astra reviews everything that moves Tokens or creatures. Fable gives a second opinion on big choices.
