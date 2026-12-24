@@ -71,7 +71,7 @@ reselling and collecting rent were run on the live database as made-up players a
 - 1 account: `finnalips` (Ryan's Discord), owning 2 hubs (Tokyo, Seoul) and 1 creature.
 - 108 assets (40 hubs, 68 creatures), none retired. 60 ordinary, 4 Shiny, 2 Albino, 2 Glitch; ten hubs per habitat. 3 sales ever. No clans, no sieges.
 - `check_books()` empty. 13 migrations applied, the latest `20261225000300`.
-- OpenRouter: about $33 left on 2026-12-24 after planning M5 ($100 a month, resets monthly); floor unchanged. About $5 of that day went on the planning chat itself, which was running through OpenRouter instead of the subscription.
+- OpenRouter: $31.93 left on 2026-12-24 after M5.1 (about $33 after planning M5 ($100 a month, resets monthly); floor unchanged. About $5 of that day went on the planning chat itself, which was running through OpenRouter instead of the subscription).
 
 ## Known gaps and bugs
 - Retiring cannot be undone from the app, and no record says which admin did it. Fine with one
