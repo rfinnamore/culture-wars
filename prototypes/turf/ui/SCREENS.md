@@ -157,6 +157,33 @@ A title screen. The world map picture (`WORLD_PNG`, first of four frames side by
 A rival's or wild creature shows the card, where it is and its habit, and nothing to press.
 
 ## exchange.js
-**`App.tabs.exchange`**: "For sale": four tiles (`stock:<id>`, state = "60 Tokens" and "Too dear" when I can't pay) → `App.open('creature', { id })`. "One leaves every night." "Your listings" if any. "Items": three rows `item:lure`, `item:tonic`, `item:wall` with icon, price and one line on what they do → `App.open('item', { name })`.
+**`App.tabs.exchange`**: "For sale": four tiles in two columns (`div.cards.exchange-stock`), `stock:<id>`, state = "60 Tokens" and "Too dear" when I can't pay,
+each drawn with `UI.tile(c, { ..., still: true })` → `App.open('creature', { id })`. "One leaves every night." "Your listings" if any. "Items": three rows `item:lure`, `item:tonic`, `item:wall` with icon, price and one line on what they do → `App.open('item', { name })`.
 **`App.sheets.item`**, args `{ name }`: big icon, what it does, then "Use it where?" with one `use:<land key or creature id>` button per place the game would accept (own land with no visitor; own land never walled; own tired creatures in vault or guard). None: say so in a sentence. Not enough Tokens: buttons disabled and the
 missing amount shown. After use: toast, close.
+
+### The quiet screen (M5.1)
+One quiet loop (the creature you opened, breathing) and one event (a coin when you pay). Nothing else moves. No pixelfx here.
+
+**`UI.tile(c, { still })`** (kit.js): `still: true` draws the sprite with `alive` false. Other callers are unchanged.
+
+**A creature for sale** (`App.sheets.creature` when `c.place === 'stock' && c.owner === null`, and after it is bought in that same window):
+- `body` starts with `UI.card(c, zoom)`. `zoom` is 3 when `innerHeight >= 720`, 2.5 when `innerHeight >= 620`, otherwise 2, and never above 2.5 when
+  `innerWidth < 360`. Pick it on the first draw and keep it in `args.zoom`, so the card doesn't jump after buying.
+- `foot` holds, in this order: `p.creatures-purse` with the words "You have" and `UI.tok(tokens)`, then the `buy` button (same label, key, note and
+  disabled rule as before). `buy` is no longer in `body`.
+- Buying: on success set `args.bought = <price paid>`, toast as before, `App.render()`. The window stays open and `body` shows the normal actions for my
+  own creature. `foot` is then only `p.creatures-purse`: "Paid 60. You have" and `UI.tok(tokens)`.
+- The first draw after buying, and only that one, gives the purse the class `exchange-paid`. Keep "already shown" in `args`.
+- Every other creature window is unchanged and has no `foot`.
+
+**Using an item** (`App.sheets.item`): on success set `App.ui.paid = true` before `App.close()`. In `app.js`, `header()` wraps `UI.tok(me.tokens, 20)` in
+`span.purse`, adds `exchange-paid` when `App.ui.paid`, and sets `App.ui.paid = false` as it reads it.
+
+**The coin** (`exchange.css`): under `.exchange-paid`, the coin icon (first child of `.tok`) drops in from 18 px above in stepped frames over about
+450 ms and the number flashes once. No movement under `body.still` or `prefers-reduced-motion: reduce`. CSS only.
+
+**Layout**
+- `.exchange-stock` is a two-column grid centred on the page, so four cards never leave one alone on a row.
+- The item window's last line is not clipped (today `.scroll>:last-child` pulls it 8 px under the frame).
+- The creature window's last line is not clipped either, with or without a `foot`.

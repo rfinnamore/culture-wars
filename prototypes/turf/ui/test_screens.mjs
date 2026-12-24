@@ -235,3 +235,44 @@ test('season: whole seasons through the buttons alone, reloading every day', () 
   assert.ok(taken >= 10 && hunted >= 2, `${taken} taken, ${hunted} hunted`)
 })
 test('season: Escape closes a window but never a fight', () => { begin(); App.open('place', { key: G().land('me')[0] }); key('Escape'); assert.equal(top(), undefined); const t = target('attack'); App.act('march', G().awake('me')[0].id, t.key, 'attack'); App.render(); key('Escape'); assert.equal(top(), 'battle') })
+
+// --- the quiet exchange (M5.1) ---
+const stockOne = (tokens = 1000) => { begin(); App.go('exchange'); S().sides.me.tokens = tokens; App.render(); return Object.values(S().creatures).find((x) => x.place === 'stock') }
+const purse = () => document.querySelector('.foot .creatures-purse')
+const atSize = (w, h, fn) => { const old = [globalThis.innerWidth, globalThis.innerHeight]; globalThis.innerWidth = w; globalThis.innerHeight = h; try { fn() } finally { [globalThis.innerWidth, globalThis.innerHeight] = old } }
+
+test('quiet: nothing on the market breathes until you open it', () => {
+  stockOne()
+  const tiles = [...all('stock:')]; assert.equal(tiles.length, 4)
+  assert.ok(document.querySelector('.exchange-stock'), 'the two-column grid')
+  for (const b of tiles) assert.equal(b.querySelectorAll('canvas[data-alive]').length, 0)
+  tiles[0].click(); assert.equal(document.querySelectorAll('.veil canvas[data-alive]').length, 1)
+})
+test('quiet: buy and your Tokens stay in view under the card', () => {
+  const c = stockOne(200); press(`stock:${c.id}`)
+  assert.ok(document.querySelector('.foot [data-key="buy"]'), 'buy is in the foot'); assert.ok(!document.querySelector('.scroll [data-key="buy"]'))
+  assert.match(purse().textContent, /You have\s*200/)
+})
+test('quiet: paying says what it cost and drops one coin, once', () => {
+  const c = stockOne(1000), cost = c.price; press(`stock:${c.id}`); press('buy')
+  assert.equal(c.owner, 'me'); assert.equal(top(), 'creature'); assert.equal(find('buy'), null)
+  assert.match(purse().textContent, new RegExp(`Paid ${cost}\\..*You have\\s*${1000 - cost}`))
+  assert.ok(purse().matches('.exchange-paid'))
+  App.render(); assert.ok(!purse().matches('.exchange-paid'), 'the coin does not drop again on a redraw'); assert.match(purse().textContent, /Paid/)
+})
+test('quiet: a creature of yours has no purse and no foot', () => {
+  begin(); App.open('creature', { id: G().owned('me')[0].id }); assert.equal(document.querySelector('.foot'), null)
+})
+test('quiet: the card fits the screen it is on, and does not jump after buying', () => {
+  for (const [w, h, s] of [[390, 844, 3], [375, 667, 2.5], [320, 568, 2], [375, 548, 2], [340, 800, 2.5]]) atSize(w, h, () => {
+    const c = stockOne(); press(`stock:${c.id}`)
+    const zoom = () => document.querySelector('.veil .card').getAttribute('style')
+    assert.equal(zoom(), `--s:${s}`, `${w}x${h}`); press('buy'); assert.equal(zoom(), `--s:${s}`)
+  })
+})
+test('quiet: using an item drops the coin into the counter at the top, once', () => {
+  stockOne(200); press('item:wall'); press(`use:${G().land('me')[0]}`)
+  const top_ = () => document.querySelector('.top .purse')
+  assert.equal(S().sides.me.tokens, 150); assert.ok(top_().matches('.exchange-paid'))
+  App.render(); assert.ok(!top_().matches('.exchange-paid'))
+})
