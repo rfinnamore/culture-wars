@@ -26,6 +26,10 @@ Share of 200 seasons won against three rivals. A fair share is 25%.
 | Simple habits: best chance of winning, then guards at home | 30% | 10% |
 | Hides everything, or never marches | 0% (80 seasons) | 0% |
 
+## Known problem: Tokens pile up
+Average Tokens after night seven, 100 seasons: 491 (easy) and 165 (full) for a player who shops, 1,045 and 441 for one who never does. Captures that don't fit are sold for half price, which alone makes about 417 in an easy
+season. Tokens buy no points, so win rates hold, but late in a season there is nothing worth wanting. Fix before the real version, where Tokens would carry over: pay nothing for overflow, pay less per territory, or give Tokens a better use.
+
 ## Not built
 - Special rules appearing one at a time in the first season. Each creature's rule is on its card instead.
 - Reopening the night report after a reload.
