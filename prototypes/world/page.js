@@ -28,7 +28,7 @@
       return cv
     })
   }
-  const bannerIcon = (key, scalePx = 2) => {
+  const bannerIcon = (key, scalePx = 1.5) => {
     const src = banners[key][0], cv = h('canvas', { width: src.width, height: src.height, 'aria-hidden': 'true', style: `width:${src.width * scalePx}px;height:${src.height * scalePx}px` })
     cv.getContext('2d').drawImage(src, 0, 0)
     return cv
@@ -73,7 +73,7 @@
       const x = (p.i % W) + BLEED, y = Math.floor(p.i / W) + BLEED
       const o = WORLD.owners[p.owner]
       if (p.ring === 1) { octx.fillStyle = o.colour; octx.fillRect(x, y, 1, 1) }
-      else if (((x + y) & 1) === 0) { octx.fillStyle = o.dark; octx.fillRect(x, y, 1, 1) }
+      else { octx.fillStyle = o.dark; octx.fillRect(x, y, 1, 1) }
     }
   }
   function ensureSelection() {
@@ -82,7 +82,7 @@
     selPixels = []
     if (sel < 0) return
     const owners = terrs.map((_, i) => (i === sel ? 'sel' : null))
-    for (const p of WorldMap.outline(cells, W, H, owners)) if (p.ring === 1) selPixels.push(p.i)
+    for (const p of WorldMap.outline(cells, W, H, owners)) selPixels.push(p)
   }
   function draw(ms) {
     ctx.imageSmoothingEnabled = false
@@ -113,8 +113,10 @@
     if (sel >= 0) {
       ensureSelection()
       const blink = !reduced && Math.floor(ms / 390) % 2 === 1
-      ctx.fillStyle = blink ? COL.k : COL.w
-      for (const i of selPixels) ctx.fillRect((i % W) + BLEED, Math.floor(i / W) + BLEED, 1, 1)
+      for (const { i, ring } of selPixels) {
+        ctx.fillStyle = (ring === 1) === blink ? COL.k : COL.w
+        ctx.fillRect((i % W) + BLEED, Math.floor(i / W) + BLEED, 1, 1)
+      }
     }
   }
   function loop(now) {
@@ -152,7 +154,7 @@
     canvas.style.cssText = box
     overlay.style.cssText = box
     const size = Math.max(44, 22 * scale)
-    const font = Math.round(7 * scale)
+    const font = Math.max(13, Math.round(8.7 * scale))
     const sh = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]
       .map(([dx, dy]) => `${dx * scale}px ${dy * scale}px 0 #0d0a1a`).join(',')
     terrs.forEach((t, i) => {
@@ -165,7 +167,8 @@
     })
   }
   new ResizeObserver(layout).observe(stage)
-  canvas.addEventListener('click', (e) => {
+  stage.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return // a label pressed by keyboard has already chosen
     const r = canvas.getBoundingClientRect()
     const nx = (e.clientX - r.left) / scale - BLEED
     const ny = (e.clientY - r.top) / scale - BLEED
@@ -193,13 +196,12 @@
   function renderPanel() {
     if (sel < 0) { panel.replaceChildren(legend); return }
     const t = terrs[sel], key = ownersByT[sel]
+    const near = `Next to ${t.ways.map(nameOf).join(', ')}.` + (t.ferry ? ` Ferry to ${nameOf(t.ferry)}.` : '')
     const kids = [
-      h('h2', {}, t.name),
-      h('div', { class: 'prow' }, h('span', {}, WORLD.regions[t.region].name), h('span', { 'aria-hidden': 'true' }, '·'), ownerTag(key)),
+      h('div', { class: 'prow' }, h('h2', {}, t.name), h('span', {}, WORLD.regions[t.region].name), h('span', { 'aria-hidden': 'true' }, '·'), ownerTag(key)),
       h('p', {}, t.line),
-      h('p', {}, 'Next to ' + t.ways.map(nameOf).join(', '))
+      h('p', { class: 'muted' }, near)
     ]
-    if (t.ferry) kids.push(h('p', {}, 'Ferry to ' + nameOf(t.ferry)))
     panel.replaceChildren(...kids)
   }
   // List view.

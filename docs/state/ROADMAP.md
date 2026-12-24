@@ -58,6 +58,7 @@ Done so far:
 Build, in this order:
 - [ ] **1. The map as art** (`design`). The world on a phone-sized page in the late-90s look: seven regions, 24 landmark drawings, moving water, ownership shown with
   made-up owners. **Show Ryan before going on.** Meets "Done when" in WORLD-MAP.md.
+  _Drawn 2026-12-24: [`prototypes/world/`](../../prototypes/world/BRIEF.md). Tick this when he likes it. New backdrops for tapped territories move to step 4 with the other screens._
 - [ ] **2. Rules and engine** (`design`, then `core`). A new engine on `layout.json`, reusing `prototypes/war/rules.js` for fights. You and three rivals, one home region each; the rest
   is wild. Vault, guard or display; capture; wild creatures; legend and points; rest by rarity; exchange with listings and three items.
 - [ ] **3. Prove it isn't broken** before building screens (`bulk`). Extend `strategies.mjs`. Hiding everything, never guarding, buying everything and only hunting wild

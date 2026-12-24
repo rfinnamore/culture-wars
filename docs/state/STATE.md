@@ -94,7 +94,7 @@ reselling and collecting rent were run on the live database as made-up players a
 - **`prototypes/war/`** (M4.6): a seven-day war against a bot called Red, with eight types, one special rule per species and guards with
   secret plans. Ryan played it on 2026-12-23: "a little arbitrary at the moment but its a good start". It is replaced by the turf war.
   Rules and test results: [BRIEF.md](../../prototypes/war/BRIEF.md). No database side, no outside review.
-- **`prototypes/world/`** (M4.6): draft layout of the original world map, 24 territories in 7 regions, with a checker and a rough sketch. No art yet.
+- **`prototypes/world/`** (M4.6): the original world map as pixel art, 24 territories in 7 regions, on a page with made-up owners. Waiting for Ryan's verdict. No game behind it yet.
 - Kept for reference: `relay-moth/` (first art proof), `roster/` (the art and founder source), `menus/` (interface design), `showdown/` (first fight).
 
 ## Next

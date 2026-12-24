@@ -1,12 +1,11 @@
 # The world map
 
-_Spec for the next build, 2026-12-24. Ryan asked for a custom map that fits the phone, with 24 territories in 6 or 7 regions, "interesting and complex", in "nice pixel graphics
-(late 90s style)". The layout, names and landmark effects are my draft._
+_Drawn 2026-12-24, waiting for Ryan's verdict. Play with it: `prototypes/world/index.html`. Ryan asked for a custom map that fits the phone, with 24 territories in 6 or 7 regions, "interesting and complex", in "nice pixel graphics
+(late 90s style)". The layout, names, art and landmark effects are mine._
 
-![Layout sketch, not the art](../../prototypes/world/sketch.png)
+![The map](../../prototypes/world/map.png)
 
-The sketch shows shape only. Data: `prototypes/world/layout.json`. Check it after any change:
-`/opt/hermes/.venv/bin/python prototypes/world/check_layout.py prototypes/world/sketch.png`
+Data: `prototypes/world/layout.json`. How the files fit together: [BRIEF.md](../../prototypes/world/BRIEF.md). Build commands: [OPERATIONS.md](OPERATIONS.md).
 
 ## Seven regions, 24 territories
 | Region | Home ground for | Territories |
@@ -43,11 +42,12 @@ markers are at least 60 px apart on a phone, and no name repeats a Founder's. **
 
 ## The look
 Think of role-playing and strategy games from 1995 to 1999: a hand-tiled world seen from slightly above. Original art only; borrow the feel, never anyone's tiles.
-- **Native 160 × 236 pixels, portrait**, drawn at 2× on phones (320 × 472) and 3× where there is room. Whole numbers only. The whole world shows at once: no panning, no zooming.
-- **One palette** of about 48 colours, with a four-step ramp per region. Dithered shading, crisp coastlines, no gradients or blur.
-- **Every territory has its own landmark drawing**, about 24 × 24, recognisable without its label.
+- **Native 216 × 320 pixels, portrait**, about 1.5× on phones (324 × 480) and 2× or 3× where there is room, always a whole number of device pixels. The whole world shows at once: no panning, no zooming.
+  The first draft was 160 × 236 at 2×; the drawings filled their territories and left no room for land, names or banners. This is the same size on screen on a finer grid.
+- **One palette** of 50 colours, with a four-step ramp per region. Dithered shading, crisp coastlines, no gradients or blur.
+- **Every territory has its own landmark drawing**, about 28 × 28, recognisable without its label.
 - **Small loops:** four-frame water, smoke at Blackvent, flickering signs in Neon Grid, drifting cloud shadows. All stop with reduced motion.
-- **Ownership is a banner and a coloured border.** Never repaint the land, or the art disappears as the map fills up.
+- **Ownership is a banner and a coloured border** with a dark line inside it, so it shows on any land. Each owner has an emblem as well as a colour. Never repaint the land, or the art disappears as the map fills up.
 - Names use the game's pixel font over the canvas, not drawn into it. Colour is never the only signal.
 - **Tapping a territory opens a painted scene** of that place with its guard and any wild creature. Four region backdrops exist in the app; the Shallows, the Glass Fields and
   the Hollow need new ones.

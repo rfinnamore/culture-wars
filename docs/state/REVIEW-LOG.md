@@ -3,11 +3,29 @@
 Decisions made on Ryan's behalf, newest first, with what still needs him. The creatures and new interface are live since 2026-12-24.
 
 ## Waiting on Ryan
-1. Nothing blocks the next build. He sees the world map first, before anything is built around it.
+1. The world map: does he like how it looks? Rules and engine wait for his answer.
 2. Optional: ask GitHub Support to erase the old commits that listed the old-to-new cards.
 
 **Settled 2026-12-24:** he looked at the live site: "looks great". Creature names now lead with the species, as he asked.
 **Settled 2026-12-23:** creature release approved and done; the audit report stays private and is out of the repo.
+
+## Fifth run, 2026-12-24: the world map as art
+**Look at:** `prototypes/world/index.html`.
+
+| Decision | Why |
+|---|---|
+| Finer grid, 216 × 320 instead of 160 × 236 | On the coarse one the drawings covered the land. Same size on screen, with room for names and banners |
+| Redrew the coastline; the 39 ways and 5 walls are now written into the layout | A coast drawn from noise kept changing who borders whom. The checker now fails if a drawn border isn't an agreed one |
+| Borders between wild land belong to the region: lava cracks, lit streets, channels | Keeps wild land quiet, so owned land stands out |
+| Sunfall is a black sun with a white-hot rim, not a face | Both faces I tried looked like a cartoon |
+| Dry Court has an empty throne; a sea serpent sits in the southern strait | Gives the name a reason, and fills the emptiest water |
+| Rivals are called Vesper, Marrow and Halloran | Placeholders for the prototype |
+| Painted scenes for tapped territories wait for step 4 | He asked to see the map before anything is built around it |
+
+DeepSeek built the page from a written contract (one run, $0.01, passed first time). I did the art, tests, checks and small page fixes.
+**Not checked:** a real phone, Safari, a screen reader.
+
+---
 
 ## Fourth run, 2026-12-24: the turf war, planned not built
 Ryan talked the loop through with me and set the direction: [CORE-LOOP.md](CORE-LOOP.md) has his words next to each decision. These are the calls I made inside it. He has heard the

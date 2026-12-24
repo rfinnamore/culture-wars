@@ -8,37 +8,35 @@ from shape import FERRIES, H, HERE, T, W, WAYS, cells, layout
 
 BLEED = 24  # native pixels of extra sea drawn on every side, so the coast never ends at a hard edge
 
-# Banners: k outline, a the owner's colour, b its dark side, w the emblem. The emblem differs, so colour is never the only signal.
-POLE = 11
+# Banners: k outline and emblem, a the owner's colour, b its dark side, w the pole. Emblems differ, so colour is never the only signal.
 EMBLEMS = {
-    'you': ['.w.w.', 'wwwww', '.www.', '..w..'],
-    'vesper': ['..w..', '.www.', 'wwwww', '.w.w.'],
-    'marrow': ['w...w', '.w.w.', '..w..', '.w.w.'],
-    'halloran': ['.www.', '.w.w.', '.www.', '..w..'],
+    'you': ['...k...', '..kkk..', '.kkkkk.', '..kkk..', '...k...'],      # diamond
+    'vesper': ['..kkk..', '.kk....', '.kk....', '.kk....', '..kkk..'],   # crescent
+    'marrow': ['kk...kk', '.kk.kk.', '..kkk..', '.kk.kk.', 'kk...kk'],   # crossed bones
+    'halloran': ['..kkk..', '.k...k.', 'k..k..k', '.k...k.', '..kkk..'],  # an open eye
 }
 
 
 def banner(emblem, frame):
-    """An 11 x 12 flag on a pole. Frame 1 is the same flag with its tail lifted a pixel."""
-    rows = [list('.' * 11) for _ in range(13)]
-    for x in range(1, 10):
-        drop = 1 if (x >= 6) != (frame == 1) and x >= 4 else 0
-        for y in range(0, 8):
-            edge = y in (0, 7) or x == 9
-            c = 'k' if edge else ('b' if y == 6 or x == 8 else 'a')
-            if not edge and 2 <= x <= 6 and 1 <= y - 1 <= 4 and emblem[y - 2][x - 2] == 'w':
-                c = 'w'
+    """A 14 x 17 flag on a pole. Frame 1 is the same cloth with the ripple moved along."""
+    rows = [list('.' * 14) for _ in range(17)]
+    for x in range(2, 14):
+        drop = 1 if (5 <= x <= 9 if frame else x >= 8) else 0
+        for y in range(10):
+            c = 'k' if y in (0, 9) or x == 13 else 'b' if y == 8 or x == 12 else 'a'
+            if 4 <= x <= 10 and 2 <= y <= 6 and emblem[y - 2][x - 4] == 'k':
+                c = 'k'
             rows[y + drop][x] = c
-    for y in range(0, 13):
-        rows[y][0], rows[y][1] = 'k', 'w' if y < 12 else 'k'
+    for y in range(17):
+        rows[y][0], rows[y][1], rows[y][2] = 'k', 'w' if 0 < y < 16 else 'k', 'k' if y > 9 or y == 0 else rows[y][2]
     return [''.join(r) for r in rows]
 
 
 OWNERS = {
-    'you': ('You', '#63f3e2', '#1f8f96'),
-    'vesper': ('Vesper', '#ff5f7e', '#9c2350'),
-    'marrow': ('Marrow', '#ffd23f', '#a8641a'),
-    'halloran': ('Halloran', '#d9a2ff', '#7440b0'),
+    'you': ('You', '#63f3e2', '#0d5f70'),
+    'vesper': ('Vesper', '#ff4f7b', '#6d1038'),
+    'marrow': ('Marrow', '#c6f24e', '#3b5310'),
+    'halloran': ('Halloran', '#c06bff', '#3f1478'),
 }
 DEMO = {
     'you': ['signal-hill', 'arclight', 'lowtown', 'tidewall'],
@@ -71,7 +69,7 @@ def pack():
     return {
         'size': [W, H], 'bleed': BLEED, 'frames': 4, 'sea': '#141d4a',
         'regions': {k: {'name': r['name']} for k, r in layout['regions'].items()},
-        'territories': [{**t, 'label': t.get('label', [t['at'][0], t['at'][1] + 16]), 'flag': t.get('flag', [t['at'][0] + 10, t['at'][1] - 22]),
+        'territories': [{**t, 'label': t.get('label', [t['at'][0], t['at'][1] + 16]), 'flag': t.get('flag', [t['at'][0] + 8, t['at'][1] - 25]),
                          'ways': ways[t['key']], 'ferry': ferry.get(t['key'])} for t in T.values()],
         'owners': {k: {'name': n, 'colour': c, 'dark': d, 'banner': [banner(EMBLEMS[k], f) for f in (0, 1)]} for k, (n, c, d) in OWNERS.items()},
         'demo': {t: o for o, list_ in DEMO.items() for t in list_},

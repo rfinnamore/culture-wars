@@ -1,4 +1,4 @@
-"""Paints the world: four animation frames side by side in world.png, the size and layout the page expects.
+"""Paints the world: four animation frames side by side in world.png, the size and layout the page expects, and a 3x still in map.png.
 
 Usage: /opt/hermes/.venv/bin/python prototypes/world/paint.py [PREVIEW_DIR]
 A preview folder also gets the first frame at 3x, and a sheet of the landmarks at 6x.
@@ -53,6 +53,7 @@ def main():
     if small.convert('RGB').tobytes() != sheet.tobytes():
         small = sheet
     small.save(HERE / 'world.png', optimize=True)
+    frames[0].crop((BLEED, BLEED, BLEED + W, BLEED + H)).resize((W * 3, H * 3), 0).quantize(64, dither=Image.Dither.NONE).save(HERE / 'map.png', optimize=True)
     print(f"world.png {(HERE / 'world.png').stat().st_size / 1024:.0f} KB, {len(sheet.getcolors(4096))} colours")
     if len(sys.argv) > 1:
         out = Path(sys.argv[1])

@@ -36,6 +36,8 @@ node prototypes/war/test_engine.mjs    # rules, engine and 120 bot seasons
 node prototypes/war/balance.mjs        # all 256 matchups (add --grid)
 node prototypes/war/strategies.mjs     # does skill win, and is any shortcut too strong? about a minute
 node prototypes/menus/build.mjs && node prototypes/showdown/build.mjs
+P=/opt/hermes/.venv/bin/python; W=prototypes/world      # the world map, in this order
+$P $W/check_layout.py && $P $W/paint.py [PREVIEW_DIR] && $P $W/pack.py && node $W/build.mjs && node --test $W/test_map.mjs
 node scripts/make-creature-data.mjs    # creature data for the web app, from the roster manifest
 ```
 - Each `index.html` under `prototypes/` is one offline file: open it directly, no server needed. Add `?seed=12` to the war to replay the same one.

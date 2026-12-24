@@ -14,13 +14,13 @@ Paste this as the opening message:
 - **Live game:** 68 creatures, 40 real-city hubs, the pixel interface, clans, Strongholds, sieges, forced buyouts. Ryan likes how it looks. He is the only player. **Leave it alone.**
 - **What's next:** a prototype of a different core loop on an original world. Ryan agreed the outline in chat on 2026-12-24; CORE-LOOP.md separates his decisions from my design.
 - **Ready to use:**
-  - `prototypes/world/layout.json` and `check_layout.py`: 24 territories, 7 regions, borders, walls, ferries. The script also computes each territory's shape.
+  - `prototypes/world/`: the map as art, drawn 2026-12-24 and shown to Ryan. Read its BRIEF.md for the files and his verdict. The engine should read `ways`, `walls` and `ferries` from `layout.json`.
   - `prototypes/war/rules.js`: types, special rules and the three-round fight, already balanced. Reuse it.
   - `prototypes/war/{engine,app,strategies,balance}`: last version's engine, screens and tests. A pattern to follow, not code to extend; the rules differ too much.
   - `prototypes/roster/`: all sprites, plus the Python pixel tools. `prototypes/menus/{kit.js,shell.css}`: the interface style.
 
 ## Order of work
-The five steps under M4.6 in the roadmap. In short: map art, **show Ryan**, rules and engine, prove no cheap strategy wins, screens, full playthrough, Ryan plays.
+The five steps under M4.6 in the roadmap. Step 1, the map art, is drawn. **Don't start step 2 until Ryan has said he likes it.** Then: rules and engine, prove no cheap strategy wins, screens, full playthrough, Ryan plays.
 
 ## How Ryan wants it run
 - Opus designs, draws and checks. DeepSeek codes from a written contract. Fable gives a second opinion on choices he would normally make when he is away.
