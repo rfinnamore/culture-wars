@@ -1,6 +1,6 @@
 # Menus: full design
 
-_Approved and built in `web/`, not released (2026-12-23). Where the two differ, the app is right. Prototype: `prototypes/menus/index.html`. Style and shared parts: `shell.css`, `kit.js`, `app.js`. Reference screen: `screens/creature.js`._
+_Approved, built in `web/` and live since 2026-12-24. Where the two differ, the app is right. Prototype: `prototypes/menus/index.html`. Style and shared parts: `shell.css`, `kit.js`, `app.js`. Reference screen: `screens/creature.js`._
 
 **Feel:** a 16-bit night market. Stepped window frames, one gold button per window (the main action), a mint cursor on the focused item, creatures that breathe and talk. Pixel font for names, prices and buttons; plain font for small text. Settings can switch everything to the plain font.
 

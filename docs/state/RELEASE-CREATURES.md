@@ -1,6 +1,23 @@
-# Release checklist: creatures and the new interface
+# Release record: creatures and the new interface
 
-_Nothing here has been run against the live project. It needs Ryan's go-ahead. Written 2026-12-23._
+**Released 2026-12-24, 02:49 to 02:52 UTC, on Ryan's "ship it".** Commit `e8d37b3`.
+
+| Check | Result |
+|---|---|
+| Local: database tests ten times, web tests, lint, build | all passed |
+| Dry run | exactly the three `20261225…` files |
+| Before and after: owners, prices, wallets, pools, sales, ledger, hub names, config | identical |
+| 68 creatures (16 species), ten hubs per habitat, no old card name left in public tables, books | correct |
+| Live database, two made-up players in a cancelled transaction: buy, resell, collect rent, blocked edits, signed-out access | passed, nothing kept |
+| Site: both workflows, served files, signed-out page | passed, no errors |
+| **Signed in on the live site** | **not done; Ryan's to do** |
+
+The full copy of the data from just before is outside the repo (see OPERATIONS.md). **Never run `scripts/make-creature-seed.mjs` again**: it rewrites a
+migration that is now deployed.
+
+The checklist below is kept as the pattern for the next release.
+
+---
 
 The database has to change **before** the site. The new site asks for columns that do not exist yet, so deploying it first
 would leave every player with an empty game. The old site keeps working on the new database and simply shows the new names.
@@ -10,7 +27,6 @@ would leave every player with an empty game. The old site keeps working on the n
 2. **Check locally.** `npm run test:db` ten times, `npm run test:web`, web lint and build.
 3. **Check the live catalogue.** 68 cards (retired ones included), 40 hubs, no genomes, `private.check_books()` empty.
    Save the owners, prices, sales count, pools and wallets to compare afterwards.
-   _Last looked 2026-12-23 19:53 UTC, read only: 68 cards, 40 hubs, none retired, 1 player, 3 sales, books empty, latest migration `20261224000600`. Check again on the day._
 4. **Migrate.** `supabase db push --dry-run` must list exactly the three `20261225…` files, then push. The conversion locks
    `assets` and `markets` against writes for a moment; reads keep working. Any surprise in the catalogue stops it with nothing changed.
 5. **Compare** with step 3: same owners, prices, pools, wallets and sales; 68 genomes; ten hubs per habitat; books empty.

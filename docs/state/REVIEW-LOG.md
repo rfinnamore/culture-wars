@@ -1,13 +1,13 @@
 # Review log
 
-Decisions made on Ryan's behalf, newest first, with what still needs him. Everything is on `prototype/relay-moth`; the live
-game is unchanged.
+Decisions made on Ryan's behalf, newest first, with what still needs him. The creatures and new interface are live since 2026-12-24.
 
 ## Waiting on Ryan
-1. **War:** play one war. Did you want another? Was Red too hard?
-2. **Release:** "ship it" for the creatures and the new interface.
-3. **Audit report:** keep it private, or publish it? It lists open weaknesses and this repo is public.
-4. Optional: ask GitHub Support to erase the old commits that listed the old-to-new cards.
+1. **Live check:** sign in on the live site and make one purchase.
+2. **War:** which part felt arbitrary? The second version starts from my best guess in the roadmap (M4.6) unless he says otherwise.
+3. Optional: ask GitHub Support to erase the old commits that listed the old-to-new cards.
+
+**Settled 2026-12-23:** creature release approved and done; the audit report stays private and is out of the repo.
 
 ## Third run, 2026-12-23: making it a game
 Ryan: "right now its just a bidding simulator", then asked for types with strengths and weaknesses, more unique than Pokémon.

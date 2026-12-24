@@ -5,8 +5,9 @@ Everything below is proven from earlier chats. Commands run inside the Hermes co
 
 ## Paths
 - Repo: `/opt/data/projects/culture-wars` (git remote `origin` = github.com/rfinnamore/culture-wars)
-- Scratch: `/opt/data/profiles/app/cache/scratch` (`$TMPDIR`); tools in `…/scratch/bin/`
-  (`cloudflared`, `gh_2.108.0_linux_amd64/bin/gh`)
+- Scratch: `/opt/data/profiles/app/cache/scratch` (`$TMPDIR`). **Anything idle here for a day is deleted**, so never keep tools in it.
+- Tools that must last: `/opt/data/profiles/app/tools/` (`gh`, and `culture-wars/` with the release scripts). `cloudflared` and `postgrest`
+  were lost to the scratch cleaner; download them again into `tools/` when needed
 - Secrets: `/opt/data/profiles/app/secrets/culture-wars-dev.env` (Supabase DB password plus
   PGHOST/PGPORT/PGDATABASE/PGUSER/SUPABASE_URL). **Never print, never commit.** Load with
   `set -a; . /opt/data/profiles/app/secrets/culture-wars-dev.env; set +a`. URLs need the
@@ -52,6 +53,12 @@ export SUPABASE_YES=1
 npx supabase db push --remote="$U" --dry-run        # check the file list
 npx supabase db push --remote="$U" --yes            # apply
 ```
+- Release scripts, in `/opt/data/profiles/app/tools/culture-wars/` (load the secrets file first, except for `push.sh`, which does it itself):
+  - `node snap.cjs FILE` saves a read-only copy of every live table. `node snap.cjs --compare BEFORE AFTER` was written for the creature
+    release; adapt its expectations for the next one.
+  - `push.sh --dry-run`, then `push.sh --yes`: `supabase db push` with the password hidden.
+  - `node smoke.cjs` plays two made-up players on the live database inside a transaction and cancels it.
+- Copies of the live data: `/opt/data/profiles/app/secrets/culture-wars-release/`. Private, never commit.
 - Never edit a migration that has been deployed — add a new timestamped file.
 - Supabase-only things (pg_cron) go in their own migration: the local test DB does not have them.
 - Ad-hoc SQL against the hosted DB: a small node script in `$TMPDIR/pgt` using `pg.Client({
@@ -71,7 +78,8 @@ Only SQL can grant admin. Look up the account id first; usernames can be copied:
 
 ## GitHub
 - Commits use `App <app@local>`, set in this repo's git config. A rebuilt container may lose it.
-- `gh` is not on PATH: `export PATH=/opt/data/profiles/app/cache/scratch/bin/gh_2.108.0_linux_amd64/bin:$PATH`
+- `gh` is not on PATH: `export PATH=/opt/data/profiles/app/tools:$PATH`. Git uses it to log in, so if a push says
+  "could not read Username", reinstall it there and run `gh auth setup-git`.
 - Logged in as `rfinnamore` (config in the container's home `.config/gh`). Credentials are the
   agent's own; don't print tokens. `git push` works without extra setup.
 - The repo is public; never commit secrets.
@@ -127,7 +135,7 @@ it is the only row, retire it, then delete the row. Unowned retires write no led
 and no Discord. Its header has the commands; `/login/admin`, `/login/player` and `/fail/<table>` are
 the useful URLs, plus `/war` (two clans, a Stronghold, a fortified border hub) and `/skip/15` (move
 siege clocks on 15 minutes). PostgREST is a static binary: github.com/PostgREST/postgrest/releases,
-`linux-static-x86-64`, unpacked into the scratch `bin/`. For phone checks set 375×812 with
+`linux-static-x86-64`, unpacked into `/opt/data/profiles/app/tools/`. For phone checks set 375×812 with
 `Emulation.setDeviceMetricsOverride`, and turn on `Emulation.setFocusEmulationEnabled`: a hidden tab
 does not poll, which looks like a broken refresh.
 

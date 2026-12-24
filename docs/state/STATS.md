@@ -1,8 +1,8 @@
 # Natures and stats
 
-_2026-12-23. Stats and natures are approved and shown in the unreleased interface, where they have no effect. Numbers live in `prototypes/roster/manifest.json`; `scripts/simulate-stats.mjs` checks them._
+_2026-12-23. Stats and natures are live and visible, but have no effect. Numbers live in `prototypes/roster/manifest.json`; `scripts/simulate-stats.mjs` checks them._
 
-**Two ideas for using them:** the war prototype ([BRIEF.md](../../prototypes/war/BRIEF.md)), which adds types and is waiting for Ryan's playtest, and the older siege clocks under *Garrison* below. If the war prototype is kept, it replaces Showdown and Garrison.
+**Two ideas for using them:** the war prototype ([BRIEF.md](../../prototypes/war/BRIEF.md)), which adds types and is getting a second version after Ryan's first playtest, and the older siege clocks under *Garrison* below. If the war prototype is kept, it replaces Showdown and Garrison.
 
 ## The one rule
 **Stats move clocks, never Tokens.** No stat, nature, rarity or mutation changes a price, a dividend, rent or a fee. A creature is worth more only because someone wants it.

@@ -1,6 +1,6 @@
 # Pivot audit: M4 (51e83eb) → Creatures
 
-M4 is live; proposed changes are not. Design target: [CREATURES.md](CREATURES.md). No resets, no migration
+_Historical: written before the creature release of 2026-12-24._ M4 was live and the changes below were proposals. Design target: [CREATURES.md](CREATURES.md). No resets, no migration
 edits, no new tables.
 
 ## Coverage check

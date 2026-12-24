@@ -1,8 +1,8 @@
 # Roadmap to Alpha
 
-_2026-12-23 · Plan of record. M0–M4 are live. M4.5 is built and waiting for release. M4.6 is a prototype waiting for Ryan's playtest. No invitations until 5b._
+_2026-12-24 · Plan of record. M0–M4.5 are live. M4.6 is a prototype going into its second version. No invitations until 5b._
 
-**Order:** M4.5 creatures (built, release on Ryan's word) → M4.6 war (his playtest decides) → M4.7 economy hardening → M5 Discord → 5b private Alpha. Deferred features stay on the roadmap without blocking the first playable test. No economy rewrite in the theme pass.
+**Order:** M4.5 creatures (live) → M4.6 war (second version) → M4.7 economy hardening → M5 Discord → 5b private Alpha. Deferred features stay on the roadmap without blocking the first playable test. No economy rewrite in the theme pass.
 
 - [x] Audit existing assets, modules and economy. [Inventory](PIVOT-AUDIT.md) · [proposed data and art contract](CREATURES.md).
 - Tiers follow the `culture-wars-model-routing` skill: `core`, `ui` and `bulk` = DeepSeek 1214, schema and RPC design = Opus, every `core` diff gets the Astra `review`. See OPERATIONS.md for test and deploy gates.
@@ -32,24 +32,30 @@ calling the RPCs on the hosted DB in a rolled-back transaction. The 5b playtest 
 - [x] `ui`: one original relay moth (working concept) in a standalone local sheet, one base silhouette, four slots (face, crest, tail, markings), one signature palette and mutation previews. Show two expressions, a personality note, motion off/on and the same individual at tile and detail sizes. No schema or live changes.
 - **Done when:** Ryan picks the visual direction, it reads at 48 px and on a 375 px phone, and reloading preserves the individual. Done: Ryan picked the direction and the rest of the roster followed.
 
-## M4.5b — Fixed founder roster and habitats ✅ built, not released
+## M4.5b — Fixed founder roster and habitats ✅ LIVE 2026-12-24
 
 - [x] Species list: 12 approved, plus four Ryan asked for (2026-12-23). All 16 redrawn with two options per part, natures, stats and a 68-founder draft; approved 2026-12-23. See [REVIEW-LOG.md](REVIEW-LOG.md).
 - [x] `ui` + `bulk`: 16 species **total**, four per biome, four swappable slots, one signature palette per species. Only mutations change colour. Exclusive Glitch kits only for Omen and Filament (the two Glitch founders); Void kits wait for breeding and are a hard gate for it. Freeze the manifest and 68 distinct founder recipes. Keep the four biome keys separate from the eight market pools.
 - [x] `core`: new migrations and tests per CREATURES.md (local only, reviewed). Rehearse locally on existing purchases and retired rows. No reset. Keep 40 hubs and 80 routes. Reserve 100–250 hubs for a larger player population.
 - **Done when:** every founder renders consistently, every hub has a habitat, old and new reads work, the Astra review and ten straight DB runs pass, and the cutover comparison plus `private.check_books()` are clean. Hold any rollout for the integrated UI and Ryan's mapping approval.
 
-## M4.5c — Playable creature loop ✅ built, not released
+## M4.5c — Playable creature loop ✅ LIVE 2026-12-24
 
 - [x] `ui` (local only): exchange → individual → buyout → Vault → resale history; update rank, feed, guide, admin and map/list detail. Confirmed reactions, reduced motion, habitat icons, no legacy figures or categories in player-facing content.
 - [x] Verify seeded local stack with two accounts, 375 px and desktop. Test a forced resale, price confirmation under polling, dividends, retirement and unchanged siege behaviour. Verify private wallet boundaries. No breeding, weather, garrison, habitat buffs or shield in Alpha.
 - **Done when:** rehearse the backwards-compatible data update and UI on a disposable non-production stack, hard reload signed in, compare content and books, and confirm owners can recognize their converted assets. Any production release is a separate owner-controlled step, not authorized by this plan. Do not invite anyone yet.
-- [ ] Release, on Ryan's word: [RELEASE-CREATURES.md](RELEASE-CREATURES.md).
+- [x] Released on Ryan's word, 2026-12-24: [record](RELEASE-CREATURES.md). Still open: one signed-in purchase on the live site.
 
-## M4.6 — War prototype (waiting for Ryan's playtest)
+## M4.6 — War prototype (second version next)
 Why: Ryan called the game "just a bidding simulator", and he is right. Every action in the live game is spending Tokens, so nobody can outplay anybody.
 - [x] Eight types, one special rule per species, solved balance, bot opponent, playable seven-day war: [`prototypes/war/`](../../prototypes/war/BRIEF.md).
-- [ ] Ryan plays it. **Keep** if he starts a second war unasked. **Change or drop** otherwise.
+- [x] Ryan played it, 2026-12-23: "feels a little arbitrary at the moment but its a good start". Verdict: **change, then play again**.
+- [ ] Second version: make every result explainable. My ideas, not yet tested with him:
+  - **A tell.** Every guard visibly signals its next move and sometimes bluffs, by an amount that depends on its Guile. Today the first
+    move of an unscouted fight is close to a blind guess.
+  - **A reason.** After a fight, say in one line what decided it (type, stat, read or special rule) and what would have won.
+  - **Less to memorise.** Show only what matters in this fight; introduce special rules one at a time over the first war.
+- [ ] He plays again. **Keep** if he starts another war unasked. **Drop** if it still feels arbitrary.
 - [ ] If kept, `design` the real-time version before any code. It must settle:
   - **Which war system stays.** Live sieges are won by spending; guard fights are won by reading. Keep one, or say exactly how they combine.
   - Guard plans stay on the server and are never sent to a rival's browser. The server resolves every round.
@@ -60,7 +66,7 @@ Why: Ryan called the game "just a bidding simulator", and he is right. Every act
 
 ## M4.7 — Economy hardening (before 5b)
 An audit on 2026-12-23 read every migration. The two most serious items are confirmed in the code and already apply to the live game, so the creature
-release doesn't make them worse, but both must be fixed before anyone is invited. Details stay out of this public repo; ask Ryan or see NEXT-CHAT.
+release doesn't make them worse, but both must be fixed before anyone is invited. Details stay out of this public repo (Ryan, 2026-12-23).
 - [ ] `core`: fix both high-priority items in a new migration, with tests and the Astra review.
 - [ ] `design`: settle the medium items after the war decision, since that may replace sieges.
 
