@@ -22,15 +22,17 @@ Set by Ryan, 2026-12-24: bring everything together around the core mechanics int
 - Tiers follow `culture-wars-model-routing`. Anything that moves Tokens or creatures, or grants power, is `core` and gets the Astra review.
 - One new chat per step.
 
-### M5.1 The look, proven on one screen ← now, waiting for Ryan
+### M5.1 The look, proven on one screen ← waiting for Ryan's phone check
 Prototype only. Needs no decisions from Ryan.
 - [x] `design`: how a real fight runs: [FIGHT.md](FIGHT.md).
 - [x] `ui`: pixelfx copied into `web/src/fx/pixelfx` (core and 12 effects) behind `web/src/fx/fx.js`.
 - [x] `design`: a hit for each of the eight types, a block, a trick, a capture and a Crown, staged with wind-up, hit-stop and recoil.
 - [x] Our creatures work as pixelfx's `actor`.
 - [x] The fight window fits with no scrolling at 375 x 667, 390 x 844, 320 x 568, 375 x 548 and 1280 x 800.
-- [ ] **Ryan's verdict on the fight**, on his phone. Publishing to `/turf/` means merging to `main`, which needs his yes.
-- [ ] One quiet UI screen, the exchange. **Held until he has seen the fight** (his instruction, 2026-12-24).
+- [x] Ryan saw the filmed fight: "looks great" (2026-12-24).
+- [x] One quiet screen, the exchange: Buy and your Tokens in view, two creatures to a row, one coin when you pay.
+- [x] Both published to `/turf/` together, as he asked (2026-12-24).
+- [ ] **Ryan plays a fight and buys a creature on his own phone.**
 - **Done when:** Ryan has played a fight on his own phone and says yes, and both screens pass the five checks. Then the fight, the `fx` module and the volumes are frozen.
 
 ### M5.2 Design on paper, and simulate it

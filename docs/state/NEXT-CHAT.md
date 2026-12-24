@@ -1,32 +1,27 @@
-# Next chat: M5.1, finish it
+# Next chat: M5.2, design on paper
 
 Paste this as the opening message:
 
-> Culture Wars: finish M5.1. You are my Lead Dev / PM.
+> Culture Wars: start M5.2. You are my Lead Dev / PM.
 > Repo: `/opt/data/projects/culture-wars`, branch `prototype/relay-moth`.
-> Load `culture-wars-model-routing`, `prototype-fast` and `web-game-playtest`. Read `docs/state/NEXT-CHAT.md` first, then `docs/state/VISUAL-STYLE.md`,
-> `docs/state/FIGHT.md`, `docs/state/ROADMAP.md`, `docs/DECISIONS.md`, `AGENTS.md` and `prototypes/turf/ui/SCREENS.md`.
+> Load `culture-wars-model-routing` and `prototype-fast`. Read `docs/state/NEXT-CHAT.md` first, then `docs/state/ROADMAP.md`, `docs/state/ALPHA.md`,
+> `docs/state/FIGHT.md`, `docs/DECISIONS.md`, `AGENTS.md` and `prototypes/turf/RULES.md`.
 > Check git status and route.py budget, then tell me what's left.
 
 **Pick the subscription model for the chat** (`claude-subscription-directsdk-experimental`, the profile's default), so it doesn't spend the workers' budget.
 
 ## Where things stand
-- **The new fight screen is built and on the branch, not published.** Ryan has been sent a video of one fight. His verdict isn't in yet.
-- **Live game and `/turf/`:** unchanged. **A push to `main` deploys both.** Leave the live game alone until M5.8.
-- Effects: `web/src/fx/` (pixelfx copied in, `fx.js`, `picks.js`). The page build packs it with the Vite in `web/`, so run `npm ci --prefix web` first.
+- **M5.1 is published to `/turf/`:** the new fight with effects and the quiet exchange. Ryan liked the filmed fight. **His phone check is not in yet:** ask.
+- **Live game:** rebuilt from the same code by that publish, no change to how it plays. Leave it alone until M5.8.
+- Effects live in `web/src/fx/`; the page build packs them with the Vite in `web/`, so run `npm ci --prefix web` first.
 - Checks: `node --test prototypes/turf/test_fight.mjs prototypes/turf/test_engine.mjs prototypes/turf/ui/test_screens.mjs prototypes/turf/ui/test_fx.mjs`.
 
 ## Your job
-1. Ryan's notes on the fight. To put it on his phone, ask him first, then merge to `main`.
-2. The quiet screen: the exchange. At most one whisper and one speak. **Only after he has seen the fight.**
-3. Ask the three M5.2 decisions at the bottom of the M5 section in ROADMAP.md as numbered questions, if he hasn't answered. M5.2 is a new chat.
+1. Ryan's phone notes on M5.1, if any. Fix them first; then the fight, the `fx` module and the volumes are frozen.
+2. M5.2 from ROADMAP.md, including the open list in FIGHT.md.
+3. Ask the three decisions at the bottom of the M5 section in ROADMAP.md as numbered questions. He hasn't answered them.
 
-## Don't get caught by these
-- Read `references/pixel-art-and-effects.md` in the routing skill before touching effects or filming the page (`scripts/film_fight.py`).
-- "Heavily used" and "not busy" pull against each other. Ryan's rule wins ties: not busy.
-- Never tested on a real phone or in Safari. Speed was checked only on a slowed desktop processor.
-- Effects must not slow the tests down: a press can never wait for an animation.
-- In passing: which creature would he want back? He never said.
+In passing: which creature would he want back? He never said.
 
 ## How Ryan wants it run
 - Opus designs, draws and checks. DeepSeek codes from a written contract. Astra reviews everything that moves Tokens or creatures. Fable gives a second opinion on big choices.

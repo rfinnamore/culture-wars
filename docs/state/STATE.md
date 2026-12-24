@@ -1,6 +1,6 @@
 # State of the project
 
-_Checked 2026-12-24, 02:55 UTC. **Live:** 68 creatures, habitats and the pixel interface (released 2026-12-24). **Turf war prototype:** kept by Ryan, playable at https://rfinnamore.github.io/culture-wars/turf/. **Now:** M5, the Alpha. M5.1 is built on `prototype/relay-moth` (new fight screen with effects, not published) and waits for Ryan's verdict._
+_Checked 2026-12-24, 02:55 UTC. **Live:** 68 creatures, habitats and the pixel interface (released 2026-12-24). **Turf war prototype:** kept by Ryan, playable at https://rfinnamore.github.io/culture-wars/turf/. **Now:** M5, the Alpha. M5.1 (new fight screen with effects, quiet exchange) is published to `/turf/` and waits for Ryan's phone check._
 
 [Roadmap](ROADMAP.md) · [The Alpha](ALPHA.md) · [Visual style](VISUAL-STYLE.md) · [Creatures](CREATURES.md) · [Release record](RELEASE-CREATURES.md) · [Decisions made for Ryan](REVIEW-LOG.md)
 
@@ -92,7 +92,7 @@ reselling and collecting rent were run on the live database as made-up players a
 - Supabase dashboard is logged in in Ryan's Chrome; routing scripts live in the routing skill.
 
 ## Prototypes (standalone pages; the game imports none of them)
-- **`prototypes/turf/`** (M4.6): **the base for the Alpha.** Rules, engine, rivals, strategy test and the whole interface in `ui/`. Known fault: Tokens pile up. The fight window was rebuilt on the branch in M5.1; `/turf/` still serves the old one.
+- **`prototypes/turf/`** (M4.6): **the base for the Alpha.** Rules, engine, rivals, strategy test and the whole interface in `ui/`. Known fault: Tokens pile up. M5.1 rebuilt the fight window and the exchange.
 - **`web/src/fx/`** (M5.1): pixelfx copied in plus our `fx` module. The web app doesn't import it yet.
 - **`prototypes/look/`** (M4.6): the approved cards, crests, windows and buttons, painted by `paint.py`.
 - **`prototypes/war/`** (M4.6): a seven-day war against a bot called Red, with eight types, one special rule per species and guards with
@@ -102,4 +102,4 @@ reselling and collecting rent were run on the live database as made-up players a
 - Kept for reference: `relay-moth/` (first art proof), `roster/` (the art and founder source), `menus/` (interface design), `showdown/` (first fight).
 
 ## Next
-Finish M5.1 in [ROADMAP.md](ROADMAP.md): Ryan's verdict on the fight, then the exchange screen. Then M5.2, design on paper.
+Ryan's phone check closes M5.1 in [ROADMAP.md](ROADMAP.md). Then M5.2, design on paper, in a new chat.

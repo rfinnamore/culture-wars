@@ -214,3 +214,16 @@ reviewed the stats and founder rules once ($0.20). Declined from Astra: BigInt f
 
 Not checked: a real phone, Safari, a screen reader. No outside code review: nothing here moves Tokens. Opus attacked the fight rules on the subscription; DeepSeek coded the screen and module ($0.03 on the key).
 
+## M5.1, the exchange, 2026-12-24
+| Decision | Why |
+|---|---|
+| Buy and your Tokens sit at the bottom of the creature window | Buy was off screen, and the window hid the counter |
+| **Cards go to 2.5 or 2 on short screens in the shop** (the locked look says 3) | The whole card and Buy have to be in view together. Ryan can veto |
+| Market creatures hold still, two to a row | Lists get nothing; the fourth card sat alone |
+| No pop-up after buying; the window shows the receipt | It repeated the window and was a second thing speaking |
+| Coin is our own icon; no loot beam | See VISUAL-STYLE.md |
+| "Marched today" became "Ready tomorrow" | A bought creature never marched. Words only, so saved seasons survive |
+| Published fight and exchange together | Ryan chose that |
+
+Not checked: a real phone, Safari, a screen reader. No outside code review: nothing here changes how Tokens move. DeepSeek coded it ($0.013 on the key).
+

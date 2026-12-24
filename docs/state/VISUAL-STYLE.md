@@ -11,7 +11,7 @@ _A real test on our screens. **Middle is the target:** one effect, our colours, 
 ## The look
 - **Late-90s pixel art.** Thick dark outlines (`#0d0a1a`), stone, sand, wood and glow. Favourites to measure against: Sunfall, Dry Court, Greywater.
 - **50 colours**, in `INK` in [`prototypes/world/art.py`](../../prototypes/world/art.py). Nothing on screen uses a colour from outside it, except the text colours in `ui.css`.
-- **Whole pixels.** Cards, windows and scenes at 3 screen pixels to one drawn, icons at 2, the header at 1.5. Phones under 360 px wide use 2.5 for cards. No blur, gradients, rounded corners or smooth scaling.
+- **Whole pixels.** Cards, windows and scenes at 3 screen pixels to one drawn, icons at 2, the header at 1.5. Phones under 360 px wide use 2.5 for cards. A window that must show a whole card with its button (a creature for sale, a capture) goes to 2.5 or 2 on a short screen (M5.1; Ryan can veto). No blur, gradients, rounded corners or smooth scaling.
 - **Cards** are built from their region. Rarity is a crest with its own shape. Species name first, own name small.
 - **Windows** are cut stone with gold corners over deep blue. **One gold button per screen**, the thing to do next.
 - **Type:** Jersey 10 for names, numbers and buttons; the plain font for sentences, never under 13 px.
@@ -51,7 +51,7 @@ Working source: `prototypes/look/paint.py` (art), `prototypes/turf/ui/kit.js` an
 
 **Text inside effects:** some draw their own letters in their own font. Don't use `ui/quest-complete`, `ui/achievement` or `ui/countdown`; their words can't be changed through an option. Ours are drawn in Jersey 10.
 
-### Picks in the fight (M5.1, tried on the real screen; waiting for Ryan)
+### Picks in the fight (M5.1; Ryan on the filmed fight: "looks great", phone check pending)
 Timing, colours and placement live in [`web/src/fx/picks.js`](../../web/src/fx/picks.js). Change them there.
 
 | Where | Effect | Volume | Note |
@@ -65,7 +65,12 @@ Timing, colours and placement live in [`web/src/fx/picks.js`](../../web/src/fx/p
 
 Tried and dropped: `impacts/hit-spark` (too faint), `arcane/star-fall` (lands on both fighters), `nature/spore-burst` (taller than the stage).
 
-Still to try, outside the fight: rarity in the exchange `pickups/loot-beam` (only the one you opened) · Tokens paid `pickups/coin-spin` · Tonic and Lure `pickups/potion`, `critters/wisp` · season won `ui/confetti` · front door `weather/fireflies` (may need half the frame rate) · into a fight `transitions/iris`, closing half, under 350 ms.
+Still to try, outside the fight: Tonic and Lure `pickups/potion`, `critters/wisp` · season won `ui/confetti` · front door `weather/fireflies` (may need half the frame rate) · into a fight `transitions/iris`, closing half, under 350 ms.
+
+### The exchange (M5.1)
+- **One loop:** the creature you opened, breathing. Creatures on the market hold still.
+- **One event:** a coin drops into your Tokens when you pay. It is our own icon moved by CSS: pixelfx's `coin-spin` is 28 x 30 drawn pixels, 84 on screen, far bigger than the counter.
+- **No loot beam.** It is 54 pixels wide on a card of 112: behind the card it can't be seen, in front it covers the creature.
 
 ### How a hit is staged
 1. The attacker pulls back, strikes, and both hold for a beat. The effect waits for the strike (`lead`).
