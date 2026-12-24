@@ -2,10 +2,11 @@
 (function () {
   'use strict'
   const War = globalThis.War, Fight = globalThis.Fight
-  const SIDES = ['me', 'vesper', 'marrow', 'halloran']
-  const NAMES = { me: 'You', vesper: 'Vesper', marrow: 'Marrow', halloran: 'Halloran' }
-  const HOMES = ['neon-grid', 'geothermal', 'canopy', 'solar-dunes']
-  const FIRST = { 'neon-grid': ['signal-hill', 'switchyard'], geothermal: ['kilnmouth', 'blackvent'], canopy: ['greywater', 'high-bough'], 'solar-dunes': ['long-noon', 'dry-court'] }
+  const FOUR = ['me', 'vesper', 'marrow', 'halloran']
+  const SIX = [...FOUR, 'sable', 'corrigan']
+  const NAMES = { me: 'You', vesper: 'Vesper', marrow: 'Marrow', halloran: 'Halloran', sable: 'Sable', corrigan: 'Corrigan' }
+  const HOMES = ['neon-grid', 'geothermal', 'canopy', 'solar-dunes', 'shallows', 'glass-fields']
+  const FIRST = { 'neon-grid': ['signal-hill', 'switchyard'], geothermal: ['kilnmouth', 'blackvent'], canopy: ['greywater', 'high-bough'], 'solar-dunes': ['long-noon', 'dry-court'], shallows: ['tidewall', 'drowned-market'], 'glass-fields': ['mirrorpan', 'shatterline'] }
   const STOCK_TIERS = { common: 50, rare: 30, epic: 15, crown: 5 }
   const VISIT_TIERS = { common: 62, rare: 26, epic: 9, crown: 3 }
   const GATE_TIERS = { rare: 70, epic: 22, crown: 8 }
@@ -50,18 +51,26 @@
       if (adj.has(b)) adj.get(b).add(a)
     }
     const nextKeys = (key) => [...(adj.get(key) || [])].sort()
+    const ruleSet = { standing: false, staggered: false, tries: 1, tonics: 0, buys: 0, walls: 0, redraw: false, seats: 4, first: null, pay: 10, release: false, wallStep: 0, perFoe: 0, market: null, ...rules }
+    const seats = ruleSet.seats === 6 ? 6 : 4
+    const SIDES = seats === 6 ? SIX : FOUR, homes = seats === 6 ? HOMES : HOMES.slice(0, 4)
+    const blankBook = () => ({ pay: 0, release: 0, sold: 0, stock: 0, players: 0, lure: 0, tonic: 0, wall: 0 })
     const state = {
-      level, rules: { standing: false, staggered: false, tries: 1, tonics: 0, buys: 0, walls: 0, redraw: false, ...rules },
-      day: 1, days: 7, over: false, winner: null, sides: {}, creatures: {}, land: {}, fight: null, report: [], history: [], acted: [],
+      level, rules: ruleSet,
+      day: 1, days: 7, over: false, winner: null, sides: {}, books: Object.fromEntries(SIDES.map((s) => [s, blankBook()])),
+      creatures: {}, land: {}, fight: null, report: [], history: [], acted: [],
       tally: { marches: 0, won: 0, lost: 0, captured: 0, stolen: 0, hunted: 0, moves: { strike: 0, block: 0, trick: 0 } }
     }
     for (const key of keys) state.land[key] = { key, owner: null, guard: null, visitor: null, wall: false, walled: false, fought: 0, hunted: 0, tried: { day: 0, sides: [], lapsed: 0 } }
-    const others = HOMES.filter((h) => h !== home)
+    const others = homes.filter((h) => h !== home)
     SIDES.forEach((side, i) => { state.sides[side] = { name: NAMES[side], home: side === 'me' ? home : others[i - 1], tokens: 60, points: 0, marches: 3, peeked: false } })
-    for (const side of SIDES) for (const key of FIRST[state.sides[side].home]) state.land[key].owner = side
+    const firstLand = { ...FIRST, ...(state.rules.first || {}) }
+    for (const side of SIDES) for (const key of firstLand[state.sides[side].home] || []) if (state.land[key]) state.land[key].owner = side
     let nextId = 1, stockOrder = [], oddsCache = new Map(), lureState = {}
     const used = Object.fromEntries(SIDES.map((s) => [s, { tonics: 0, buys: 0 }]))
     const wallsBuilt = Object.fromEntries(SIDES.map((s) => [s, 0])) // for the whole season
+    const boughtPlayers = Object.fromEntries(SIDES.map((s) => [s, 0])) // for the whole season
+    let foeAttacks = Object.fromEntries(SIDES.map((s) => [s, {}]))
     const nameCount = {}
     const makeName = (species) => {
       const list = manifest.species[species].names, n = nameCount[species] = (nameCount[species] || 0) + 1
@@ -103,14 +112,26 @@
       return out
     }
     function removeStock(id) { stockOrder = stockOrder.filter((x) => x !== id); delete state.creatures[id] }
+    function topStock() {
+      while (stockCreatures().length < seats) {
+        const tier = tierRoll(STOCK_TIERS), c = makeCreature(pick(speciesKeys), tier, null, 'stock', { price: Fight.TIERS[tier].price })
+        stockOrder.push(c.id)
+      }
+    }
     function toStock(c) {
-      while (stockCreatures().length >= 6) removeStock(stockCreatures()[0].id)
+      while (stockCreatures().length >= seats + 2) removeStock(stockCreatures()[0].id)
       c.owner = null; c.place = 'stock'; c.at = null; c.plan = null; c.until = null; c.price = Fight.TIERS[c.tier].price
       if (!stockOrder.includes(c.id)) stockOrder.push(c.id)
     }
     // --- set-up ---
     for (const side of SIDES) {
-      const s = state.sides[side], mine = [], homeSpecies = speciesKeys.filter((sp) => manifest.species[sp].biome === s.home)
+      const s = state.sides[side], mine = [], region = layout.regions[s.home]
+      const homeSpecies = region.mix
+        ? region.mix.flatMap((b) => {
+          const list = speciesKeys.filter((sp) => manifest.species[sp].biome === b)
+          return [0, 1].map(() => list.splice(Math.floor(rng() * list.length), 1)[0])
+        })
+        : speciesKeys.filter((sp) => manifest.species[sp].biome === s.home)
       const rareAt = Math.floor(rng() * homeSpecies.length), guards = side !== 'me' || state.rules.standing
       homeSpecies.forEach((species, i) => { const c = makeCreature(species, i === rareAt ? 'rare' : 'common', side, 'vault', { rested: 1 }); if (guards) mine.push(c) })
       if (guards) {
@@ -125,9 +146,9 @@
       const tier = tierRoll(key === 'the-gate' ? GATE_TIERS : GUARD_TIERS), c = makeCreature(pick(fittingSpecies(key)), tier, 'wild', 'guard', { at: key, rested: 1 })
       c.plan = habitPlan(c); state.land[key].guard = c.id
     }
-    for (let i = 0; i < 4; i++) { const tier = tierRoll(STOCK_TIERS); stockOrder.push(makeCreature(pick(speciesKeys), tier, null, 'stock', { price: Fight.TIERS[tier].price }).id) }
+    for (let i = 0; i < seats; i++) { const tier = tierRoll(STOCK_TIERS); stockOrder.push(makeCreature(pick(speciesKeys), tier, null, 'stock', { price: Fight.TIERS[tier].price }).id) }
     const visitLands = keys.slice()
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < seats - 1; i++) {
       const key = visitLands.splice(Math.floor(rng() * visitLands.length), 1)[0], tier = tierRoll(key === 'the-gate' ? GATE_TIERS : VISIT_TIERS)
       const c = makeCreature(pick(fittingSpecies(key)), tier, 'wild', 'visit', { at: key, until: state.day + 2, rested: 1 })
       c.plan = habitPlan(c); state.land[key].visitor = c.id
@@ -136,10 +157,12 @@
     const isTired = (id) => { const c = state.creatures[id]; return !!c && state.day < c.rested }
     const fits = (id, key) => { const c = state.creatures[id]; return !!c && !!byKey[key] && habitat(key).includes(manifest.species[c.species].biome) }
     const triedToday = (l) => (l.tried && l.tried.day === state.day ? l.tried : { day: state.day, sides: [], lapsed: 0 })
+    const foeFull = (side, owner) => state.rules.perFoe > 0 && SIDES.includes(owner) && owner !== side && ((foeAttacks[side] && foeAttacks[side][owner]) || 0) >= state.rules.perFoe
     const instinctOf = (c) => { const n = natures[c.nature]; return n && n.instinct ? n.instinct : null }
     const get = {
       tired: isTired, fits, next: nextKeys,
       land: (side) => keys.filter((k) => state.land[k].owner === side),
+      wallPrice: (side) => WALL_COST + state.rules.wallStep * Math.max(0, get.land(side).length - 2),
       owned: (side) => Object.values(state.creatures).filter((c) => c.owner === side),
       working: (side) => Object.values(state.creatures).filter((c) => c.owner === side && ['vault', 'guard', 'listed'].includes(c.place)),
       shown: (side) => Object.values(state.creatures).filter((c) => c.owner === side && c.place === 'display'),
@@ -164,7 +187,7 @@
         const reachSet = new Set(get.reach(side)), out = []
         for (const key of keys) {
           const l = state.land[key]
-          if (reachSet.has(key) && l.owner !== side && l.fought !== state.day && !triedToday(l).sides.includes(side)) out.push({ key, what: 'attack', foe: l.guard || null })
+          if (reachSet.has(key) && l.owner !== side && l.fought !== state.day && !triedToday(l).sides.includes(side) && !foeFull(side, l.owner)) out.push({ key, what: 'attack', foe: l.guard || null })
           if (l.visitor && l.hunted !== state.day && (l.owner === side || reachSet.has(key))) out.push({ key, what: 'hunt', foe: l.visitor })
         }
         return out
@@ -197,6 +220,9 @@
     }
     // --- shared changes ---
     const report = (entry) => state.report.push({ day: state.day, ...entry })
+    /** Every Token movement goes through one of these, so the books always balance. */
+    const pay = (side, amount, book) => { state.sides[side].tokens -= amount; state.books[side][book] -= amount }
+    const earn = (side, amount, book) => { state.sides[side].tokens += amount; state.books[side][book] += amount }
     const shuffle = (list) => {
       const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }; return a
     }
@@ -207,7 +233,7 @@
       c.legend = Fight.TIERS[c.tier].legend; c.plan = null; c.at = null; c.price = null; c.until = null; c.stood = null
       if (get.working(side).length < 6) { c.owner = side; c.place = 'vault' }
       else if (get.shown(side).length < 3) { c.owner = side; c.place = 'display' }
-      else { toStock(c); state.sides[side].tokens += Math.floor(c.price / 2) }
+      else { toStock(c); earn(side, state.rules.release ? 0 : Math.floor(c.price / 2), 'release') }
     }
     function settleFight(f, lapsed = false) {
       const a = state.creatures[f.attacker], foe = state.creatures[f.foe], l = state.land[f.key]
@@ -267,6 +293,7 @@
           if (triedToday(l).sides.includes(side)) return fail(`You already tried ${landName(key)} today.`)
           if (l.fought === state.day) return fail(`${landName(key)} was already fought over today.`)
           if (!get.reach(side).includes(key)) return fail(`${landName(key)} is out of reach.`)
+          if (foeFull(side, l.owner)) return fail(side === 'me' ? `You have already attacked ${NAMES[l.owner] || 'that side'} as often as one day allows.` : `${NAMES[side]} has already attacked ${NAMES[l.owner] || 'that side'} as often as one day allows.`)
           return fail(`You cannot attack ${landName(key)}.`)
         }
         if (!l.visitor) return fail(`There is no visitor at ${landName(key)}.`)
@@ -275,6 +302,7 @@
       }
       const edge = get.edge(key, what)
       state.sides[side].marches -= 1; c.marched = true; if (side === 'me') state.tally.marches += 1
+      if (what === 'attack' && SIDES.includes(l.owner) && l.owner !== side) foeAttacks[side][l.owner] = (foeAttacks[side][l.owner] || 0) + 1
       if (what === 'hunt') l.hunted = state.day
       else if (!l.guard) l.fought = state.day
       else {
@@ -368,7 +396,10 @@
       const err = ownCreature(side, id); if (err) return err
       const c = state.creatures[id]
       if (c.place !== 'vault') return fail(`${full(c)} can only be listed from the vault.`)
-      if (!Number.isInteger(price) || price < 10 || price > 999) return fail('Set a price from 10 to 999 Tokens.')
+      const market = state.rules.market, tierPrice = Fight.TIERS[c.tier].price
+      const low = market ? Math.max(10, Math.ceil((tierPrice * market.low) / 100)) : 10
+      const high = market ? Math.min(999, Math.floor((tierPrice * market.high) / 100)) : 999
+      if (!Number.isInteger(price) || price < low || price > high) return fail(`Set a price from ${low} to ${high} Tokens.`)
       c.place = 'listed'; c.price = price; c.at = null; c.plan = null; return ok(`${full(c)} is listed for ${price} Tokens.`)
     }
     function unlistAction(side, id) {
@@ -378,15 +409,21 @@
       c.place = 'vault'; c.price = null; c.at = null; c.plan = null; return ok(`${full(c)} returns to the vault.`)
     }
     function buyAction(side, id) {
-      const c = state.creatures[id]
-      if (!c || c.place !== 'stock' || c.owner !== null) return fail('That creature is not for sale.')
+      const c = state.creatures[id], market = state.rules.market
+      const listed = !!c && c.place === 'listed' && !!c.owner && c.owner !== side
+      if (!c || (!listed && (c.place !== 'stock' || c.owner !== null))) return fail('That creature is not for sale.')
+      if (listed && !market) return fail('That creature is not for sale.')
       const place = freePlace(side); if (!place) return fail('You have no free place for another creature.')
-      if (state.rules.buys > 0 && used[side].buys >= state.rules.buys) return fail(side === 'me' ? 'You have already bought a creature today.' : `${NAMES[side]} has already bought a creature today.`)
+      if (!listed && state.rules.buys > 0 && used[side].buys >= state.rules.buys) return fail(side === 'me' ? 'You have already bought a creature today.' : `${NAMES[side]} has already bought a creature today.`)
+      if (listed && boughtPlayers[side] >= (market.buys || 0)) return fail(side === 'me' ? 'You have bought all your creatures from players this season.' : `${NAMES[side]} has bought all its creatures from players this season.`)
       if (state.sides[side].tokens < c.price) return fail(need(c.price - state.sides[side].tokens))
-      const price = c.price; state.sides[side].tokens -= price; used[side].buys += 1
+      const price = c.price, seller = listed ? c.owner : null
+      if (listed) { pay(side, price, 'players'); earn(seller, Math.floor((price * 95) / 100), 'sold'); boughtPlayers[side] += 1 }
+      else { pay(side, price, 'stock'); used[side].buys += 1 }
       c.owner = side; c.place = place; c.at = null; c.plan = null; c.price = null; c.until = null; c.marched = true; c.legend = Fight.TIERS[c.tier].legend
-      stockOrder = stockOrder.filter((x) => x !== id)
-      if (side !== 'me') report({ side, kind: 'buy', key: null, text: `${NAMES[side]} bought ${full(c)} for ${price} Tokens.` })
+      if (!listed) stockOrder = stockOrder.filter((x) => x !== id)
+      if (listed) report({ side: seller, kind: 'sold', key: null, buyer: side, price, text: `${label(side)} bought ${full(c)} from ${inText(seller)} for ${price} Tokens.` })
+      else if (side !== 'me') report({ side, kind: 'buy', key: null, text: `${NAMES[side]} bought ${full(c)} for ${price} Tokens.` })
       return ok(`${full(c)} is yours.`)
     }
     function lureAction(side, key) {
@@ -396,7 +433,7 @@
       if (lureState[side] && lureState[side].day === state.day) return fail(`${side === 'me' ? 'You have' : `${NAMES[side]} has`} already used a lure today.`)
       if (Object.values(lureState).some((x) => x.day === state.day && x.key === key)) return fail(`Somebody already lured ${landName(key)} today.`)
       if (state.sides[side].tokens < LURE_COST) return fail(need(LURE_COST - state.sides[side].tokens))
-      state.sides[side].tokens -= LURE_COST; lureState[side] = { day: state.day, key }; return ok(`${landName(key)} is lured for tonight.`)
+      pay(side, LURE_COST, 'lure'); lureState[side] = { day: state.day, key }; return ok(`${landName(key)} is lured for tonight.`)
     }
     function tonicAction(side, id) {
       const err = ownCreature(side, id); if (err) return err
@@ -405,14 +442,15 @@
       if (!isTired(id)) return fail(`${full(c)} is not tired.`)
       if (state.rules.tonics > 0 && used[side].tonics >= state.rules.tonics) return fail(side === 'me' ? "You have used today's Tonic." : `${NAMES[side]} has used today's Tonic.`)
       if (state.sides[side].tokens < TONIC_COST) return fail(need(TONIC_COST - state.sides[side].tokens))
-      state.sides[side].tokens -= TONIC_COST; used[side].tonics += 1; c.rested = Math.min(c.rested, state.day); c.marched = false; return ok(`${full(c)} wakes up.`)
+      pay(side, TONIC_COST, 'tonic'); used[side].tonics += 1; c.rested = Math.min(c.rested, state.day); c.marched = false; return ok(`${full(c)} wakes up.`)
     }
     function wallAction(side, key) {
       const le = landCheck(side, key); if (le) return le
       const l = state.land[key]; if (l.walled) return fail(`${landName(key)} already had a wall this season.`)
       if (state.rules.walls > 0 && wallsBuilt[side] >= state.rules.walls) return fail(side === 'me' ? 'You have built all your walls for this season.' : `${NAMES[side]} has built all their walls for this season.`)
-      if (state.sides[side].tokens < WALL_COST) return fail(need(WALL_COST - state.sides[side].tokens))
-      state.sides[side].tokens -= WALL_COST; wallsBuilt[side] += 1; l.wall = true; l.walled = true; return ok(`${landName(key)} is walled.`)
+      const cost = get.wallPrice(side)
+      if (state.sides[side].tokens < cost) return fail(need(cost - state.sides[side].tokens))
+      pay(side, cost, 'wall'); wallsBuilt[side] += 1; l.wall = true; l.walled = true; return ok(`${landName(key)} is walled.`)
     }
     // --- night ---
     function addVisitor(key) {
@@ -440,26 +478,24 @@
         state.sides[side].points += gained[side]
         report({ side, kind: 'score', key: null, points: gained[side], text: `${label(side)} scored ${plural(gained[side], 'point')} tonight.` })
       }
-      for (const side of SIDES) state.sides[side].tokens += 10 * get.land(side).length
+      for (const side of SIDES) earn(side, state.rules.pay * get.land(side).length, 'pay')
       for (const c of Object.values(state.creatures)) {
         if (c.place !== 'listed' || !c.owner) continue
         const tierPrice = Fight.TIERS[c.tier].price
         const bps = c.price * 100 <= tierPrice * 100 ? 7000 : c.price * 100 <= tierPrice * 125 ? 3500 : c.price * 100 <= tierPrice * 150 ? 1000 : 0
         if (!bps || Math.floor(rng() * 10000) >= bps) continue
-        const seller = c.owner, buyers = SIDES.filter((s) => s !== seller && state.sides[s].tokens >= c.price && freePlace(s))
+        const seller = c.owner, market = state.rules.market
+        const buyers = SIDES.filter((s) => s !== seller && state.sides[s].tokens >= c.price && freePlace(s) && (!market || boughtPlayers[s] < (market.buys || 0)))
         if (!buyers.length) continue
         const buyer = buyers[Math.floor(rng() * buyers.length)], price = c.price, place = freePlace(buyer)
-        state.sides[seller].tokens += Math.floor((price * 95) / 100); state.sides[buyer].tokens -= price
+        earn(seller, Math.floor((price * 95) / 100), 'sold'); pay(buyer, price, 'players'); boughtPlayers[buyer] += 1
         c.owner = buyer; c.place = place; c.at = null; c.plan = null; c.price = null; c.until = null; c.legend = Fight.TIERS[c.tier].legend; c.marched = false
         report({ side: seller, kind: 'sold', key: null, buyer, price, text: `${label(buyer)} bought ${full(c)} from ${inText(seller)} for ${price} Tokens.` })
       }
       const stock = stockCreatures()
       if (stock.length) removeStock(stock[0].id)
-      while (stockCreatures().length < 4) {
-        const tier = tierRoll(STOCK_TIERS), c = makeCreature(pick(speciesKeys), tier, null, 'stock', { price: Fight.TIERS[tier].price })
-        stockOrder.push(c.id)
-      }
-      while (stockCreatures().length > 6) removeStock(stockCreatures()[0].id)
+      topStock()
+      while (stockCreatures().length > seats + 2) removeStock(stockCreatures()[0].id)
       for (const key of keys) {
         const l = state.land[key]; if (!l.visitor) continue
         const v = state.creatures[l.visitor]
@@ -471,8 +507,8 @@
         const l = state.land[lure.key]
         if (l && !l.visitor) addVisitor(lure.key)
       }
-      let extra = 2
-      while (extra > 0 && Object.values(state.land).filter((l) => l.visitor).length < 4) {
+      let extra = seats / 2
+      while (extra > 0 && Object.values(state.land).filter((l) => l.visitor).length < seats) {
         const free = keys.filter((k) => !state.land[k].visitor); if (!free.length) break
         addVisitor(free[Math.floor(rng() * free.length)]); extra -= 1
       }
@@ -484,6 +520,7 @@
         for (const side of SIDES) { state.sides[side].marches = 3; state.sides[side].peeked = false; used[side] = { tonics: 0, buys: 0 } }
         for (const c of Object.values(state.creatures)) c.marched = false
         for (const key of keys) state.land[key].tried = { day: state.day, sides: [], lapsed: 0 }
+        foeAttacks = Object.fromEntries(SIDES.map((s) => [s, {}]))
       }
     }
     function stagger() {

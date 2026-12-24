@@ -2,21 +2,22 @@
 (function () {
   'use strict'
   const War = globalThis.War, Fight = globalThis.Fight
-  const SIDES = ['me', 'vesper', 'marrow', 'halloran']
   const WORTH = { common: 2, rare: 4, epic: 6, crown: 9 }
   const SURVIVE = { home: 0.75, away: 0.6, tired: 0.45, safe: 0.95 }
   const STYLES = {
     me: { slip: 0.15, land: 1, creature: 1, hunt: 1, nerve: 0.5, walls: true, lures: true, floor: 0.05 },
     vesper: { slip: 0.2, land: 2, creature: 0.5, hunt: 0.5, nerve: 0.8, walls: false, lures: false, floor: 0 },
     marrow: { slip: 0.2, land: 0.8, creature: 0.6, hunt: 0.6, nerve: 0.2, walls: true, lures: false, floor: 0.1 },
-    halloran: { slip: 0.15, land: 0.8, creature: 1.6, hunt: 1.8, nerve: 0.5, walls: false, lures: true, floor: 0 }
+    halloran: { slip: 0.15, land: 0.8, creature: 1.6, hunt: 1.8, nerve: 0.5, walls: false, lures: true, floor: 0 },
+    sable: { slip: 0.2, land: 1.2, creature: 1, hunt: 0.6, nerve: 0.4, walls: true, lures: false, floor: 0.05 },
+    corrigan: { slip: 0.2, land: 1, creature: 1.2, hunt: 1.2, nerve: 0.6, walls: false, lures: true, floor: 0 }
   }
 
   /** A first season: rivals march once a day, slip more in fights and never build walls. Simple habits then win 30% instead of 10%. */
   const EASY = { slip: 0.75, marches: 1, floor: 1.5, walls: false }
 
   function turn(game, side, style) {
-    const state = game.state, get = game.get
+    const state = game.state, get = game.get, sides = Object.keys(state.sides)
     if (state.over) return
     style = style || { ...STYLES[side], ...(state.level === 'easy' && side !== 'me' ? EASY : {}) }
     const play = (name, ...args) => game.play(side, name, ...args)
@@ -28,7 +29,7 @@
       return { id: c.id, species: c.species, name: c.name, tier: c.tier, nature: c.nature, owner: c.owner,
         place: c.place, at: c.at, legend: c.legend, rested: c.rested, marched: c.marched, price: c.price, stats: c.stats }
     }
-    const rivalOwned = (o) => SIDES.includes(o) && o !== side
+    const rivalOwned = (o) => sides.includes(o) && o !== side
     const neighbours = (key, test) => get.next(key).filter((k) => test(state.land[k])).length
 
     const shop = () => {
@@ -116,7 +117,7 @@
 
     /** Hands every working creature the land where it is worth most tonight, best pair first. Moving a guard is free. */
     const guardUp = () => {
-      const open = new Set(SIDES.filter((s) => s !== side).flatMap((s) => get.reach(s))), threat = (k) => open.has(k) // a rival with no land can reach everything
+      const open = new Set(sides.filter((s) => s !== side).flatMap((s) => get.reach(s))), threat = (k) => open.has(k) // a rival with no land can reach everything
       const score = (c, k) => {
         const pts = get.fits(c.id, k) ? c.legend : 1, left = 1 + (state.days - state.day) / 2
         const survive = !threat(k) ? SURVIVE.safe : get.tired(c.id) ? SURVIVE.tired : get.fits(c.id, k) ? SURVIVE.home : SURVIVE.away
@@ -141,7 +142,7 @@
     }
 
     const items = () => {
-      if (style.walls && tokens() >= 50) {
+      if (style.walls && tokens() >= get.wallPrice(side)) {
         const walls = get.land(side).filter((k) => {
           const l = state.land[k]
           if (!l.guard || l.walled) return false

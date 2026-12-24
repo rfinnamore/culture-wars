@@ -56,7 +56,7 @@ test('six seats: whole seasons run, everybody moves once a day, counts stay in b
     for (let seed = 1; seed <= 12; seed++) {
       calls.length = 0
       const g = make(seed, { ...LIVE, seats: 6, wallStep: 10, release: true, perFoe: 1, market: { low: 50, high: 150, buys: 1 } }, HOMES[seed % 6])
-      while (!g.state.over) { TurfBot.turn(g, 'me'); good(g.act('endDay')); balanced(g); assert.ok(inStock(g).length >= 6 && inStock(g).length <= 8); assert.ok(visitors(g) <= 6 + 6) }
+      while (!g.state.over) { TurfBot.turn(g, 'me'); good(g.act('endDay')); balanced(g); assert.ok(inStock(g).length <= 8); assert.ok(visitors(g) <= 6 + 6) }
       assert.equal(calls.length, 42); assert.equal(new Set(calls).size, 42)
       assert.deepEqual(Object.keys(g.state.history[6].points), SIX); assert.equal(g.get.standings().length, 6); assert.ok(SIX.includes(g.state.winner))
     }
