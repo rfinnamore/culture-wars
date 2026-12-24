@@ -33,7 +33,7 @@
     }
     return out.join('')
   }
-  function createTurf(data, seed, home = 'neon-grid') {
+  function createTurf(data, seed, home = 'neon-grid', level = 'full') {
     const rng = makeRng(seed)
     const layout = data.layout, manifest = data.manifest
     const territories = layout.territories, keys = territories.map((t) => t.key)
@@ -51,7 +51,7 @@
     }
     const nextKeys = (key) => [...(adj.get(key) || [])].sort()
     const state = {
-      day: 1, days: 7, over: false, winner: null, sides: {}, creatures: {}, land: {}, fight: null, report: [], history: [],
+      level, day: 1, days: 7, over: false, winner: null, sides: {}, creatures: {}, land: {}, fight: null, report: [], history: [],
       tally: { marches: 0, won: 0, lost: 0, captured: 0, stolen: 0, hunted: 0, moves: { strike: 0, block: 0, trick: 0 } }
     }
     for (const key of keys) state.land[key] = { key, owner: null, guard: null, visitor: null, wall: false, walled: false, fought: 0, hunted: 0 }
@@ -225,7 +225,7 @@
         else if (tookVisitor) { kind = 'hunt'; text = `${full(a)} caught ${full(foe)} at ${landName(f.key)}.` }
         else if (f.what === 'hunt') { kind = 'flee'; text = `${full(foe)} got away from ${full(a)} at ${landName(f.key)}.` }
         else { kind = 'hold'; text = `${full(foe)} held ${landName(f.key)} against ${full(a)}.` }
-        report({ side: f.side, kind, key: f.key, text, attacker: f.attacker, foe: f.foe, from: f.what === 'attack' ? prevOwner : 'wild', edge: f.edge, rounds: f.s.rounds, start: f.start, score: f.s.score.slice(), won, why: f.why })
+        report({ side: f.side, kind, key: f.key, text, attacker: f.attacker, foe: f.foe, cast: [a, foe].map(({ species, name, tier, parts, mutation }) => ({ species, name, tier, parts, mutation })), from: f.what === 'attack' ? prevOwner : 'wild', edge: f.edge, rounds: f.s.rounds, start: f.start, score: f.s.score.slice(), won, why: f.why })
       }
     }
     // --- actions ---

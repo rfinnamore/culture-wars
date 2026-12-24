@@ -22,7 +22,7 @@ Paste this as the opening message:
 
 ## Order of work
 The five steps under M4.6 in the roadmap. Steps 1 to 3 are done and 4a is waiting for Ryan. Next: screens, full playthrough, Ryan plays.
-Watch while playing: the rivals may be too hard for a newcomer. Someone who only picks the best odds and guards at home wins 9%. `slip` in `bot.js` makes them weaker.
+Watch while playing: the rivals may be too hard for a newcomer. Someone who only picks the best odds and guards at home wins 9 to 10%, and 13 to 16% by always attacking the leader. `slip` in `bot.js` makes them weaker.
 
 ## How Ryan wants it run
 - Opus designs, draws and checks. DeepSeek codes from a written contract. Fable gives a second opinion on choices he would normally make when he is away.

@@ -12,10 +12,13 @@
     halloran: { slip: 0.15, land: 0.8, creature: 1.6, hunt: 1.8, nerve: 0.5, walls: false, lures: true, floor: 0 }
   }
 
+  /** A first season: rivals march once a day, slip more in fights and never build walls. Simple habits then win 30% instead of 10%. */
+  const EASY = { slip: 0.75, marches: 1, floor: 1.5, walls: false }
+
   function turn(game, side, style) {
     const state = game.state, get = game.get
     if (state.over) return
-    style = style || STYLES[side] || STYLES.me
+    style = style || { ...STYLES[side], ...(state.level === 'easy' && side !== 'me' ? EASY : {}) }
     const play = (name, ...args) => game.play(side, name, ...args)
     const tokens = () => state.sides[side].tokens
     const hasPlace = (s) => get.working(s).length < 6 || get.shown(s).length < 3
@@ -100,7 +103,7 @@
     }
 
     const march = () => {
-      for (let n = 0; n < 3; n++) {
+      for (let n = 0; n < (style.marches ?? 3); n++) {
         if (state.sides[side].marches <= 0) break
         const pick = chooseMarch()
         if (!pick) break
@@ -150,5 +153,5 @@
     items()
   }
 
-  globalThis.TurfBot = { turn, STYLES }
+  globalThis.TurfBot = { turn, STYLES, EASY }
 })()

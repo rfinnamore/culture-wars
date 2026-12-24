@@ -1,5 +1,5 @@
 // Can the rules be cheated? Plays simple strategies for "me" against the three rivals. A fair share is 25%.
-// Usage: node prototypes/turf/strategies.mjs [seasons]
+// Usage: [LEVEL=easy] node prototypes/turf/strategies.mjs [seasons] [only]
 import { readFileSync } from 'node:fs'
 import '../war/rules.js'
 import './fight.js'
@@ -9,6 +9,8 @@ import './bot.js'
 const { War, Fight, createTurf, TurfBot } = globalThis
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
 const data = { layout: read('../world/layout.json'), manifest: read('../roster/manifest.json') }
+const LEVEL = process.env.LEVEL || 'full'
+if (process.env.EASY) Object.assign(TurfBot.EASY, JSON.parse(process.env.EASY)) // try other numbers without editing bot.js
 const SEASONS = Number(process.argv[2] ?? 200), ONLY = process.argv[3], // a third argument runs only strategies containing it; 'none' skips them
   HOMES = ['neon-grid', 'geothermal', 'canopy', 'solar-dunes'], SIDES = ['me', 'vesper', 'marrow', 'halloran']
 let s = 1; const rnd = () => (s = (s * 48271) % 2147483647) / 2147483647, any = (l) => l[Math.floor(rnd() * l.length)]
@@ -52,13 +54,15 @@ for (const [name, day] of Object.entries(PLANS)) {
   if (ONLY && !name.includes(ONLY)) continue
   let wins = 0, mine = 0, rival = 0, land = 0, won = 0, fights = 0
   for (let seed = 1; seed <= SEASONS; seed++) {
-    const g = createTurf(data, seed, HOMES[seed % 4])
+    const g = createTurf(data, seed, HOMES[seed % 4], LEVEL)
     while (!g.state.over) { day(g); g.act('endDay') }
     if (g.state.winner === 'me') wins++
     mine += g.state.sides.me.points; rival += Math.max(...SIDES.slice(1).map((x) => g.state.sides[x].points)); land += g.get.land('me').length; won += g.state.tally.won; fights += g.state.tally.won + g.state.tally.lost
   }
   console.log(`${name.padEnd(42)} ${pct(wins, SEASONS)}  ${(mine / SEASONS).toFixed(0).padStart(5)}  ${(rival / SEASONS).toFixed(0).padStart(10)}  ${(land / SEASONS).toFixed(1).padStart(4)}  ${pct(won, fights || 1)}`)
 }
+
+if (LEVEL !== 'full') process.exit(0) // the rest measures the full game
 
 // Four bots with the same brain: is any home better, does an early lead decide it, and is the map ever quiet?
 const byHome = {}, byStyle = {}, bySide = {}, lead = [0, 0, 0, 0, 0, 0, 0], n = SEASONS * 2

@@ -225,6 +225,15 @@ test('bots play legal, whole seasons and never look at a rival’s plan', () => 
   TurfBot.turn({ ...game, play: (...args) => { inside = true; try { return game.play(...args) } finally { inside = false } } }, side)
 })
 
+test('easy rivals march at most once a day, and only when the season is easy', () => {
+  const most = (level) => { let top = 0; for (let seed = 1; seed <= 15; seed++) { const g = createTurf(data, seed, 'canopy', level); while (!g.state.over) { g.act('endDay'); for (const s of SIDES.slice(1)) top = Math.max(top, g.state.report.filter((r) => r.side === s && (r.kind === 'walk' || r.rounds)).length) } } return top }
+  assert.equal(most('easy'), 1); assert.ok(most('full') > 1); assert.equal(fresh(1).state.level, 'full')
+})
+
+test('fight reports carry a picture of both fighters, even after one has left', () => {
+  const g = fresh(3); for (let d = 0; d < 4; d++) { g.act('endDay'); for (const r of g.state.report) if (r.rounds) { assert.equal(r.cast.length, 2); assert.ok(r.cast.every((c) => c.species && c.name && c.tier && c.parts)) } }
+})
+
 test('a season of bots takes well under a second', () => {
   const start = performance.now(); for (let seed = 50; seed < 60; seed++) { const g = fresh(seed); for (let d = 0; d < 7; d++) { TurfBot.turn(g, 'me'); g.act('endDay') } }
   assert.ok((performance.now() - start) / 10 < 700, `${Math.round((performance.now() - start) / 10)} ms a season`)

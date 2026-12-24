@@ -70,6 +70,9 @@ rivals buy fair ones overnight, minus 5%.
 | Tonic | 40 | wakes a tired creature |
 | Wall | 50 | once per territory all season; when the guard loses, the wall falls instead and the guard stays |
 
+## A first season is easier
+You choose the rivals' strength at the start. Easy rivals march once a day, make more mistakes in fights and never build walls. The rules are the same.
+
 ## Two landmarks with a power
 - **Signal Hill:** once a day, its holder sees one guard's next move for certain during a fight.
 - **The Gate:** wild creatures here are always Rare or better.

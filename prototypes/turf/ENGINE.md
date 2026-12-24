@@ -7,9 +7,9 @@ Rules for players: `RULES.md`. This page is the exact contract for `engine.js` a
 Both are classic scripts wrapped in an IIFE, no DOM, no imports, usable in Node and inlined in a page.
 - `engine.js` sets `globalThis.createTurf`. - `bot.js` sets `globalThis.TurfBot = { turn(game, side, style) }`.
 
-## `createTurf(data, seed, home = 'neon-grid')` -> game
+## `createTurf(data, seed, home = 'neon-grid', level = 'full')` -> game
 `data = { layout, manifest }`: `prototypes/world/layout.json` and `prototypes/roster/manifest.json`. All randomness comes from one seeded generator; the same seed, home and actions
-give the same season. `game = { state, get, act(name, ...args), play(side, name, ...args), random }`. `act` is `play('me', ...)`.
+give the same season. `level` is `'full'` or `'easy'`, kept in `state.level`; easy rivals use `TurfBot.EASY`. `game = { state, get, act(name, ...args), play(side, name, ...args), random }`. `act` is `play('me', ...)`.
 
 ### state
 ```
@@ -77,7 +77,7 @@ with days > 0. Set `fought` or `hunted` to today when the march starts.
 - A creature that is captured or leaves for any reason never stays as a guard anywhere. A visitor on land that changes hands stays.
 
 **Report entries**: `{ day, side, kind, key, text, ... }`. kinds: `take`, `walk`, `hold` (the guard or wall held), `hunt`, `flee` (hunt lost), `buy`, `sold`, `visit`, `score`. Fights add
-`{ attacker, foe, from: previous owner, edge, rounds, start, score, won, why }`. One plain sentence in `text`, with names. Only rivals' marches and the night are reported; the player saw their own.
+`{ attacker, foe, cast: [attacker, foe] as { species, name, tier, parts, mutation } (use it for pictures: the creature itself may be gone), from: previous owner, edge, rounds, start, score, won, why }`. One plain sentence in `text`, with names. Only rivals' marches and the night are reported; the player saw their own.
 
 ## Night, after the rivals
 Rivals act in a random order: `TurfBot.turn(game, side)`. Then:
