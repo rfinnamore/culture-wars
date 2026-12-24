@@ -1,4 +1,4 @@
-# Next chat: turf war rules and engine
+# Next chat: turf war screens
 
 Paste this as the opening message:
 
@@ -6,27 +6,29 @@ Paste this as the opening message:
 > Repo: `/opt/data/projects/culture-wars`, branch `prototype/relay-moth`.
 > Load `culture-wars-model-routing` and `prototype-fast`. Read `docs/state/NEXT-CHAT.md` first, then
 > `docs/state/CORE-LOOP.md`, `docs/state/WORLD-MAP.md`, `docs/state/ROADMAP.md`, `docs/state/OPERATIONS.md`,
-> `docs/DECISIONS.md`, `AGENTS.md`, `prototypes/war/BRIEF.md` and `prototypes/world/BRIEF.md`.
-> Check git status and route.py budget, tell me what's left, then start step 2: the rules and engine.
-> Also draw step 4a, one creature card and one window in the map's style, and show me.
+> `docs/DECISIONS.md`, `AGENTS.md`, `prototypes/world/BRIEF.md`, `prototypes/look/BRIEF.md`, `prototypes/turf/RULES.md` and `prototypes/turf/ENGINE.md`.
+> Check git status and route.py budget, tell me what's left, then start step 4b: the screens.
 
 ## Where things stand
 - **Live game:** 68 creatures, 40 real-city hubs, the pixel interface, clans, Strongholds, sieges, forced buyouts. Ryan likes how it looks. He is the only player. **Leave it alone.**
 - **What's next:** a prototype of a different core loop on an original world. Ryan agreed the outline in chat on 2026-12-24; CORE-LOOP.md separates his decisions from my design.
 - **Ready to use:**
   - `prototypes/world/`: the map as art, which Ryan called beautiful on 2026-12-24. The engine reads its links from `layout.json`: `ways`, `bridges` and `ferries`. `walls` can't be crossed. Territory size is looks only.
+  - `prototypes/turf/`: rules, engine, rival bots and strategy test for a whole season. Run `node --test prototypes/turf/*.mjs` style tests by name: `test_fight.mjs`, `test_engine.mjs`. `strategies.mjs 200` takes about 3 minutes.
+  - `prototypes/look/`: four region cards, crests, list cards and one window. **Get Ryan's reaction before drawing the rest.**
   - `prototypes/war/rules.js`: types, special rules and the three-round fight, already balanced. Reuse it.
   - `prototypes/war/{engine,app,strategies,balance}`: last version's engine, screens and tests. A pattern to follow, not code to extend; the rules differ too much.
   - `prototypes/roster/`: all sprites, plus the Python pixel tools. `prototypes/menus/{kit.js,shell.css}`: the interface style.
 
 ## Order of work
-The five steps under M4.6 in the roadmap. Step 1, the map, is done. Next: rules and engine, prove no cheap strategy wins, screens, full playthrough, Ryan plays.
+The five steps under M4.6 in the roadmap. Steps 1 to 3 are done and 4a is waiting for Ryan. Next: screens, full playthrough, Ryan plays.
+Watch while playing: the rivals may be too hard for a newcomer. Someone who only picks the best odds and guards at home wins 9%. `slip` in `bot.js` makes them weaker.
 
 ## How Ryan wants it run
 - Opus designs, draws and checks. DeepSeek codes from a written contract. Fable gives a second opinion on choices he would normally make when he is away.
 - Decide design, naming and taste calls, log them in REVIEW-LOG.md and move on. Ask before anything live, public or irreversible.
 - Keep messages short. He reads on his phone and in the desktop app.
-- **He wants the UI and creature cards redesigned in the map's language.** Favourites: Sunfall, Dry Court, Greywater. One card first, then the rest (roadmap 4a).
+- **He wants the UI and creature cards redesigned in the map's language.** Favourites: Sunfall, Dry Court, Greywater. The samples are in `prototypes/look/`.
 - On art he reacts to what he sees: he rejected tacky names, flat faces and stiff stances. Bold shapes and character beat neatness.
 
 ## Lessons that cost time

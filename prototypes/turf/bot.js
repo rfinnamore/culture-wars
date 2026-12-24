@@ -112,7 +112,7 @@
 
     /** Hands every working creature the land where it is worth most tonight, best pair first. Moving a guard is free. */
     const guardUp = () => {
-      const threat = (k) => get.next(k).some((n) => rivalOwned(state.land[n].owner))
+      const open = new Set(SIDES.filter((s) => s !== side).flatMap((s) => get.reach(s))), threat = (k) => open.has(k) // a rival with no land can reach everything
       const score = (c, k) => {
         const pts = get.fits(c.id, k) ? c.legend : 1, left = 1 + (state.days - state.day) / 2
         const survive = !threat(k) ? SURVIVE.safe : get.tired(c.id) ? SURVIVE.tired : get.fits(c.id, k) ? SURVIVE.home : SURVIVE.away

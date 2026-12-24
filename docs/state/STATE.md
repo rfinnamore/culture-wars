@@ -1,6 +1,6 @@
 # State of the project
 
-_Checked 2026-12-24, 02:55 UTC. **Live:** 68 creatures, habitats and the pixel interface (released 2026-12-24). **Next:** a prototype of a different core loop, the turf war. Agreed 2026-12-24, not started._
+_Checked 2026-12-24, 02:55 UTC. **Live:** 68 creatures, habitats and the pixel interface (released 2026-12-24). **Next:** a prototype of a different core loop, the turf war. Map, rules, engine and rivals are built in `prototypes/`; screens are next._
 
 [Roadmap](ROADMAP.md) · [Creatures](CREATURES.md) · [Release record](RELEASE-CREATURES.md) · [Decisions made for Ryan](REVIEW-LOG.md)
 

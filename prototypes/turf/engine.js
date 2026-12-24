@@ -202,7 +202,7 @@
     function settleFight(f) {
       const a = state.creatures[f.attacker], foe = state.creatures[f.foe], l = state.land[f.key]
       const prevOwner = l.owner, oldFoeOwner = foe.owner
-      f.won = f.s.score[0] > f.s.score[1]; f.why = Fight.explain(f.s, [a, foe].map((c) => manifest.species[c.species].name), f.edge)
+      f.won = f.s.score[0] > f.s.score[1]; f.why = Fight.explain(f.s, [a, foe].map((c) => (a.species === foe.species ? full(c) : manifest.species[c.species].name)), f.edge)
       const days = Fight.rest(f.s, [a.tier, foe.tier])
       if (days[0] > 0) a.rested = Math.max(a.rested, state.day + days[0]); if (days[1] > 0) foe.rested = Math.max(foe.rested, state.day + days[1])
       const won = f.won
@@ -353,6 +353,7 @@
       const l = state.land[key]
       if (l.visitor) return fail(`${landName(key)} already has a visitor.`)
       if (lureState[side] && lureState[side].day === state.day) return fail(`${side === 'me' ? 'You have' : `${NAMES[side]} has`} already used a lure today.`)
+      if (Object.values(lureState).some((x) => x.day === state.day && x.key === key)) return fail(`Somebody already lured ${landName(key)} today.`)
       if (state.sides[side].tokens < LURE_COST) return fail(need(LURE_COST - state.sides[side].tokens))
       state.sides[side].tokens -= LURE_COST; lureState[side] = { day: state.day, key }; return ok(`${landName(key)} is lured for tonight.`)
     }

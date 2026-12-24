@@ -122,6 +122,23 @@ the repo, so a determined reader could work them out. What is gone is a ready-ma
 
 ---
 
+## Turf war rules and look, 2026-12-24
+| Decision | Why | Second opinion |
+|---|---|---|
+| The guard gives itself away only before the last round | With a tell every round a skilled attacker beat a home guard 72% of the time, so nobody would guard | not asked |
+| Legend starts over when a creature is captured | Stealing a grown guard on the last night beat a season of guarding | Fable found it |
+| Legend starts higher for rarer creatures, and a guard that holds isn't tired | Your best creature was your worst guard | Fable found it |
+| Losing a march costs one more day of rest | Attacking was free | Fable found it |
+| One Wall per territory all season | A Wall every night made a guard untouchable | Fable found it |
+| Talaria no longer ignores tiredness, it only skips the extra day after a loss | Neon Grid won 39% of even seasons; now 28% | not asked |
+| Cards are built from their region, rarity is a crest with its own shape | Ryan asked for the map's language on the UI | waiting for Ryan |
+
+Astra reviewed the engine: 12 findings. **Fixed:** two sides could pay for one lure; the bot ignored a rival with no land; a fight between two of the same species didn't say which was which. **Documented:** the bot's
+guarding sums. **Declined:** ledger, bigint and database tests, which don't apply to a browser prototype with no accounts; tiring a creature that walks into empty land; checking a home name no player can type;
+species names in fight text, which is Ryan's rule; one-sentence reports.
+
+---
+
 ## First run, 2026-12-23: designs
 Ryan asked for full designs of the menus, species, natures and stats, plus better faces and stances, and left the
 decisions to me, with Fable as a second opinion. He has since approved the roster, the stats line and the names.

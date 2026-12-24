@@ -62,7 +62,7 @@ such as "Kraken is tired until day 4." or "You need 20 more Tokens."
 | `show(id)` / `unshow(id)` | vault or guard -> display (at most 3) / display -> vault (at most 6 working) |
 | `list(id, price)` / `unlist(id)` | vault -> listed, whole number 10 to 999 / back to vault. A listed creature can't do anything else |
 | `buy(id)` | stock only, pays `price`, needs a free place; `marched = true` today |
-| `lure(key)` | 30 Tokens, own land with no visitor, one lure per side per day: a fitting visitor is certain there tonight |
+| `lure(key)` | 30 Tokens, own land with no visitor, one lure per side and per territory a day: a fitting visitor is certain there tonight |
 | `tonic(id)` | 40 Tokens, own tired creature in vault or guard: awake now, `marched = false` |
 | `wall(key)` | 50 Tokens, own land, never walled this season: `wall = walled = true` |
 | `endDay()` | `me` only: rivals, then night |
@@ -91,7 +91,7 @@ Rivals act in a random order: `TurfBot.turn(game, side)`. Then:
 6. History. If `day === days`: `over`, `winner = standings()[0]`. Otherwise `day + 1`, `marches = 3`, `peeked = false`, `marched = false` for all.
 
 ## bot.js: `turn(game, side, style)`
-Plays one whole turn through `game.play` and `game.get` only. It must never read another side's `plan` (the word `plan` may appear only for its own guards), and it uses `game.random` for chance.
+Changes the game through `game.play` only, and may read public facts from `game.state`. It must never read another side's `plan` (the word `plan` may appear only for its own guards), and it uses `game.random` for chance.
 `style` defaults to `TurfBot.STYLES[side]`; numbers live in one table at the top:
 `{ slip: chance of a random move in a fight, land, creature, hunt: weights, nerve: how little it fears losing a guard, walls, lures: booleans, floor: least value worth a march }`.
 vesper raids (land high, nerve high), marrow holds (nerve low, walls), halloran collects (creature and hunt high, lures). `me` gets a balanced style.
@@ -102,7 +102,7 @@ vesper raids (land high, nerve high), marrow holds (nerve low, walls), halloran 
    `gain` for hunt = hunt weight * worth. Worth by tier 2, 4, 6, 9, times 0.4 when it has no free place. `cost` = 1 + rest days of its tier. `exposure` = for a creature on guard: its nightly points times
    how many of its neighbours belong to rivals, capped at 2, divided by 2 * nerve. March on the best if above `floor`. Fight with `Fight.advise(s, tell, instinct)[0]`, or a random move with chance `slip`.
    After winning land, post at once the best free creature there if one fits, else any free one that isn't needed.
-3. **Guard:** give out all working creatures, best score first: points tonight (legend if it fits, else 1) times the chance to survive (from edge: home 0.75, away 0.6, tired 0.45; 0.95 with no rival or wild-hunting side
-   next door), minus worth * chance of losing it * (1 - nerve). Never leave a creature in the Vault when its score is above 0 and there is unguarded land. Awake ones to the front.
+3. **Guard:** give out all working creatures, best score first: points tonight (legend if it fits, else 1) times the chance to survive (from edge: home 0.75, away 0.6, tired 0.45; 0.95 when no rival
+   can reach it), plus a little for a legend that will grow, minus worth * chance of losing it * (1 - nerve), which counts less as the season ends. Never leave a creature in the Vault when its score is above 0 and there is unguarded land. Awake ones to the front.
 4. **Items:** wall under its best home guard (legend 3 or more) if `walls` and it can pay; lure on own guarded land next to the fewest rivals if `lures` and it has 60 or more.
 5. New plans for all its guards with `setPlan` (leave the plan out of `post` and it gets a habit plan; to renew, `recall` then `post` again).

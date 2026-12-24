@@ -59,11 +59,11 @@ Build, in this order:
 - [x] **1. The map as art** (`design`). The world on a phone-sized page in the late-90s look: seven regions, 24 landmark drawings, moving water, ownership shown with
   made-up owners. **Show Ryan before going on.** Meets "Done when" in WORLD-MAP.md.
   _Ryan, 2026-12-24: "beautiful". Bigger world, uneven regions and two islands added at his request: [`prototypes/world/`](../../prototypes/world/BRIEF.md). New backdrops for tapped territories are in step 4._
-- [ ] **2. Rules and engine** (`design`, then `core`). A new engine on `layout.json`, reusing `prototypes/war/rules.js` for fights. You and three rivals, one home region each; the rest
+- [x] **2. Rules and engine** (`design`, then `core`). _Done 2026-12-24: [`prototypes/turf/`](../../prototypes/turf/RULES.md), reviewed by Astra._ A new engine on `layout.json`, reusing `prototypes/war/rules.js` for fights. You and three rivals, one home region each; the rest
   is wild. Vault, guard or display; capture; wild creatures; legend and points; rest by rarity; exchange with listings and three items.
-- [ ] **3. Prove it isn't broken** before building screens (`bulk`). Extend `strategies.mjs`. Hiding everything, never guarding, buying everything and only hunting wild
+- [x] **3. Prove it isn't broken** before building screens (`bulk`). _Done 2026-12-24: playing well wins 26% against three rivals (fair is 25%), the best lazy plan 9%, most 0 to 4%. The leader after night one wins 28%, after night four 64%._ Extend `strategies.mjs`. Hiding everything, never guarding, buying everything and only hunting wild
   creatures must all lose to playing well, and an early leader must not win nearly every time.
-- [ ] **4a. The look** (`design`). Creature card and window style in the map's language: thick dark outlines, stone, sand, wood and glow from its palette, region materials on the card. Draw **one card and
+- [ ] **4a. The look** (`design`). _Sample drawn 2026-12-24, waiting for Ryan: [`prototypes/look/`](../../prototypes/look/BRIEF.md)._ Creature card and window style in the map's language: thick dark outlines, stone, sand, wood and glow from its palette, region materials on the card. Draw **one card and
   one window, show Ryan**, then the rest. Can run alongside steps 2 and 3.
 - [ ] **4b. Screens** (`ui`): map, territory scene, fight with a tell and a reason, Vault and display, exchange, night report, season end.
 - [ ] **5. Play a whole season** at 375 px through the real buttons, then give it to Ryan. **Keep** if he starts another unasked and can say why he made each move.

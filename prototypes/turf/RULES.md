@@ -12,7 +12,7 @@ Everything else is wild. Most points after the seventh night wins.
 You act, then the three rivals act in a random order, then night falls and guards score.
 
 **Marches: three a day.** A march sends one awake creature at one target next to your land by border, bridge or ferry:
-- **Attack a territory.** Beat its guard and you take the land *and keep the guard*. If nobody is guarding, you walk in without a fight.
+- **Attack a territory.** Beat its guard and you take the land *and keep the guard*. If nobody is guarding, you walk in without a fight, and nobody gets tired.
 - **Hunt a visitor.** Wild creatures turn up for two nights on land of their own habitat, and everyone can see them. Beat one, on your land or next to it, and it is yours.
 
 Each creature marches at most once a day. Each territory, and each visitor, can be fought once a day, so land changes hands at most once a day.

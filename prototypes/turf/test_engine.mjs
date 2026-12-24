@@ -166,6 +166,19 @@ test('listings and items', () => {
   for (let seed = 1; seed <= 20; seed++) { const g = fresh(seed), m = g.get.owned('me').find((x) => x.tier === 'common'); good(g.act('list', m.id, 200)); g.act('endDay'); assert.equal(m.owner, 'me', 'nobody overpays') }
 })
 
+test('nobody pays for a lure on land that is already lured', () => {
+  const game = fresh(13), { state, get } = game, key = get.land('me').find((k) => !state.land[k].visitor)
+  for (const s of ['me', 'vesper']) state.sides[s].tokens = 100
+  good(game.act('lure', key)); state.land[key].owner = 'vesper'
+  assert.equal(game.play('vesper', 'lure', key).ok, false); assert.equal(state.sides.vesper.tokens, 100)
+})
+
+test('a fight between two of a kind says which one it means', () => {
+  const game = fresh(5), { state, get } = game, mine = get.owned('me')[0], key = get.reach('me')[0], foe = state.creatures[state.land[key].guard]
+  foe.species = mine.species; good(game.act('march', mine.id, key, 'attack')); const f = fightOut(game, 'me'), text = f.why.decided
+  assert.ok(text.includes(mine.name) || text.includes(foe.name), text)
+})
+
 test('the night scores legends at home, one elsewhere, nothing unguarded', () => {
   const game = fresh(14), { state, get } = game, [a, b, c] = get.owned('me'), keep = globalThis.TurfBot.turn
   globalThis.TurfBot.turn = () => {}
