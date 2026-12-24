@@ -12,7 +12,7 @@ One page, phone first (375 x 667, must also work at 320 x 568 and 1280 x 800). T
 A css file with the same name as a script is packed automatically. Only add css for things `ui.css` and `shell.css` don't already do. Prefix your own classes with your file's name.
 
 ## How a screen works
-Classic scripts in an IIFE, `'use strict'`, no imports, no libraries. Build elements with `const { h } = UI`: `h('div', { class, 'data-key', onclick, 'aria-label' }, ...children)`; false, null and undefined children are skipped.
+Classic scripts in an IIFE, `'use strict'`, no imports, no libraries (effects come through the global `FX`, see below). Build elements with `const { h } = UI`: `h('div', { class, 'data-key', onclick, 'aria-label' }, ...children)`; false, null and undefined children are skipped.
 - **Tab:** `App.tabs.name = () => element`. **Window:** `App.sheets.name = (args) => ({ title, body, foot, fixed, wide })`. `body` is one element or an array; `foot` stays visible under the scrolling part and holds the main button.
   `fixed: true` means no close button.
 - Both are called again on **every** `App.render()`, so they are plain functions of the game state plus what the player has picked. Keep picks in `args` (mutate it, then `App.render()`) or in `App.ui`. Never keep them in elements or closures.
@@ -66,20 +66,54 @@ The game doesn't say whether I lured today, so keep that in `App.ui.lured = day`
 First season tip: `UI.tip('guard', 'Guards score every night, but whoever takes the land keeps the guard.')`
 
 ## battle.js: `App.sheets.battle`, no args, always `fixed`, everything from `state.fight`
-The best screen in the game. No scrolling at 375 x 667 until the result.
-- `UI.view(fight.key, { left: attacker, right: foe })`. Under it two names (mine left, theirs right, species, small rarity) and the score: two big numbers and one bar split by share of the total, mine `--mint`, theirs `--red`, with "You need more than 23 to win" (a tie holds). The head start is
-  named: "Ammit started 18 ahead."
-- Rounds so far, one line each, `data-key="round:0"` on the element: both moves with icon and word, who scored and how much: "Strike beats Trick · +14 for you". Same move: "Both Block · Ammit +3" or "Both Block · nobody scores". If `War.why(...)` gives a reason for the winner's move, add it small
-  ("Water drowns fire"); when a myth changed the points don't guess, leave it out.
-- What I know: "Usually" + its instinct icons, always. An element with `data-key="tell"`: when `fight.peek` is for this round "Signal Hill sees it: Strike next."; else when `fight.tell` "It gives itself away: it will not Strike."; else empty.
-- Three big buttons in a row, `move:strike`, `move:block`, `move:trick`: icon at zoom 3, word, "beats Trick" (`UI.LOSES`), and "+12 if it lands" from `War.worth(side, move, foeSide)` with `state.fight.s.sides`. Tint strong moves (`War.edge(...).times > 1`) `.good` with "strong" and weak ones "weak"; words, not only colour.
-- `peek` steel button "Ask Signal Hill" only when I own `signal-hill` and `!state.sides.me.peeked` and the fight isn't done.
-- After a press: play the round as a short moment before the next choice, at most 700 ms, skipped with reduced motion (`Kit.still()`): attacker and guard step toward each other (CSS steps), the two move icons show above them, the points float up. The buttons must work again at once in the tests, so never
-  block on a timer; a new press just cuts the animation short.
-- **Result** when `fight.done`: "You win" / "You lose" as a headline in place of the buttons; what changed: "Dry Court is yours, and so is Ammit." · "Ammit is yours." · "The wall falls. Ammit still holds Dry Court." · "Ammit held Dry Court."; where a captured creature went if not the Vault (on display, or sold for
-  half because every place is full: compare `place` / `owner`); `why.decided`, and `why.instead` if any; "Hart is tired until day 5" when tired. Gold `done`: "Choose a guard" when I took land, else "Back to the map".
-  `done`: `App.act('finish')`, then `App.stack = []` and, if I took land (`won`, `what === 'attack'`, the land's owner is `me`), `App.open('place', { key })`, else `App.render()`.
-- First season tip above the buttons: `UI.tip('moves', 'Strike beats Trick. Trick beats Block. Block beats Strike.')`
+The best screen in the game. **It never scrolls**, fighting or finished, at 375 x 667, 390 x 844, 320 x 568, 375 x 548 (a small iPhone with Safari's bars) or 1280 x 800. The real fight it has to leave room for is in `docs/state/FIGHT.md`.
+
+`body` is one `div.bt`, a column that fills the window. `foot` holds what you press. Top to bottom:
+1. **Stage**, `div.bt-stage` around `UI.view(fight.key, { left: attacker, right: foe })`. It takes whatever height is left (150 to 240 px), so nothing below it ever moves between rounds.
+2. **Who**, `div.bt-names`: mine left, theirs right: species (24 px pixel font) over "Yours · Common" / "Wild · Rare" / "Vesper · Rare". On screens under 600 px tall the small line is hidden.
+3. **Score**, `div.bt-nums`: my number, one bar split by share of the total (mine `--mint`, theirs `--red`), their number.
+4. **Rounds**, `div.bt-slots`: a small table, always the same height. A narrow label column (`You`, the foe's species) and three columns `div.bt-slot`.
+   - Played: `data-key="round:0"` and so on, class `mine`, `foe` or `tie`: my move (icon zoom 1.5 and word), theirs under it, then `+14 you`, `+3 Ophan` or `nobody`.
+   - The coming one: class `now`, "Round 3" and "your move", gold outline. Later ones: class `next`, "Round 3", dim.
+5. **While fighting:**
+   - `p.bt-say`, two lines at most. Before round 1: "Ophan starts 8 ahead. Most points after three rounds wins." After a round: what happened and why, "Trick beats Block. Wind blows it out." (the reason from `War.why`, only when `r.myths` is empty), "Both Strike. The harder hit scores." or "Both Block. Nobody scores."; then "You need more than 32." In a first season, before round 1, `UI.tip('moves', 'Strike beats Trick. Trick beats Block. Block beats Strike.')` takes its place until dismissed.
+   - `div.bt-know`: "Usually" + the instinct icons; on its right the steel button `peek` "Ask Signal Hill", small (44 px tall), only when I own `signal-hill`, `!state.sides.me.peeked` and the fight isn't done. Under them `p` with `data-key="tell"`, gold: "Signal Hill sees it: Strike next." or "It gives itself away: it will not Strike." or empty. It keeps its line of height when empty.
+6. **Foot while fighting:** `div.bt-clock`, a full gold bar with the words "No clock in practice" beside it (the room for the real clock), then `div.bt-moves` with `move:strike`, `move:block`, `move:trick`: icon zoom 3 (2 under 600 px tall), word, "beats Trick", and "+12" followed by " · strong" or " · weak" when `War.edge(...).times` is not 1. Words and border colour, never colour alone.
+7. **When `fight.done`:** instead of 5, `div.bt-result`: "You win" / "You lose", what changed, `why.decided`, `why.instead`, where a captured creature went, who is tired (all as before). Foot: gold `done` ("Choose a guard" when I took land, else "Back to the map").
+   `done`: `App.ui.hit = null`, `globalThis.FX?.stop()`, `App.act('finish')`, `App.stack = []`, then `App.open('place', { key })` if I took land, else `App.render()`.
+
+**The card.** When I captured a creature and it is mine now (`s.creatures[f.foe].owner === 'me'`, in the Vault or on display), a `div.bt-reveal` covers the whole window: "Ammit is yours" and `UI.card(captured, zoom)`, with a button `card:ok` "Carry on". A tap anywhere on it closes it: set `App.ui.seen = f.key + ':' + s.day` and render; don't show it again for that fight. It fades in 1400 ms after the last round (at once when `Kit.still()`), and catches no taps before it can be seen. It is not an effect and does not close by itself. It fits the window: `zoom` is 2 under 560 px of `innerHeight`, 2.5 under 700 px or 360 px of `innerWidth`, else 3.
+
+**The moment after a press** (at most 700 ms, never blocks, a new press cuts it short, nothing under `Kit.still()`):
+- `.bt-stage` gets `hit` and `w-left`, `w-right` or `w-none` (who won the round), only while `Date.now() - App.ui.hit.at < 700`.
+- CSS, in steps: the winner lunges 18 px at the other; the loser flashes white (`filter: brightness(0) invert(1)`) for two frames at 150 ms and is knocked back 12 px. No winner: both lunge.
+- The two move icons show above the creatures for the first 450 ms, and `+14` floats up over the loser.
+- **The effect**, asked for once, right after `App.render()` in the move handler, whether or not motion is off (`FX` decides that). `box` = the `.view`, `left`/`right` = its `.stand` elements, `w` = winner (0 = me, left), `move` = the winning move, `type` = `War.domainOf(winner species, move)`:
+
+| Round | Call |
+|---|---|
+| no winner | `globalThis.FX?.stop()` |
+| Strike won | `FX.play('hit.' + type, box, { target: loser, source: winner })` |
+| Block won | `FX.play('block', box, { target: winner, source: loser })` |
+| Trick won | `FX.play('trick', box, { target: loser, source: winner, type })` |
+| Trick won against gaja, ananta, seraph or ophan | `FX.play('hit.' + type, box, { target: loser, source: winner })`: no death poof on a figure of living worship |
+
+- **A capture**, right after that call: `FX.play(captured.tier === 'crown' ? 'crown' : 'won', box, { target: right, source: left, next: true })`. `next` waits for the round's effect to finish.
+- `FX` may be absent (tests, old browser): always `globalThis.FX?.`. The screen says everything in words without it.
+- In a lost fight my creature is greyed after the hit (`.bt-stage.over.lost .stand.left`).
+
+## The effects module: `web/src/fx/fx.js`
+The only file that knows pixelfx. ES module, so the real app imports it as it is; `build.mjs` packs it into this page as the global `FX`. What plays for each name is data in `web/src/fx/picks.js`.
+- `play(name, box, { target, source, type, next } = {})` -> `true` if it started or was queued, `false` otherwise. `stop()` ends everything, the queued one too.
+- `false`, and nothing drawn: unknown name, no `box` or `target`, `box` not connected, `document.hidden`, `body.still` or `prefers-reduced-motion: reduce`.
+- **One at a time.** `play` without `next` replaces what is playing and whatever is queued. With `next` it starts when the current one ends (at once if nothing plays); only one can wait.
+- **Never waited for.** Returns at once; runs on `requestAnimationFrame`, drawing at most 30 times a second. Ends after `pick.ms`, or as soon as its box leaves the page or the tab is hidden.
+- **The canvas:** one `canvas.fx`, appended to `box`, `aria-hidden`, `position:absolute; left:0; bottom:0; pointer-events:none; image-rendering:pixelated`. `width = ceil(box.clientWidth / 3)`, `height = ceil(box.clientHeight / 3)`, CSS size three times that. `box.style.isolation = 'isolate'` so `z-index:-1` means behind the creatures and in front of the painted background.
+- **In front, then behind.** `z-index: 2` for the first `(pick.travel || 0) + 200` ms, then `-1`, so faces are clear. `pick.behind`: `-1` from the first frame.
+- **Where.** Drawn pixels measured from the canvas's top left. For an element, use its `canvas` child if it has one: `x` = its middle; feet = its bottom minus 1; chest = feet minus 22; middle = feet minus 24. `on: 'source'` means the source's feet. `dir` = 1 if the target is right of the source (or there is no source), else -1. The origin is that point with `x + (pick.dx || 0) * dir`; `flip: dir < 0`.
+- **Options:** `{ ...pick.opts, x, y, flip }`; each name in `pick.colour` gets `TYPES[type || pick.type]`; `pick.lift` adds `height: 22`.
+- **Time:** the effect is first run to `pick.from` seconds in steps of 1/60 or less, then follows the clock at `pick.rate || 1`. Call the effect's `stop()` 200 ms before the end so it fades. `travel`: over that many ms move the origin from the source's chest to the target's (change `x` and `y` on the instance's `options`).
+- Composite with `composite(frame, image.data, null)`: transparent where nothing is drawn.
 
 ## night.js
 **`App.sheets.night`**, args `{ before: { day, points, tokens, land, owned } }`, `wide: false`, `fixed`. Reads `state.report`. Title "Night 3" with the moon icon. In this order:

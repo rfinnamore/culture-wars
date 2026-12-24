@@ -58,11 +58,12 @@
   /** The tier's usual price. */
   const price = (c) => Fight.TIERS[c.tier].price
   const type = (key, label) => h('span', {}, WarIcons.icon(key, 24), `${label} ${WarIcons.NAMES[key]}`)
-  /** The whole card. Three CSS pixels to a drawn one, 336 px wide (280 on very small phones). */
-  function card(c) {
+  /** The whole card. Three CSS pixels to a drawn one, 336 px wide (280 on very small phones). zoom: smaller where a whole card must fit the screen. */
+  function card(c, zoom) {
     const sp = species(c), n = nature(c), T = Fight.TIERS[c.tier], myth = Fight.myth(c.species), most = T.legend + 3, [strike, trick] = War.SPECIES[c.species].domains
-    const zoom = innerWidth < 360 ? 2.5 : 3
-    return h('article', { class: `card ${sp.biome}`, 'aria-label': `${sp.name}, ${T.name}` },
+    const style = zoom ? `--s:${zoom}` : undefined
+    zoom ||= innerWidth < 360 ? 2.5 : 3
+    return h('article', { class: `card ${sp.biome}`, style, 'aria-label': `${sp.name}, ${T.name}` },
       img(`card-${sp.biome}`, 'art'), img(`crest-${c.tier}`, 'crest'), h('div', { class: 'title' }, sp.name), h('div', { class: 'who' }, sprite(c, 48 * zoom, true)),
       h('div', { class: 'shelf' }, h('span', {}, `“${c.name}”`), h('span', {}, `${T.name} · ${n.name}`)),
       h('div', { class: 'slab' }, h('div', { class: 'types' }, type(strike, 'Strike'), type(trick, 'Trick')),

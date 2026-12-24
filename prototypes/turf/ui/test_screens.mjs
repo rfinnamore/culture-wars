@@ -104,6 +104,62 @@ test('battle: Signal Hill offers one look a day', () => {
   begin('canopy'); intoFight(); assert.equal(find('peek'), null)
 })
 test('battle: a fight is still there after a reload', () => { begin(); intoFight(); press('move:strike'); App.resume(); clean(); assert.equal(top(), 'battle'); assert.equal(S().fight.s.rounds.length, 1) })
+test('battle: the moves and the clock sit under the part that could scroll, and three rounds are always drawn', () => {
+  begin(); intoFight(); const slots = () => document.querySelectorAll('.bt-slot')
+  for (const m of War.MOVES) assert.ok(find(`move:${m}`).closest('.foot'), m)
+  assert.match(document.querySelector('.foot .bt-clock').textContent, /no clock/i)
+  assert.equal(slots().length, 3); assert.equal(find('round:0'), null); assert.match(document.querySelector('.bt-say, .tip').textContent, /ahead|beats/i)
+  press('move:strike'); assert.equal(slots().length, 3); assert.equal(find('round:0'), slots()[0]); assert.equal(find('round:1'), null); assert.match(document.querySelector('.bt-say').textContent, /need more than \d+/i)
+  press('move:block'); assert.equal(slots().length, 3); assert.ok(find('round:1')); press('move:trick'); assert.ok(find('round:2')); assert.equal(find('move:strike'), null); assert.equal(document.querySelector('.bt-clock'), null); assert.ok(find('done').closest('.foot'))
+})
+/** Stands in for the effects module and remembers what was asked of it. */
+const recorder = () => { const calls = []; globalThis.FX = { play: (name, box, o = {}) => { calls.push({ name, box, ...o }); return true }, stop: () => calls.push({ name: 'stop' }) }; return calls }
+test('battle: each round asks for one effect, aimed at whoever was hit', () => {
+  const calls = recorder(), seen = new Set(), SACRED = ['gaja', 'ananta', 'seraph', 'ophan'], stand = (i) => document.querySelector(`.bt-stage .stand.${i ? 'right' : 'left'}`)
+  try {
+    for (let seed = 1; seed <= 60; seed++) {
+      begin(HOMES[seed % 4], seed); const t = target('attack'), a = G().awake('me')[seed % 4]; App.act('march', a.id, t.key, 'attack'); App.stack = []; App.open('battle'); clean()
+      for (let i = 0; i < 3; i++) {
+        calls.length = 0; press(`move:${War.MOVES[(seed + i * (1 + (seed % 2))) % 3]}`)
+        const f = S().fight, r = f.s.rounds[i], w = r.winner, after = i === 2 && f.won && S().creatures[f.foe].owner === 'me'
+        assert.equal(calls.length, after ? 2 : 1, `seed ${seed} round ${i}: ${calls.map((c) => c.name)}`)
+        const [c, then] = calls
+        if (then) { assert.equal(then.name, S().creatures[f.foe].tier === 'crown' ? 'crown' : 'won'); assert.equal(then.next, true); assert.equal(then.target, stand(1)); seen.add('capture') }
+        if (w === null) { assert.equal(c.name, 'stop'); seen.add('nobody'); continue }
+        const move = r.moves[w], type = War.domainOf(f.s.sides[w].species, move), sacred = SACRED.includes(f.s.sides[1 - w].species)
+        const [name, on] = move === 'block' ? ['block', w] : move === 'strike' || sacred ? [`hit.${type}`, 1 - w] : ['trick', 1 - w]
+        assert.equal(c.name, name, `seed ${seed} round ${i}`); assert.ok(c.box.matches('.view') && c.box.isConnected); assert.equal(c.target, stand(on)); assert.equal(c.source, stand(1 - on)); if (name === 'trick') assert.equal(c.type, type)
+        seen.add(move === 'trick' && sacred ? 'sacred' : move)
+      }
+    }
+    for (const branch of ['strike', 'block', 'trick', 'sacred', 'nobody', 'capture']) assert.ok(seen.has(branch), `never happened: ${branch}`)
+  } finally { delete globalThis.FX }
+})
+test('battle: the creatures react for a moment, unless motion is off', () => {
+  const still = Kit.still
+  try {
+    Kit.still = () => false; begin(); intoFight(); press('move:strike'); const r = S().fight.s.rounds[0], stage = document.querySelector('.bt-stage')
+    assert.ok(stage.matches('.hit') && stage.matches(r.winner === null ? '.w-none' : r.winner === 0 ? '.w-left' : '.w-right'), stage.className)
+    Kit.still = () => true; press('move:block'); assert.ok(!document.querySelector('.bt-stage').matches('.hit'))
+  } finally { Kit.still = still }
+})
+const sureWin = (tier) => { const a = G().awake('me')[0]; a.stats = [12, 12, 12, 60]; const t = target('attack'); if (tier) S().creatures[t.foe].tier = tier; intoFight('attack', a.id); return t }
+test('battle: what you capture is shown as its card, once', () => {
+  const calls = recorder()
+  try {
+    begin(); sureWin(); fightOut(); assert.ok(S().fight.won); const foe = S().creatures[S().fight.foe], reveal = document.querySelector('.bt-reveal')
+    assert.ok(reveal.querySelector('.card')); assert.ok(reveal.textContent.includes(`${UI.species(foe).name}`)); assert.match(reveal.textContent, /is yours/i)
+    press('card:ok'); assert.equal(find('card:ok'), null); App.render(); assert.equal(find('card:ok'), null); assert.ok(find('done'))
+    calls.length = 0; press('done'); assert.equal(S().fight, null); assert.equal(calls[0].name, 'stop')
+    begin('canopy', 9); calls.length = 0; sureWin('crown'); fightOut(); assert.equal(calls.at(-1).name, 'crown'); assert.ok(find('card:ok'), 'a new fight shows its own card')
+  } finally { delete globalThis.FX }
+})
+test('battle: no card for a loss, or for a creature there was no room for', () => {
+  begin(); const a = G().awake('me').find((c) => c.species !== 'talaria'); a.stats = [1, 1, 1, 0]; intoFight('attack', a.id); fightOut(); assert.equal(find('card:ok'), null); assert.ok(document.querySelector('.bt-stage').matches('.over.lost'))
+  begin(); const spare = Object.values(S().creatures).filter((c) => c.place === 'stock' || c.place === 'visit')
+  rig(() => { let n = 0; for (const c of spare) { if (G().working('me').length < 6) Object.assign(c, { owner: 'me', place: 'vault' }); else if (n++ < 3) Object.assign(c, { owner: 'me', place: 'display' }) } })
+  assert.equal(G().working('me').length, 6); assert.equal(G().shown('me').length, 3); sureWin(); fightOut(); assert.ok(S().fight.won); assert.match(text(), /sold for \d+ Tokens/); assert.equal(find('card:ok'), null)
+})
 test('night: the report covers points, Tokens and everything done to me', () => {
   let attacked = 0, lost = 0
   for (let seed = 1; seed <= 12; seed++) {
