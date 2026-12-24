@@ -1,0 +1,22 @@
+/* Place window: guard plan and small supporting bits. */
+.place-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;font-size:14px}
+.place-own{display:inline-flex;align-items:center;gap:5px;font:400 17px/1 var(--px);color:var(--sand);white-space:nowrap}
+.place-region{color:var(--muted);font-size:14px}
+.place-line{font-size:14px;line-height:1.35}
+.place-sub{font-size:13px;color:var(--muted)}
+.place-foe h3{font:400 21px/1.05 var(--px);color:var(--sand)}
+.place-wall{display:flex;align-items:center;gap:6px;font-size:14px}
+.place-plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.place-round{display:grid;gap:4px;min-width:0}
+.place-roundname{font-size:13px;line-height:1;color:var(--muted);text-align:center}
+.place-moves{display:grid;gap:4px}
+.place-moves .choice{min-height:44px;padding:6px 2px;gap:3px;font-size:17px}
+.place-line .plan{vertical-align:middle}
+.place-stakes{font-size:14px;line-height:1.4}
+.place-reason{font-size:14px;line-height:1.4}
+.place-tools{display:grid;gap:6px}
+.place-lab{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.place-segbtn{min-height:44px}
+.place-odds{display:grid;gap:3px;justify-items:end}
+.place-num{font-size:13px;line-height:1;white-space:nowrap}
+.place-odds .odds{width:64px}

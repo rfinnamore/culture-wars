@@ -1,0 +1,21 @@
+/* Map tab: the stage, labels and the fixed panel under it. */
+.tmap{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%;overflow:hidden;background:var(--dark)}
+.tmap-stage{position:relative;overflow:hidden;min-height:0;min-width:0}
+.tmap-map{position:absolute;image-rendering:pixelated;display:block}
+.tmap-labels{position:absolute;pointer-events:none}
+.tmap-terr{position:absolute;padding:0;border:0;background:none;color:transparent;min-width:0;min-height:0;line-height:1;overflow:visible;cursor:pointer}
+.tmap-terr:focus-visible{outline:2px solid var(--mint);outline-offset:0}
+.tmap-terr span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#fffdf0;font-family:var(--px);line-height:1;pointer-events:none}
+.tmap-panel{height:calc(128px + env(safe-area-inset-bottom));padding:6px 10px;padding-bottom:calc(6px + env(safe-area-inset-bottom));background:#120c29;border-top:2px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;min-width:0;overflow:hidden;box-sizing:border-box}
+.tmap-info{min-width:0;display:grid;gap:2px;align-content:center}
+.tmap-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.tmap-head h2{font:400 24px/1 var(--px);color:var(--sand);margin:0;min-width:0}
+.tmap-own{display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:1;color:var(--muted);white-space:nowrap}
+.tmap-info p{font-size:14px;line-height:1.25;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.tmap-info p.muted{color:var(--muted)}
+.tmap-open .lbtn{font-size:19px;min-height:44px;border-width:14px}
+.tmap-end{align-self:stretch;display:flex;align-items:center}
+.tmap-end .lbtn{width:118px;max-width:100%;font-size:19px;line-height:1.05}
+.tmap-end .lbtn span{margin:-10px -10px -6px}
+.tmap-tips{position:absolute;left:8px;right:8px;top:6px;z-index:2;pointer-events:none}
+.tmap-tips .tip{pointer-events:auto}
