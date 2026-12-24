@@ -14,7 +14,8 @@ const age = (asset: bigint, interval: string) =>
   db.pool.query(`update assets set price_set_at = price_set_at - $2::interval, rent_from = rent_from - $2::interval where id = $1`, [asset, interval])
 /** Pays dividends as if a new day had started. */
 const payDay = async () => {
-  await db.pool.query('update markets set last_payout_on = null')
+  // Locked in id order like the game does; a plain update takes them in any order and deadlocks against real sales.
+  await db.pool.query('with m as (select id from markets order by id for update) update markets set last_payout_on = null from m where markets.id = m.id')
   return (await db.one('select private.pay_dividends() as p')).p as bigint
 }
 const asset = (id: bigint) => db.one('select *, current_price(assets) as price from assets where id = $1', [id])

@@ -12,6 +12,9 @@
 | Site: both workflows, served files, signed-out page | passed, no errors |
 | **Signed in on the live site** | **not done; Ryan's to do** |
 
+One GitHub check failed after the release with "deadlock detected". Cause: the test's own shortcut for resetting payday, not the game. Under heavy load it
+failed 45 times in 48 rounds; with only that line fixed, 0 in 48.
+
 The full copy of the data from just before is outside the repo (see OPERATIONS.md). **Never run `scripts/make-creature-seed.mjs` again**: it rewrites a
 migration that is now deployed.
 
