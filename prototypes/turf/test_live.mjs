@@ -12,7 +12,7 @@ const { War, Fight, createTurf, TurfBot } = globalThis
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
 const data = { layout: read('../world/layout.json'), manifest: read('../roster/manifest.json') }
 const SIDES = ['me', 'vesper', 'marrow', 'halloran'], RIVALS = SIDES.slice(1), HOMES = ['neon-grid', 'geothermal', 'canopy', 'solar-dunes']
-const OFF = { standing: false, staggered: false, tries: 1, tonics: 0, buys: 0 }
+const OFF = { standing: false, staggered: false, tries: 1, tonics: 0, buys: 0, walls: 0, redraw: false }
 const make = (seed, rules, home = 'neon-grid') => createTurf(data, seed, home, 'full', rules)
 const good = (r) => { assert.ok(r.ok, r.error); return r }
 const bad = (game, side, ...args) => {
@@ -84,7 +84,9 @@ test('a fight whose clock runs out is lost, whatever the score', () => quiet(() 
 
 /** Three rivals of the holder can all reach one land held by marrow with a guard nobody beats. */
 function siege(tries) {
-  const game = make(6, { tries }), { state, get } = game, key = get.reach('me')[0], foe = plain(game, 'marrow')
+  // Three sides need a neighbour each, so the land under siege needs at least three links.
+  const game = make(6, { tries }), { state, get } = game, key = get.reach('me').find((k) => get.next(k).length >= 3), foe = plain(game, 'marrow')
+  for (const l of Object.values(state.land)) if (l.owner) l.owner = null
   place(game, foe.id, 'marrow', key, { stats: STRONG })
   const near = get.next(key)
   near.slice(0, 3).forEach((k, i) => { state.land[k].owner = ['me', 'vesper', 'halloran'][i] })
@@ -119,6 +121,51 @@ test('two tries: land that changed hands is closed', () => quiet(() => {
   assert.ok(!can('vesper') && !can('halloran'))
 }))
 
+test('two tries: a fallen wall closes the land for the day', () => quiet(() => {
+  const { game, key, can } = siege(2), { get, state } = game, c = get.awake('me')[0]
+  state.land[key].wall = true; c.stats = STRONG; state.creatures[state.land[key].guard].stats = WEAK
+  good(game.act('march', c.id, key, 'attack')); assert.equal(fightOut(game, 'me').won, true); assert.equal(state.land[key].wall, false)
+  assert.ok(!can('vesper') && !can('halloran'))
+}))
+
+test('two tries: a Mandrake that loses on purpose cannot tire the guard for the next attacker', () => quiet(() => {
+  for (const tries of [1, 2]) {
+    const { game, key } = siege(tries), { get, state } = game, c = get.awake('me')[0], guard = state.creatures[state.land[key].guard]
+    c.species = 'mandrake'; c.stats = WEAK; good(game.act('march', c.id, key, 'attack')); assert.equal(fightOut(game, 'me').won, false)
+    assert.equal(get.tired(guard.id), tries === 1)
+  }
+}))
+
+test('redraw: a survivor draws a new plan that owes nothing to the old one', () => quiet(() => {
+  const N = 200, run = (redraw, how) => {
+    let same = 0
+    for (let seed = 1; seed <= N; seed++) {
+      const game = make(seed, { redraw }), { state, get } = game, key = get.reach('me')[0], mine = plain(game, 'me'), foe = plain(game, 'marrow')
+      place(game, foe.id, 'marrow', key, { stats: how === 'taken' ? WEAK : STRONG }); mine.stats = how === 'taken' ? STRONG : WEAK
+      if (how === 'wall') { state.land[key].wall = true; foe.stats = WEAK; mine.stats = STRONG }
+      good(game.act('march', mine.id, key, 'attack'))
+      if (how === 'lapse') good(game.act('lapse')); else for (const m of ['strike', 'block', 'trick']) good(game.act('move', m))
+      if (how === 'taken') { assert.equal(foe.plan, null); continue }
+      assert.equal(foe.at, key); assert.ok(War.goodPlan(foe.plan))
+      if (foe.plan.join() === 'strike,block,trick') same++
+    }
+    return same
+  }
+  assert.equal(run(false, 'hold'), N, 'switched off, the plan stays')
+  for (const how of ['hold', 'wall', 'lapse']) assert.ok(run(true, how) < N / 4, `${how}: the old plan came back too often`)
+  run(true, 'taken')
+}))
+
+test('redraw: a visitor that gets away draws a new plan too', () => quiet(() => {
+  let same = 0
+  for (let seed = 1; seed <= 100; seed++) {
+    const game = make(seed, { redraw: true }), { state, get } = game, mine = plain(game, 'me'), key = get.reach('me')[0]
+    const v = Object.values(state.creatures).find((c) => c.place === 'visit'); state.land[v.at].visitor = null; state.land[key].visitor = v.id; v.at = key; v.stats = STRONG; v.plan = ['strike', 'block', 'trick']; mine.stats = WEAK
+    good(game.act('march', mine.id, key, 'hunt')); assert.equal(fightOut(game, 'me').won, false); if (v.plan.join() === 'strike,block,trick') same++
+  }
+  assert.ok(same < 25, `${same} of 100 kept the old plan`)
+}))
+
 test('staggered: each rival moves once a day, some of them before you', () => {
   const keep = TurfBot.turn, calls = []
   TurfBot.turn = (g, side, style) => { calls.push(`${g.state.day}:${side}`); return keep(g, side, style) }
@@ -148,6 +195,13 @@ test('daily limits on tonics and purchases', () => quiet(() => {
   const open = make(13), [c, d] = open.get.owned('me'); open.state.sides.me.tokens = 5000; c.rested = d.rested = 9; good(open.act('tonic', c.id)); good(open.act('tonic', d.id))
 }))
 
+test('a season limit on walls', () => quiet(() => {
+  const game = make(13, { walls: 2 }), { state, get } = game
+  for (const k of get.reach('me').slice(0, 1)) state.land[k].owner = 'me'
+  const [a, b, c] = get.land('me'); state.sides.me.tokens = 5000
+  good(game.act('wall', a)); good(game.act('wall', b)); assert.match(bad(game, 'me', 'wall', c), /season/); good(game.act('endDay')); assert.match(bad(game, 'me', 'wall', c), /season/)
+}))
+
 test('endDay can run a step just before the night is scored and just after', () => {
   const game = make(4, { standing: true, staggered: true }), { state } = game, seen = []
   const points = () => SIDES.reduce((n, s) => n + state.sides[s].points, 0)
@@ -158,7 +212,7 @@ test('endDay can run a step just before the night is scored and just after', () 
 test('bots keep their guards standing, and post nothing on the last day', () => {
   let posted = 0, standing = 0, late = 0
   for (let seed = 1; seed <= 40; seed++) {
-    const game = make(seed, { standing: true, staggered: true, tries: 2 }, HOMES[seed % 4]), { state, get } = game
+    const game = make(seed, { standing: true, staggered: true, tries: 2, redraw: true }, HOMES[seed % 4]), { state, get } = game
     while (!state.over) {
       TurfBot.turn(game, 'me'); assert.equal(state.fight, null)
       good(game.act('endDay', () => {
@@ -176,7 +230,7 @@ test('bots keep their guards standing, and post nothing on the last day', () => 
 })
 
 test('the same seed gives the same season with every switch on', () => {
-  const run = () => { const g = make(12, { standing: true, staggered: true, tries: 2, tonics: 1, buys: 1 }); while (!g.state.over) { TurfBot.turn(g, 'me'); g.act('endDay') } return JSON.stringify(g.state) }
+  const run = () => { const g = make(12, { standing: true, staggered: true, tries: 2, tonics: 1, buys: 1, redraw: true }); while (!g.state.over) { TurfBot.turn(g, 'me'); g.act('endDay') } return JSON.stringify(g.state) }
   assert.equal(run(), run())
 })
 

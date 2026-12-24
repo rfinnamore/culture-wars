@@ -7,7 +7,21 @@ Rules for players: `RULES.md`. This page is the exact contract for `engine.js` a
 Both are classic scripts wrapped in an IIFE, no DOM, no imports, usable in Node and inlined in a page.
 - `engine.js` sets `globalThis.createTurf`. - `bot.js` sets `globalThis.TurfBot = { turn(game, side, style) }`.
 
-## `createTurf(data, seed, home = 'neon-grid', level = 'full')` -> game
+## Switches
+
+`createTurf(data, seed, home = 'neon-grid', level = 'full', rules = {})` keeps the switches in `state.rules`:
+`{ standing: false, staggered: false, tries: 1, tonics: 0, buys: 0, walls: 0, redraw: false }`, overridden by `rules` (0 = no limit). With every switch at its default, behaviour and the order of `rng()` calls are exactly as before. `state.acted` is always an array (rivals that have moved today).
+
+- **standing:** every creature has `stood` (the day it took its current post, or null), shown by `get.view`; `get.standing(id)` is true when the guard would score tonight (always true for a guard with the switch off). At set-up all four sides guard two lands with `stood = 0` (the player too). A guard scores and grows its legend only if `stood < state.day`. `post` keeps `stood` when the creature already guards that same land, else sets it to `state.day`.
+- **lapse:** always available, not a switch. `lapse()` may be called during its own fight before it is done; the attacker loses as if the clock ran out, with the usual rest, `fight.lapsed = true`, `fight.why = { decided: 'The clock ran out.', instead: null }`.
+- **tries:** each land has `tried: { day, sides, lapsed }`, reset each day. A side may attack a land once a day and the land closes for the day when `sides.length - lapsed >= tries`; a lapsed march does not use a try and can reopen the land. Walk-ins always set `fought`, and so does a fallen wall. With `tries` above 1 a guard that holds is never tired, Mandrake's myth included.
+- **staggered:** at the start of every day (including day 1) each rival, in shuffled order, moves with chance 1/2 and is added to `state.acted`; `endDay` runs only the rest. The night clears `acted`.
+- **endDay hooks:** `act('endDay', before, after)` calls `before(game)` after the rivals move and before scoring, and `after(game)` after scoring and the day has advanced, before any early rival of the new day moves (`after` is skipped when the season just ended). Non-functions are ignored.
+- **redraw:** a guard or visitor that survives a fight (held, wall fell, got away, or clock ran out) draws a new plan from its habit, independent of the old one. In the real game, a plan the owner set after the fight started is kept instead (the prototype can't change a plan mid-fight).
+- **tonics, buys:** each side may use at most `rules.tonics` Tonics and `rules.buys` exchange purchases per day; counters reset at night.
+- **walls:** each side may build at most `rules.walls` walls in a season.
+
+## `createTurf(data, seed, home = 'neon-grid', level = 'full', rules = {})` -> game
 `data = { layout, manifest }`: `prototypes/world/layout.json` and `prototypes/roster/manifest.json`. All randomness comes from one seeded generator; the same seed, home and actions
 give the same season. `level` is `'full'` or `'easy'`, kept in `state.level`; easy rivals use `TurfBot.EASY`. `game = { state, get, act(name, ...args), play(side, name, ...args), random }`. `act` is `play('me', ...)`.
 
@@ -104,5 +118,6 @@ vesper raids (land high, nerve high), marrow holds (nerve low, walls), halloran 
    After winning land, post at once the best free creature there if one fits, else any free one that isn't needed.
 3. **Guard:** give out all working creatures, best score first: points tonight (legend if it fits, else 1) times the chance to survive (from edge: home 0.75, away 0.6, tired 0.45; 0.95 when no rival
    can reach it), plus a little for a legend that will grow, minus worth * chance of losing it * (1 - nerve), which counts less as the season ends. Never leave a creature in the Vault when its score is above 0 and there is unguarded land. Awake ones to the front.
+   With `standing` on, moving a guard forfeits tonight's points, so the `pts` in the survival term is `(tonight + later) / 2`; on the last day no guard is posted except where it already stands. A guard that has already stood a night is never moved to other land.
 4. **Items:** wall under its best home guard (legend 3 or more) if `walls` and it can pay; lure on own guarded land next to the fewest rivals if `lures` and it has 60 or more.
 5. New plans for all its guards with `setPlan` (leave the plan out of `post` and it gets a habit plan; to renew, `recall` then `post` again).

@@ -94,6 +94,7 @@
     const defend = (key) => {
       const l = state.land[key]
       if (l.owner !== side || l.guard) return
+      if (state.rules.standing && state.day === state.days) return
       const free = get.owned(side).filter((c) => c.place === 'vault')
       if (!free.length) return
       const fit = free.filter((c) => get.fits(c.id, key))
@@ -119,11 +120,20 @@
       const score = (c, k) => {
         const pts = get.fits(c.id, k) ? c.legend : 1, left = 1 + (state.days - state.day) / 2
         const survive = !threat(k) ? SURVIVE.safe : get.tired(c.id) ? SURVIVE.tired : get.fits(c.id, k) ? SURVIVE.home : SURVIVE.away
+        let value = pts
+        if (state.rules.standing) {
+          const tonight = c.place === 'guard' && c.at === k && typeof c.stood === 'number' && c.stood < state.day ? pts : 0
+          const later = state.day < state.days ? pts : 0
+          value = (tonight + later) / 2
+        }
         // Growing a legend is worth more early on; losing the creature costs less near the end.
-        return pts * survive + (get.fits(c.id, k) && !get.tired(c.id) ? 0.15 * left * survive : 0) - WORTH[c.tier] * (1 - survive) * (1 - style.nerve) * (left / 4)
+        return value * survive + (get.fits(c.id, k) && !get.tired(c.id) ? 0.15 * left * survive : 0) - WORTH[c.tier] * (1 - survive) * (1 - style.nerve) * (left / 4)
       }
       const team = get.owned(side).filter((c) => c.place === 'vault' || c.place === 'guard')
-      const pairs = team.flatMap((c) => get.land(side).map((k) => ({ c, k, v: score(c, k) + (c.at === k ? 0.01 : 0) }))).sort((x, y) => y.v - x.v || (x.c.id + x.k < y.c.id + y.k ? -1 : 1))
+      const lands = get.land(side)
+      const lastStand = state.rules.standing && state.day === state.days
+      const standingOn = (c, k) => state.rules.standing && c.place === 'guard' && c.at === k && typeof c.stood === 'number' && c.stood < state.day
+      const pairs = team.flatMap((c) => lands.filter((k) => (!lastStand || (c.place === 'guard' && c.at === k)) && (!state.rules.standing || c.place !== 'guard' || c.at === k || !standingOn(c, c.at))).map((k) => ({ c, k, v: score(c, k) + (c.at === k ? 0.01 : 0) }))).sort((x, y) => y.v - x.v || (x.c.id + x.k < y.c.id + y.k ? -1 : 1))
       const placed = new Map(), taken = new Set()
       for (const { c, k, v } of pairs) if (v > 0 && !placed.has(c.id) && !taken.has(k)) { placed.set(c.id, k); taken.add(k) }
       for (const c of team) if (c.place === 'guard' && placed.get(c.id) !== c.at) play('recall', c.id)
