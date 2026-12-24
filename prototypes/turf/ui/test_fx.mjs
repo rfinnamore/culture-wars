@@ -11,7 +11,7 @@ const INK = new Set([...art.slice(art.indexOf('INK = {'), art.indexOf('RGB =')).
 const { PICKS, TYPES, VOLUMES, SACRED } = await import(new URL('picks.js', web))
 
 // A clock and frames under the test's control.
-let now = 0, queue = [], nextId = 1, calm = false, drawn = 0, tint = [0, 0] // red and blue summed over what was drawn
+let now = 0, queue = [], nextId = 1, calm = false, drawn = 0, tint = [0, 0], rows = [0, 0] // red and blue summed over what was drawn; row numbers summed, and how many solid pixels
 globalThis.performance.now = () => now
 globalThis.requestAnimationFrame = (f) => { queue.push({ id: nextId, f }); return nextId++ }
 globalThis.cancelAnimationFrame = (id) => { queue = queue.filter((q) => q.id !== id) }
@@ -21,7 +21,12 @@ const El = document.body.constructor
 El.prototype.getContext = function () {
   return { clearRect() {}, putImageData: (img) => {
     let any = false
-    for (let i = 0; i < img.data.length; i += 4) if (img.data[i + 3]) { any = true; tint[0] += img.data[i]; tint[1] += img.data[i + 2] }
+    for (let i = 0; i < img.data.length; i += 4) {
+      const alpha = img.data[i + 3]
+      if (!alpha) continue
+      any = true; tint[0] += img.data[i]; tint[1] += img.data[i + 2]
+      if (alpha === 255) { rows[0] += Math.floor(i / 4 / img.width); rows[1]++ }
+    }
     if (any) drawn++
   } }
 }
@@ -41,7 +46,7 @@ function stage() {
 }
 const canvases = (box) => box.querySelectorAll('canvas.fx')
 
-beforeEach(() => { stop(); now = 1000; queue = []; calm = false; drawn = 0; tint = [0, 0]; document.hidden = false; document.body.className = '' })
+beforeEach(() => { stop(); now = 1000; queue = []; calm = false; drawn = 0; tint = [0, 0]; rows = [0, 0]; document.hidden = false; document.body.className = '' })
 
 test('every colour comes from the 50', () => {
   assert.equal(INK.size >= 50, true)
@@ -58,7 +63,7 @@ test('every effect takes our colours: each of its colour options is set by the p
 })
 
 test('volumes: nothing outstays its limit, and every type has a hit', () => {
-  for (const [name, p] of Object.entries(PICKS)) assert.ok(p.ms > 0 && p.ms <= VOLUMES[p.volume], `${name}: ${p.ms} ms as ${p.volume}`)
+  for (const [name, p] of Object.entries(PICKS)) assert.ok(p.ms > 0 && p.ms + (p.lead || 0) <= VOLUMES[p.volume], `${name}: ${p.ms} ms after ${p.lead || 0} as ${p.volume}`)
   for (const type of Object.keys(TYPES)) assert.ok(PICKS[`hit.${type}`], type)
   for (const name of ['block', 'trick', 'won', 'crown']) assert.ok(PICKS[name], name)
   assert.deepEqual([...SACRED].sort(), ['ananta', 'gaja', 'ophan', 'seraph'])
@@ -85,9 +90,26 @@ test('the canvas is three screen pixels to a drawn one, in front first and then 
   const { box, left, right } = stage(); play('hit.storm', box, { target: right, source: left }); run(50)
   const [cv] = canvases(box)
   assert.equal(cv.width, 113); assert.equal(cv.height, 72); assert.equal(parseFloat(cv.style.width), 339); assert.equal(parseFloat(cv.style.height), 216); assert.equal(box.style.isolation, 'isolate')
-  assert.equal(String(cv.style.zIndex), '2'); run(220); assert.equal(String(cv.style.zIndex), '-1')
-  play('hit.flame', box, { target: right, source: left }); run(300); assert.equal(String(canvases(box)[0].style.zIndex), '2', 'still flying'); run(160); assert.equal(String(canvases(box)[0].style.zIndex), '-1')
+  assert.equal(String(cv.style.zIndex), '2'); run(270); assert.equal(String(cv.style.zIndex), '-1')
+  play('hit.flame', box, { target: right, source: left }); run(300); assert.equal(String(canvases(box)[0].style.zIndex), '2', 'still flying'); run(260); assert.equal(String(canvases(box)[0].style.zIndex), '-1')
   play('crown', box, { target: right, source: left }); run(20); assert.equal(String(canvases(box)[0].style.zIndex), '-1')
+})
+
+test('a burst big enough to hide a creature goes behind it early, and smoke starts there', () => {
+  const { box, left, right } = stage(), z = () => String(canvases(box)[0].style.zIndex)
+  play('trick', box, { target: right, source: left }); assert.equal(z(), '-1'); run(200); assert.equal(z(), '-1')
+  for (const name of ['hit.law', 'hit.dream']) { play(name, box, { target: right, source: left }); run(PICKS[name].lead + 60); assert.equal(z(), '2', name); run(80); assert.equal(z(), '-1', name) }
+})
+
+test('a hit at chest height lands on the chest, not on the floor', () => {
+  // Stage drawn 72 rows high; the creature's feet are on row 66, its chest on row 44.
+  const { box, left, right } = stage(); play('hit.storm', box, { target: right, source: left }); run(220)
+  const middle = rows[0] / rows[1]
+  assert.ok(Math.abs(middle - 44) < 9, `the zap is centred on row ${middle.toFixed(0)}`)
+})
+
+test('a blow waits for the strike: nothing is drawn during the lead', () => {
+  const { box, left, right } = stage(); play('hit.war', box, { target: right, source: left }); run(PICKS['hit.war'].lead - 20); assert.equal(drawn, 0); run(80); assert.ok(drawn > 0)
 })
 
 test('it draws no more than about 30 times a second', () => {
@@ -100,10 +122,10 @@ test('one thing at a time: a new one replaces, `next` waits its turn', () => {
   play('hit.war', box, { target: right, source: left }); run(40); const first = canvases(box)[0]
   play('block', box, { target: left, source: right }); run(40); assert.equal(canvases(box).length, 1); assert.notEqual(canvases(box)[0], first)
   assert.equal(play('won', box, { target: right, source: left, next: true }), true); run(40); assert.equal(canvases(box).length, 1)
-  const hit = canvases(box)[0]; run(PICKS.block.ms); assert.equal(canvases(box).length, 1); assert.notEqual(canvases(box)[0], hit, 'the queued one took over')
+  const hit = canvases(box)[0]; run(PICKS.block.lead + PICKS.block.ms); assert.equal(canvases(box).length, 1); assert.notEqual(canvases(box)[0], hit, 'the queued one took over')
   run(PICKS.won.ms + 50); assert.equal(canvases(box).length, 0)
   play('hit.war', box, { target: right, source: left }); play('won', box, { target: right, source: left, next: true }); play('trick', box, { target: right, source: left })
-  run(PICKS.trick.ms + 50); assert.equal(canvases(box).length, 0, 'a new press drops what was waiting'); assert.equal(queue.length, 0)
+  run(PICKS.trick.lead + PICKS.trick.ms + 50); assert.equal(canvases(box).length, 0, 'a new press drops what was waiting'); assert.equal(queue.length, 0)
   play('hit.war', box, { target: right, source: left }); play('won', box, { target: right, source: left, next: true }); stop(); assert.equal(canvases(box).length, 0); run(2000); assert.equal(canvases(box).length, 0)
   assert.equal(play('won', box, { target: right, source: left, next: true }), true); run(40); assert.equal(canvases(box).length, 1, 'nothing to wait for')
 })

@@ -14,8 +14,8 @@ const ramp = (letters) => [...letters].map((c) => INK[c])
 
 /** Dark to bright, one per type. They follow the type icons' colours, so the effect teaches the type. */
 export const TYPES = {
-  war: ramp('abcdHWWW'), storm: ramp('NBCrlW'), flame: ramp('mnoPqrlW'), deep: ramp('012348W'),
-  root: ramp('stuvxW'), law: ramp('NABCDW'), dream: ramp('eEEFFG'), hunger: ramp('mnoPqDW')
+  war: ramp('abcdHW'), storm: ramp('NBCrlW'), flame: ramp('mnoPqrlW'), deep: ramp('012348W'),
+  root: ramp('stuvxW'), law: ramp('NABCDD'), dream: ramp('eEEFFG'), hunger: ramp('mnoPqDW')
 }
 
 /** The longest each volume may stay on screen, in milliseconds. A whisper is a loop and has no end of its own. */
@@ -25,28 +25,31 @@ export const VOLUMES = { speak: 700, shout: 2000 }
   fx      file under pixelfx/fx/
   volume  speak or shout
   ms      how long it is on screen
+  lead    milliseconds to wait first, so the blow lands when the attacker does. lead + ms stays inside the volume
   on      where the effect's origin goes on the target: feet, chest or middle
   dx      drawn pixels along the blow (from the source to the target); minus = short of the target
   from    seconds of the effect to skip, to get past a wind-up
   rate    playback speed
   travel  milliseconds to fly from the source to the target
   lift    true: the effect takes `height`, how far above the floor the hit is
-  behind  true: drawn behind the creatures from the first frame. Everything else moves behind them after 200 ms
+  behind  true: drawn behind the creatures from the first frame
+  front   otherwise, milliseconds in front of them before it moves behind (200). Short for anything that hides a whole creature
+  top     use only this many of the ramp's brightest colours: smoke in the dark ones looks like a stain
   opts    handed to pixelfx; `colour` names are options that take the type's ramp
 */
 export const PICKS = {
-  'hit.war': { fx: 'melee/double-slash', volume: 'speak', ms: 560, on: 'feet', dx: -24, type: 'war', colour: ['palette', 'sparks'] },
-  'hit.storm': { fx: 'lightning/zap-hit', volume: 'speak', ms: 600, on: 'chest', rate: 1.1, type: 'storm', colour: ['palette'] },
-  'hit.flame': { fx: 'fire/fireball', volume: 'speak', ms: 520, on: 'chest', travel: 240, from: 0.4, type: 'flame', colour: ['palette'] },
-  'hit.deep': { fx: 'water/splash', volume: 'speak', ms: 620, on: 'feet', from: 0.16, rate: 1.2, type: 'deep', colour: ['palette'], opts: { stone: false } },
-  'hit.root': { fx: 'nature/thorns', volume: 'speak', ms: 680, on: 'source', dx: 16, from: 0.2, rate: 1.5, type: 'root', colour: ['glow'], opts: { palette: ramp('mNAOBCDW'), soil: ramp('kmnNAOCD') } },
-  'hit.law': { fx: 'holy/smite', volume: 'speak', ms: 620, on: 'feet', from: 0.5, type: 'law', colour: ['palette'], opts: { stone: INK.b } },
-  'hit.dream': { fx: 'holy/feather-burst', volume: 'speak', ms: 660, on: 'chest', type: 'dream', colour: ['palette'], opts: { glow: INK.F } },
-  'hit.hunger': { fx: 'melee/claw-swipe', volume: 'speak', ms: 560, on: 'feet', dx: -24, from: 0.05, type: 'hunger', colour: ['palette', 'sparks'] },
-  block: { fx: 'impacts/blunt-hit', volume: 'speak', ms: 600, on: 'feet', dx: -20, lift: true, opts: { palette: ramp('kabcdHW'), warm: INK.D, dust: INK.c, clod: INK.b } },
-  trick: { fx: 'spawn/poof', volume: 'speak', ms: 640, on: 'feet', rate: 1.6, type: 'dream', colour: ['palette'], opts: { stars: ramp('rlW') } },
+  'hit.war': { fx: 'melee/double-slash', volume: 'speak', ms: 560, lead: 80, on: 'feet', dx: -24, type: 'war', colour: ['palette', 'sparks'] },
+  'hit.storm': { fx: 'lightning/zap-hit', volume: 'speak', ms: 600, lead: 80, on: 'chest', rate: 1.1, type: 'storm', colour: ['palette'] },
+  'hit.flame': { fx: 'fire/fireball', volume: 'speak', ms: 520, lead: 80, on: 'chest', travel: 240, from: 0.4, type: 'flame', colour: ['palette'] },
+  'hit.deep': { fx: 'water/splash', volume: 'speak', ms: 620, lead: 80, on: 'feet', from: 0.16, rate: 1.2, type: 'deep', colour: ['palette'], opts: { stone: false } },
+  'hit.root': { fx: 'nature/thorns', volume: 'speak', ms: 600, lead: 80, on: 'source', dx: 16, from: 0.2, rate: 1.5, type: 'root', colour: ['glow'], opts: { palette: ramp('mNAOBCDW'), soil: ramp('kmnNAOCD') } },
+  'hit.law': { fx: 'holy/smite', volume: 'speak', ms: 620, lead: 80, on: 'feet', front: 100, from: 0.5, type: 'law', colour: ['palette'], opts: { stone: INK.b } },
+  'hit.dream': { fx: 'holy/feather-burst', volume: 'speak', ms: 620, lead: 80, on: 'chest', front: 100, type: 'dream', colour: ['palette'], opts: { glow: INK.F } },
+  'hit.hunger': { fx: 'melee/claw-swipe', volume: 'speak', ms: 560, lead: 80, on: 'feet', dx: -24, from: 0.05, type: 'hunger', colour: ['palette', 'sparks'] },
+  block: { fx: 'impacts/blunt-hit', volume: 'speak', ms: 600, lead: 80, on: 'feet', dx: -30, lift: true, opts: { palette: ramp('kabcdHW'), warm: INK.D, dust: INK.c, clod: INK.b } },
+  trick: { fx: 'spawn/poof', volume: 'speak', ms: 620, lead: 80, on: 'feet', behind: true, rate: 1.6, type: 'dream', colour: ['palette'], top: 4, opts: { stars: ramp('rlW') } },
   won: { fx: 'pickups/collect-burst', volume: 'shout', ms: 1300, on: 'feet', opts: { palette: ramp('NABCrlDW') } },
-  crown: { fx: 'shadow/eclipse', volume: 'shout', ms: 2000, on: 'middle', behind: true, opts: { palette: ramp('keEFGHHW'), pearl: ramp('EGHW') } }
+  crown: { fx: 'shadow/eclipse', volume: 'shout', ms: 1500, on: 'middle', behind: true, opts: { palette: ramp('keEFGHHW'), pearl: ramp('EGHW') } }
 }
 
 /** Species from living worship (docs/DECISIONS.md): no curse, skull or mockery is ever played on them, so no death poof. */

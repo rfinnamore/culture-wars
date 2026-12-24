@@ -34,11 +34,19 @@
     const mine = sides[0], foe = sides[1], times = War.edge(mine.species, move, foe.species).times
     const power = times > 1 ? 'strong' : times < 1 ? 'weak' : ''
     const zoom = innerHeight <= 600 ? 2 : 3
-    return h('button', { type: 'button', class: `bt-move ${power}`, 'data-key': `move:${move}`, onclick: () => onPick(move) },
+    // A new fight puts the keyboard on the first move, never on the once-a-day peek above it.
+    return h('button', { type: 'button', class: `bt-move ${power}`, 'data-key': `move:${move}`, 'data-autofocus': move === 'strike' ? '' : undefined, onclick: () => onPick(move) },
       UI.icon(move, zoom),
       h('b', { class: 'bt-move-name' }, UI.MOVE[move]),
       h('small', {}, `beats ${UI.MOVE[UI.LOSES[move]]}`),
       h('small', {}, `+${War.worth(mine, move, foe)}`, power && h('span', { class: `bt-power ${power}` }, ` · ${power}`)))
+  }
+
+  /** A round won by something that flies at its target (the fireball): the target must not flinch before it lands. */
+  function flies(r, sides) {
+    const w = r.winner
+    if (w === null || r.moves[w] === 'block' || War.domainOf(sides[w].species, r.moves[w]) !== 'flame') return false
+    return r.moves[w] === 'strike' || SACRED.includes(sides[1 - w].species)
   }
 
   // Ask the effects module for this round's effect, and for the capture card's effect.
@@ -92,12 +100,12 @@
 
     const hit = !!(App.ui.hit && lastRound && App.ui.hit.n === f.s.rounds.length && Date.now() - App.ui.hit.at < 700 && !Kit.still())
     const won = hit ? (lastRound.winner === 0 ? 'w-left' : lastRound.winner === 1 ? 'w-right' : 'w-none') : ''
-    const stage = h('div', { class: `bt-stage ${hit ? 'hit' : ''} ${won} ${f.done ? 'over' : ''} ${f.done && !f.won ? 'lost' : ''}` },
+    const stage = h('div', { class: `bt-stage ${hit ? 'hit' : ''} ${won} ${hit && flies(lastRound, f.s.sides) ? 'shot' : ''} ${f.done ? 'over' : ''} ${f.done && !f.won ? 'lost' : ''}` },
       UI.view(f.key, { left: attacker, right: foe }),
-      hit && h('div', { class: 'bt-hit', 'aria-hidden': 'true' },
-        h('span', { class: 'bt-hit-move left' }, UI.icon(lastRound.moves[0], 3)),
-        h('span', { class: 'bt-hit-move right' }, UI.icon(lastRound.moves[1], 3)),
-        lastRound.points > 0 && h('b', { class: `bt-hit-pts ${lastRound.winner === 0 ? 'mine at-right' : 'foe at-left'}` }, `+${lastRound.points}`)))
+      hit && lastRound.points > 0 && h('b', { class: `bt-hit-pts ${lastRound.winner === 0 ? 'mine' : 'foe'}`, 'aria-hidden': 'true' }, `+${lastRound.points}`))
+    // The two creatures must not breathe in step.
+    const other = stage.querySelector('.stand.right canvas')
+    if (other) other.dataset.phase = '1'
 
     const names = h('div', { class: 'bt-names' },
       h('div', { class: 'bt-name left' }, h('b', {}, mineName), h('small', {}, `Yours · ${Fight.TIERS[attacker.tier].name}`)),
@@ -187,9 +195,10 @@
     const showCard = !!(capturedNow && capturedNow.owner === 'me' && App.ui.seen !== `${f.key}:${s.day}`)
     let reveal = null
     if (showCard) {
-      const zoom = innerHeight < 560 ? 2 : (innerHeight < 700 || innerWidth < 360) ? 2.5 : 3
+      // Cards are locked at 3 screen pixels to a drawn one (2.5 on narrow phones); only a short screen goes smaller.
+      const zoom = innerHeight < 620 ? 2 : (innerHeight < 660 || innerWidth < 360) ? 2.5 : 3
       const closeCard = (e) => { e?.stopPropagation?.(); App.ui.seen = `${f.key}:${s.day}`; App.render() }
-      reveal = h('div', { class: `bt-reveal ${Kit.still() ? 'still' : ''}`, onclick: closeCard },
+      reveal = h('div', { class: `bt-reveal ${capturedNow.tier === 'crown' ? 'crown' : ''} ${Kit.still() ? 'still' : ''}`, onclick: closeCard },
         h('p', { class: 'bt-reveal-say' }, `${UI.species(capturedNow).name} is yours`),
         UI.card(capturedNow, zoom),
         UI.button('Carry on', { kind: 'gold', key: 'card:ok', onclick: closeCard }))

@@ -82,12 +82,16 @@ The best screen in the game. **It never scrolls**, fighting or finished, at 375 
 7. **When `fight.done`:** instead of 5, `div.bt-result`: "You win" / "You lose", what changed, `why.decided`, `why.instead`, where a captured creature went, who is tired (all as before). Foot: gold `done` ("Choose a guard" when I took land, else "Back to the map").
    `done`: `App.ui.hit = null`, `globalThis.FX?.stop()`, `App.act('finish')`, `App.stack = []`, then `App.open('place', { key })` if I took land, else `App.render()`.
 
-**The card.** When I captured a creature and it is mine now (`s.creatures[f.foe].owner === 'me'`, in the Vault or on display), a `div.bt-reveal` covers the whole window: "Ammit is yours" and `UI.card(captured, zoom)`, with a button `card:ok` "Carry on". A tap anywhere on it closes it: set `App.ui.seen = f.key + ':' + s.day` and render; don't show it again for that fight. It fades in 1400 ms after the last round (at once when `Kit.still()`), and catches no taps before it can be seen. It is not an effect and does not close by itself. It fits the window: `zoom` is 2 under 560 px of `innerHeight`, 2.5 under 700 px or 360 px of `innerWidth`, else 3.
+**The card.** When I captured a creature and it is mine now (`s.creatures[f.foe].owner === 'me'`, in the Vault or on display), a `div.bt-reveal` covers the whole window: "Ammit is yours" and `UI.card(captured, zoom)`, with a button `card:ok` "Carry on". A tap anywhere on it closes it: set `App.ui.seen = f.key + ':' + s.day` and render; don't show it again for that fight. It fades in 1400 ms after the last round, 2100 for a Crown (class `crown`) so the eclipse gets seen (at once when `Kit.still()`), and catches no taps before it can be seen. It is not an effect and does not close by itself. It fits the window: `zoom` is 2 under 620 px of `innerHeight`, 2.5 under 660 px or 360 px of `innerWidth`, else 3. Under 720 px tall the line above the card is for screen readers only.
 
 **The moment after a press** (at most 700 ms, never blocks, a new press cuts it short, nothing under `Kit.still()`):
 - `.bt-stage` gets `hit` and `w-left`, `w-right` or `w-none` (who won the round), only while `Date.now() - App.ui.hit.at < 700`.
-- CSS, in steps: the winner lunges 18 px at the other; the loser flashes white (`filter: brightness(0) invert(1)`) for two frames at 150 ms and is knocked back 12 px. No winner: both lunge.
-- The two move icons show above the creatures for the first 450 ms, and `+14` floats up over the loser.
+- CSS, in steps: the winner winds back 6 px, strikes 18 px and holds there about 180 ms (the hit-stop); the loser holds still, flashes twice, then is knocked back 12 px. No winner: both strike.
+- The flash is `filter: brightness(1.7)` on the loser's sprite only, so its outline and eyes stay dark. Never turn a creature into a flat white shape.
+- When the hit is `hit.flame`, which flies at its target, the stage also gets `shot`: the loser's flash, knock-back and the points wait 0.24 to 0.36 s for it to land.
+- A new fight puts keyboard focus on `move:strike` (`data-autofocus`), never on `peek`.
+- `+14` rises at the top middle of the stage in the scorer's colour. No move icons over the creatures: the round table already shows both.
+- Every creature on the stage has a stepped contact shadow, and the two breathe out of step (`data-phase` on the right one's canvas).
 - **The effect**, asked for once, right after `App.render()` in the move handler, whether or not motion is off (`FX` decides that). `box` = the `.view`, `left`/`right` = its `.stand` elements, `w` = winner (0 = me, left), `move` = the winning move, `type` = `War.domainOf(winner species, move)`:
 
 | Round | Call |
@@ -105,11 +109,12 @@ The best screen in the game. **It never scrolls**, fighting or finished, at 375 
 ## The effects module: `web/src/fx/fx.js`
 The only file that knows pixelfx. ES module, so the real app imports it as it is; `build.mjs` packs it into this page as the global `FX`. What plays for each name is data in `web/src/fx/picks.js`.
 - `play(name, box, { target, source, type, next } = {})` -> `true` if it started or was queued, `false` otherwise. `stop()` ends everything, the queued one too.
+- A pick's `lead` is waited out first, so the blow lands when the attacker does. Times below count from after it.
 - `false`, and nothing drawn: unknown name, no `box` or `target`, `box` not connected, `document.hidden`, `body.still` or `prefers-reduced-motion: reduce`.
 - **One at a time.** `play` without `next` replaces what is playing and whatever is queued. With `next` it starts when the current one ends (at once if nothing plays); only one can wait.
 - **Never waited for.** Returns at once; runs on `requestAnimationFrame`, drawing at most 30 times a second. Ends after `pick.ms`, or as soon as its box leaves the page or the tab is hidden.
 - **The canvas:** one `canvas.fx`, appended to `box`, `aria-hidden`, `position:absolute; left:0; bottom:0; pointer-events:none; image-rendering:pixelated`. `width = ceil(box.clientWidth / 3)`, `height = ceil(box.clientHeight / 3)`, CSS size three times that. `box.style.isolation = 'isolate'` so `z-index:-1` means behind the creatures and in front of the painted background.
-- **In front, then behind.** `z-index: 2` for the first `(pick.travel || 0) + 200` ms, then `-1`, so faces are clear. `pick.behind`: `-1` from the first frame.
+- **In front, then behind.** `z-index: 2` for the first `(pick.travel || 0) + (pick.front ?? 200)` ms, then `-1`, so faces are clear. `pick.behind`: `-1` from the first frame. An effect that would hide a whole creature (smoke, a column of light) gets `behind` or a short `front`.
 - **Where.** Drawn pixels measured from the canvas's top left. For an element, use its `canvas` child if it has one: `x` = its middle; feet = its bottom minus 1; chest = feet minus 22; middle = feet minus 24. `on: 'source'` means the source's feet. `dir` = 1 if the target is right of the source (or there is no source), else -1. The origin is that point with `x + (pick.dx || 0) * dir`; `flip: dir < 0`.
 - **Options:** `{ ...pick.opts, x, y, flip }`; each name in `pick.colour` gets `TYPES[type || pick.type]`; `pick.lift` adds `height: 22`.
 - **Time:** the effect is first run to `pick.from` seconds in steps of 1/60 or less, then follows the clock at `pick.rate || 1`. Call the effect's `stop()` 200 ms before the end so it fades. `travel`: over that many ms move the origin from the source's chest to the target's (change `x` and `y` on the instance's `options`).

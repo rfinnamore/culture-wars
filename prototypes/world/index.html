@@ -214,7 +214,7 @@ html,body{height:100%;overflow:hidden}
   }
   const still = () => document.body.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches
   let beat = 0
-  setInterval(() => { if (still() || document.hidden) return; beat++; document.querySelectorAll('canvas[data-alive]').forEach((cv) => pose(cv, beat)) }, 520)
+  setInterval(() => { if (still() || document.hidden) return; beat++; document.querySelectorAll('canvas[data-alive]').forEach((cv) => pose(cv, beat + Number(cv.dataset.phase || 0))) }, 520)
 
   // Habitat backdrops, 96 x 64, drawn from a fixed seed so they never flicker.
   const scene = (biome) => {

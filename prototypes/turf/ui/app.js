@@ -84,7 +84,7 @@
         !fixed && h('button', { type: 'button', class: 'shut', 'data-key': 'close', 'aria-label': 'Close', onclick: () => App.close() }, '×'), body, sheet.foot && h('div', { class: 'foot' }, sheet.foot)))
       body.scrollTop = top.scroll
     } else veil.replaceChildren()
-    const want = (focus && root.querySelector(`[data-key="${focus}"]`)) || (top && top !== lastTop ? veil.querySelector('button') : null)
+    const want = (focus && root.querySelector(`[data-key="${focus}"]`)) || (top && top !== lastTop ? veil.querySelector('[data-autofocus]') || veil.querySelector('button') : null)
     if (want) want.focus({ preventScroll: true })
     lastTop = top || null
   }

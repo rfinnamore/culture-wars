@@ -135,6 +135,13 @@ test('battle: each round asks for one effect, aimed at whoever was hit', () => {
     for (const branch of ['strike', 'block', 'trick', 'sacred', 'nobody', 'capture']) assert.ok(seen.has(branch), `never happened: ${branch}`)
   } finally { delete globalThis.FX }
 })
+test('battle: a new fight puts the keyboard on a move, not on the once-a-day peek', () => {
+  begin('neon-grid'); intoFight(); assert.ok(find('peek'), 'this case needs the peek button'); assert.equal(document.activeElement.dataset.key, 'move:strike')
+})
+test('battle: only a flying hit makes its target wait before flinching', () => {
+  const still = Kit.still, strike = (species) => { begin(); const t = target('attack'), a = G().awake('me')[0]; a.species = species; S().creatures[t.foe].plan = ['trick', 'trick', 'block']; intoFight('attack', a.id); press('move:strike'); return document.querySelector('.bt-stage').matches('.shot') }
+  try { Kit.still = () => false; assert.equal(strike('filament'), true, 'flame flies'); assert.equal(strike('kraken'), false, 'water does not') } finally { Kit.still = still }
+})
 test('battle: the creatures react for a moment, unless motion is off', () => {
   const still = Kit.still
   try {
