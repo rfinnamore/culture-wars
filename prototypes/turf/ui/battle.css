@@ -1,12 +1,21 @@
-/* Battle window: the painted Stage, score bar, round lines, move buttons and the short step-in moment. */
-.bt-stage{position:relative;overflow:hidden}
-.bt-stage .view{height:216px}
-.bt-names{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px}
+/* The fight window: one column that never scrolls, a flexible stage, three round slots, the choice and the capture card. */
+.window:has(.bt){height:min(100%,700px)}
+.window:has(.bt) .scroll{flex:1 1 auto;display:flex;flex-direction:column;overflow:hidden;gap:0}
+.window:has(.bt) .scroll>:last-child{margin-bottom:0}
+.bt{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.bt>*{flex:none}
+.bt>.bt-stage{flex:1 1 0;min-height:150px;max-height:240px;position:relative;overflow:hidden;width:100%}
+.bt-stage .view{height:100%}
+.bt-stage .view .sign{font-size:20px;line-height:1;padding:3px 10px 4px}
+.bt-stage.over.lost .stand.left canvas{filter:grayscale(1) brightness(.55)}
+
+/* Who and the score */
+.bt-names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px;padding:0 8px}
+.bt-name{min-width:0}
 .bt-name b{display:block;font:400 24px/1 var(--px);color:var(--sand)}
 .bt-name small{display:block;font-size:13px;line-height:1.2;color:var(--muted)}
 .bt-name.right{text-align:right}
-.bt-score{gap:4px}
-.bt-nums{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.bt-nums{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:0 8px}
 .bt-nums b{font:400 38px/1 var(--px)}
 .bt-nums b.mine{color:var(--mint)}
 .bt-nums b.foe{color:var(--red)}
@@ -14,45 +23,113 @@
 .bt-bar i{display:block;height:100%}
 .bt-bar i.mine{background:var(--mint)}
 .bt-bar i.foe{background:var(--red)}
-.bt-need{font-size:14px;line-height:1.25;color:var(--sand)}
-.scroll:has(.bt-stage){gap:9px}
-.bt-rounds{gap:4px}
-.bt-round{background:var(--deep);box-shadow:inset 0 0 0 2px var(--line);padding:4px 8px;display:flex;align-items:center;gap:6px;min-width:0}
-.bt-round.mine{box-shadow:inset 3px 0 0 var(--mint),inset 0 0 0 2px var(--line)}
-.bt-round.foe{box-shadow:inset 3px 0 0 var(--red),inset 0 0 0 2px var(--line)}
-.bt-r-line{font-size:14px;line-height:1.2;color:var(--ink)}.bt-r-line small{display:block}
-.bt-know{gap:3px}
-.bt-habit{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15px;color:var(--sand)}
-.bt-tell:empty{display:none}
-.bt-tell{margin:0;font-size:14px;line-height:1.25;color:var(--gold)}
-.bt-moves{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.bt-move{position:relative;display:grid;justify-items:center;align-content:start;gap:2px;min-width:0;min-height:96px;padding:6px 3px;border:0;cursor:pointer;background:var(--deep);color:var(--ink);box-shadow:inset 0 0 0 3px var(--line);text-align:center}
+
+/* The three rounds, always the same height */
+.bt-slots{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:3px;padding:0 8px;align-items:stretch}
+.bt-labels{display:grid;grid-template-rows:18px 18px;align-content:start;gap:0;padding:5px 2px 0 0;min-width:28px;font-size:11px;line-height:1;color:var(--muted);overflow:hidden}
+.bt-labels span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-slot{min-width:0;height:70px;overflow:hidden;background:var(--deep);box-shadow:inset 0 0 0 2px var(--line);padding:3px 4px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center;font-size:11px;line-height:1.1;color:var(--muted)}
+.bt-slot.mine,.bt-slot.foe,.bt-slot.tie{display:grid;grid-template-rows:18px 18px minmax(0,1fr);align-content:start;justify-items:start;text-align:left;gap:0}
+.bt-slot.mine{box-shadow:inset 3px 0 0 var(--mint),inset 0 0 0 2px var(--line)}
+.bt-slot.foe{box-shadow:inset 3px 0 0 var(--red),inset 0 0 0 2px var(--line)}
+.bt-slot-mine,.bt-slot-foe{display:flex;align-items:center;gap:3px;min-width:0;font:400 13px/1 var(--px);color:var(--sand);white-space:nowrap}
+.bt-slot-mine canvas,.bt-slot-foe canvas{flex:none}
+.bt-slot-pts{align-self:end;font-size:11px;line-height:1.1;color:var(--muted)}
+.bt-slot.now{box-shadow:inset 0 0 0 2px var(--gold);color:var(--sand)}
+.bt-slot.now span{font:400 15px/1.1 var(--px);color:var(--sand)}
+.bt-slot.now small{font-size:11px;line-height:1.1;color:var(--muted)}
+.bt-slot.next{opacity:.6}
+.bt-slot.next span{font:400 14px/1.1 var(--px)}
+
+/* What to do and what the foe usually does */
+.bt-say{margin:0;padding:0 8px;min-height:36px;font-size:14px;line-height:1.25;color:var(--sand)}
+.bt-know{display:grid;gap:2px;padding:0 8px}
+.bt-know-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
+.bt-habit{display:flex;align-items:center;gap:6px;min-width:0;font-size:15px;line-height:1.2;color:var(--sand)}
+.bt-peek{flex:none}
+.bt-peek .lbtn{height:44px;min-height:44px;border-width:12px;font-size:18px;line-height:1;--b:var(--b-steel);--c:#f0f0ff}
+.bt-peek .lbtn>span{margin:-8px -8px -6px}
+.bt-tell{margin:0;min-height:18px;font-size:14px;line-height:1.25;color:var(--gold)}
+
+/* The foot: room for a clock, then the three moves */
+.bt-clock{display:flex;align-items:center;gap:8px;padding:0 8px;font-size:13px;line-height:1.2;color:var(--muted)}
+.bt-clock-bar{display:block;flex:1;height:10px;background:var(--gold);box-shadow:inset 0 0 0 2px #0b0714}
+.bt-moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0 8px}
+.bt-move{position:relative;display:grid;justify-items:center;align-content:start;gap:2px;min-width:0;min-height:98px;padding:6px 3px;border:0;cursor:pointer;background:var(--deep);color:var(--ink);box-shadow:inset 0 0 0 3px var(--line);text-align:center}
 .bt-move:active{transform:translateY(2px)}
+.bt-move canvas{display:block}
 .bt-move b{display:block;font:400 21px/1 var(--px);color:var(--sand)}
 .bt-move small{display:block;font:500 13px/1.15 var(--body);color:var(--muted)}
 .bt-move.strong{box-shadow:inset 0 0 0 3px var(--green)}
 .bt-move.weak{box-shadow:inset 0 0 0 3px var(--red)}
-.bt-power{font:400 14px/1 var(--px)}
+.bt-power{font-weight:700}
 .bt-power.strong{color:var(--green)}
 .bt-power.weak{color:var(--red)}
-.bt-hit{position:absolute;inset:0;pointer-events:none;z-index:2}
-.bt-hit-move{position:absolute;top:58px;padding:5px;background:#0d0a1a}
-.bt-hit-move.left{right:calc(50% + 3px);box-shadow:inset 0 0 0 2px var(--mint)}
-.bt-hit-move.right{left:calc(50% + 3px);box-shadow:inset 0 0 0 2px var(--red)}
-.bt-hit-pts{position:absolute;left:50%;top:112px;transform:translateX(-50%);font:400 34px/1 var(--px);padding:2px 8px;background:#0d0a1a;animation:bt-float .6s steps(4) both}
-.bt-hit-pts.mine{color:var(--mint)}
-.bt-hit-pts.foe{color:var(--red)}
-.bt-stage.hit .stand.left{animation:bt-step-left .55s steps(4) both}
-.bt-stage.hit .stand.right{animation:bt-step-right .55s steps(4) both}
-@keyframes bt-step-left{50%{transform:translateX(24px)}}
-@keyframes bt-step-right{50%{transform:translateX(-24px)}}
-@keyframes bt-float{0%{opacity:1;transform:translate(-50%,8px)}100%{opacity:0;transform:translate(-50%,-24px)}}
-.bt-result{gap:5px}
-.bt-result h2{font:400 34px/1 var(--px)}
-.bt-result p{font-size:15px;line-height:1.3}
+
+/* The result */
+.bt-result{display:grid;gap:4px;padding:0 8px;align-content:start}
+.bt-result h2{margin:0;font:400 32px/1 var(--px)}
+.bt-result p{margin:0;font-size:14px;line-height:1.25}
 .bt-change{color:var(--sand)}
 .bt-tired{color:var(--gold)}
-body.still .bt-stage.hit .stand.left,body.still .bt-stage.hit .stand.right,body.still .bt-hit-pts{animation:none}
-@media(prefers-reduced-motion:reduce){.bt-stage.hit .stand.left,.bt-stage.hit .stand.right,.bt-hit-pts{animation:none}}
 
-.bt-stage.over .view{height:172px;background-position:center bottom -9px}
+/* The moment after a press */
+.bt-hit{position:absolute;inset:0;pointer-events:none;z-index:2}
+.bt-hit-move{position:absolute;top:54px;padding:4px;background:#0d0a1a;animation:bt-hit-hide .45s steps(1) both}
+.bt-hit-move.left{right:calc(50% + 3px);box-shadow:inset 0 0 0 2px var(--mint)}
+.bt-hit-move.right{left:calc(50% + 3px);box-shadow:inset 0 0 0 2px var(--red)}
+.bt-hit-pts{position:absolute;top:106px;font:400 34px/1 var(--px);padding:2px 8px;background:#0d0a1a;animation:bt-float .6s steps(4) both}
+.bt-hit-pts.mine{color:var(--mint)}
+.bt-hit-pts.foe{color:var(--red)}
+.bt-hit-pts.at-right{left:calc(50% + 10px)}
+.bt-hit-pts.at-left{right:calc(50% + 10px)}
+.bt-stage.hit.w-left .stand.left,.bt-stage.hit.w-none .stand.left{animation:bt-lunge-l .55s steps(2) both}
+.bt-stage.hit.w-right .stand.right,.bt-stage.hit.w-none .stand.right{animation:bt-lunge-r .55s steps(2) both}
+.bt-stage.hit.w-left .stand.right{animation:bt-knock-r .55s steps(1) both}
+.bt-stage.hit.w-right .stand.left{animation:bt-knock-l .55s steps(1) both}
+@keyframes bt-hit-hide{0%{opacity:1}100%{opacity:0}}
+@keyframes bt-float{0%{opacity:1;transform:translateY(8px)}100%{opacity:0;transform:translateY(-24px)}}
+@keyframes bt-lunge-l{0%{transform:translateX(0)}50%{transform:translateX(18px)}100%{transform:translateX(0)}}
+@keyframes bt-lunge-r{0%{transform:translateX(0)}50%{transform:translateX(-18px)}100%{transform:translateX(0)}}
+@keyframes bt-knock-r{0%{transform:translateX(0);filter:none}27%{filter:brightness(0) invert(1)}36%{filter:brightness(0) invert(1)}45%{filter:none;transform:translateX(0)}70%{transform:translateX(12px)}100%{transform:translateX(0)}}
+@keyframes bt-knock-l{0%{transform:translateX(0);filter:none}27%{filter:brightness(0) invert(1)}36%{filter:brightness(0) invert(1)}45%{filter:none;transform:translateX(0)}70%{transform:translateX(-12px)}100%{transform:translateX(0)}}
+
+/* The captured creature's card */
+.bt-reveal{position:absolute;inset:-27px;z-index:8;display:grid;justify-items:center;align-content:center;gap:6px;padding:8px 12px;background:#05030bf2;text-align:center;opacity:0;visibility:hidden;animation:bt-reveal-in .24s steps(4) 1400ms both}
+.bt-reveal.still{animation:none;opacity:1;visibility:visible}
+.bt-reveal-say{margin:0;font:400 24px/1.1 var(--px);color:var(--sand)}
+.bt-reveal .card{margin:0 auto}
+@keyframes bt-reveal-in{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+
+body.still .bt-stage.hit .stand.left,body.still .bt-stage.hit .stand.right,body.still .bt-hit-move,body.still .bt-hit-pts,body.still .bt-reveal{animation:none}
+body.still .bt-reveal{opacity:1;visibility:visible}
+@media(prefers-reduced-motion:reduce){
+  .bt-stage.hit .stand.left,.bt-stage.hit .stand.right,.bt-hit-move,.bt-hit-pts{animation:none}
+  .bt-reveal{animation:none;opacity:1;visibility:visible}
+}
+
+/* Short screens: tighter gaps, smaller move buttons and icons */
+@media(max-height:600px){
+  .bt{gap:4px}
+  .bt-name small{display:none}
+  .bt-nums b{font-size:30px}
+  .bt-slot{height:58px}
+  .bt-say{min-height:32px;font-size:13px;line-height:1.25}
+  .bt .tip{padding:6px 8px;font-size:13px}
+  .bt .tip .x{min-height:32px;font-size:18px}
+  .bt-habit{font-size:14px}
+  .bt-peek .lbtn{height:40px;min-height:40px;font-size:17px}
+  .bt-tell{min-height:16px;font-size:13px}
+  .bt-clock{font-size:12px}
+  .bt-clock-bar{height:8px}
+  .bt-moves{gap:3px}
+  .bt-move{min-height:80px;padding:4px 2px;gap:1px}
+  .bt-move canvas{width:24px!important;height:24px!important}
+  .bt-move b{font-size:18px}
+  .bt-move small{font-size:12px;line-height:1.1}
+  .bt-result h2{font-size:26px}
+  .bt-result p{font-size:13px;line-height:1.2}
+  .bt-hit-move{top:40px;padding:2px}
+  .bt-hit-move canvas{width:24px!important;height:24px!important}
+  .bt-hit-pts{top:76px;font-size:28px}
+}

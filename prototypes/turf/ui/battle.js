@@ -1,33 +1,71 @@
-/* The fight window: score, rounds so far, the choice, and the result. Classic script; registers App.sheets.battle. */
+/* The fight window: stage, score, three slots, the choice, the result and the capture card. Classic script; registers App.sheets.battle. */
 (function () {
   'use strict'
   const { h } = UI
+  const SACRED = ['gaja', 'ananta', 'seraph', 'ophan']
 
-  // One line per round played, with the reason for the winning move when no myth changed the points.
-  function roundLine(r, i, sides, foeName) {
+  // What one played round was, in one short line.
+  function roundSay(r, sides, foeName) {
     const [mine, theirs] = r.moves, w = r.winner
-    const winMove = w === 0 ? mine : w === 1 ? theirs : null, loseMove = w === 0 ? theirs : w === 1 ? mine : null
-    let line
-    if (w === null) line = `Both ${UI.MOVE[mine]} · nobody scores`
-    else if (mine === theirs) line = `Both ${UI.MOVE[mine]} · ${w === 0 ? `+${r.points} for you` : `${foeName} +${r.points}`}`
-    else line = `${UI.MOVE[winMove]} beats ${UI.MOVE[loseMove]} · +${r.points} for ${w === 0 ? 'you' : foeName}`
-    const why = w !== null && !r.myths.length
-      ? War.why(sides[w].species, winMove, sides[1 - w].species).find((x) => x.good)
-      : null
-    return h('div', { class: `bt-round ${w === 0 ? 'mine' : w === 1 ? 'foe' : ''}`, 'data-key': `round:${i}` },
-      UI.icon(mine, 1.5), UI.icon(theirs, 1.5), h('span', { class: 'bt-r-line' }, line, why && h('small', { class: 'muted' }, `${why.text}.`)))
+    if (w === null) return `Both ${UI.MOVE[mine]}. Nobody scores.`
+    if (mine === theirs) return `Both ${UI.MOVE[mine]}. The harder hit scores.`
+    const winMove = w === 0 ? mine : theirs, loseMove = w === 0 ? theirs : mine
+    const why = !r.myths.length ? War.why(sides[w].species, winMove, sides[1 - w].species).find((x) => x.good) : null
+    return `${UI.MOVE[winMove]} beats ${UI.MOVE[loseMove]}.${why ? ` ${why.text}.` : ''}`
+  }
+
+  // One of the three columns in the rounds table.
+  function slot(i, f, foeName) {
+    const r = f.s.rounds[i]
+    if (r) {
+      const cls = r.winner === 0 ? 'mine' : r.winner === 1 ? 'foe' : 'tie'
+      const pts = r.winner === null ? 'nobody' : r.winner === 0 ? `+${r.points} you` : `+${r.points} ${foeName}`
+      return h('div', { class: `bt-slot ${cls}`, 'data-key': `round:${i}` },
+        h('span', { class: 'bt-slot-mine' }, UI.icon(r.moves[0], 1.5), UI.MOVE[r.moves[0]]),
+        h('span', { class: 'bt-slot-foe' }, UI.icon(r.moves[1], 1.5), UI.MOVE[r.moves[1]]),
+        h('span', { class: 'bt-slot-pts' }, pts))
+    }
+    if (!f.done && i === f.s.rounds.length) return h('div', { class: 'bt-slot now' }, h('span', {}, `Round ${i + 1}`), h('small', {}, 'your move'))
+    return h('div', { class: 'bt-slot next' }, h('span', {}, `Round ${i + 1}`))
   }
 
   // A pressing move: big icon, word, what it beats, what it is worth, and a word for strong or weak.
   function moveButton(move, sides, onPick) {
     const mine = sides[0], foe = sides[1], times = War.edge(mine.species, move, foe.species).times
     const power = times > 1 ? 'strong' : times < 1 ? 'weak' : ''
+    const zoom = innerHeight <= 600 ? 2 : 3
     return h('button', { type: 'button', class: `bt-move ${power}`, 'data-key': `move:${move}`, onclick: () => onPick(move) },
-      UI.icon(move, 3),
+      UI.icon(move, zoom),
       h('b', { class: 'bt-move-name' }, UI.MOVE[move]),
       h('small', {}, `beats ${UI.MOVE[UI.LOSES[move]]}`),
-      h('small', {}, `+${War.worth(mine, move, foe)} if it lands`),
-      power && h('span', { class: `bt-power ${power}` }, power))
+      h('small', {}, `+${War.worth(mine, move, foe)}`, power && h('span', { class: `bt-power ${power}` }, ` · ${power}`)))
+  }
+
+  // Ask the effects module for this round's effect, and for the capture card's effect.
+  function askFX(f) {
+    const fx = globalThis.FX
+    if (!fx) return
+    const r = f.s.rounds.at(-1)
+    if (!r) return
+    const box = document.querySelector('.bt-stage .view')
+    if (!box) return
+    const left = document.querySelector('.bt-stage .stand.left')
+    const right = document.querySelector('.bt-stage .stand.right')
+    const w = r.winner
+    if (w === null) fx.stop()
+    else {
+      const move = r.moves[w], type = War.domainOf(f.s.sides[w].species, move)
+      const winner = w === 0 ? left : right, loser = w === 0 ? right : left
+      const loserSpecies = f.s.sides[1 - w].species
+      if (move === 'block') fx.play('block', box, { target: winner, source: loser })
+      else if (move === 'strike') fx.play(`hit.${type}`, box, { target: loser, source: winner })
+      else if (SACRED.includes(loserSpecies)) fx.play(`hit.${type}`, box, { target: loser, source: winner })
+      else fx.play('trick', box, { target: loser, source: winner, type })
+    }
+    const s = App.game.state
+    const captured = f.won && (f.what === 'hunt' || (f.what === 'attack' && s.land[f.key].owner === 'me')) ? s.creatures[f.foe] : null
+    if (!captured || captured.owner !== 'me') return
+    fx.play(captured.tier === 'crown' ? 'crown' : 'won', box, { target: right, source: left, next: true })
   }
 
   App.sheets.battle = () => {
@@ -40,62 +78,76 @@
     const mineName = UI.species(attacker).name, foeName = UI.species(foe).name
     const [myScore, foeScore] = f.s.score, total = Math.max(1, myScore + foeScore)
     const tookLand = !!f.won && f.what === 'attack' && s.land[f.key].owner === 'me'
+    const roundNow = f.s.rounds.length
+    const lastRound = f.s.rounds.at(-1)
 
     const onMove = (move) => {
       const r = App.act('move', move)
-      if (r.ok) App.ui.hit = { n: App.game.state.fight.s.rounds.length, at: Date.now() }
-      App.render()
+      if (r.ok) {
+        App.ui.hit = { n: App.game.state.fight.s.rounds.length, at: Date.now() }
+        App.render()
+        askFX(App.game.state.fight)
+      } else App.render()
     }
 
-    const lastRound = f.s.rounds.at(-1)
-    const hit = App.ui.hit && lastRound && App.ui.hit.n === f.s.rounds.length && Date.now() - App.ui.hit.at < 700 && !Kit.still()
-
-    const stage = h('div', { class: `bt-stage ${hit ? 'hit' : ''} ${f.done ? 'over' : ''}` },
+    const hit = !!(App.ui.hit && lastRound && App.ui.hit.n === f.s.rounds.length && Date.now() - App.ui.hit.at < 700 && !Kit.still())
+    const won = hit ? (lastRound.winner === 0 ? 'w-left' : lastRound.winner === 1 ? 'w-right' : 'w-none') : ''
+    const stage = h('div', { class: `bt-stage ${hit ? 'hit' : ''} ${won} ${f.done ? 'over' : ''} ${f.done && !f.won ? 'lost' : ''}` },
       UI.view(f.key, { left: attacker, right: foe }),
       hit && h('div', { class: 'bt-hit', 'aria-hidden': 'true' },
         h('span', { class: 'bt-hit-move left' }, UI.icon(lastRound.moves[0], 3)),
         h('span', { class: 'bt-hit-move right' }, UI.icon(lastRound.moves[1], 3)),
-        lastRound.points > 0 && h('b', { class: `bt-hit-pts ${lastRound.winner === 0 ? 'mine' : 'foe'}` }, `+${lastRound.points}`)))
+        lastRound.points > 0 && h('b', { class: `bt-hit-pts ${lastRound.winner === 0 ? 'mine at-right' : 'foe at-left'}` }, `+${lastRound.points}`)))
 
-    const names = h('div', { class: 'bt-names pad' },
+    const names = h('div', { class: 'bt-names' },
       h('div', { class: 'bt-name left' }, h('b', {}, mineName), h('small', {}, `Yours · ${Fight.TIERS[attacker.tier].name}`)),
       h('div', { class: 'bt-name right' }, h('b', {}, foeName), h('small', {}, `${f.from === 'wild' ? 'Wild' : UI.who(f.from)} · ${Fight.TIERS[foe.tier].name}`)))
 
-    const score = h('div', { class: 'bt-score pad' },
-      h('div', { class: 'bt-nums' },
-        h('b', { class: 'mine' }, String(myScore)),
-        h('span', { class: 'bt-bar', role: 'img', 'aria-label': `You ${myScore}, ${foeName} ${foeScore}` },
-          h('i', { class: 'mine', style: `width:${(myScore / total) * 100}%` }),
-          h('i', { class: 'foe', style: `width:${(foeScore / total) * 100}%` })),
-        h('b', { class: 'foe' }, String(foeScore))),
-      !f.done && h('p', { class: 'bt-need' }, f.s.rounds.length ? `You need more than ${foeScore} to win.` : `${f.edge > 0 ? `${foeName} starts ${f.edge} ahead. ` : ''}Highest score wins.`))
+    const nums = h('div', { class: 'bt-nums' },
+      h('b', { class: 'mine' }, String(myScore)),
+      h('span', { class: 'bt-bar', role: 'img', 'aria-label': `You ${myScore}, ${foeName} ${foeScore}` },
+        h('i', { class: 'mine', style: `width:${(myScore / total) * 100}%` }),
+        h('i', { class: 'foe', style: `width:${(foeScore / total) * 100}%` })),
+      h('b', { class: 'foe' }, String(foeScore)))
 
-    const rounds = h('div', { class: 'bt-rounds pad' }, f.s.rounds.map((r, i) => roundLine(r, i, f.s.sides, foeName)))
+    const slots = h('div', { class: 'bt-slots' },
+      h('div', { class: 'bt-labels', 'aria-hidden': 'true' }, h('span', {}, 'You'), h('span', {}, foeName)),
+      [0, 1, 2].map((i) => slot(i, f, foeName)))
 
-    const roundNow = f.s.rounds.length
+    let say
+    if (!f.done) {
+      if (!roundNow) {
+        const tip = UI.tip('moves', 'Strike beats Trick. Trick beats Block. Block beats Strike.')
+        if (tip) say = tip
+        else say = h('p', { class: 'bt-say' }, `${f.edge > 0 ? `${foeName} starts ${f.edge} ahead. ` : ''}Most points after three rounds wins.`)
+      } else {
+        say = h('p', { class: 'bt-say' }, `${roundSay(lastRound, f.s.sides, foeName)} You need more than ${foeScore}.`)
+      }
+    }
+
     let tellText = ''
     if (!f.done && f.peek && f.peek.round === roundNow) tellText = `Signal Hill sees it: ${UI.MOVE[f.peek.move]} next.`
     else if (!f.done && f.tell) tellText = `It gives itself away: it will not ${UI.MOVE[f.tell]}.`
     const instinct = UI.nature(foe) && UI.nature(foe).instinct
-    const know = h('div', { class: 'bt-know pad' },
-      h('div', { class: 'bt-habit' }, h('span', {}, `Round ${roundNow + 1} of 3. It usually goes`), instinct && h('span', { class: 'plan', role: 'img', 'aria-label': instinct.map((m) => UI.MOVE[m]).join(', then ') }, instinct.map((m) => UI.icon(m, 1.5)))),
+    const canPeek = s.land['signal-hill'] && s.land['signal-hill'].owner === 'me' && !s.sides.me.peeked && !f.done
+    const know = h('div', { class: 'bt-know' },
+      h('div', { class: 'bt-know-row' },
+        h('div', { class: 'bt-habit' }, h('span', {}, 'Usually'), instinct && UI.plan(instinct)),
+        canPeek && h('div', { class: 'bt-peek' }, UI.button('Ask Signal Hill', {
+          kind: 'steel', key: 'peek',
+          // Clear the battle animation so the look is the only thing that changes.
+          onclick: () => { App.ui.hit = null; App.act('peek'); App.render() }
+        }))),
       h('p', { class: 'bt-tell', 'data-key': 'tell' }, tellText))
 
-    let main, foot
+    let foot, result = null
     if (!f.done) {
-      const moves = h('div', { class: 'bt-moves pad' }, War.MOVES.map((m) => moveButton(m, f.s.sides, onMove)))
-      const peek = s.land['signal-hill'] && s.land['signal-hill'].owner === 'me' && !s.sides.me.peeked
-        ? h('div', { class: 'pad' }, UI.button('Ask Signal Hill', {
-            kind: 'steel', key: 'peek',
-            // Clear the battle animation so the look is the only thing that changes.
-            onclick: () => { App.ui.hit = null; App.act('peek'); App.render() }
-          }))
-        : null
-      const tip = !roundNow && UI.tip('moves', 'Strike beats Trick. Trick beats Block. Block beats Strike.')
-      main = [stage, names, score, rounds, know, tip, moves, peek]
-      foot = null
+      const clock = h('div', { class: 'bt-clock' },
+        h('i', { class: 'bt-clock-bar', 'aria-hidden': 'true' }), h('span', {}, 'No clock in practice'))
+      const moves = h('div', { class: 'bt-moves' }, War.MOVES.map((m) => moveButton(m, f.s.sides, onMove)))
+      foot = [clock, moves]
     } else {
-      const result = f.won ? 'You win' : 'You lose'
+      const headline = f.won ? 'You win' : 'You lose'
       let change
       if (f.what === 'attack') {
         if (f.won && tookLand) change = `${UI.landName(f.key)} is yours, and so is ${foeName}.`
@@ -109,17 +161,19 @@
       else if (captured && captured.place === 'display') went = `${foeName} goes on display.`
 
       const tired = get.tired(f.attacker) ? `${mineName} is tired until day ${attacker.rested}.` : null
-      const panel = h('div', { class: 'bt-result pad' },
-        h('h2', { class: f.won ? 'good' : 'bad' }, result),
+      result = h('div', { class: 'bt-result' },
+        h('h2', { class: f.won ? 'good' : 'bad' }, headline),
         h('p', { class: 'bt-change' }, change),
         went && h('p', { class: 'muted' }, went),
         f.why && h('p', {}, f.why.decided),
         f.why && f.why.instead && h('p', { class: 'muted' }, f.why.instead),
         tired && h('p', { class: 'bt-tired' }, tired))
-      main = [stage, names, score, rounds, panel]
+
       foot = UI.button(tookLand ? 'Choose a guard' : 'Back to the map', {
         kind: 'gold', key: 'done',
         onclick: () => {
+          App.ui.hit = null
+          globalThis.FX?.stop()
           App.act('finish')
           App.stack = []
           if (tookLand) App.open('place', { key: f.key })
@@ -128,6 +182,24 @@
       })
     }
 
-    return { title: UI.landName(f.key), body: main, foot, fixed: true }
+    // The captured creature's card, once for this fight and place-day.
+    const capturedNow = f.done && f.won && (tookLand || f.what === 'hunt') ? s.creatures[f.foe] : null
+    const showCard = !!(capturedNow && capturedNow.owner === 'me' && App.ui.seen !== `${f.key}:${s.day}`)
+    let reveal = null
+    if (showCard) {
+      const zoom = innerHeight < 560 ? 2 : (innerHeight < 700 || innerWidth < 360) ? 2.5 : 3
+      const closeCard = (e) => { e?.stopPropagation?.(); App.ui.seen = `${f.key}:${s.day}`; App.render() }
+      reveal = h('div', { class: `bt-reveal ${Kit.still() ? 'still' : ''}`, onclick: closeCard },
+        h('p', { class: 'bt-reveal-say' }, `${UI.species(capturedNow).name} is yours`),
+        UI.card(capturedNow, zoom),
+        UI.button('Carry on', { kind: 'gold', key: 'card:ok', onclick: closeCard }))
+    }
+
+    const body = h('div', { class: 'bt' },
+      stage, names, nums, slots,
+      f.done ? result : [say, know],
+      reveal)
+
+    return { title: UI.landName(f.key), body, foot, fixed: true }
   }
 })()
