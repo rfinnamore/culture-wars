@@ -3,11 +3,26 @@
 Decisions made on Ryan's behalf, newest first, with what still needs him. The creatures and new interface are live since 2026-12-24.
 
 ## Waiting on Ryan
-1. The world map: does he like how it looks? Rules and engine wait for his answer.
+1. A look at the bigger map. Rules and engine are next.
 2. Optional: ask GitHub Support to erase the old commits that listed the old-to-new cards.
 
 **Settled 2026-12-24:** he looked at the live site: "looks great". Creature names now lead with the species, as he asked.
 **Settled 2026-12-23:** creature release approved and done; the audit report stays private and is out of the repo.
+
+## Sixth run, 2026-12-24: the bigger world
+Ryan: "that is beautiful good job", then: bigger island, drawings a tad smaller, uneven regions, maybe an island. Favourites: Sunfall, Dry Court, Greywater. He wants the UI and creature cards redesigned to match.
+
+| Decision | Why |
+|---|---|
+| The drawings are unchanged; the world around them grew to 300 × 380 | They shrink by about a sixth on a phone and lose none of the detail he likes |
+| Two islands, Kilnmouth and Lantern Reef, reached by bridges and ferries | He asked for one. A second in the opposite corner keeps it fair |
+| Small Neon Grid and Glass Fields, large Canopy and Dunes | Uneven to look at, but every home region is still equally central. Size must never change what land pays |
+| A few borders changed: islands lost theirs, Ember Coast now meets Shatterline, Drowned Market meets Rootway, mountains between Blackvent and Shatterline | Follows the new shape. All fairness checks pass |
+| Thornmere and Blackvent redrawn | They looked like tentacles and a castle |
+| The map fills the screen instead of only using whole-pixel sizes | On many screens the old rule left it a fifth smaller than it could be |
+| The redesign of cards and windows is its own step, one card first | He reacts to what he sees, and it is cheap to change one card |
+
+---
 
 ## Fifth run, 2026-12-24: the world map as art
 **Look at:** `prototypes/world/index.html`.

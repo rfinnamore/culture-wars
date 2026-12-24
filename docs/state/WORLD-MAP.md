@@ -1,6 +1,6 @@
 # The world map
 
-_Drawn 2026-12-24, waiting for Ryan's verdict. Play with it: `prototypes/world/index.html`. Ryan asked for a custom map that fits the phone, with 24 territories in 6 or 7 regions, "interesting and complex", in "nice pixel graphics
+_Drawn 2026-12-24. Ryan: "that is beautiful good job". He then asked for a bigger island, slightly smaller drawings, uneven regions and an island; this is that version. Play with it: `prototypes/world/index.html`.
 (late 90s style)". The layout, names, art and landmark effects are mine._
 
 ![The map](../../prototypes/world/map.png)
@@ -21,9 +21,11 @@ Data: `prototypes/world/layout.json`. How the files fit together: [BRIEF.md](../
 Four habitats stay, so no new species are needed. The three mixed regions are where two kinds of creature both score, so people meet there.
 
 ## What makes it interesting
-- **The Hollow is the crossroads.** Mountains (the cream lines) split west from east. The only ways across are the Hollow or a ferry.
-- **Three ferries**, north, middle and south, link far coasts. You can sail from a harbour you hold. Draw each as two matching harbours, not a line across the land.
-- **Dead ends and doorways.** Arclight, Thornmere and Sunfall have two ways in and are easy to hold. Lantern Reef, Quiet Furnace and Saltgate have five.
+- **The Hollow is the crossroads.** Mountains split west from east. The only ways across are the Hollow or a ferry.
+- **Three ferries**, north, middle and south, link far coasts. You can sail from a harbour you hold. Each is two harbours whose boats fly the same sail.
+- **Two real islands.** Kilnmouth (bridges to Ashfall and Blackvent) and Lantern Reef (bridges to Tidewall and Greywater). No land border with anyone, so a bridge or a ferry is the only way in.
+- **Regions are uneven on purpose.** Neon Grid is small and dense, the Canopy and the Dunes sprawl; the largest territory is three times the smallest. Size is looks only and must not change what land pays.
+- **Dead ends and doorways.** Arclight, Thornmere and Sunfall have two ways in and are easy to hold. Shatterline, Quiet Furnace and Saltgate have five.
 - **One landmark per region**, each with a single effect. Start with two, and add the rest only if the map feels flat:
 
 | Landmark | Whoever holds it |
@@ -38,12 +40,14 @@ Four habitats stay, so no new species are needed. The three mixed regions are wh
 
 ## Checked
 All four home regions are equally central (about 3.3 steps from everywhere else, 2 from the Hollow), every territory has 2 to 5 ways in, losing one never cuts the world in two,
-markers are at least 60 px apart on a phone, and no name repeats a Founder's. **Not checked:** whether it plays well.
+markers are at least 56 px apart on a small phone, and no name repeats a Founder's. **Not checked:** whether it plays well.
 
 ## The look
 Think of role-playing and strategy games from 1995 to 1999: a hand-tiled world seen from slightly above. Original art only; borrow the feel, never anyone's tiles.
-- **Native 216 × 320 pixels, portrait**, about 1.5× on phones (324 × 480) and 2× or 3× where there is room, always a whole number of device pixels. The whole world shows at once: no panning, no zooming.
-  The first draft was 160 × 236 at 2×; the drawings filled their territories and left no room for land, names or banners. This is the same size on screen on a finer grid.
+- **Native 300 × 380 pixels, portrait.** The whole world shows at once: no panning, no zooming.
+- **It always fills the space it gets**, about 1.25× on a small phone (375 × 475) to 2× or more on a desktop. It snaps to whole device pixels when that costs little; otherwise it is
+  enlarged by a whole number and trimmed, so pixels stay even.
+- **Landmarks take about a third of their territory.** Big territories also get one set piece (a dragon's bones, an oasis, a stone face, a waterfall), half a landmark's size.
 - **One palette** of 50 colours, with a four-step ramp per region. Dithered shading, crisp coastlines, no gradients or blur.
 - **Every territory has its own landmark drawing**, about 28 × 28, recognisable without its label.
 - **Small loops:** four-frame water, smoke at Blackvent, flickering signs in Neon Grid, drifting cloud shadows. All stop with reduced motion.

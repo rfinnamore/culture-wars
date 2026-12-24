@@ -10,16 +10,16 @@ from itertools import combinations
 
 from PIL import Image, ImageDraw
 
-from shape import FERRIES, H, HERE, T, TOUCH, W, WALLS, WAYS, cells, layout, shared
+from shape import BRIDGES, FERRIES, ISLANDS, H, HERE, T, TOUCH, W, WALLS, WAYS, cells, crossing, layout, shared
 
 founders = json.loads((HERE.parent / 'roster' / 'founders.json').read_text())['founders']
-SCALE = 1.5  # CSS pixels per native pixel on the smallest phone we support well, 375 x 667
+SCALE = 1.25  # CSS pixels per native pixel on the smallest phone we support well, 375 x 667
 TAP = 44 / SCALE
 
 owner = cells()
 border = shared(owner)
 roads = {p for p, n in border.items() if n >= TOUCH} - WALLS
-edges = roads | FERRIES
+edges = roads | FERRIES | BRIDGES
 near = {k: sorted({b if a == k else a for a, b in edges if k in (a, b)}) for k in T}
 
 def far(start, skip=None):
@@ -37,7 +37,11 @@ say = lambda ok, text: (print('ok  ' if ok else 'FAIL', text), ok or problems.ap
 say(len(T) == 24 and len(layout['regions']) == 7, '24 territories in 7 regions')
 say(WALLS <= set(border), f'walls sit on real borders {sorted(WALLS - set(border))}')
 say(roads == WAYS == set(border) - WALLS, f'the drawn borders are exactly the agreed ways {sorted(roads ^ WAYS)}')
-say(all(abs(h[0] - T[k]['at'][0]) + abs(h[1] - T[k]['at'][1]) < 45 and k in {x for f in FERRIES for x in f} for k, h in layout['harbours'].items()) and len(layout['harbours']) == 2 * len(FERRIES), 'every ferry end has a harbour')
+say(not [p for p in border if set(p) & ISLANDS], f'islands touch nobody {sorted(ISLANDS)}')
+spans = {p: math.dist(*crossing(owner, *p)) for p in BRIDGES}
+say(all(6 <= n <= 34 for n in spans.values()), f'bridges are 6 to 34 px long { {" to ".join(p): round(n) for p, n in spans.items()} }')
+docks = {k: min(math.dist(h, p) for p, o in owner.items() if o == k) for k, h in layout['harbours'].items()}
+say(set(docks) == {k for p in FERRIES for k in p} and max(docks.values()) <= 12, f'every ferry end has a harbour on its own coast { {k: round(d) for k, d in docks.items()} }')
 names = {f['name'].lower() for f in founders}
 say(not [t['name'] for t in T.values() if t['name'].lower() in names], 'no territory shares a name with a founder')
 gap, a, b = min((math.dist(T[a]['at'], T[b]['at']), a, b) for a, b in combinations(T, 2))
@@ -58,7 +62,9 @@ doors = {r: sum(1 for a, b in edges if (T[a]['region'] == r) != (T[b]['region'] 
 say(max(reach.values()) - min(reach.values()) <= .35, f'home regions are equally central { {r: round(v, 2) for r, v in reach.items()} }')
 say(max(centre.values()) - min(centre.values()) <= .5, f'and equally close to the Hollow { {r: round(v, 2) for r, v in centre.items()} }')
 say(max(doors[r] for r in homes) - min(doors[r] for r in homes) <= 1, f'ways into each region {doors}')
-print(f'     {len(roads)} roads, {len(FERRIES)} ferries, {len(WALLS)} walls; longest trip {max(max(far(k).values()) for k in T)}')
+sizes = sorted(area.values())
+say(sizes[-1] >= 2.5 * sizes[0], f'territories differ in size: {sizes[0]} to {sizes[-1]} px')
+print(f'     {len(roads)} roads, {len(BRIDGES)} bridges, {len(FERRIES)} ferries, {len(WALLS)} walls; longest trip {max(max(far(k).values()) for k in T)}')
 print('     borders without a wall:', ', '.join(f'{a}/{b} {border[a, b]}' for a, b in sorted(roads) if T[a]['region'] != T[b]['region']))
 
 if len(sys.argv) > 1:

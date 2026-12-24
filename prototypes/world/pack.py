@@ -4,7 +4,7 @@ Usage: /opt/hermes/.venv/bin/python prototypes/world/pack.py
 """
 import json
 
-from shape import FERRIES, H, HERE, T, W, WAYS, cells, layout
+from shape import BRIDGES, FERRIES, H, HERE, T, W, WAYS, cells, layout
 
 BLEED = 24  # native pixels of extra sea drawn on every side, so the coast never ends at a hard edge
 
@@ -65,12 +65,12 @@ def pack():
         else:
             runs.append([1, v])
     ferry = {a: b for p in FERRIES for a, b in (p, p[::-1])}
-    ways = {k: sorted({b if a == k else a for a, b in WAYS if k in (a, b)}) for k in T}
+    beside = lambda k, pairs: sorted({b if a == k else a for a, b in pairs if k in (a, b)})
     return {
         'size': [W, H], 'bleed': BLEED, 'frames': 4, 'sea': '#141d4a',
         'regions': {k: {'name': r['name']} for k, r in layout['regions'].items()},
-        'territories': [{**t, 'label': t.get('label', [t['at'][0], t['at'][1] + 16]), 'flag': t.get('flag', [t['at'][0] + 8, t['at'][1] - 25]),
-                         'ways': ways[t['key']], 'ferry': ferry.get(t['key'])} for t in T.values()],
+        'territories': [{**{k: v for k, v in t.items() if k != 'size'}, 'label': t.get('label', [t['at'][0], t['at'][1] + 16]), 'flag': t.get('flag', [t['at'][0] + 8, t['at'][1] - 25]),
+                         'ways': beside(t['key'], WAYS), 'bridges': beside(t['key'], BRIDGES), 'ferry': ferry.get(t['key'])} for t in T.values()],
         'owners': {k: {'name': n, 'colour': c, 'dark': d, 'banner': [banner(EMBLEMS[k], f) for f in (0, 1)]} for k, (n, c, d) in OWNERS.items()},
         'demo': {t: o for o, list_ in DEMO.items() for t in list_},
         'clouds': CLOUDS,

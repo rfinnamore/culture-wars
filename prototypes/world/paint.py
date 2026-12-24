@@ -10,7 +10,7 @@ from PIL import Image
 
 from art import RGB
 from ground import RAMP, Ground
-from landmarks import LANDMARKS, harbours, serpent
+from landmarks import LANDMARKS, bridges, harbours, serpent
 from pack import BLEED
 from shape import H, HERE, T, W
 
@@ -30,7 +30,7 @@ def shade(g, ground, key, ox, oy, solid):
 def frame(ground, f):
     g = ground.paint(f)
     layers = [(t['at'][1], t['at'][0] - AX, t['at'][1] - AY, LANDMARKS[k](f).pixels()) for k, t in T.items()]
-    layers += harbours(ground, f) + serpent(f)
+    layers += bridges(ground) + harbours(ground, f) + serpent(f)
     for k, t in T.items():
         shade(g, ground, k, t['at'][0] - AX, t['at'][1] - AY, LANDMARKS[k](0).solid)
     for _, ox, oy, pixels in sorted(layers, key=lambda l: l[0]):

@@ -16,15 +16,14 @@ test('decode unpacks the runs, row by row', () => {
   world.territories.forEach((t, i) => assert.equal(cells[t.at[1] * W + t.at[0]], i, `${t.name} sits on its own land`))
 })
 
-test('fit gives the largest scale where every native pixel is a whole number of device pixels', () => {
-  assert.equal(fit(375, 543, 2, 160, 236), 2)
-  assert.equal(fit(320, 480, 1, 160, 236), 2)
-  assert.equal(fit(390, 720, 3, 160, 236), 7 / 3)
-  assert.equal(fit(1280, 740, 1, 160, 236), 3)
-  assert.equal(fit(100, 100, 1, 160, 236), 1, 'never below one device pixel')
-  for (const [w, h, d] of [[375, 543, 2], [412, 700, 2.625], [360, 560, 3]]) {
-    const s = fit(w, h, d, 160, 236)
-    assert.ok(Math.abs(s * d - Math.round(s * d)) < 1e-9 && s * 160 <= w && s * 236 <= h)
+test('fit fills the space, and snaps to whole device pixels when that costs little', () => {
+  assert.equal(fit(402, 520, 3, 300, 380), 4 / 3, '4.02 device pixels becomes 4')
+  assert.equal(fit(620, 760, 1, 300, 380), 2)
+  assert.equal(fit(620, 752, 1, 300, 380), 2, 'a hair too tall still snaps, trimming sea')
+  assert.equal(fit(375, 493, 2, 300, 380), 1.25, 'snapping to 2 would waste a fifth of a small phone')
+  for (const [w, h, d] of [[375, 493, 2], [390, 490, 3], [320, 394, 2], [412, 560, 2.625], [768, 850, 2], [960, 680, 1], [560, 640, 1]]) {
+    const s = fit(w, h, d, 300, 380), used = Math.max((s * 300) / w, (s * 380) / h)
+    assert.ok(used >= 0.919 && used <= 1.021, `${w}x${h}@${d} uses ${used.toFixed(3)} of the space`)
   }
 })
 
@@ -60,6 +59,16 @@ test('pick returns the territory under a tap, and forgives a near miss at the co
   assert.equal(pick(cells, 10, 1, -9, 0), -1)
   const real = decode(world.cells, W, H)
   world.territories.forEach((t, i) => assert.equal(pick(real, W, H, t.at[0], t.at[1]), i))
+})
+
+test('islands are reached only by the bridges and ferries they are drawn with', () => {
+  for (const key of ['kilnmouth', 'lantern-reef']) {
+    const t = world.territories.find((o) => o.key === key)
+    assert.deepEqual(t.ways, [])
+    assert.equal(t.bridges.length, 2)
+    assert.ok(t.ferry)
+    for (const other of t.bridges) assert.ok(world.territories.find((o) => o.key === other).bridges.includes(key))
+  }
 })
 
 test('the page is one offline file with nothing loaded from elsewhere', () => {

@@ -10,6 +10,8 @@ _Agreed in chat. None of it is live: the live game still runs the rules further 
 - **Rarer is generally stronger.** This will replace "rarity is collector status only". My condition: rarer creatures also rest longer, and Shiny, Albino, Glitch and Void stay looks only.
 - **Show pieces and workhorses are both real ways to play.** Creatures on your profile are safe and don't work.
 - **An original world map:** 24 territories in 7 regions, made for phones, late-90s pixel art. This will replace the 40 real cities. Spec: [WORLD-MAP.md](state/WORLD-MAP.md).
+- **The map sets the look of the whole game** (Ryan, 2026-12-24): "the whole ui and the cards for the creatures will have to be redesigned with some of that language!!" His favourites are
+  Sunfall, Dry Court and Greywater. Redesign in the prototype first; the live game keeps its look until a release he approves.
 
 ## Direction from Ryan — 2026-12-23, supersedes the real-world launch brief
 - **Original creatures replace pop-culture collectibles.** No celebrities, athletes, political sets or third-party character art. Mythological and religious figures are allowed (Ryan, 2026-12-23). Handcrafted 16-bit pixel art, one signature palette per species, temperament and field notes. No on-demand image generation. Keep the project name for now.

@@ -12,9 +12,14 @@
     return out
   }
 
+  /**
+   * CSS pixels per native pixel, so the map fills the space. Snaps to a whole number of device pixels when that costs little:
+   * up to 8% smaller, or up to 2% bigger, which only trims open sea.
+   */
   function fit(width, height, dpr, w, h) {
-    const n = Math.min(Math.floor((width * dpr) / w), Math.floor((height * dpr) / h))
-    return Math.max(1, n) / dpr
+    const fill = Math.min(width / w, height / h) * dpr
+    const n = Math.floor(fill * 1.02)
+    return Math.max(n >= fill * 0.92 ? n : fill, 0.5) / dpr
   }
 
   function outline(cells, w, h, owners) {

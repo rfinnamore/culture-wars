@@ -5,7 +5,7 @@ Each function takes the animation frame, 0 to 3. Only smoke, light, water and si
 import math
 
 from art import Art, box, ell, line, poly, ring, tube
-from shape import layout
+from shape import BRIDGES, W, crossing, layout
 
 STONE, GOLD, GLASS, PALE = 'dcba', 'lDCB', 'HGFE', 'WWdc'
 
@@ -139,17 +139,26 @@ def ashfall(f):
 
 
 def blackvent(f):
+    """Three chimneys that grew: knobbly, leaning, cracked with heat."""
     a = Art()
-    a.shade(poly((6, 33), (10, 28), (30, 27), (35, 33)), 'onnm')
-    for x, top, w in ((28, 18, 3), (12, 15, 3), (20, 9, 4)):
-        a.shade(poly((x - w - 2, 32), (x - w + 1, top), (x + w - 1, top), (x + w + 2, 32)), 'bamk')
-        a.rect('k', x - w + 1, top, x + w - 1, top + 1).rect('q', x - w + 2, top, x + w - 2, top).dots('r', (x, top))
-        a.dots('b', (x - w + 1, top + 5), (x - w, top + 9)).dots('k', (x + 1, top + 6), (x, top + 11), (x + 2, top + 9))
-        a.flat(line((x + 1, top + 2), (x, top + 5), (x + 1, top + 8)), 'q' if f % 2 else 'o')
-    a.rect('q', 9, 33, 15, 33).rect('q', 22, 33, 27, 33).dots('r', (11 + f, 33), (24 + f % 3, 33))
-    smoke(a, 28, 15, (f + 2) % 4, 'bak', 1, 1.4)
-    smoke(a, 12, 12, (f + 1) % 4, 'bak', 1, 1.4)
-    smoke(a, 20, 5, f, 'bak', 1, 2.3)
+    a.shade(poly((4, 34), (8, 29), (14, 31), (20, 27), (28, 30), (33, 28), (37, 34)), 'onnm')
+    for x, top, base, lean, knobs in ((29, 17, 5, -2, (0, 1, 0, 1)), (11, 14, 5, 1, (1, 0, 1, 0)), (20, 7, 7, 2, (0, 1, 1, 0, 1, 0, 1))):
+        body = set()
+        for i, y in enumerate(range(33, top + 1, -4)):
+            t = (33 - y) / (33 - top)
+            r = round(base - (base - 2) * t) + knobs[i % len(knobs)]
+            cx = round(x + lean * t)
+            body |= ell(cx - r, y - 4, cx + r, y + 2)
+        cx = x + lean
+        body |= poly((cx - 3, top + 5), (cx - 3, top), (cx - 1, top + 2), (cx + 2, top + 1), (cx + 3, top + 5))
+        a.shade({p for p in body if p[1] <= 33}, 'cbam')
+        a.dots('q', (cx - 1, top + 2), (cx, top + 2), (cx + 1, top + 2)).dots('r', (cx, top + 2))
+        crack = line((cx, top + 5), (cx - 1, top + 9), (cx + 1, top + 12), (x, 32)) & body
+        a.flat({p for p in crack if p[1] < 33}, 'q' if f % 2 else 'o').dots('r', *[p for p in crack if (p[1] - f * 2) % 8 == 0 and p[1] < 33])
+    a.rect('q', 7, 34, 14, 34).rect('q', 24, 34, 31, 34).dots('r', (8 + f, 34), (26 + f, 34))
+    smoke(a, 27, 14, (f + 2) % 4, 'bak', 1, 1.4)
+    smoke(a, 12, 11, (f + 1) % 4, 'bak', 1, 1.4)
+    smoke(a, 22, 4, f, 'bak', 1, 2.3)
     return a
 
 
@@ -372,16 +381,21 @@ def greywater(f):
 
 
 def thornmere(f):
+    """Woody briars closing over a black lake. The spikes are bone."""
     a = Art()
-    a.ground(ell(6, 16, 34, 36), 's')
-    a.flat(ell(10, 20, 30, 33), '5', line='k').flat(ell(12, 21, 28, 31), '0').dots('6', *[(15 + (i * 5 + f * 2) % 12, 24 + i * 2) for i in range(3)])
+    a.ground(ell(4, 16, 36, 37), 's')
+    a.flat(ell(9, 19, 31, 34), '5', line='k').flat(ell(11, 20, 29, 32), '0').dots('6', *[(14 + (i * 5 + f * 2) % 13, 24 + i * 2) for i in range(3)])
     a.dots('M', (18, 27), (22, 27)) if f != 3 else a.dots('5', (18, 27), (22, 27))
-    back = (([(9, 24), (7, 13), (12, 6), (17, 9)], 2.2), ([(31, 24), (33, 13), (28, 6), (23, 9)], 2.2), ([(15, 20), (14, 14), (18, 11), (20, 14)], 1.7), ([(26, 20), (27, 15), (24, 12), (22, 15)], 1.6))
-    front = (([(6, 33), (3, 25), (6, 18), (11, 19)], 2.2), ([(34, 33), (37, 25), (34, 18), (29, 19)], 2.2), ([(13, 35), (10, 30), (12, 26), (16, 27)], 1.8), ([(27, 35), (30, 30), (28, 26), (24, 27)], 1.8))
-    for pts, r in back + front:
-        a.shade(tube(pts, r, .4), 'vuts')
-    for x, y, dx in ((6, 15, -2), (34, 15, 2), (9, 8, -2), (31, 8, 2), (2, 26, -2), (38, 26, 2), (13, 13, -2), (28, 14, 2), (9, 30, -1), (31, 30, 1)):
-        a.dots('j', (x + dx, y - 1), (x + dx, y - 2)).dots('x', (x + dx // 2, y), (x, y), (x + dx // 2, y - 1))
+    canes = (([(6, 34), (4, 20), (13, 8), (27, 7)], 2.1), ([(34, 34), (36, 20), (28, 9), (14, 5)], 2.1), ([(3, 31), (9, 18), (20, 14), (32, 19)], 1.6), ([(37, 31), (30, 17), (20, 11), (9, 16)], 1.6))
+    for pts, r in canes:
+        a.shade(tube(pts, r, .8), 'BOON')
+    spikes = ((5, 27, -4, -2), (4, 19, -4, -3), (8, 12, -4, -4), (15, 8, -2, -5), (35, 27, 4, -2), (36, 19, 4, -3), (32, 12, 4, -4), (25, 7, 2, -5), (20, 13, 0, 5), (12, 17, 1, 5), (28, 17, -1, 5))
+    for x, y, dx, dy in spikes:
+        wide = (1, 0) if abs(dy) > abs(dx) else (0, 1)
+        a.shade(poly((x - wide[0], y - wide[1]), (x + dx, y + dy), (x + wide[0], y + wide[1])), 'WWdc')
+    for x, y in ((9, 22), (31, 23), (20, 5)):
+        a.shade(ell(x - 2, y - 2, x + 1, y + 1), 'jPnn')
+    a.rows(9, 32, ['kvvk....', 'vxvuk...']).rows(25, 32, ['...kvvk.', '..kvxvuk'])
     return a
 
 
@@ -495,7 +509,7 @@ def harbours(ground, f):
     out = []
     for key, (x, y) in layout['harbours'].items():
         a = Art()
-        east = x > 108
+        east = x > W // 2
         land = next((d for d in range(1, 14) if ground.owner.get((x - d if east else x + d, y + 3))), 6)
         a.rect('O', 20, 24, 20 + land, 25)
         for i in range(0, land + 1, 2):
@@ -522,4 +536,33 @@ def serpent(f):
         a.shade(poly((x - 1, y - 1 + dip), (x + 3, y - 2 + dip), (x, y + 2 + dip)), 'jPnn')
     a.rows(1, 5 + dip, ['...........kk.kk', '.........kk6kW6k', '.....kkkk6666kk.', '..kkk66666661k..', '.k6666666rk611k.', 'k6k66666lrk6511k', 'k666666666665555', '.kWkWk66666511k.', '..k.kPkkk66511k.', '...kWkkW666511k.', '....k66666511k..', '.....kkkkkk11k..'])
     a.ground({(x, 28) for x in range(8, 39)}, '4', dither=True).ground({(x, 29) for x in range(10, 38, 3)}, '3')
-    return [(500, 108 - 20, 297 - 22, {p: c for p, c in a.pixels().items() if p[1] <= 29 and not (c == 'k' and p[1] > 27)})]
+    return [(500, 138, 345, {p: c for p, c in a.pixels().items() if p[1] <= 29 and not (c == 'k' and p[1] > 27)})]
+
+
+def bridges(ground):
+    """A plank bridge with stone ends for every crossing to an island."""
+    out = []
+    for pair in sorted(BRIDGES):
+        (x0, y0), (x1, y1) = crossing(ground.owner, *pair)
+        n = math.dist((x0, y0), (x1, y1))
+        ux, uy = (x1 - x0) / n, (y1 - y0) / n
+        g, shadow = {}, {}
+        for i in range(-6, round(n * 2) + 7):
+            t = i / 2
+            for j in range(-6, 7):
+                w = j / 2
+                p = (round(x0 + ux * t - uy * w), round(y0 + uy * t + ux * w))
+                rail = abs(w) > 1.6
+                g[p] = min(g.get(p, (9, '')), (abs(w), 'k' if abs(w) > 2.4 else 'B' if rail else 'N' if int(t) % 3 == 0 else 'O'))
+                shadow[p[0] + 1, p[1] + 2] = '0'
+        pixels = {p: c for p, c in shadow.items() if p not in ground.owner}
+        pixels.update({p: c for p, (_, c) in g.items()})
+        for t in (-2, n + 2):
+            for side in (-3, 3):
+                px, py = round(x0 + ux * t - uy * side), round(y0 + uy * t + ux * side)
+                for dx in range(-2, 3):
+                    for dy in range(-4, 2):
+                        edge = dx in (-2, 2) or dy in (-4, 1)
+                        pixels[px + dx, py + dy] = 'k' if edge else 'W' if dy == -3 else 'd' if dx < 1 else 'b'
+        out.append((-1, 0, 0, pixels))
+    return out

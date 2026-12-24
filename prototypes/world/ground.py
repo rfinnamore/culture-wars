@@ -3,7 +3,8 @@ import math
 import random
 
 from art import wave
-from shape import AROUND, FERRIES, H, T, W, WALLS, cells, layout, rough
+from features import PIECES, piece
+from shape import AROUND, BRIDGES, H, T, W, WALLS, cells, crossing, rough
 
 # Per region: deep, dark, main, light, shore line, two cliff tones.
 RAMP = {
@@ -18,6 +19,8 @@ BITS = {
         ['.kkkkk.', 'khhhhhk', 'kgggffk', 'kglgjfk', 'kgggffk', 'kkkkkkk'],
         ['.kkk.', 'khhhk', 'kggfk', 'kigfk', 'kggfk', 'kglfk', 'kggfk', 'kigfk', 'kkkkk'],
         ['.kkkk.', 'khhhhk', 'kgjgfk', 'kgggfk', 'kkkkkk'],
+        ['..kk....', '..kbk...', '.kkkkkk.', 'khhhhhfk', 'kgggggfk', 'kglgigfk', 'kgggggfk', 'kgigglfk', 'kgggggfk', 'kglgigfk', 'kgggggfk', 'kkkkkkkk'],
+        ['.kkkkkkk.', 'khhhhhhhk', 'kgjjjjgfk', 'kgjWjWgfk', 'kgjjjjgfk', 'kglglglfk', 'kgggggffk', 'kkkkkkkkk'],
     ],
     'canopy': [
         ['...kkkk..', '..kvvvuk.', '.kvxvvuuk', '.kvvvuuuk', 'kvvuvuutk', 'kvuuuuutk', '.kuuuttk.', '..kkNkk..', '...kNk...', '...kkk...'],
@@ -58,6 +61,8 @@ BITS = {
         ['.k...k', '.kk.k.', '..kkk.', '..kL..', '..kL..'],
     ],
 }
+# How empty the open country is. Higher leaves more bare ground between clusters.
+BARE = {'geothermal': .12, 'solar-dunes': .2, 'glass-fields': .08, 'shallows': .05, 'hollow': 0, 'canopy': -.34}
 ROOM = {'neon-grid': 1.0, 'canopy': .78, 'geothermal': 1.5, 'solar-dunes': 1.6, 'shallows': 1.7, 'glass-fields': 1.35, 'hollow': 1.7}
 
 
@@ -86,6 +91,15 @@ def peak(half, seed):
 
 PEAKS = [peak(8, 3), peak(5, 14), peak(10, 25), peak(7, 36), peak(9, 47)]
 
+# Rocks nobody owns, in open water: left, top, drawing.
+ISLETS = [
+    (10, 8, ['......vv.vv..', '....vvvuvvvv.', '...vv.uNu..vv', '...v..Nv.v..v', '......N..vv..', '.....N....v..', '..999N9999...', '.99999999999.', '9999C99999999', '.CCCCCCCCCCC.']),
+    (281, 108, ['....kkk....', '..kkdddkk..', '.kdWWWddck.', '.kWWWWdddck', 'kWkkWWkkdck', 'kWkkWWkkdck', 'kddWkkWddbk', '.kdkWWkdbk.', '..kWkWkWbk.', '..kkkkkkkk.']),
+    (6, 112, ['....kk.....', '...kdck....', '..kWdcbk...', '..kdccbk.kk', '.kddcbbkkdk', '.kdccbakdck', 'kddccbakcbk', 'kkkkkkkkkkk']),
+    (102, 366, ['...k.....', '..kdk..k.', '.kWdck.dk', '.kdccbkck', 'kddcbbkbk', 'kkkkkkkkk']),
+    (144, 255, ['.....k......', '.....kWk....', '..k..kWWk...', '..kdkkWWWk..', '..kckk.kk...', 'kkONNk.k.kk.', '.kOONNNkkOk.', '..kkOONNNk..', '....kkkkk...']),
+]
+
 
 class Ground:
     def __init__(self, bleed):
@@ -93,11 +107,17 @@ class Ground:
         self.owner = cells()
         self.region = {p: T[k]['region'] for p, k in self.owner.items()}
         self.w, self.h = W + 2 * bleed, H + 2 * bleed
+        self.rocks = {(x + i, y + j) for x, y, rows in ISLETS for j, row in enumerate(rows) for i, c in enumerate(row) if c != '.'}
         self.far = self._distance()
         self.cliff = self._cliffs()
         self.near = {p: min(math.hypot(p[0] - t['at'][0], p[1] - t['at'][1]) for t in T.values()) for p in self.owner}
-        self.bits = self._scatter()
         self.peaks = self._range()
+        self.taken = {(x + i, y + j) for _, x, y, rows in self.peaks for j, row in enumerate(rows) for i in row}
+        for pair in BRIDGES:
+            for x, y in crossing(self.owner, *pair):
+                self.taken |= {(x + i, y + j) for i in range(-8, 9) for j in range(-9, 8)}
+        self.pieces = []
+        self.bits = self._scatter()
         self.lip = {p for p, k in self.owner.items() if any(self.owner.get((p[0] - dx, p[1] - dy), k) != k for dx, dy in ((1, 0), (0, 1)))}
         self.edge = {p for p, k in self.owner.items() if any(self.owner.get((p[0] + dx, p[1] + dy), k) != k for dx, dy in ((1, 0), (0, 1)))}
 
@@ -105,7 +125,7 @@ class Ground:
         return ((x, y) for y in range(-self.b, H + self.b) for x in range(-self.b, W + self.b))
 
     def _distance(self):
-        far = {p: 0 if p in self.owner else 99 for p in self.spots()}
+        far = {p: 0 if p in self.owner or p in self.rocks else 99 for p in self.spots()}
         order = list(self.spots())
         for scan, back in ((order, ((-1, 0, 1), (0, -1, 1), (-1, -1, 1.4), (1, -1, 1.4))), (order[::-1], ((1, 0, 1), (0, 1, 1), (1, 1, 1.4), (-1, 1, 1.4)))):
             for x, y in scan:
@@ -132,17 +152,35 @@ class Ground:
             region, mine = t['region'], [p for p, k in self.owner.items() if k == key]
             rng.shuffle(mine)
             placed = []
+            def clear(foot, side=17):
+                for p in foot:
+                    dx, dy = p[0] - t['at'][0], p[1] - t['at'][1]
+                    drawing, name, flag = abs(dx) < side and -20 < dy < 23, abs(dx) < 23 and 9 < dy < 23, 6 < dx < 24 and -27 < dy < -6
+                    if self.owner.get(p) != key or p in self.taken or drawing or name or flag:
+                        return False
+                return True
+
+            if key in PIECES:
+                drawing, w, h = piece(PIECES[key])
+                spots = [(x, y) for x, y in mine if clear([(x + i, y + j) for i, j in drawing], 14)]
+                if not spots:
+                    raise SystemExit(f'{key}: no room for its set piece, {w} x {h}')
+                # as far from the landmark as from the coast, so it sits inland
+                x, y = max(spots, key=lambda p: min(math.dist((p[0] + w / 2, p[1] + h / 2), t['at']), 48) + rng.random())
+                placed.append((x + w / 2, y + h / 2, w, h))
+                self.pieces.append((x, y, drawing))
+            most = len(mine) // {'canopy': 380, 'neon-grid': 330, 'glass-fields': 480}.get(region, 800)
             order = sorted(mine, key=lambda p: -round(self.near[p] / 4))
             big, small = [b for b in BITS[region] if len(b[0]) * len(b) > 48], [b for b in BITS[region] if len(b[0]) * len(b) <= 48]
             for x, y, kinds in [(x, y, big) for x, y in order] + [(x, y, small) for x, y in order]:
-                if not kinds or kinds is big and len(placed) >= (7 if region == 'canopy' else 3):
+                if not kinds or kinds is big and len(placed) >= most:
+                    continue
+                if kinds is small and region in BARE and rough(x, y, 640) < BARE[region]:
                     continue
                 bit = rng.choice(kinds)
                 w, h = len(bit[0]), len(bit)
                 foot = [(x + i, y + j) for i in range(w) for j in range(h)]
-                if any(self.owner.get(p) != key for p in foot):
-                    continue
-                if any(abs(p[0] - t['at'][0]) < 16 and -20 < p[1] - t['at'][1] < 21 for p in foot):
+                if not clear(foot):
                     continue
                 gap = ROOM[region]
                 if any(abs(x + w / 2 - a) < (w + c) / 2 * gap and abs(y + h / 2 - b) < (h + d) / 2 * gap for a, b, c, d in placed):
@@ -251,8 +289,13 @@ class Ground:
             else:
                 g[x, y] = self.sea(x, y, f)
         self.swell(g, f)
+        for x, y, rows in ISLETS:
+            self.stamp(g, x, y, rows)
         for _, x, y, bit in self.bits:
             self.stamp(g, x, y, bit)
+        for x, y, drawing in self.pieces:
+            for (i, j), c in drawing.items():
+                g[x + i, y + j] = c
         for _, x, y, rows in self.peaks:
             for j, row in enumerate(rows):
                 for i, c in row.items():

@@ -58,9 +58,10 @@
   const stage = h('div', { class: 'stage' })
   stage.style.background = WORLD.sea
   const canvas = h('canvas', { class: 'map', width: FW, height: FH })
+  const native = h('canvas', { width: FW, height: FH }) // everything is drawn here at one pixel per pixel, then enlarged
   const overlay = h('div', { class: 'labels' })
   stage.append(canvas, overlay)
-  const ctx = canvas.getContext('2d')
+  const ctx = native.getContext('2d'), screen = canvas.getContext('2d')
   const outlineCv = h('canvas', { width: FW, height: FH })
   const octx = outlineCv.getContext('2d')
   let outlineKey = '', selPixels = [], selKey = -2
@@ -96,7 +97,7 @@
     if (!reduced) {
       for (const c of clouds) {
         const span = FW + c.cw
-        const x = ((c.start + Math.floor(ms / 420)) % span) - c.cw
+        const x = ((c.start + Math.floor(ms / 390)) % span) - c.cw
         ctx.drawImage(c.variants[(x + c.y) & 1], x, c.y)
       }
     }
@@ -119,10 +120,19 @@
       }
     }
   }
+  // Everything moves on multiples of 130 ms, so nothing is redrawn in between.
+  let drawn = ''
   function loop(now) {
     raf = 0
     if (document.hidden) return
-    draw(reduced ? 0 : now - t0)
+    const beat = reduced ? 0 : Math.floor((now - t0) / 130)
+    const key = [beat, reduced, sel, showOwners, canvas.width, img.complete].join()
+    if (key !== drawn) {
+      drawn = key
+      draw(beat * 130)
+      screen.imageSmoothingEnabled = false
+      screen.drawImage(native, 0, 0, canvas.width, canvas.height)
+    }
     raf = requestAnimationFrame(loop)
   }
   const start = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(loop) }
@@ -151,7 +161,10 @@
     const snap = (v) => Math.round(v * dpr) / dpr
     const left = snap((r.width - wCss) / 2), top = snap((r.height - hCss) / 2)
     const box = `left:${left}px;top:${top}px;width:${wCss}px;height:${hCss}px`
-    canvas.style.cssText = box
+    // Enlarge by a whole number first and let the browser take off the rest: even pixels at any size.
+    const zoom = Math.max(1, Math.ceil(scale * dpr - 0.001)), whole = Math.abs(scale * dpr - zoom) < 0.001
+    if (canvas.width !== FW * zoom) { canvas.width = FW * zoom; canvas.height = FH * zoom }
+    canvas.style.cssText = `${box};image-rendering:${whole ? 'pixelated' : 'auto'}`
     overlay.style.cssText = box
     const size = Math.max(44, 22 * scale)
     const font = Math.max(13, Math.round(8.7 * scale))
@@ -196,7 +209,8 @@
   function renderPanel() {
     if (sel < 0) { panel.replaceChildren(legend); return }
     const t = terrs[sel], key = ownersByT[sel]
-    const near = `Next to ${t.ways.map(nameOf).join(', ')}.` + (t.ferry ? ` Ferry to ${nameOf(t.ferry)}.` : '')
+    const near = [['Next to', t.ways], ['Bridge to', t.bridges], ['Ferry to', t.ferry ? [t.ferry] : []]]
+      .filter(([, to]) => to.length).map(([how, to]) => `${how} ${to.map(nameOf).join(', ')}.`).join(' ')
     const kids = [
       h('div', { class: 'prow' }, h('h2', {}, t.name), h('span', {}, WORLD.regions[t.region].name), h('span', { 'aria-hidden': 'true' }, '·'), ownerTag(key)),
       h('p', {}, t.line),
