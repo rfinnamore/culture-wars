@@ -63,7 +63,7 @@ _Checked 2026-12-24, 02:55 UTC. **Live:** 68 creatures, habitats and the pixel i
   happened to prove anything. Another 6 in `tests/web/` (`npm run test:web`) check that rent on screen matches the database. Both run in CI.
 - `scripts/local-stack.ts`: the whole app signed in on throwaway data (see OPERATIONS.md).
 
-**Not checked since the release:** the live site signed in, a real phone, Safari, a screen reader. The signed-out page was checked live, and buying,
+Ryan has seen the live site signed in and likes it. **Not checked since the release:** a real phone, Safari, a screen reader. The signed-out page was checked live, and buying,
 reselling and collecting rent were run on the live database as made-up players and cancelled.
 
 ## Live snapshot (read-only query, 2026-12-24 02:49 UTC, just after the release)
@@ -97,6 +97,6 @@ reselling and collecting rent were run on the live database as made-up players a
 - Kept for reference: `relay-moth/` (first art proof), `roster/` (the art and founder source), `menus/` (interface design), `showdown/` (first fight).
 
 ## Next
-1. Ryan signs in on the live site and makes one purchase.
-2. War prototype, second version: less arbitrary.
+1. Ryan's answer on the core loop: [CORE-LOOP.md](CORE-LOOP.md).
+2. A prototype of it, built on the war prototype.
 3. Economy hardening before anyone is invited.

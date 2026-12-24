@@ -3,10 +3,10 @@
 Decisions made on Ryan's behalf, newest first, with what still needs him. The creatures and new interface are live since 2026-12-24.
 
 ## Waiting on Ryan
-1. **Live check:** sign in on the live site and make one purchase.
-2. **War:** which part felt arbitrary? The second version starts from my best guess in the roadmap (M4.6) unless he says otherwise.
-3. Optional: ask GitHub Support to erase the old commits that listed the old-to-new cards.
+1. **The core loop:** build a prototype of [CORE-LOOP.md](CORE-LOOP.md), change it, or drop it? It would remove the exchange.
+2. Optional: ask GitHub Support to erase the old commits that listed the old-to-new cards.
 
+**Settled 2026-12-24:** he looked at the live site: "looks great". Creature names now lead with the species, as he asked.
 **Settled 2026-12-23:** creature release approved and done; the audit report stays private and is out of the repo.
 
 ## Third run, 2026-12-23: making it a game

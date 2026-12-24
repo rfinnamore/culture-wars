@@ -9,6 +9,7 @@ _Approved, built in `web/` and live since 2026-12-24. Where the two differ, the 
 **Rules for every screen**
 - Buying and founding take two taps: the first arms the button and shows the exact price, and a price change disarms it. Layers and strikes take one tap with the cost on the button, as in the live game, because sieges are timed.
 - A blocked action stays visible, disabled, and says why ("You need 40 more Tokens").
+- The species is the headline wherever a creature appears ("Seraph"); its own name sits underneath in gold ("Altar Light"). In sentences: Seraph “Altar Light” (Ryan, 2026-12-24).
 - Colour is never the only signal: rarity has a mark and a word, stats have arrows, sieges have an icon and a word.
 - Touch targets are 44 px or more. No sideways scrolling at 375 px except inside the map.
 - Old data stays on screen when a refresh fails.

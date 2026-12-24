@@ -50,9 +50,9 @@ calling the RPCs on the hosted DB in a rolled-back transaction. The 5b playtest 
 Why: Ryan called the game "just a bidding simulator", and he is right. Every action in the live game is spending Tokens, so nobody can outplay anybody.
 - [x] Eight types, one special rule per species, solved balance, bot opponent, playable seven-day war: [`prototypes/war/`](../../prototypes/war/BRIEF.md).
 - [x] Ryan played it, 2026-12-23: "feels a little arbitrary at the moment but its a good start". Verdict: **change, then play again**.
-- [ ] Second version: make every result explainable. My ideas, not yet tested with him:
-  - **A tell.** Every guard visibly signals its next move and sometimes bluffs, by an amount that depends on its Guile. Today the first
-    move of an unscouted fight is close to a blind guess.
+- [ ] **Agree the loop first.** On 2026-12-24 he said what felt arbitrary is the whole loop: why buy land, why want creatures, and why an exchange. Proposal: [CORE-LOOP.md](CORE-LOOP.md).
+- [ ] Second version, built around that loop. Also make every result explainable:
+  - **An honest tell.** A guard visibly signals its next move. Today the first move of an unscouted fight is close to a blind guess.
   - **A reason.** After a fight, say in one line what decided it (type, stat, read or special rule) and what would have won.
   - **Less to memorise.** Show only what matters in this fight; introduce special rules one at a time over the first war.
 - [ ] He plays again. **Keep** if he starts another war unasked. **Drop** if it still feels arbitrary.

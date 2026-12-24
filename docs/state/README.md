@@ -10,7 +10,8 @@ Everything a new chat needs to work on the project. Read in this order, then the
 | 4 | `docs/DECISIONS.md` | Ryan's locked decisions and open questions; do not re-open locked ones |
 | 5 | `docs/HANDOFF.md` | Historical concept only; see DECISIONS.md for overrides |
 | 6 | `AGENTS.md` | Hard rules for all code (money, locks, RLS, tests) |
-| 7 | `prototypes/war/BRIEF.md` | The war prototype: types, fight rules, balance and what the playtest must answer |
+| 7 | `docs/state/CORE-LOOP.md` | The open question: why land, why creatures. Read before designing anything |
+| 7b | `prototypes/war/BRIEF.md` | The war prototype: types, fight rules, balance and what the playtest must answer |
 | 8 | `docs/state/RELEASE-CREATURES.md` | How the creatures were released, and the pattern for the next release |
 | 9 | `docs/state/REVIEW-LOG.md` | Every decision made on Ryan's behalf, and why |
 | 10 | `docs/state/NEXT-CHAT.md` | The opening message for a fresh chat on the next milestone |

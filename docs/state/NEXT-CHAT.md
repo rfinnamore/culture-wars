@@ -1,4 +1,4 @@
-# Next chat: a war that doesn't feel arbitrary
+# Next chat: a loop with a reason in it
 
 Paste this as the opening message:
 
@@ -10,12 +10,12 @@ Paste this as the opening message:
 
 ## Where things stand
 - **Live game:** 68 creatures, 40 hubs with habitats, the pixel interface, clans, Strongholds and sieges. Ryan is the only player.
-- **War prototype:** Ryan played it: "feels a little arbitrary at the moment but its a good start". It gets a second version.
+- **The loop is the open question.** Ryan likes the live look, but asked why he would buy land or want creatures, and said buying off an exchange feels strange. Proposal: `docs/state/CORE-LOOP.md`. The war prototype is the base for its fights.
 - **How Ryan wants it run:** Opus designs and checks, DeepSeek codes, and Fable gives a second opinion on choices he would normally make when he is away. He does not want to be asked about design or naming calls: decide, log them in REVIEW-LOG.md, move on. Still ask before anything live, public or irreversible.
 
 ## Order of work
-1. **Live check.** Has he signed in and bought something since the release? If anything looked wrong, fix that first.
-2. **War, second version** (M4.6 in the roadmap). Goal: he can say why he won or lost. Use his answer about what felt arbitrary if he gave one.
+1. **Get his answer on CORE-LOOP.md.** It removes the exchange and changes locked rules, so he decides.
+2. **Prototype it** as the second version of `prototypes/war/` (M4.6 in the roadmap). Goal: before each move he can say why.
    Keep `strategies.mjs` passing its purpose: skill wins, no shortcut does. Then he plays again.
 3. **If he keeps it,** design the real version from the M4.6 list. No database work before that design is settled.
 4. **Economy hardening** (M4.7), before anyone is invited. Details: `/opt/data/profiles/app/secrets/culture-wars-audit/`. Ryan wants that report private.
