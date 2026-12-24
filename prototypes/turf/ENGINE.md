@@ -1,0 +1,108 @@
+# Turf war prototype: engine and bot contract
+
+Rules for players: `RULES.md`. This page is the exact contract for `engine.js` and `bot.js`. Fights, tiers, edges, tells, rest and odds already exist in `fight.js` (global `Fight`) and
+`../war/rules.js` (global `War`): use them, never re-implement them.
+
+## Files
+Both are classic scripts wrapped in an IIFE, no DOM, no imports, usable in Node and inlined in a page.
+- `engine.js` sets `globalThis.createTurf`. - `bot.js` sets `globalThis.TurfBot = { turn(game, side, style) }`.
+
+## `createTurf(data, seed, home = 'neon-grid')` -> game
+`data = { layout, manifest }`: `prototypes/world/layout.json` and `prototypes/roster/manifest.json`. All randomness comes from one seeded generator; the same seed, home and actions
+give the same season. `game = { state, get, act(name, ...args), play(side, name, ...args), random }`. `act` is `play('me', ...)`.
+
+### state
+```
+day: 1, days: 7, over: false, winner: null,
+sides: { [side]: { name, home, tokens: 60, points: 0, marches: 3, peeked: false } }      side = 'me' | 'vesper' | 'marrow' | 'halloran'
+creatures: { [id]: { id, species, name, tier, nature, parts, mutation: 'none', stats, owner, place, at, plan, legend, rested, marched, price, until } }
+land: { [key]: { key, owner: side|null, guard: id|null, visitor: id|null, wall: false, walled: false, fought: 0, hunted: 0 } }
+fight: null, report: [], history: [], tally
+```
+- `owner`: a side, `'wild'`, or null (exchange stock). `place`: `'vault' | 'guard' | 'display' | 'listed' | 'visit' | 'stock'`. `at`: territory key when guarding or visiting, else null.
+- `stats`: species stats + nature (+1 / -1) then `Fight.strong(stats, tier)`. `plan`: three moves while guarding, else null. `legend`: starts at `Fight.TIERS[tier].legend`.
+- `rested`: first day it is awake. Tired means `state.day < rested`. `marched`: marched today. `price`: only when listed or in stock. `until`: last day a visitor is there.
+- `fought` / `hunted`: the day this land / its visitor was last fought over. A walk-in counts as fought.
+- `report`: what happened since the player's last `endDay` began. `history`: one `{ day, points: { side: total } }` per night. `tally`: for the player only: `{ marches, won, lost, captured, stolen, hunted, moves: { strike, block, trick } }`
+  (`captured` = rival guards I took, `stolen` = guards taken from me, `hunted` = visitors won).
+
+### Setting up
+- Home regions: `neon-grid, geothermal, canopy, solar-dunes`. `me` gets `home`; vesper, marrow, halloran take the others in that order.
+- First land: neon-grid `signal-hill, switchyard`; geothermal `kilnmouth, blackvent`; canopy `greywater, high-bough`; solar-dunes `long-noon, dry-court`.
+- Each side: one creature of each of its habitat's four species; three Common, one Rare (random which). For rivals the two best at `stats[1] + stats[3]` start on guard; the player's four start in the Vault.
+- The other 16 territories get a wild guard of a species whose habitat fits (`fits` below). Tier: common 75%, rare 20%, epic 5%. `the-gate` instead: rare 70%, epic 22%, crown 8%.
+- Exchange stock: four creatures, any species; common 50, rare 30, epic 15, crown 5. Three visitors on random land.
+- Nature and `parts` (four digits, each 0 or 1) are random. Names come from the species' `names` in the manifest, no repeats while any are left, then `"Name II"`, `"Name III"`.
+- `habitat fits`: a home region has one habitat, `region.home`; a mixed region has all in `region.mix`. A creature fits land when its species' `biome` is one of them.
+
+### Links
+`next(key)` = every territory linked by `layout.ways`, `layout.bridges` or `layout.ferries`. `walls` are not links.
+
+## get (never changes anything)
+- `tired(id)`, `fits(id, key)`, `next(key)`, `land(side)` -> keys, `owned(side)` -> creatures, `working(side)` (vault, guard, listed), `shown(side)` (display).
+- `awake(side)`: creatures in vault or guard, not tired, not marched. `reach(side)`: keys not owned by the side that touch its land; every key not its own if it has no land.
+- `edge(key, what)`: what the guard or visitor starts ahead by: visitors and wild guards `EDGE.wild`; otherwise tired -> `tired`, fits -> `home`, else `away`.
+- `targets(side)` -> `[{ key, what: 'attack' | 'hunt', foe: id | null }]`, only what may be marched on now: attack = in `reach`, not fought today; hunt = has a visitor, on own land or in `reach`, not hunted today.
+- `odds(id, key, what)`: `Fight.odds` against that foe with its nature's instinct; 1 if there is no foe. Cache by species, stats, edge and instinct.
+- `view(id)`: a copy of the creature; `plan` is null unless it is mine. `standings()`: sides sorted by points, then land, then the order in `state.sides`.
+
+## play(side, name, ...args) -> { ok: true, message } | { ok: false, error }
+State is unchanged on failure. After `over` everything fails; during a fight only `move`, `peek` and `finish` work, and only for the side that marched. Errors are one plain sentence a player understands,
+such as "Kraken is tired until day 4." or "You need 20 more Tokens."
+
+| Action | Rule |
+|---|---|
+| `march(id, key, what)` | own creature, awake, not marched, `marches > 0`, target in `targets(side)`. Costs one march and sets `marched`. No guard: take the land at once (walk-in). Otherwise `state.fight = { side, key, what, attacker: id, foe: id, edge, s: Fight.begin(...), tell: null, peek: null, done: false, won: null, why: null }` |
+| `move(m)` | one round against the foe's planned move. When the round about to be played is `Fight.TELL_ROUND`, `fight.tell = Fight.tell(planned, random)` is already set, before the player chooses. After the third round: settle |
+| `peek()` | holder of `signal-hill` only, once a day, during its own fight, before the last round is played: `fight.peek = { round, move }`, the true move for the coming round |
+| `finish()` | clears a finished fight |
+| `post(id, key, plan?)` | own vault or guarding creature (tired is fine) onto own land; leaves its old post; a guard already there goes to the vault. No plan given: `habitPlan` |
+| `recall(id)` | guard -> vault. `plan` null |
+| `setPlan(id, plan)` | own guard, `War.goodPlan` |
+| `show(id)` / `unshow(id)` | vault or guard -> display (at most 3) / display -> vault (at most 6 working) |
+| `list(id, price)` / `unlist(id)` | vault -> listed, whole number 10 to 999 / back to vault. A listed creature can't do anything else |
+| `buy(id)` | stock only, pays `price`, needs a free place; `marched = true` today |
+| `lure(key)` | 30 Tokens, own land with no visitor, one lure per side per day: a fitting visitor is certain there tonight |
+| `tonic(id)` | 40 Tokens, own tired creature in vault or guard: awake now, `marched = false` |
+| `wall(key)` | 50 Tokens, own land, never walled this season: `wall = walled = true` |
+| `endDay()` | `me` only: rivals, then night |
+
+`habitPlan(creature)`: 60% its nature's instinct with one slot changed (retry until `War.goodPlan`), 40% any of `War.PLANS`.
+
+**Settling.** `fight.won` = attacker's score is strictly higher. `fight.why = Fight.explain(s, [attacker name, foe name], edge)`. Rest: `Fight.rest(s, tiers)`; `rested = max(rested, day + days)` for each side
+with days > 0. Set `fought` or `hunted` to today when the march starts.
+- Won an attack on land with `wall`: the wall falls, nothing else changes hands. - Won an attack: the land is the attacker's, `guard` null, and the foe joins the attacker's side.
+- Won a hunt: the visitor joins, `visitor` null. - Lost: nothing changes hands. A visitor stays.
+- *Joining:* legend back to its start, plan null; to the vault if the side has fewer than 6 working, else display if fewer than 3, else it becomes stock at its tier price and the side gets half of it.
+- A creature that is captured or leaves for any reason never stays as a guard anywhere. A visitor on land that changes hands stays.
+
+**Report entries**: `{ day, side, kind, key, text, ... }`. kinds: `take`, `walk`, `hold` (the guard or wall held), `hunt`, `flee` (hunt lost), `buy`, `sold`, `visit`, `score`. Fights add
+`{ attacker, foe, from: previous owner, edge, rounds, start, score, won, why }`. One plain sentence in `text`, with names. Only rivals' marches and the night are reported; the player saw their own.
+
+## Night, after the rivals
+Rivals act in a random order: `TurfBot.turn(game, side)`. Then:
+1. **Points:** each guard with an owner: fits -> `legend` points, then `legend + 1` if awake, at most start + 3. Doesn't fit -> 1 point. One `score` entry per side.
+2. **Tokens:** 10 per territory owned.
+3. **Listings:** price against its tier price: up to 1x sells 70% of nights, up to 1.25x 35%, up to 1.5x 10%, above that never. The buyer is a random other side with the Tokens and a free place; no such side, no sale.
+   The seller gets `floor(95%)`. Legend starts over.
+4. **Exchange:** the oldest unsold creature leaves, then refill to four. Stock is never above six.
+5. **Visitors:** those with `until <= day` leave. Lured ones arrive first. Then up to two more on random land without a visitor, never above four in all (lured ones may go over). `until = day + 2`.
+   Tier: common 62, rare 26, epic 9, crown 3; `the-gate` rare 70, epic 22, crown 8.
+6. History. If `day === days`: `over`, `winner = standings()[0]`. Otherwise `day + 1`, `marches = 3`, `peeked = false`, `marched = false` for all.
+
+## bot.js: `turn(game, side, style)`
+Plays one whole turn through `game.play` and `game.get` only. It must never read another side's `plan` (the word `plan` may appear only for its own guards), and it uses `game.random` for chance.
+`style` defaults to `TurfBot.STYLES[side]`; numbers live in one table at the top:
+`{ slip: chance of a random move in a fight, land, creature, hunt: weights, nerve: how little it fears losing a guard, walls, lures: booleans, floor: least value worth a march }`.
+vesper raids (land high, nerve high), marrow holds (nerve low, walls), halloran collects (creature and hunt high, lures). `me` gets a balanced style.
+
+1. **Shop:** buy at most one creature when it has fewer than 6 working: the best affordable by tier, preferring one that fits land it owns, keeping 20 Tokens. Tonic for a tired Rare or better if it has 90 or more.
+2. **March**, up to three times, re-reading the board each time. For every awake creature and target: `value = p * gain - (1 - p) * cost - exposure`.
+   `gain` for attack = land weight * (2, +2 if it owns a creature that fits, +2 for `the-gate` or `signal-hill`) + creature weight * worth of the foe + the foe's legend if a rival's.
+   `gain` for hunt = hunt weight * worth. Worth by tier 2, 4, 6, 9, times 0.4 when it has no free place. `cost` = 1 + rest days of its tier. `exposure` = for a creature on guard: its nightly points times
+   how many of its neighbours belong to rivals, capped at 2, divided by 2 * nerve. March on the best if above `floor`. Fight with `Fight.advise(s, tell, instinct)[0]`, or a random move with chance `slip`.
+   After winning land, post at once the best free creature there if one fits, else any free one that isn't needed.
+3. **Guard:** give out all working creatures, best score first: points tonight (legend if it fits, else 1) times the chance to survive (from edge: home 0.75, away 0.6, tired 0.45; 0.95 with no rival or wild-hunting side
+   next door), minus worth * chance of losing it * (1 - nerve). Never leave a creature in the Vault when its score is above 0 and there is unguarded land. Awake ones to the front.
+4. **Items:** wall under its best home guard (legend 3 or more) if `walls` and it can pay; lure on own guarded land next to the fewest rivals if `lures` and it has 60 or more.
+5. New plans for all its guards with `setPlan` (leave the plan out of `post` and it gets a habit plan; to renew, `recall` then `post` again).
