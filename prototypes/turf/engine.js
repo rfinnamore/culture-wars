@@ -14,7 +14,7 @@
   const fail = (error) => ({ ok: false, error })
   const ok = (message) => ({ ok: true, message })
   const label = (side) => NAMES[side] || 'Nobody'
-  const lower = (side) => (side === 'me' ? 'you' : (NAMES[side] || 'nobody').toLowerCase())
+  const inText = (side) => (side === 'me' ? 'you' : NAMES[side] || 'nobody')
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
   const need = (n) => `You need ${plural(n, 'more Token')}.`
   function makeRng(seed) {
@@ -42,6 +42,8 @@
     const natures = Object.fromEntries(manifest.natures.map((n) => [n.key, n]))
     const habitat = (key) => { const r = layout.regions[byKey[key].region]; return r.home ? [r.home] : r.mix }
     const landName = (key) => byKey[key].name
+    /** The species leads wherever a creature is named (Ryan). */
+    const full = (c) => `${manifest.species[c.species].name} “${c.name}”`
     const adj = new Map(keys.map((k) => [k, new Set()]))
     for (const kind of ['ways', 'bridges', 'ferries']) for (const [a, b] of layout[kind]) {
       if (adj.has(a)) adj.get(a).add(b)
@@ -200,7 +202,7 @@
     function settleFight(f) {
       const a = state.creatures[f.attacker], foe = state.creatures[f.foe], l = state.land[f.key]
       const prevOwner = l.owner, oldFoeOwner = foe.owner
-      f.won = f.s.score[0] > f.s.score[1]; f.why = Fight.explain(f.s, [a.name, foe.name], f.edge)
+      f.won = f.s.score[0] > f.s.score[1]; f.why = Fight.explain(f.s, [a, foe].map((c) => manifest.species[c.species].name), f.edge)
       const days = Fight.rest(f.s, [a.tier, foe.tier])
       if (days[0] > 0) a.rested = Math.max(a.rested, state.day + days[0]); if (days[1] > 0) foe.rested = Math.max(foe.rested, state.day + days[1])
       const won = f.won
@@ -218,11 +220,11 @@
       f.done = true
       if (f.side !== 'me') {
         let kind, text
-        if (won && f.what === 'attack' && wallFell) { kind = 'hold'; text = `${foe.name} held ${landName(f.key)} and broke ${a.name} against the wall.` }
-        else if (tookLand) { kind = 'take'; text = prevOwner ? `${a.name} took ${landName(f.key)} from ${lower(prevOwner)} by beating ${foe.name}.` : `${a.name} took ${landName(f.key)} by beating ${foe.name}.` }
-        else if (tookVisitor) { kind = 'hunt'; text = `${a.name} caught ${foe.name} at ${landName(f.key)}.` }
-        else if (f.what === 'hunt') { kind = 'flee'; text = `${foe.name} got away from ${a.name} at ${landName(f.key)}.` }
-        else { kind = 'hold'; text = `${foe.name} held ${landName(f.key)} against ${a.name}.` }
+        if (won && f.what === 'attack' && wallFell) { kind = 'hold'; text = `${full(a)} beat ${full(foe)} at ${landName(f.key)}. The wall fell and the guard stayed.` }
+        else if (tookLand) { kind = 'take'; text = prevOwner ? `${full(a)} took ${landName(f.key)} from ${inText(prevOwner)} by beating ${full(foe)}.` : `${full(a)} took ${landName(f.key)} by beating ${full(foe)}.` }
+        else if (tookVisitor) { kind = 'hunt'; text = `${full(a)} caught ${full(foe)} at ${landName(f.key)}.` }
+        else if (f.what === 'hunt') { kind = 'flee'; text = `${full(foe)} got away from ${full(a)} at ${landName(f.key)}.` }
+        else { kind = 'hold'; text = `${full(foe)} held ${landName(f.key)} against ${full(a)}.` }
         report({ side: f.side, kind, key: f.key, text, attacker: f.attacker, foe: f.foe, from: f.what === 'attack' ? prevOwner : 'wild', edge: f.edge, rounds: f.s.rounds, start: f.start, score: f.s.score.slice(), won, why: f.why })
       }
     }
@@ -230,8 +232,8 @@
     function marchAction(side, id, key, what) {
       const err = ownCreature(side, id); if (err) return err
       const c = state.creatures[id], l = state.land[key]
-      if (c.place !== 'vault' && c.place !== 'guard') return fail(`${c.name} cannot march from there.`)
-      if (isTired(id)) return fail(`${c.name} is tired until day ${c.rested}.`); if (c.marched) return fail(`${c.name} has already marched today.`)
+      if (c.place !== 'vault' && c.place !== 'guard') return fail(`${full(c)} cannot march from there.`)
+      if (isTired(id)) return fail(`${full(c)} is tired until day ${c.rested}.`); if (c.marched) return fail(`${full(c)} has already marched today.`)
       if (state.sides[side].marches <= 0) return fail(`${side === 'me' ? 'You have' : `${NAMES[side]} has`} no marches left today.`)
       if (what !== 'attack' && what !== 'hunt') return fail('Choose attack or hunt.')
       if (!l) return fail('That land is not on the map.')
@@ -251,13 +253,13 @@
       if (what === 'hunt') l.hunted = state.day; else l.fought = state.day
       if (what === 'attack' && !l.guard) {
         l.owner = side; l.guard = null
-        if (side !== 'me') report({ side, kind: 'walk', key, attacker: id, text: `${c.name} walked into ${landName(key)}.` })
-        return ok(`${c.name} walks into ${landName(key)}.`)
+        if (side !== 'me') report({ side, kind: 'walk', key, attacker: id, text: `${full(c)} walked into ${landName(key)}.` })
+        return ok(`${full(c)} walks into ${landName(key)}.`)
       }
       const foeId = what === 'hunt' ? l.visitor : l.guard, foe = state.creatures[foeId]
       const s = Fight.begin({ species: c.species, stats: c.stats }, { species: foe.species, stats: foe.stats }, edge)
       state.fight = { side, key, what, attacker: id, foe: foeId, edge, s, tell: null, peek: null, done: false, won: null, why: null, start: s.score.slice() }
-      return ok(`${c.name} marches on ${landName(key)}.`)
+      return ok(`${full(c)} marches on ${landName(key)}.`)
     }
     function moveAction(side, move) {
       const f = state.fight; if (!f) return fail('There is no fight.')
@@ -286,54 +288,54 @@
     function postAction(side, id, key, plan) {
       const err = ownCreature(side, id); if (err) return err
       const c = state.creatures[id]
-      if (c.place !== 'vault' && c.place !== 'guard') return fail(`${c.name} cannot guard from there.`)
+      if (c.place !== 'vault' && c.place !== 'guard') return fail(`${full(c)} cannot guard from there.`)
       const le = landCheck(side, key); if (le) return le
       if (plan !== undefined && !War.goodPlan(plan)) return fail('Pick a plan with at least two different moves.')
       const l = state.land[key]
       if (c.place === 'guard' && c.at && state.land[c.at] && state.land[c.at].guard === c.id) state.land[c.at].guard = null
       if (l.guard && l.guard !== c.id) { const old = state.creatures[l.guard]; if (old) { old.place = 'vault'; old.at = null; old.plan = null; old.price = null } }
       c.place = 'guard'; c.at = key; c.plan = plan === undefined ? habitPlan(c) : plan.slice(); c.price = null; c.until = null; l.guard = c.id
-      return ok(`${c.name} now guards ${landName(key)}.`)
+      return ok(`${full(c)} now guards ${landName(key)}.`)
     }
     function recallAction(side, id) {
       const err = ownCreature(side, id); if (err) return err
-      const c = state.creatures[id]; if (c.place !== 'guard') return fail(`${c.name} is not guarding anywhere.`)
+      const c = state.creatures[id]; if (c.place !== 'guard') return fail(`${full(c)} is not guarding anywhere.`)
       if (c.at && state.land[c.at] && state.land[c.at].guard === c.id) state.land[c.at].guard = null
-      c.place = 'vault'; c.at = null; c.plan = null; c.price = null; return ok(`${c.name} returns to the vault.`)
+      c.place = 'vault'; c.at = null; c.plan = null; c.price = null; return ok(`${full(c)} returns to the vault.`)
     }
     function setPlanAction(side, id, plan) {
       const err = ownCreature(side, id); if (err) return err
-      const c = state.creatures[id]; if (c.place !== 'guard') return fail(`${c.name} is not guarding anywhere.`)
+      const c = state.creatures[id]; if (c.place !== 'guard') return fail(`${full(c)} is not guarding anywhere.`)
       if (!War.goodPlan(plan)) return fail('Pick a plan with at least two different moves.')
-      c.plan = plan.slice(); return ok(`${c.name} changes its plan.`)
+      c.plan = plan.slice(); return ok(`${full(c)} changes its plan.`)
     }
     function showAction(side, id) {
       const err = ownCreature(side, id); if (err) return err
       const c = state.creatures[id]
-      if (c.place !== 'vault' && c.place !== 'guard') return fail(`${c.name} cannot go on display from there.`)
+      if (c.place !== 'vault' && c.place !== 'guard') return fail(`${full(c)} cannot go on display from there.`)
       if (get.shown(side).length >= 3) return fail('You can only show three creatures.')
       if (c.place === 'guard' && c.at && state.land[c.at] && state.land[c.at].guard === c.id) state.land[c.at].guard = null
-      c.place = 'display'; c.at = null; c.plan = null; c.price = null; return ok(`${c.name} is now on display.`)
+      c.place = 'display'; c.at = null; c.plan = null; c.price = null; return ok(`${full(c)} is now on display.`)
     }
     function unshowAction(side, id) {
       const err = ownCreature(side, id); if (err) return err
       const c = state.creatures[id]
-      if (c.place !== 'display') return fail(`${c.name} is not on display.`)
+      if (c.place !== 'display') return fail(`${full(c)} is not on display.`)
       if (get.working(side).length >= 6) return fail('There is no room in the vault.')
-      c.place = 'vault'; c.at = null; c.plan = null; c.price = null; return ok(`${c.name} returns to the vault.`)
+      c.place = 'vault'; c.at = null; c.plan = null; c.price = null; return ok(`${full(c)} returns to the vault.`)
     }
     function listAction(side, id, price) {
       const err = ownCreature(side, id); if (err) return err
       const c = state.creatures[id]
-      if (c.place !== 'vault') return fail(`${c.name} can only be listed from the vault.`)
+      if (c.place !== 'vault') return fail(`${full(c)} can only be listed from the vault.`)
       if (!Number.isInteger(price) || price < 10 || price > 999) return fail('Set a price from 10 to 999 Tokens.')
-      c.place = 'listed'; c.price = price; c.at = null; c.plan = null; return ok(`${c.name} is listed for ${price} Tokens.`)
+      c.place = 'listed'; c.price = price; c.at = null; c.plan = null; return ok(`${full(c)} is listed for ${price} Tokens.`)
     }
     function unlistAction(side, id) {
       const err = ownCreature(side, id); if (err) return err
       const c = state.creatures[id]
-      if (c.place !== 'listed') return fail(`${c.name} is not listed.`)
-      c.place = 'vault'; c.price = null; c.at = null; c.plan = null; return ok(`${c.name} returns to the vault.`)
+      if (c.place !== 'listed') return fail(`${full(c)} is not listed.`)
+      c.place = 'vault'; c.price = null; c.at = null; c.plan = null; return ok(`${full(c)} returns to the vault.`)
     }
     function buyAction(side, id) {
       const c = state.creatures[id]
@@ -343,8 +345,8 @@
       const price = c.price; state.sides[side].tokens -= price
       c.owner = side; c.place = place; c.at = null; c.plan = null; c.price = null; c.until = null; c.marched = true; c.legend = Fight.TIERS[c.tier].legend
       stockOrder = stockOrder.filter((x) => x !== id)
-      if (side !== 'me') report({ side, kind: 'buy', key: null, text: `${NAMES[side]} bought ${c.name} for ${price} Tokens.` })
-      return ok(`${c.name} is yours.`)
+      if (side !== 'me') report({ side, kind: 'buy', key: null, text: `${NAMES[side]} bought ${full(c)} for ${price} Tokens.` })
+      return ok(`${full(c)} is yours.`)
     }
     function lureAction(side, key) {
       const le = landCheck(side, key); if (le) return le
@@ -357,10 +359,10 @@
     function tonicAction(side, id) {
       const err = ownCreature(side, id); if (err) return err
       const c = state.creatures[id]
-      if (c.place !== 'vault' && c.place !== 'guard') return fail(`${c.name} cannot take a tonic there.`)
-      if (!isTired(id)) return fail(`${c.name} is not tired.`)
+      if (c.place !== 'vault' && c.place !== 'guard') return fail(`${full(c)} cannot take a tonic there.`)
+      if (!isTired(id)) return fail(`${full(c)} is not tired.`)
       if (state.sides[side].tokens < TONIC_COST) return fail(need(TONIC_COST - state.sides[side].tokens))
-      state.sides[side].tokens -= TONIC_COST; c.rested = Math.min(c.rested, state.day); c.marched = false; return ok(`${c.name} wakes up.`)
+      state.sides[side].tokens -= TONIC_COST; c.rested = Math.min(c.rested, state.day); c.marched = false; return ok(`${full(c)} wakes up.`)
     }
     function wallAction(side, key) {
       const le = landCheck(side, key); if (le) return le
@@ -373,7 +375,7 @@
       const tier = tierRoll(key === 'the-gate' ? GATE_TIERS : VISIT_TIERS)
       const c = makeCreature(pick(fittingSpecies(key)), tier, 'wild', 'visit', { at: key, until: state.day + 2, rested: state.day })
       c.plan = habitPlan(c); state.land[key].visitor = c.id
-      report({ side: state.land[key].owner || 'wild', kind: 'visit', key, visitor: c.id, text: `${c.name} arrived at ${landName(key)}.` })
+      report({ side: state.land[key].owner || 'wild', kind: 'visit', key, visitor: c.id, text: `${full(c)} arrived at ${landName(key)}.` })
     }
     function night() {
       const gained = Object.fromEntries(SIDES.map((s) => [s, 0]))
@@ -404,7 +406,7 @@
         const buyer = buyers[Math.floor(rng() * buyers.length)], price = c.price, place = freePlace(buyer)
         state.sides[seller].tokens += Math.floor((price * 95) / 100); state.sides[buyer].tokens -= price
         c.owner = buyer; c.place = place; c.at = null; c.plan = null; c.price = null; c.until = null; c.legend = Fight.TIERS[c.tier].legend; c.marched = false
-        report({ side: seller, kind: 'sold', key: null, buyer, price, text: `${label(buyer)} bought ${c.name} from ${lower(seller)} for ${price} Tokens.` })
+        report({ side: seller, kind: 'sold', key: null, buyer, price, text: `${label(buyer)} bought ${full(c)} from ${inText(seller)} for ${price} Tokens.` })
       }
       const stock = stockCreatures()
       if (stock.length) removeStock(stock[0].id)

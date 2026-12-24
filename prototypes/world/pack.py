@@ -69,7 +69,7 @@ def pack():
     return {
         'size': [W, H], 'bleed': BLEED, 'frames': 4, 'sea': '#141d4a',
         'regions': {k: {'name': r['name']} for k, r in layout['regions'].items()},
-        'territories': [{**{k: v for k, v in t.items() if k not in ('size', 'scale')}, 'label': [t['at'][0], frame_of(t)[3] + 7], 'flag': frame_of(t)[2],
+        'territories': [{**{k: v for k, v in t.items() if k not in ('size', 'scale', 'centre')}, 'label': [t['at'][0], frame_of(t)[3] + 7], 'flag': frame_of(t)[2],
                          'ways': beside(t['key'], WAYS), 'bridges': beside(t['key'], BRIDGES), 'ferry': ferry.get(t['key'])} for t in T.values()],
         'owners': {k: {'name': n, 'colour': c, 'dark': d, 'banner': [banner(EMBLEMS[k], f) for f in (0, 1)]} for k, (n, c, d) in OWNERS.items()},
         'demo': {t: o for o, list_ in DEMO.items() for t in list_},

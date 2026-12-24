@@ -124,7 +124,6 @@
   let drawn = ''
   function loop(now) {
     raf = 0
-    if (document.hidden) return
     const beat = reduced ? 0 : Math.floor((now - t0) / 130)
     const key = [beat, reduced, sel, showOwners, canvas.width, img.complete].join()
     if (key !== drawn) {
@@ -135,10 +134,7 @@
     }
     raf = requestAnimationFrame(loop)
   }
-  const start = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(loop) }
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) { t0 = performance.now(); start() }
-  })
+  const start = () => { if (!raf) raf = requestAnimationFrame(loop) }
   motion.addEventListener('change', (e) => { reduced = e.matches; t0 = performance.now() })
   img.addEventListener('load', () => start())
   // Labels over the canvas.

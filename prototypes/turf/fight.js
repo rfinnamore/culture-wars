@@ -21,7 +21,7 @@
   const TELL_ROUND = 2
 
   /** Myths whose old wording no longer fits, because tiredness now depends on rarity. */
-  const MYTHS = { talaria: 'It starts 2 points further ahead, and fighting never tires it.', mandrake: 'If it loses, the winner is tired for a day longer.' }
+  const MYTHS = { talaria: 'It starts 2 points further ahead, and losing a march costs it no extra rest.', mandrake: 'If it loses, the winner is tired for a day longer.' }
   const myth = (species) => ({ name: War.SPECIES[species].myth, text: MYTHS[species] || War.SPECIES[species].text })
 
   /** Stats with the tier counted in. Ties go to the earlier stat, so the same creature always gets the same numbers. */
@@ -46,8 +46,7 @@
   function rest(state, tiers) {
     const lost = state.score[0] > state.score[1] ? 1 : 0, who = state.sides.map((x) => x.species)
     return [0, 1].map((i) => {
-      if (who[i] === 'talaria') return 0
-      const own = i === 1 && lost === 0 ? 0 : 1 + TIERS[tiers[i]].rest + (i === 0 && lost === 0 ? 1 : 0)
+      const own = i === 1 && lost === 0 ? 0 : 1 + TIERS[tiers[i]].rest + (i === 0 && lost === 0 && who[i] !== 'talaria' ? 1 : 0)
       return own + (i !== lost && who[lost] === 'mandrake' ? 1 : 0)
     })
   }
@@ -140,7 +139,8 @@
     const won = state.score[0] > state.score[1] ? 0 : 1, big = state.rounds.map((r, i) => ({ ...r, i })).filter((r) => r.winner === won).sort((a, b) => b.points - a.points)[0]
     const lead = edge && won === 1 && (!big || big.points <= edge)
     let first
-    if (lead) first = `${names[1]} started ${edge} ahead, and that was enough.`
+    if (!big) first = `Nobody pulled ahead, so the head start decided it: ${names[won]} began ${Math.abs(begin(state.sides[0], state.sides[1], edge).score.reduce((x, y) => x - y))} in front.`
+    else if (lead) first = `${names[1]} started ${edge} ahead, and that was enough.`
     else {
       const move = big.moves[won], why = War.why(state.sides[won].species, move, state.sides[1 - won].species).find((x) => x.good)
       first = `Round ${big.i + 1} decided it: ${names[won]}’s ${NAME[move]} scored ${big.points}.${why ? ` ${why.text}.` : ''}`

@@ -63,8 +63,8 @@ def volcano():
 
 # Each drawing goes to the first of these territories with room for it.
 PIECES = [
-    (bones, ['long-noon', 'sunfall', 'saltgate', 'dry-court']), (oasis, ['sunfall', 'long-noon', 'saltgate', 'dry-court']), (pyramid, ['dry-court', 'saltgate', 'sunfall', 'long-noon']),
-    (colossus, ['greywater', 'thornmere', 'rootway', 'high-bough']), (falls, ['high-bough', 'thornmere', 'greywater', 'rootway']), (volcano, ['blackvent', 'ashfall', 'ember-coast']),
+    (bones, ['long-noon', 'sunfall', 'saltgate', 'dry-court']), (oasis, ['sunfall', 'saltgate']), (pyramid, ['dry-court', 'saltgate', 'sunfall', 'long-noon']),
+    (colossus, ['greywater', 'thornmere', 'rootway', 'high-bough']), (falls, ['thornmere', 'rootway', 'high-bough']), (volcano, ['blackvent', 'ashfall', 'ember-coast']),
 ]
 
 

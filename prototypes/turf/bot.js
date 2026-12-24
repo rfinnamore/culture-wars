@@ -8,7 +8,7 @@
   const STYLES = {
     me: { slip: 0.15, land: 1, creature: 1, hunt: 1, nerve: 0.5, walls: true, lures: true, floor: 0.05 },
     vesper: { slip: 0.2, land: 2, creature: 0.5, hunt: 0.5, nerve: 0.8, walls: false, lures: false, floor: 0 },
-    marrow: { slip: 0.1, land: 0.8, creature: 0.6, hunt: 0.6, nerve: 0.2, walls: true, lures: false, floor: 0.1 },
+    marrow: { slip: 0.2, land: 0.8, creature: 0.6, hunt: 0.6, nerve: 0.2, walls: true, lures: false, floor: 0.1 },
     halloran: { slip: 0.15, land: 0.8, creature: 1.6, hunt: 1.8, nerve: 0.5, walls: false, lures: true, floor: 0 }
   }
 
@@ -110,27 +110,21 @@
       }
     }
 
+    /** Hands every working creature the land where it is worth most tonight, best pair first. Moving a guard is free. */
     const guardUp = () => {
-      const open = get.land(side).filter((k) => !state.land[k].guard)
-      if (!open.length) return
-      const fronts = (k) => neighbours(k, (l) => rivalOwned(l.owner))
-      open.sort((a, b) => fronts(b) - fronts(a) || (a < b ? -1 : 1))
-      const threat = (k) => get.next(k).some((n) => { const l = state.land[n]; return rivalOwned(l.owner) || !!l.visitor })
+      const threat = (k) => get.next(k).some((n) => rivalOwned(state.land[n].owner))
       const score = (c, k) => {
-        const pts = get.fits(c.id, k) ? c.legend : 1
+        const pts = get.fits(c.id, k) ? c.legend : 1, left = 1 + (state.days - state.day) / 2
         const survive = !threat(k) ? SURVIVE.safe : get.tired(c.id) ? SURVIVE.tired : get.fits(c.id, k) ? SURVIVE.home : SURVIVE.away
-        return pts * survive - (WORTH[c.tier] || 2) * (1 - survive) * (1 - style.nerve)
+        // Growing a legend is worth more early on; losing the creature costs less near the end.
+        return pts * survive + (get.fits(c.id, k) && !get.tired(c.id) ? 0.15 * left * survive : 0) - WORTH[c.tier] * (1 - survive) * (1 - style.nerve) * (left / 4)
       }
-      for (const k of open) {
-        const free = get.owned(side).filter((c) => c.place === 'vault')
-        if (!free.length) break
-        let best = null
-        for (const c of free) {
-          const sc = score(c, k)
-          if (!best || sc > best.sc || (sc === best.sc && get.tired(best.c.id) && !get.tired(c.id))) best = { c, sc }
-        }
-        if (best && best.sc > 0) play('post', best.c.id, k)
-      }
+      const team = get.owned(side).filter((c) => c.place === 'vault' || c.place === 'guard')
+      const pairs = team.flatMap((c) => get.land(side).map((k) => ({ c, k, v: score(c, k) + (c.at === k ? 0.01 : 0) }))).sort((x, y) => y.v - x.v || (x.c.id + x.k < y.c.id + y.k ? -1 : 1))
+      const placed = new Map(), taken = new Set()
+      for (const { c, k, v } of pairs) if (v > 0 && !placed.has(c.id) && !taken.has(k)) { placed.set(c.id, k); taken.add(k) }
+      for (const c of team) if (c.place === 'guard' && placed.get(c.id) !== c.at) play('recall', c.id)
+      for (const [id, k] of placed) play('post', id, k) // also gives a guard that stays put a new plan, drawn from its habit
     }
 
     const items = () => {
@@ -150,18 +144,10 @@
       }
     }
 
-    const plans = () => {
-      for (const g of get.owned(side).filter((c) => c.place === 'guard')) {
-        const plan = War.PLANS[Math.floor(game.random() * War.PLANS.length)].slice()
-        play('setPlan', g.id, plan)
-      }
-    }
-
     shop()
     march()
     guardUp()
     items()
-    plans()
   }
 
   globalThis.TurfBot = { turn, STYLES }

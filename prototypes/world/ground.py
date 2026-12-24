@@ -3,9 +3,10 @@ import heapq
 import math
 import random
 
-from art import wave
+from art import Size, wave
 from dressing import DRESSING, SEA
 from features import PIECES, piece
+from landmarks import LANDMARKS
 from shape import AROUND, BRIDGES, H, T, W, WALLS, WAYS, cells, crossing, frame_of, rough
 
 # Per region: deep, dark, main, light, shore line, two cliff tones.
@@ -121,7 +122,14 @@ class Ground:
             for x, y in crossing(self.owner, *pair):
                 self.taken |= {(x + i, y + j) for i in range(-8, 9) for j in range(-9, 8)}
         self.foot = {k: frame_of(t)[3] for k, t in T.items()}
-        self.keep = {k: frame_of(t)[4] for k, t in T.items()}
+        self.busy, self.drawn = set(), set()
+        for k, t in T.items():
+            left, top, _, _, boxes = frame_of(t)
+            Size.k = t['scale']
+            self.drawn |= {(left + x + i, top + y + j) for x, y in LANDMARKS[k](0).solid for i in (-2, 0, 2) for j in (-2, 0, 2)}
+            Size.k = 1.0
+            self.busy |= {(x, y) for x0, y0, x1, y1 in boxes for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
+        self.busy |= self.drawn
         self.pieces = self._set_pieces()
         self._bumps = {}
         self.trails = self._trails()
@@ -161,10 +169,8 @@ class Ground:
             region, mine = t['region'], [p for p, k in self.owner.items() if k == key]
             rng.shuffle(mine)
             placed = [(x + w / 2, y + h / 2, w, h) for x, y, _, w, h in self.pieces]
-            zones = [b for k, boxes in self.keep.items() if math.dist(T[k]['at'], t['at']) < 110 for b in boxes]
-
             def clear(foot):
-                return all(self.owner.get(p) == key and p not in self.taken and not any(x0 <= p[0] <= x1 and y0 <= p[1] <= y1 for x0, y0, x1, y1 in zones) for p in foot)
+                return all(self.owner.get(p) == key and p not in self.taken and p not in self.busy for p in foot)
             # what belongs to this place, as close round the landmark as it fits
             foot_at, kinds = (t['at'][0], self.foot[key] - 4), DRESSING[key]
             wanted, n = max(3, len(mine) // 800), 0
@@ -202,13 +208,12 @@ class Ground:
 
     def _set_pieces(self):
         out = []
-        zones = [b for boxes in self.keep.values() for b in boxes]
         for fn, homes in PIECES:
             drawing, w, h = piece(fn)
             for key in homes:
                 t = T[key]
                 spots = [(x, y) for (x, y), k in self.owner.items() if k == key and all(
-                    self.owner.get((x + i, y + j)) == key and (x + i, y + j) not in self.taken and not any(x0 <= x + i <= x1 and y0 <= y + j <= y1 for x0, y0, x1, y1 in zones) for i, j in drawing)]
+                    self.owner.get((x + i, y + j)) == key and (x + i, y + j) not in self.taken and (x + i, y + j) not in self.busy for i, j in drawing)]
                 if spots:
                     x, y = max(spots, key=lambda p: min(math.dist((p[0] + w / 2, p[1] + h / 2), t['at']), 60) + wave(*p, 7))
                     out.append((x, y, drawing, w, h))
@@ -221,7 +226,6 @@ class Ground:
     def _trails(self):
         """A worn path from each landmark to the next along every way. Scenery keeps off it."""
         out = {}
-        blocked = {p for k, boxes in self.keep.items() for x0, y0, x1, y1 in boxes[:1] for p in ((x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 - 3))}
         peaks = set(self.taken)
         for a, b in sorted(WAYS):
             start, end = ((T[k]['at'][0], self.foot[k] + 1) for k in (a, b))
@@ -237,7 +241,7 @@ class Ground:
                         p = (q[0] + dx, q[1] + dy)
                         if p == q or self.owner.get(p) not in (a, b):
                             continue
-                        c = d + math.hypot(dx, dy) * max(.2, 1.2 + self.bumps(p) - (.7 if p in out else 0)) + (6 if p in peaks else 2 if p in blocked else 0)
+                        c = d + math.hypot(dx, dy) * max(.2, 1.2 + self.bumps(p) - (.7 if p in out else 0)) + (6 if p in peaks else 2 if p in self.drawn else 0)
                         if c < best.get(p, 1e9):
                             best[p], came[p] = c, q
                             heapq.heappush(heap, (c, p))

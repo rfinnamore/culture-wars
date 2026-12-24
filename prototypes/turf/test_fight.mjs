@@ -66,7 +66,15 @@ test('marching tires, losing a march tires longer, and a guard that holds stays 
   assert.deepEqual(Fight.rest(end('omen', 'ares', [10, 5]), ['common', 'common']), [1, 1])
   assert.deepEqual(Fight.rest(end('omen', 'ares', [5, 5]), ['common', 'crown']), [2, 0], 'a tie holds')
   assert.deepEqual(Fight.rest(end('omen', 'ares', [5, 9]), ['crown', 'rare']), [4, 0])
-  assert.deepEqual(Fight.rest(end('talaria', 'ares', [5, 9]), ['rare', 'rare']), [0, 0])
+  assert.deepEqual(Fight.rest(end('talaria', 'ares', [5, 9]), ['rare', 'rare']), [2, 0], 'Talaria only skips the extra day')
   assert.deepEqual(Fight.rest(end('omen', 'mandrake', [9, 5]), ['rare', 'epic']), [3, 2])
   assert.deepEqual(Fight.rest(end('mandrake', 'omen', [5, 9]), ['common', 'rare']), [2, 1])
+})
+
+test('a fight nobody wins a round of still has a reason', () => {
+  const side = (nerve) => ({ species: 'ares', stats: [5, 5, 5, nerve] }), plan = ['strike', 'block', 'trick']
+  for (const [mine, theirs, edge] of [[9, 2, 0], [2, 9, 0], [5, 5, 18], [30, 2, 8]]) {
+    const end = plan.reduce((s, m) => War.step(s, m, m), Fight.begin(side(mine), side(theirs), edge)), why = Fight.explain(end, ['A', 'B'], edge)
+    assert.ok(end.rounds.every((r) => r.winner === null)); assert.match(why.decided, /head start|ahead/); assert.ok(!/undefined|NaN/.test(why.decided))
+  }
 })
