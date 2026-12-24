@@ -1,0 +1,48 @@
+/* The look: cards and windows. Everything is measured in native pixels times --s, so nothing is ever stretched by a fraction. */
+:root{--s:3}
+@media (max-width:359px){:root{--s:2.5}}
+body{background:#0b0a1e;overflow-x:hidden}
+main{max-width:760px;margin:0 auto;padding:20px 0 48px;display:grid;gap:36px}
+main h1,main h2{font:400 32px/1 var(--px);text-align:center;margin:0}
+main h2{font-size:26px;margin-bottom:14px}
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(26*var(--u,1px)) 24px}
+.card{--w:112;--h:178;position:relative;width:calc(var(--w)*var(--s)*1px);height:calc(var(--h)*var(--s)*1px);margin-top:calc(16px*var(--s));flex:none;color:var(--ink);font-family:var(--px);line-height:1}
+.card>.art,.card>.crest,.pips img{image-rendering:pixelated;display:block}
+.card>.art{width:100%;height:100%}
+.card>.crest{position:absolute;left:50%;top:calc(-17px*var(--s));width:calc(37px*var(--s));transform:translateX(-50%)}
+.card>*{position:absolute}.card>.art{position:static}
+.card .who{left:0;right:0;top:calc(27px*var(--s));display:flex;justify-content:center}
+.card .title{left:calc(6px*var(--s));right:calc(6px*var(--s));top:calc(9px*var(--s));height:calc(13px*var(--s));display:grid;place-content:center;font-size:calc(12.5px*var(--s));color:var(--sign)}
+.card .shelf{left:calc(5px*var(--s));right:calc(5px*var(--s));top:calc(98px*var(--s));height:calc(11px*var(--s));display:flex;align-items:center;justify-content:space-between;font-size:calc(7.4px*var(--s))}
+.card .slab{left:calc(10px*var(--s));right:calc(10px*var(--s));top:calc(115px*var(--s));height:calc(44px*var(--s));display:grid;align-content:space-between}
+.types{display:grid;grid-template-columns:1fr 1fr;font-size:calc(7px*var(--s))}
+.types span{display:flex;align-items:center;gap:6px}.types span+span{justify-content:flex-end}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+.nums dt{font-size:calc(5.4px*var(--s));opacity:.85}.nums dd{margin:0;font-size:calc(11px*var(--s))}
+.nums .up dd{color:var(--hot)}
+.myth{font:500 calc(4.7px*var(--s))/1.3 var(--ui,system-ui,sans-serif);margin:0}.myth b{font-weight:800}
+.pips{left:0;right:0;top:calc(165px*var(--s));display:flex;justify-content:center;gap:calc(1px*var(--s))}
+.pips img{width:calc(11px*var(--s))}
+.solar-dunes{--ink:#2a1420;--sign:#2a1420;--hot:#9c2f14}
+.geothermal{--ink:#ffe6c4;--sign:#ffb347;--hot:#ffc14d}
+.canopy{--ink:#ffefcf;--sign:#fff3d3;--hot:#a5ef7e}
+.neon-grid{--ink:#e4e6ff;--sign:#7cf6ff;--hot:#ffd86b}
+/* The same card at one third: art, name and what it is doing. */
+.small{--s:1;margin-top:18px}
+.small .title{font-size:16px}
+.small .state{left:8px;right:8px;top:114px;height:47px;display:grid;place-content:center;gap:2px;text-align:center;font-size:17px}
+.small.tired .who{filter:grayscale(.8) brightness(.62)}
+.small .crest{top:-16px}
+.mini{gap:8px}
+.window{position:relative;width:min(343px,calc(100vw - 20px));margin:0 auto;border:27px solid transparent;border-image:var(--frame) 9 fill/27px stretch;image-rendering:pixelated}
+.window>.in{margin:-12px -12px 0;display:grid;gap:12px}
+.view{position:relative;height:216px;background:center/348px 216px no-repeat;image-rendering:pixelated;overflow:hidden;border-bottom:3px solid #0b0714}
+.view .who{position:absolute;right:10px;bottom:18px}
+.view .sign{position:absolute;left:0;top:0;padding:4px 12px 5px 14px;font:400 30px/1 var(--px);background:#0b0714;color:#ffe6a8}
+.window .txt{padding:0 10px;display:grid;gap:10px;font-size:16px;line-height:1.4}
+.window .txt h3{font:400 28px/1 var(--px);margin:0;color:#fff3d3}
+.window .txt p{margin:0;color:#dcdcf5}
+.odds{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;height:15px}.odds i{background:#2a2b5c}.odds i.on{background:#ffcb58;box-shadow:inset 0 -3px #c98336,inset 0 3px #fff3d3}
+.lbtn{border:18px solid transparent;border-image:var(--b) 6 fill/18px stretch;image-rendering:pixelated;background:none;font:400 25px/1 var(--px);min-height:57px;padding:0;margin:0 7px;cursor:pointer;color:var(--c)}
+.lbtn span{display:block;margin:-10px -8px -4px}
+.lbtn:active{transform:translateY(3px)}.lbtn:focus-visible{outline:3px solid #63f3e2;outline-offset:2px}
