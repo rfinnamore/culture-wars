@@ -5,8 +5,10 @@
   const FOUR = ['me', 'vesper', 'marrow', 'halloran']
   const SIX = [...FOUR, 'sable', 'corrigan']
   const NAMES = { me: 'You', vesper: 'Vesper', marrow: 'Marrow', halloran: 'Halloran', sable: 'Sable', corrigan: 'Corrigan' }
-  const HOMES = ['neon-grid', 'geothermal', 'canopy', 'solar-dunes', 'shallows', 'glass-fields']
+  const HOMES = ['neon-grid', 'geothermal', 'canopy', 'solar-dunes'], HOMES_SIX = ['neon-grid', 'neon-grid:b', 'geothermal', 'canopy', 'canopy:b', 'solar-dunes']
   const FIRST = { 'neon-grid': ['signal-hill', 'switchyard'], geothermal: ['kilnmouth', 'blackvent'], canopy: ['greywater', 'high-bough'], 'solar-dunes': ['long-noon', 'dry-court'], shallows: ['tidewall', 'drowned-market'], 'glass-fields': ['mirrorpan', 'shatterline'] }
+  /** Six seats: two share the Neon Grid and two the Canopy. Chosen by simulation: every home wins 14% to 19% (docs/state/REAL-TIME.md). */
+  const FIRST_SIX = { ...FIRST, 'neon-grid:b': ['arclight', 'lowtown'], geothermal: ['blackvent', 'ember-coast'], 'canopy:b': ['rootway', 'thornmere'], 'solar-dunes': ['saltgate', 'long-noon'] }
   const STOCK_TIERS = { common: 50, rare: 30, epic: 15, crown: 5 }
   const VISIT_TIERS = { common: 62, rare: 26, epic: 9, crown: 3 }
   const GATE_TIERS = { rare: 70, epic: 22, crown: 8 }
@@ -51,9 +53,9 @@
       if (adj.has(b)) adj.get(b).add(a)
     }
     const nextKeys = (key) => [...(adj.get(key) || [])].sort()
-    const ruleSet = { standing: false, staggered: false, tries: 1, tonics: 0, buys: 0, walls: 0, redraw: false, seats: 4, first: null, pay: 10, release: false, wallStep: 0, perFoe: 0, market: null, ...rules }
+    const ruleSet = { standing: false, staggered: false, tries: 1, tonics: 0, buys: 0, walls: 0, redraw: false, seats: 4, first: null, pay: 10, release: false, wallStep: 0, perFoe: 0, market: null, homes: null, ...rules }
     const seats = ruleSet.seats === 6 ? 6 : 4
-    const SIDES = seats === 6 ? SIX : FOUR, homes = seats === 6 ? HOMES : HOMES.slice(0, 4)
+    const SIDES = seats === 6 ? SIX : FOUR, homes = ruleSet.homes || (seats === 6 ? HOMES_SIX : HOMES)
     const blankBook = () => ({ pay: 0, release: 0, sold: 0, stock: 0, players: 0, lure: 0, tonic: 0, wall: 0 })
     const state = {
       level, rules: ruleSet,
@@ -64,7 +66,7 @@
     for (const key of keys) state.land[key] = { key, owner: null, guard: null, visitor: null, wall: false, walled: false, fought: 0, hunted: 0, tried: { day: 0, sides: [], lapsed: 0 } }
     const others = homes.filter((h) => h !== home)
     SIDES.forEach((side, i) => { state.sides[side] = { name: NAMES[side], home: side === 'me' ? home : others[i - 1], tokens: 60, points: 0, marches: 3, peeked: false } })
-    const firstLand = { ...FIRST, ...(state.rules.first || {}) }
+    const firstLand = { ...(seats === 6 ? FIRST_SIX : FIRST), ...(state.rules.first || {}) }
     for (const side of SIDES) for (const key of firstLand[state.sides[side].home] || []) if (state.land[key]) state.land[key].owner = side
     let nextId = 1, stockOrder = [], oddsCache = new Map(), lureState = {}
     const used = Object.fromEntries(SIDES.map((s) => [s, { tonics: 0, buys: 0 }]))
@@ -125,13 +127,13 @@
     }
     // --- set-up ---
     for (const side of SIDES) {
-      const s = state.sides[side], mine = [], region = layout.regions[s.home]
+      const s = state.sides[side], mine = [], region = layout.regions[s.home.split(':')[0]] // 'canopy:b' is a second seat in the Canopy
       const homeSpecies = region.mix
         ? region.mix.flatMap((b) => {
           const list = speciesKeys.filter((sp) => manifest.species[sp].biome === b)
           return [0, 1].map(() => list.splice(Math.floor(rng() * list.length), 1)[0])
         })
-        : speciesKeys.filter((sp) => manifest.species[sp].biome === s.home)
+        : speciesKeys.filter((sp) => manifest.species[sp].biome === region.home)
       const rareAt = Math.floor(rng() * homeSpecies.length), guards = side !== 'me' || state.rules.standing
       homeSpecies.forEach((species, i) => { const c = makeCreature(species, i === rareAt ? 'rare' : 'common', side, 'vault', { rested: 1 }); if (guards) mine.push(c) })
       if (guards) {

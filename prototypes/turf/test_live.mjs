@@ -12,7 +12,7 @@ const { War, Fight, createTurf, TurfBot } = globalThis
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
 const data = { layout: read('../world/layout.json'), manifest: read('../roster/manifest.json') }
 const SIDES = ['me', 'vesper', 'marrow', 'halloran'], RIVALS = SIDES.slice(1), HOMES = ['neon-grid', 'geothermal', 'canopy', 'solar-dunes']
-const OFF = { standing: false, staggered: false, tries: 1, tonics: 0, buys: 0, walls: 0, redraw: false, seats: 4, first: null, pay: 10, release: false, wallStep: 0, perFoe: 0, market: null }
+const OFF = { standing: false, staggered: false, tries: 1, tonics: 0, buys: 0, walls: 0, redraw: false, seats: 4, first: null, pay: 10, release: false, wallStep: 0, perFoe: 0, market: null, homes: null }
 const make = (seed, rules, home = 'neon-grid') => createTurf(data, seed, home, 'full', rules)
 const good = (r) => { assert.ok(r.ok, r.error); return r }
 const bad = (game, side, ...args) => {

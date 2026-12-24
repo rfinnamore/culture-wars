@@ -11,7 +11,7 @@ const { War, Fight, createTurf, TurfBot } = globalThis
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
 const data = { layout: read('../world/layout.json'), manifest: read('../roster/manifest.json') }
 const SIX = ['me', 'vesper', 'marrow', 'halloran', 'sable', 'corrigan']
-const HOMES = ['neon-grid', 'geothermal', 'canopy', 'solar-dunes', 'shallows', 'glass-fields']
+const HOMES = ['neon-grid', 'neon-grid:b', 'geothermal', 'canopy', 'canopy:b', 'solar-dunes'], MIXED = ['neon-grid', 'geothermal', 'canopy', 'solar-dunes', 'shallows', 'glass-fields']
 const LIVE = { standing: true, staggered: true, redraw: true, tries: 2, tonics: 1, walls: 2 }
 const make = (seed, rules = {}, home = 'neon-grid') => createTurf(data, seed, home, 'full', rules)
 const good = (r) => { assert.ok(r.ok, r.error); return r }
@@ -27,19 +27,20 @@ const inStock = (g) => Object.values(g.state.creatures).filter((c) => c.place ==
 const visitors = (g) => Object.values(g.state.land).filter((l) => l.visitor).length
 
 test('six seats: everybody starts with two lands, four fitting creatures and one Rare', () => {
-  for (const home of HOMES) for (const seed of [1, 2, 3]) {
-    const g = make(seed, { seats: 6, standing: true }, home), { state, get } = g
+  for (const [list, rules] of [[HOMES, {}], [MIXED, { homes: MIXED }]]) for (const home of list) for (const seed of [1, 2, 3]) {
+    const g = make(seed, { seats: 6, standing: true, ...rules }, home), { state, get } = g
     assert.deepEqual(Object.keys(state.sides), SIX); assert.equal(state.sides.me.home, home)
-    assert.deepEqual(SIX.map((s) => state.sides[s].home).sort(), HOMES.slice().sort())
+    assert.deepEqual(SIX.map((s) => state.sides[s].home).sort(), list.slice().sort())
     for (const side of SIX) {
-      const lands = get.land(side), own = get.owned(side), h = state.sides[side].home, region = data.layout.regions[h]
+      const lands = get.land(side), own = get.owned(side), h = state.sides[side].home, region = data.layout.regions[h.split(':')[0]]
       assert.equal(lands.length, 2); assert.equal(own.length, 4); assert.equal(own.filter((c) => c.tier === 'rare').length, 1); assert.equal(new Set(own.map((c) => c.species)).size, 4)
       for (const c of own) assert.ok(lands.every((k) => get.fits(c.id, k)))
       if (region.mix) for (const m of region.mix) assert.equal(own.filter((c) => biome(c) === m).length, 2, `${h} has two from ${m}`)
       assert.equal(own.filter((c) => c.place === 'guard').length, 2)
     }
-    assert.deepEqual(get.land(SIX.find((s) => state.sides[s].home === 'shallows')).sort(), ['drowned-market', 'tidewall'])
-    assert.deepEqual(get.land(SIX.find((s) => state.sides[s].home === 'glass-fields')).sort(), ['mirrorpan', 'shatterline'])
+    const first = (h) => get.land(SIX.find((s) => state.sides[s].home === h)).sort().join()
+    if (list === MIXED) assert.equal(first('shallows') + '|' + first('glass-fields'), 'drowned-market,tidewall|mirrorpan,shatterline')
+    else assert.equal(HOMES.map(first).join('|'), 'signal-hill,switchyard|arclight,lowtown|blackvent,ember-coast|greywater,high-bough|rootway,thornmere|long-noon,saltgate')
     assert.equal(Object.values(state.land).filter((l) => !l.owner).length, 12); assert.equal(inStock(g).length, 6); assert.equal(visitors(g), 5)
   }
 })

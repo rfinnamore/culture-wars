@@ -22,11 +22,12 @@ Both are classic scripts wrapped in an IIFE, no DOM, no imports, usable in Node 
 - **walls:** each side may build at most `rules.walls` walls in a season.
 
 ### Six seats, drains and trade limits (M5.2)
-More switches in `rules`, also off by default: `{ seats: 4, first: null, pay: 10, release: false, wallStep: 0, perFoe: 0, market: null }`.
+More switches in `rules`, also off by default: `{ seats: 4, first: null, pay: 10, release: false, wallStep: 0, perFoe: 0, market: null, homes: null }`.
 
-- **seats:** 4 or 6. With 6 the sides are `me, vesper, marrow, halloran, sable, corrigan` ("Sable", "Corrigan") and the homes `neon-grid, geothermal, canopy, solar-dunes, shallows, glass-fields`; `me` takes `home`, the others the rest in that order.
-  First land of the two new homes: shallows `tidewall, drowned-market`; glass-fields `mirrorpan, shatterline`. Their four starters are two different random species from each habitat in the region's `mix`.
+- **seats:** 4 or 6. With 6 the sides are `me, vesper, marrow, halloran, sable, corrigan` ("Sable", "Corrigan") and the homes `neon-grid, neon-grid:b, geothermal, canopy, canopy:b, solar-dunes`; `me` takes `home`, the others the rest in that order. A name with `:b` is a second seat in that region, with the same four species.
+  First land: neon-grid `signal-hill, switchyard`; neon-grid:b `arclight, lowtown`; geothermal `blackvent, ember-coast`; canopy `greywater, high-bough`; canopy:b `rootway, thornmere`; solar-dunes `saltgate, long-noon`.
   Everything that is a count of the four-seat world grows with it: `seats` creatures for sale (never above `seats + 2`), `seats - 1` visitors at the start, `seats` visitors at most and `seats / 2` new ones a night. `TurfBot` works for any number of sides.
+- **homes:** a list of homes that replaces the six (or four) above. `shallows` and `glass-fields` work too: their starters are two random species from each habitat in the region's `mix`. This is the layout that lost, kept so it can be measured again.
 - **first:** an object `{ [home]: [key, key] }` that replaces the first land of the homes it names.
 - **pay:** Tokens per territory per night.
 - **release:** when true, a creature won with no free place still goes to the exchange, but pays nothing.

@@ -11,11 +11,11 @@ import './bot.js'
 const { War, Fight, createTurf, TurfBot } = globalThis
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
 const data = { layout: read('../world/layout.json'), manifest: read('../roster/manifest.json') }
-export const RULES = { standing: true, staggered: true, redraw: true, tries: 2, tonics: 1, walls: 2, seats: 6, first: { geothermal: ['ashfall', 'blackvent'] } }
-const HOMES = ['neon-grid', 'geothermal', 'canopy', 'solar-dunes', 'shallows', 'glass-fields'], RANK = { common: 0, rare: 1, epic: 2, crown: 3 }
+const RULES = { standing: true, staggered: true, redraw: true, tries: 2, tonics: 1, walls: 2, seats: 6, release: true }
+const HOMES = ['neon-grid', 'neon-grid:b', 'geothermal', 'canopy', 'canopy:b', 'solar-dunes'], FOUR = ['neon-grid', 'geothermal', 'canopy', 'solar-dunes'], RANK = { common: 0, rare: 1, epic: 2, crown: 3 }
 const best = (a, b) => RANK[b.tier] - RANK[a.tier] || (a.id < b.id ? -1 : 1), brain = TurfBot.turn, STYLE = TurfBot.STYLES.me
 const job = { n: 300, me: 'spends', field: 'spends', helper: null, bank: 0, roster: null, rules: {}, ...JSON.parse(process.argv[2] ?? '{}') }
-const rules = { ...RULES, ...job.rules }, homes = HOMES.slice(0, rules.seats)
+const rules = { ...RULES, ...job.rules }, homes = rules.homes ?? (rules.seats === 6 ? HOMES : FOUR)
 
 const at = (g, side, ...places) => g.get.owned(side).filter((c) => places.includes(c.place))
 const stock = (g) => Object.values(g.state.creatures).filter((c) => c.place === 'stock').sort(best)
@@ -42,7 +42,7 @@ function march(g, side, want, told = () => false) {
     if (!pick || !g.play(side, 'march', pick.c.id, pick.t.key, pick.t.what).ok) return
     const f = g.state.fight; if (!f) continue
     const moves = told(f.from) ? script(f.s, g.state.creatures[f.foe].plan) : null
-    for (let i = 0; !g.state.fight.done; i++) g.play(side, 'move', moves ? moves[i] : Fight.advise(g.state.fight.s, g.state.fight.tell, g.get.instinct(f.foe))[0].move)
+    for (let i = 0; !g.state.fight.done; i++) g.play(side, 'move', moves ? moves[i] : g.random() < STYLE.slip ? War.MOVES[Math.floor(g.random() * 3)] : Fight.advise(g.state.fight.s, g.state.fight.tell, g.get.instinct(f.foe))[0].move)
     g.play(side, 'finish')
   }
 }
@@ -104,30 +104,38 @@ function helped(g) { march(g, 'me', (t, c) => (t.what === 'attack' && owner(g, t
 
 // --- the run -----------------------------------------------------------------------------------------------------------
 const ROSTER = { veteran: (g) => at(g, 'me', 'vault', 'guard').filter((c) => c.tier === 'common').forEach((c, i) => { c.tier = i < 2 ? 'crown' : 'epic'; c.stats = Fight.strong(c.stats, c.tier); c.legend = Fight.TIERS[c.tier].legend }) }
-let wins = 0, points = 0, left = 0, nights = 0, stuck = 0, landless = 0, seasons = 0, sharp = 0, margin = 0
-const byHome = {}, books = {}, tokens = [], lastPay = []
+let wins = 0, points = 0, left = 0, nights = 0, stuck = 0, landless = 0, ended = 0, seasons = 0, sharp = 0, margin = 0
+const byHome = {}, books = {}, tokens = [], chain = [], purse = {}
+let over3 = 0
 let g
 TurfBot.turn = (game, side) => { if (side === HELPER && job.helper) HELP[job.helper](game); else PLAY[job.field](game, side) }
 for (let seed = 1; seed <= job.n; seed++) {
   g = createTurf(data, seed + (job.from ?? 0), homes[seed % homes.length], 'full', rules)
-  const S = Object.keys(g.state.sides); g.state.sides.me.tokens += job.bank; if (job.roster) ROSTER[job.roster](g)
+  const S = Object.keys(g.state.sides); g.state.sides.me.tokens += job.bank
+  // chain: 8 means everybody keeps their Tokens for eight seasons in a row, topped up to 60 at the start of each
+  const lap = job.chain ? (seed - 1) % job.chain : 0
+  if (lap) for (const s of S) g.state.sides[s].tokens = Math.max(60, purse[s])
+  if (job.roster) ROSTER[job.roster](g)
+  for (const s of S) for (const k of g.get.land(s).slice(0, job.walls?.[g.state.sides[s].home] ?? 0)) g.state.land[k].wall = g.state.land[k].walled = true
   let empty = new Set(), bare = new Set()
   while (!g.state.over) {
     for (const s of S) { if (!g.get.land(s).length) bare.add(s); if (!at(g, s, 'vault', 'guard').length) empty.add(s) }
     if (job.helper && job.helper !== 'idle' && job.helper !== 'truce') helped(g); else PLAY[job.me](g, 'me')
     g.act('endDay')
   }
-  seasons++; landless += bare.size / S.length; stuck += empty.size / S.length
+  if (job.chain) for (const s of S) { purse[s] = g.state.sides[s].tokens; (chain[lap] ??= []).push(purse[s]) }
+  seasons++; ended += S.filter((s) => !g.get.land(s).length).length / S.length; landless += bare.size / S.length; stuck += empty.size / S.length
   const w = g.state.winner; if (w === 'me') wins++; byHome[g.state.sides[w].home] = (byHome[g.state.sides[w].home] || 0) + 1
   points += g.state.sides.me.points; const p = S.map((s) => g.state.sides[s].points).sort((a, b) => b - a); margin += p[0] - p[1]; sharp += p[p.length - 1] / p[0]
   for (const s of job.who === 'me' ? ['me'] : S) {
-    left += g.state.sides[s].tokens; tokens.push(g.state.sides[s].tokens); nights += g.state.books[s].pay / 7; lastPay.push(rules.pay ?? 10)
+    left += g.state.sides[s].tokens; tokens.push(g.state.sides[s].tokens); nights += g.state.books[s].pay / 7; if (g.state.sides[s].tokens > (3 * g.state.books[s].pay) / 7) over3++
     for (const [k, v] of Object.entries(g.state.books[s])) books[k] = (books[k] || 0) + v
   }
 }
 const pc = (k, n = seasons) => { const p = k / n; return `${(100 * p).toFixed(1)}%±${(100 * Math.sqrt((p * (1 - p)) / n)).toFixed(1)}` }, N = tokens.length, med = tokens.sort((a, b) => a - b)[N >> 1]
 const out = [`${(job.name ?? `${job.me} / ${job.field}${job.helper ? ` + ${job.helper}` : ''}`).padEnd(44)} me wins ${pc(wins)}  points ${(points / seasons).toFixed(0)}`]
 if (job.show?.includes('homes')) out.push(`homes ${homes.map((h) => `${h} ${pc(byHome[h] || 0)}`).join(', ')}  1st-2nd ${(margin / seasons).toFixed(1)}  last/first ${(sharp / seasons).toFixed(2)}`)
-if (job.show?.includes('money')) out.push(`left ${(left / N).toFixed(0)} (median ${med}), a night pays ${(nights / N).toFixed(0)}, so ${(left / nights).toFixed(1)} nights unspent; ${Object.entries(books).map(([k, v]) => `${k} ${(v / N).toFixed(0)}`).join(' ')}`)
-if (job.show?.includes('stuck')) out.push(`sides ever without land ${pc(landless)}, without a working creature ${pc(stuck)}`)
+if (job.show?.includes('money')) out.push(`left ${(left / N).toFixed(0)} (median ${med}), a night pays ${(nights / N).toFixed(0)}, so ${(left / nights).toFixed(1)} nights unspent, more than three for ${pc(over3, N)} of players; ${Object.entries(books).map(([k, v]) => `${k} ${(v / N).toFixed(0)}`).join(' ')}`)
+if (job.show?.includes('stuck')) out.push(`sides ever without land ${pc(landless)}, at the end ${pc(ended)}, without a working creature ${pc(stuck)}`)
+if (job.chain) out.push(`after each season, average (richest tenth from): ${chain.map((l) => { l.sort((a, b) => a - b); return `${(l.reduce((n, x) => n + x, 0) / l.length).toFixed(0)} (${l[Math.floor(l.length * 0.9)]})` }).join(', ')}`)
 console.log(out.join('\n    '))
