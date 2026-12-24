@@ -260,13 +260,16 @@ test('quiet: paying says what it cost and drops one coin, once', () => {
   assert.ok(purse().matches('.exchange-paid'))
   App.render(); assert.ok(!purse().matches('.exchange-paid'), 'the coin does not drop again on a redraw'); assert.match(purse().textContent, /Paid/)
 })
+test('quiet: a creature you just bought is not said to have marched', () => {
+  const c = stockOne(); press(`stock:${c.id}`); press('buy'); assert.match(document.querySelector('.creatures-doing').textContent, /Ready tomorrow/); assert.doesNotMatch(text(), /Marched today/)
+})
 test('quiet: a creature of yours has no purse and no foot', () => {
   begin(); App.open('creature', { id: G().owned('me')[0].id }); assert.equal(document.querySelector('.foot'), null)
 })
 test('quiet: the card fits the screen it is on, and does not jump after buying', () => {
   for (const [w, h, s] of [[390, 844, 3], [375, 667, 2.5], [320, 568, 2], [375, 548, 2], [340, 800, 2.5]]) atSize(w, h, () => {
     const c = stockOne(); press(`stock:${c.id}`)
-    const zoom = () => document.querySelector('.veil .card').getAttribute('style')
+    const zoom = () => document.querySelector('.veil .card').style.cssText // what Kit.h sets; the stand-in has no style attribute
     assert.equal(zoom(), `--s:${s}`, `${w}x${h}`); press('buy'); assert.equal(zoom(), `--s:${s}`)
   })
 })

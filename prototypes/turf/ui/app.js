@@ -56,9 +56,10 @@
   const pip = (on) => h('span', { class: on ? 'on' : '' }, UI.icon('strike', 1.5))
   function header() {
     const { state: s, get } = App.game, me = s.sides.me, rank = get.standings().indexOf('me') + 1
+    const paid = App.ui.paid; App.ui.paid = false
     return [h('div', { class: 'day' }, h('b', {}, `Day ${s.day}`), h('small', {}, `of ${s.days}`)),
       h('button', { type: 'button', class: 'score', 'data-key': 'score', 'aria-label': `${UI.plural(me.points, 'point')}, ${UI.tonight('me')} more tonight, place ${rank} of 4`, onclick: () => App.go('season') }, UI.flag('me', 1.5), h('b', {}, me.points), !s.over && h('span', { class: 'plus' }, `+${UI.tonight('me')}`), h('small', {}, ['1st', '2nd', '3rd', '4th'][rank - 1])),
-      h('div', { class: 'marches', role: 'img', 'aria-label': `${UI.plural(me.marches, 'march').replace('marchs', 'marches')} left today` }, [0, 1, 2].map((i) => pip(i < me.marches))), UI.tok(me.tokens, 20)]
+      h('div', { class: 'marches', role: 'img', 'aria-label': `${UI.plural(me.marches, 'march').replace('marchs', 'marches')} left today` }, [0, 1, 2].map((i) => pip(i < me.marches))), h('span', { class: `purse${paid ? ' exchange-paid' : ''}` }, UI.tok(me.tokens, 20))]
   }
 
   function render() {

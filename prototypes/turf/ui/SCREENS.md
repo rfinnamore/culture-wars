@@ -172,7 +172,7 @@ One quiet loop (the creature you opened, breathing) and one event (a coin when y
   `innerWidth < 360`. Pick it on the first draw and keep it in `args.zoom`, so the card doesn't jump after buying.
 - `foot` holds, in this order: `p.creatures-purse` with the words "You have" and `UI.tok(tokens)`, then the `buy` button (same label, key, note and
   disabled rule as before). `buy` is no longer in `body`.
-- Buying: on success set `args.bought = <price paid>`, toast as before, `App.render()`. The window stays open and `body` shows the normal actions for my
+- Buying: on success set `args.bought = <price paid>`, no toast (the window shows the receipt), `App.render()`. The window stays open and `body` shows the normal actions for my
   own creature. `foot` is then only `p.creatures-purse`: "Paid 60. You have" and `UI.tok(tokens)`.
 - The first draw after buying, and only that one, gives the purse the class `exchange-paid`. Keep "already shown" in `args`.
 - Every other creature window is unchanged and has no `foot`.
@@ -184,6 +184,6 @@ One quiet loop (the creature you opened, breathing) and one event (a coin when y
 450 ms and the number flashes once. No movement under `body.still` or `prefers-reduced-motion: reduce`. CSS only.
 
 **Layout**
-- `.exchange-stock` is a two-column grid centred on the page, so four cards never leave one alone on a row.
+- `.exchange-stock` holds two cards to a row on a phone, with a lone last card centred, and one row on a screen 600 px or wider.
 - The item window's last line is not clipped (today `.scroll>:last-child` pulls it 8 px under the frame).
 - The creature window's last line is not clipped either, with or without a `foot`.

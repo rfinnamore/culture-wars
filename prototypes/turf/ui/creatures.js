@@ -47,6 +47,12 @@
           empties(3 - shown.length))))
   }
 
+  /** A card for sale has to fit the screen it is opened on. */
+  const stockZoom = () => {
+    const z = innerHeight >= 720 ? 3 : innerHeight >= 620 ? 2.5 : 2
+    return innerWidth < 360 ? Math.min(z, 2.5) : z
+  }
+
   App.sheets.creature = (args) => {
     const { state, get } = App.game
     const c = state.creatures[args.id]
@@ -55,6 +61,11 @@
     const tokens = state.sides.me.tokens
     const atGuardable = c.place === 'vault' || c.place === 'guard'
     const selling = args.mode === 'sell'
+    const onSale = c.place === 'stock' && c.owner === null
+    const sale = onSale || args.bought != null
+    if (sale && args.zoom == null) args.zoom = stockZoom()
+    const paid = args.paid; args.paid = false
+    let buy = null
 
     if (mine) {
       if (atGuardable && get.land('me').length) {
@@ -111,29 +122,37 @@
         actions.push(h('p', { class: 'muted creatures-listed' }, `For sale at ${c.price} Tokens.`))
         actions.push(UI.button('Take it back', { kind: 'steel', key: 'unlist', onclick: () => { App.act('unlist', c.id); App.render() } }))
       }
-    } else if (c.place === 'stock' && c.owner === null) {
+    } else if (onSale) {
       const free = get.working('me').length < 6 || get.shown('me').length < 3
       const note = free ? missing(c.price, tokens) : 'You have no free place'
-      actions.push(UI.button(`Buy · ${c.price}`, {
+      buy = UI.button(`Buy · ${c.price}`, {
         kind: 'gold', key: 'buy', disabled: !!note, note,
         onclick: () => {
+          const price = c.price
           const r = App.act('buy', c.id)
-          if (r.ok) App.toast(`${UI.species(c).name} can march tomorrow.`)
+          if (r.ok) { args.bought = price; args.paid = true } // no toast: the window itself shows the receipt
           App.render()
         }
-      }))
+      })
     }
+
+    const foot = sale ? [
+      h('p', { class: `creatures-purse${paid ? ' exchange-paid' : ''}`, role: 'status' },
+        args.bought != null ? `Paid ${args.bought}. You have ` : 'You have ', UI.tok(tokens)),
+      buy
+    ] : null
 
     return {
       title: sp.name,
       body: [
-        UI.card(c),
+        UI.card(c, sale ? args.zoom : undefined),
         h('div', { class: 'pad creatures-sheet' },
           h('p', { class: 'creatures-voice' }, `“${voiceLine(c)}”`),
           h('p', { class: 'creatures-doing' }, UI.doing(c).join(' ')),
           habit(c),
           actions)
-      ]
+      ],
+      foot
     }
   }
 })()

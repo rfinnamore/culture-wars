@@ -14,3 +14,15 @@
 .exchange-item-icon{display:flex;justify-content:center;padding:6px 0}
 .exchange-item-what{margin:0;font-size:15px;line-height:1.35}
 .exchange-item-list{display:grid;gap:6px}
+.scroll>.exchange-item-sheet{margin-bottom:0}
+
+/* The quiet exchange: four for sale in two columns, and one coin when you pay. */
+/* Two to a row, so a lone last card sits in the middle. A wide screen takes them all in one. */
+.exchange .exchange-stock{width:100%;max-width:240px;margin:0 auto}
+@media (min-width:600px){.exchange .exchange-stock{max-width:none}}
+.exchange-paid .tok{animation:exchange-flash 450ms steps(2,end) 1}
+.exchange-paid .tok>canvas:first-child{animation:exchange-drop 450ms steps(4,end) both}
+@keyframes exchange-drop{from{transform:translateY(-18px)}to{transform:translateY(0)}}
+@keyframes exchange-flash{0%,100%{color:var(--gold)}50%{color:var(--sand)}}
+body.still .exchange-paid .tok,body.still .exchange-paid .tok>canvas:first-child{animation:none}
+@media (prefers-reduced-motion:reduce){.exchange-paid .tok,.exchange-paid .tok>canvas:first-child{animation:none}}

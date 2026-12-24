@@ -52,7 +52,7 @@
     if (c.place === 'display') return ['On display']
     if (c.place === 'listed') return ['For sale', `${c.price} Tokens`]
     if (tired) return ['Tired until', `day ${c.rested}`]
-    return c.marched ? ['Marched', 'today'] : ['Ready']
+    return c.marched ? ['Ready', 'tomorrow'] : ['Ready'] // the shop flags a new creature as marched too, so say what is true of both
   }
 
   /** The tier's usual price. */
@@ -72,10 +72,10 @@
       h('div', { class: 'pips', role: 'img', 'aria-label': `Legend ${c.legend} of ${most}` }, Array.from({ length: most }, (_, i) => img(i < c.legend ? 'legend-on' : 'legend-off'))))
   }
   /** The card at a third of the size, as a button. state = one or two short lines, else what it is doing. */
-  function tile(c, { state, key, onclick, chosen, grey } = {}) {
+  function tile(c, { state, key, onclick, chosen, grey, still } = {}) {
     const sp = species(c), lines = state || doing(c)
     return h('button', { type: 'button', class: `card small ${sp.biome} ${grey ? 'tired' : ''} ${chosen ? 'chosen' : ''}`, 'data-key': key, onclick, 'aria-label': `${sp.name}, ${Fight.TIERS[c.tier].name}. ${lines.join(' ')}`, 'aria-pressed': chosen === undefined ? undefined : String(!!chosen) },
-      img(`card-${sp.biome}`, 'art'), img(`crest-${c.tier}`, 'crest'), h('span', { class: 'title' }, sp.name), h('span', { class: 'who' }, sprite(c, 48, !grey)), h('span', { class: 'state' }, lines.map((x) => h('span', {}, x))))
+      img(`card-${sp.biome}`, 'art'), img(`crest-${c.tier}`, 'crest'), h('span', { class: 'title' }, sp.name), h('span', { class: 'who' }, sprite(c, 48, !grey && !still)), h('span', { class: 'state' }, lines.map((x) => h('span', {}, x))))
   }
   /** A creature as one line of a list. With onclick it is a button. right = anything for the right edge. */
   function row(c, { note, right, key, onclick, chosen, grey } = {}) {

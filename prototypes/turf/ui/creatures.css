@@ -21,3 +21,6 @@
 .creatures-price-now{flex:1;text-align:center;font:400 28px/1 var(--px);color:var(--sand)}
 .creatures-sell p{margin:0;font-size:14px;line-height:1.35}
 .creatures-listed{margin:0;font-size:14px}
+.scroll>.creatures-sheet{margin-bottom:0}
+.creatures-purse{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:0 8px;font-size:15px;color:var(--sand)}
+.creatures-purse .tok{font-size:24px}

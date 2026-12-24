@@ -17,9 +17,9 @@
     return h('div', { class: 'exchange' },
       h('section', { class: 'exchange-part' },
         h('h2', {}, 'For sale'),
-        h('div', { class: 'cards' }, stock.map((c) => {
+        h('div', { class: 'cards exchange-stock' }, stock.map((c) => {
           const canPay = tokens >= c.price
-          return UI.tile(c, { key: `stock:${c.id}`, state: canPay ? [`${c.price} Tokens`] : [`${c.price} Tokens`, 'Too dear'], onclick: () => App.open('creature', { id: c.id }) })
+          return UI.tile(c, { key: `stock:${c.id}`, state: canPay ? [`${c.price} Tokens`] : [`${c.price} Tokens`, 'Too dear'], still: true, onclick: () => App.open('creature', { id: c.id }) })
         })),
         h('p', { class: 'muted exchange-note' }, 'One leaves every night.')),
       listings.length > 0 && h('section', { class: 'exchange-part' },
@@ -48,7 +48,7 @@
     // Every target uses the same engine action for its item.
     const use = (id) => {
       const r = App.act(name, id)
-      if (r.ok) { App.toast(r.message); App.close() } else App.render()
+      if (r.ok) { App.ui.paid = true; App.toast(r.message); App.close() } else App.render()
     }
 
     return {
