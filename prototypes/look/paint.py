@@ -147,9 +147,10 @@ def neon():
 SKY = {
     'solar-dunes': ['f', 'E', 'n', 'o', 'p', 'q', 'r'], 'geothermal': ['k', 'm', 'n', 'n', 'o', 'p'],
     'canopy': ['s', 's', 't', 't', 'u'], 'neon-grid': ['0', 'e', 'f', 'E', 'j'],
+    'shallows': ['0', '1', '2', '5', '6', '7'], 'glass-fields': ['e', 'E', 'E', 'F', 'G'], 'hollow': ['I', 'I', 'J', 'J', 'K'],
 }
-GROUND = {'solar-dunes': 'DCBA', 'geothermal': 'onmm', 'canopy': 'uttss', 'neon-grid': 'gfee'}
-HAZE = {'solar-dunes': 'o', 'geothermal': 'm', 'canopy': 's', 'neon-grid': 'e'}
+GROUND = {'solar-dunes': 'DCBA', 'geothermal': 'onmm', 'canopy': 'uttss', 'neon-grid': 'gfee', 'shallows': '8655', 'glass-fields': 'HGFE', 'hollow': 'LKJI'}
+HAZE = {'solar-dunes': 'o', 'geothermal': 'm', 'canopy': 's', 'neon-grid': 'e', 'shallows': '5', 'glass-fields': 'E', 'hollow': 'J'}
 
 
 def scene(region, w, h, floor, landmark, k, at, dim=True, frame=0):
@@ -163,12 +164,13 @@ def scene(region, w, h, floor, landmark, k, at, dim=True, frame=0):
             g[x, y] = sky[min(len(sky) - 1, i + (1 if f > .75 or f > .5 and (x + y) % 2 or f > .25 and x % 2 == 0 and y % 2 == 0 else 0))]
     for x in range(w):
         up = {'solar-dunes': 5 + 4 * math.sin(x / 9), 'geothermal': 9 + 6 * abs(math.sin(x / 7)) + wave(x // 2, 0, 1) * 3, 'canopy': 14 + 6 * wave(x // 6, 0, 2) + 3 * math.sin(x / 3),
-              'neon-grid': 8 + 18 * wave(x // 7, 0, 3)}[region]
+              'neon-grid': 8 + 18 * wave(x // 7, 0, 3), 'shallows': 3 + 5 * max(0, math.sin(x / 13)) + wave(x // 3, 0, 4) * 2,
+              'glass-fields': 6 + 16 * abs(((x * 7) % 23) / 23 - .5), 'hollow': 7 + 5 * math.sin(x / 8) + 5 * wave(x // 4, 0, 5)}[region]
         for y in range(round(floor - up), floor):
             lit = region == 'neon-grid' and x % 7 in (2, 4) and y % 4 == 1 and wave(x, y, 6) > .5
             if (x, y) in g:
                 g[x, y] = 'l' if lit else HAZE[region]
-    if region in ('neon-grid', 'solar-dunes'):
+    if region in ('neon-grid', 'solar-dunes', 'hollow', 'glass-fields'):
         for i in range(w * floor // 260):
             x, y = int(wave(i, 1, 21) * w), int(wave(i, 2, 22) * floor * .45)
             g[x, y] = 'W' if i % 4 == 0 else 'c'
@@ -193,6 +195,15 @@ def shadow(g, cx, y, rx):
         for dy in (-1, 0, 1, 2):
             if (dx / rx) ** 2 + ((dy - .5) / 2.2) ** 2 <= 1 and (cx + dx, y + dy) in g:
                 g[cx + dx, y + dy] = 'k' if (dx + dy) % 2 or abs(dx) < rx * .7 else g[cx + dx, y + dy]
+
+
+def places(folder):
+    """One backdrop for every territory, 132 x 84. The landmark stands in the middle; pages crop the sides as they need."""
+    from shape import T
+    for key, t in T.items():
+        k = min(2.0, 1.25 + t['scale'] * .5)
+        g = scene(t['region'], 132, 84, 57, key, k, (66, 69), False)
+        save(f'scene-{key}', g, 132, 84, folder)
 
 
 # --- small pieces ----------------------------------------------------------------------------------------------------
@@ -248,12 +259,12 @@ def button(ramp):
     return a
 
 
-def save(name, pixels, w, h):
+def save(name, pixels, w, h, folder=None):
     im = Image.new('RGBA', (w, h))
     for (x, y), c in pixels.items():
         if 0 <= x < w and 0 <= y < h:
             im.putpixel((x, y), (*RGB[c], 255))
-    im.save(HERE / 'art' / f'{name}.png', optimize=True)
+    im.convert('P', palette=Image.Palette.ADAPTIVE, colors=64).save(folder / f'{name}.png', optimize=True) if folder else im.save(HERE / 'art' / f'{name}.png', optimize=True)
 
 
 CARDS = {
@@ -283,6 +294,9 @@ def main():
     court = scene('solar-dunes', 116, 72, 50, 'dry-court', 1.75, (40, 60), False)
     shadow(court, 86, 63, 18)
     save('scene-dry-court', court, 116, 72)
+    folder = HERE.parent / 'turf' / 'ui' / 'art'
+    folder.mkdir(parents=True, exist_ok=True)
+    places(folder)
     print('painted', len(list((HERE / 'art').glob('*.png'))), 'pieces')
 
 

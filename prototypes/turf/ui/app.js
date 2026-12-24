@@ -1,0 +1,98 @@
+/* The shell: header, tabs, windows, saving. Screens register themselves in App.tabs and App.sheets. Classic script; exports one global, App. */
+(function () {
+  'use strict'
+  const { h } = Kit, SAVE = 'cw-turf-season', SEEN = 'cw-turf-seen', PLAYED = 'cw-turf-played'
+  const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
+  const write = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)) } catch { /* private window: play on without saving */ } }
+  const data = { layout: LAYOUT, manifest: MANIFEST }
+  let run = null, root, head, main, tabs, veil, toasts, lastTop = null
+
+  const App = globalThis.App = {
+    game: null, tabs: {}, sheets: {}, stack: [], ui: { tab: 'map' },
+
+    /** A new season. Replaces a saved one. */
+    begin({ seed = Math.floor(Math.random() * 1e9) + 1, home, level }) {
+      run = { build: BUILD, seed, home, level, log: [] }
+      App.game = createTurf(data, seed, home, level); App.stack = []; App.ui = { tab: 'map' }
+      write(SAVE, run); App.render()
+    },
+    /** The saved season, or null: { home, level, day }. A season saved by an older build of the rules can't be replayed. */
+    saved() { const s = read(SAVE); return s && s.build === BUILD ? s : null },
+    /** The engine is deterministic, so a season is its seed and the list of what the player did. */
+    resume() {
+      run = App.saved(); App.game = createTurf(data, run.seed, run.home, run.level)
+      for (const step of run.log) App.game.act(...step)
+      App.stack = []; App.ui = { tab: 'map' }; App.render()
+    },
+    leave() { App.game = null; App.stack = []; App.render() },
+    played: () => read(PLAYED) || 0,
+    seen: (id) => (read(SEEN) || []).includes(id),
+    saw(id) { write(SEEN, [...new Set([...(read(SEEN) || []), id])]) },
+
+    /** Every change to the game goes through here. Shows the reason when a move isn't allowed. Does not redraw: call App.render() after. */
+    act(...step) {
+      const r = App.game.act(...step)
+      if (r.ok) { run.log.push(step); write(SAVE, run) } else App.toast(r.error, true)
+      return r
+    },
+    endDay() {
+      const s = App.game.state, before = { day: s.day, points: Object.fromEntries(UI.SIDES.map((x) => [x, s.sides[x].points])), tokens: s.sides.me.tokens, land: App.game.get.land('me'), owned: App.game.get.owned('me').map((c) => ({ ...c })) }
+      if (!App.act('endDay').ok) return App.render()
+      if (App.game.state.over) { write(PLAYED, App.played() + 1); write(SAVE, null) }
+      App.stack = []; App.ui.tab = 'map'; App.open('night', { before })
+    },
+
+    go(tab) { App.stack = []; App.ui.tab = tab; App.render() },
+    open(name, args = {}) { App.stack.push({ name, args, scroll: 0 }); App.render() },
+    /** Swap the top window for another, so closing goes back past both. */
+    swap(name, args = {}) { App.stack.pop(); App.open(name, args) },
+    close() { App.stack.pop(); App.render() },
+    toast(text, bad = false) {
+      const el = h('div', { class: `toast ${bad ? 'bad' : ''}` }, text); toasts.replaceChildren(el); setTimeout(() => el.remove(), 3600)
+    },
+    render
+  }
+
+  const pip = (on) => h('span', { class: on ? 'on' : '' }, UI.icon('strike', 1.5))
+  function header() {
+    const { state: s, get } = App.game, me = s.sides.me, rank = get.standings().indexOf('me') + 1
+    return [h('div', { class: 'day' }, h('b', {}, `Day ${s.day}`), h('small', {}, `of ${s.days}`)),
+      h('button', { type: 'button', class: 'score', 'data-key': 'score', 'aria-label': `${UI.plural(me.points, 'point')}, place ${rank} of 4`, onclick: () => App.go('season') }, UI.flag('me', 1.5), h('b', {}, me.points), h('small', {}, ['1st', '2nd', '3rd', '4th'][rank - 1])),
+      h('div', { class: 'marches', role: 'img', 'aria-label': `${UI.plural(me.marches, 'march').replace('marchs', 'marches')} left today` }, [0, 1, 2].map((i) => pip(i < me.marches))), UI.tok(me.tokens, 20)]
+  }
+
+  function render() {
+    if (!root) build()
+    const active = document.activeElement, focus = active && active.dataset ? active.dataset.key : null
+    root.className = App.game ? 'playing' : 'title'
+    if (!App.game) { head.replaceChildren(); tabs.replaceChildren(); veil.hidden = true; main.replaceChildren(App.tabs.start()); main.className = 'page'; main.inert = false; return }
+    const s = App.game.state
+    if (s.fight && !App.stack.some((x) => x.name === 'battle')) App.stack = [{ name: 'battle', args: {}, scroll: 0 }] // picked up again after a reload
+    if (s.over && !App.stack.length && App.ui.tab === 'map') App.stack = [{ name: 'ending', args: {}, scroll: 0 }]
+    head.replaceChildren(...header())
+    const node = App.tabs[App.ui.tab](), scroll = main.scrollTop, same = main.dataset.tab === App.ui.tab
+    if (main.firstChild !== node || main.childNodes.length !== 1) main.replaceChildren(node)
+    main.className = App.ui.tab === 'map' ? 'whole' : 'page'; main.dataset.tab = App.ui.tab; main.scrollTop = same ? scroll : 0
+    tabs.replaceChildren(...[['map', 'Map', 'map'], ['creatures', 'Creatures', 'vault'], ['exchange', 'Exchange', 'exchange'], ['season', 'Season', 'ranks']].map(([id, label, icon]) =>
+      h('button', { type: 'button', class: 'tab', 'data-key': `tab:${id}`, 'aria-current': App.ui.tab === id ? 'page' : undefined, onclick: () => App.go(id) }, Kit.icon(icon, 24), label)))
+    const top = App.stack.at(-1), old = veil.querySelector('.scroll'); if (old && lastTop) lastTop.scroll = old.scrollTop
+    veil.hidden = !top; for (const x of [head, main, tabs]) x.inert = !!top
+    if (top) {
+      const sheet = App.sheets[top.name](top.args), fixed = sheet.fixed // fixed: the player has to press a button inside, so there is no close button
+      const body = h('div', { class: 'scroll' }, sheet.body)
+      veil.replaceChildren(h('section', { class: `window ${sheet.wide ? 'wide' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': sheet.title, style: `--frame:url(${ART.window})` },
+        !fixed && h('button', { type: 'button', class: 'shut', 'data-key': 'close', 'aria-label': 'Close', onclick: () => App.close() }, '×'), body, sheet.foot && h('div', { class: 'foot' }, sheet.foot)))
+      body.scrollTop = top.scroll
+    } else veil.replaceChildren()
+    const want = (focus && root.querySelector(`[data-key="${focus}"]`)) || (top && top !== lastTop ? veil.querySelector('button') : null)
+    if (want) want.focus({ preventScroll: true })
+    lastTop = top || null
+  }
+
+  function build() {
+    head = h('header', { class: 'top' }); main = h('main', {}); tabs = h('nav', { class: 'tabs', 'aria-label': 'Screens' }); veil = h('div', { class: 'veil', hidden: true }); toasts = h('div', { class: 'toasts', role: 'status' })
+    root = h('div', { id: 'app' }, head, main, tabs, veil, toasts); document.body.append(root)
+    for (const k of ['gold', 'steel', 'stone']) root.style.setProperty(`--b-${k}`, `url(${ART[`button-${k}`]})`)
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && App.stack.length && veil.querySelector('.shut')) App.close() })
+  }
+})()

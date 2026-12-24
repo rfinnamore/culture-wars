@@ -1,0 +1,122 @@
+# Turf war screens: the contract
+
+One page, phone first (375 x 667, must also work at 320 x 568 and 1280 x 800). The rules are in `../RULES.md`, the game API in `../ENGINE.md`.
+
+| File | Registers | Owner |
+|---|---|---|
+| `kit.js` `ui.css` `app.js` `build.mjs` `dom.mjs` `test_screens.mjs` | `UI`, `App`, styles, tests | lead, do not edit |
+| `map.js` `place.js` (`map.css`, `place.css`) | `App.tabs.map`, `App.sheets.place` | task map |
+| `battle.js` `night.js` (`battle.css`, `night.css`) | `App.sheets.battle`, `.night`, `.ending`, `App.tabs.season` | task battle |
+| `start.js` `creatures.js` `exchange.js` (`start.css`, `creatures.css`, `exchange.css`) | `App.tabs.start`, `.creatures`, `.exchange`, `App.sheets.creature`, `.item` | task creatures |
+
+A css file with the same name as a script is packed automatically. Only add css for things `ui.css` and `shell.css` don't already do. Prefix your own classes with your file's name.
+
+## How a screen works
+Classic scripts in an IIFE, `'use strict'`, no imports, no libraries. Build elements with `const { h } = UI`: `h('div', { class, 'data-key', onclick, 'aria-label' }, ...children)`; false, null and undefined children are skipped.
+- **Tab:** `App.tabs.name = () => element`. **Window:** `App.sheets.name = (args) => ({ title, body, foot, fixed, wide })`. `body` is one element or an array; `foot` stays visible under the scrolling part and holds the main button.
+  `fixed: true` means no close button.
+- Both are called again on **every** `App.render()`, so they are plain functions of the game state plus what the player has picked. Keep picks in `args` (mutate it, then `App.render()`) or in `App.ui`. Never keep them in elements or closures.
+- Read with `App.game.state` and `App.game.get`. Change with `App.act(name, ...args)` only, then `App.render()`. It saves, and it shows the reason if the game refuses. **Never** change `state` yourself and never call `App.game.act`.
+- `App.open(name, args)`, `App.swap(name, args)` (replace the top window), `App.close()`, `App.go(tab)`, `App.toast(text)`, `App.endDay()`, `App.begin({ home, level })`, `App.saved()`, `App.resume()`, `App.leave()`, `App.played()`.
+- **Every button has a `data-key`**, exactly as listed here. Tests press them, and the shell uses them to give focus back after a redraw.
+- Don't invent rules. If a button is blocked, show it disabled with the real reason as its `note`; when unsure, find the check in `../engine.js`.
+
+## Words
+Plain and short; a 12-year-old should follow it. Headline = species ("Hart"); the creature's own name is small, in quotes or after a dot. Never show ids, keys, stat maths or the words "odds", "edge", "tier", "AI" or "bot".
+Say "starts 18 ahead", "wins about 7 times in 10", "tired until day 4". "1 day", "2 days". No exclamation marks.
+**Secret:** a rival's or wild creature's `plan` must never be read or shown. Its habit is public: `UI.nature(c).instinct`, shown as "Usually" plus `UI.plan(...)`.
+
+## Pieces in `UI` (read `kit.js` first)
+`view(landKey, { left, right, sign })` painted place, 216 px high, with creatures standing in it · `card(c)` full card · `tile(c, { state, key, onclick, chosen, grey })` small card, 112 px wide, three across on a phone inside `h('div', { class: 'cards' })`
+· `row(c, { note, right, key, onclick, chosen, grey })` list line inside `.crows` · `button(label, { kind: 'gold' | 'steel' | 'stone', key, onclick, disabled, note })`: one gold button per screen, the thing to do next · `box(title, ...kids)` dark panel · `odds(p)` ten blocks
+· `icon('strike' | 'block' | 'trick' | 'visitor' | 'wall' | 'lure' | 'tonic' | 'moon', zoom)` · `plan(moves)` · `flag(side, zoom)` · `tok(n)` Tokens with a coin · `tip(id, text)` hint for a first season
+· helpers `who(side)`, `landName(key)`, `place(key)` (has `.region`, `.line`, `.at`, `.flag`, `.label`), `species(c)`, `nature(c)`, `plural(n, word)`, `tens(p)`, `chance(p)`, `price(c)`, `doing(c)`, `MOVE`, `LOSES`, `SIDES`.
+CSS ready to use: `.pad` (padding inside a window), `.pair` (two columns), `.crows`, `.cards`, `.facts` (icon + text list), `.choice` (square toggle, `aria-pressed`), `.seg`, `.muted`, `.good`, `.bad`, `.row`, `.stack`. Text in windows sits in a `.pad`; `view` goes edge to edge.
+
+---
+## map.js: `App.tabs.map`
+Start from `../../world/page.js`, which already draws all of this for a demo, and keep its drawing, scaling, `WorldMap` calls, beat and label layout. It must be **one element, made once and returned every time**, updated on each call.
+- Owners come from `state.land[key].owner`, not `WORLD.demo`. `UI.owner(side)` gives colour, dark and banner art; the player's flag is `WORLD.owners.you`.
+- 24 label buttons `terr:<key>`, `aria-label` = "Name, Region, yours | held by Vesper | wild" plus ", you can march here" and ", a wild Hart is visiting" when true. A press or a tap on the land sets `App.ui.sel = key` and renders. Tapping open sea clears it.
+- **Where I can march** (`get.targets('me')`, only while I have marches and an awake creature): a thin outline along the inside of those territories in `#ffd65a`, blinking on the 520 ms beat, still when motion is reduced. Selection stays the black and white one.
+- **Marks**, drawn on the map canvas at one native pixel per pixel from `UI.rows(name)` with `UI.INK`: `visitor` on land with a visitor, at the flag's position mirrored across the marker (`2 * at[0] - flag[0] - 12`, `flag[1] + 2`), bobbing one pixel on
+  the beat; `wall` just below the flag (`flag[0] + 2`, `flag[1] + 16`) when `land.wall`. Owned land with no guard: its flag at half opacity.
+- **Panel** under the map, fixed height about 124 px so the map never jumps, no scrolling at 375 px. Right column: `end-day` (steel, but gold when there is nothing left to do). Left column:
+  - nothing chosen: what to do now in one line, for example "Pick a place with a gold edge to march on." / "Nobody is awake. End the day." / "No marches left. Check your guards, then end the day." and, if any of my land has no guard, "Lowtown has no guard."
+  - chosen: name (24 px pixel font), owner flag and name, then one line: "Hart on guard, starts 18 ahead", "No guard", or for mine "Hart guards it, 3 points tonight"; plus "A wild Kraken is here" if visited. Button `open:<key>`: "Attack", "Hunt", "Guard" (mine) or "Look".
+- `end-day`: ends at once if I have no marches left or no awake creature or no targets. Otherwise the first press only changes the label to "Sure? 2 marches left" and the second one ends the day. Keep that in `App.ui.arm`; picking anything else clears it.
+- `UI.tip('map', 'Gold edges are places you can march on. You get three marches a day.')` floats at the top of the map.
+
+## place.js: `App.sheets.place`, args `{ key, what, send, guard, plan, pick }`
+Always: `UI.view(key, { right: the guard })`, then in a `.pad`: owner line with flag, region and `UI.place(key).line` in muted text, and `Signal Hill` / `The Gate` get their power from RULES.md in one line.
+
+**Not mine.** Who is on guard: species, rarity, owner, "Starts 18 ahead" with why ("at home here" / "away from home" / "tired" / "wild"), "Usually" + plan icons, wall if it has one. A second creature visiting: segmented buttons `what:attack` and `what:hunt` ("The guard" / "The visitor") when both are in
+`get.targets`; for a hunt the view shows the visitor. Default to whichever is possible.
+- If I can march: "Who do you send?" and one `UI.row` per `get.awake('me')`, key `send:<id>`, sorted by `get.odds` best first, `right` = "7 in 10" over a small `odds` bar; the first is chosen by default. A creature that is guarding now says "Leaves Sunfall weaker tonight" in its note.
+  Under the list, the stakes for the chosen one: "Win, and you keep the land and Ammit. Lose, and Hart is tired until day 5." Days come from `Fight.rest({ sides, score: [0, 1] }, [tier, tier])[0]` added to today; a hunt wins only the creature. With a wall: "Win, and the wall falls. The guard stays."
+- Foot: gold `march` "Send Hart". No guard: "Nobody is on guard. Walk in." and the same button. After `App.act('march', ...)`: if `state.fight`, `App.stack = []; App.open('battle')`; if I walked in, stay here so I can choose a guard.
+- If I can't: one sentence saying why, no `march` button: not next to your land · already fought over today · no marches left today · everybody is tired or has marched.
+
+**Mine.** "Who guards it?" with one row per creature of mine in the Vault or on guard, key `guard:<id>`, current guard first, then best points tonight. Note: "At home, scores 3 tonight" (`get.fits` → its legend) or "Away from home, scores 1 tonight", plus "guards Sunfall now", "tired until day 4".
+`args.pick` or the current guard is chosen at first. For the chosen one, the plan: three columns "Round 1, 2, 3", each with three `.choice` buttons `plan:<0-2>:<move>` with icon and word. Start from its current plan, else its nature's instinct if `War.goodPlan`, else any good plan.
+Line: "Attackers know it usually goes" + instinct icons + ". Surprise them." Foot: gold `post` "Put Hart on guard" / "Save the plan"; disabled with "Use at least two different moves" when `!War.goodPlan`. Use `setPlan` if it already guards here, else `post`. After it: toast, stay.
+Then steel buttons: `recall` "Back to the Vault" when guarded; `wall` "Build a wall · 50" and `lure` "Set a lure · 30" with icon and one line on what they do, disabled with the reason ("You need 40 more Tokens", "Already built this season", "Already lured today", "A visitor is already here", "One lure a day").
+The game doesn't say whether I lured today, so keep that in `App.ui.lured = day` and still trust `App.act`. The visitor on my land can be hunted: segmented buttons `what:guard` ("Your guard") and `what:hunt` when `get.targets` allows it, defaulting to guard.
+First season tip: `UI.tip('guard', 'Guards score every night, but whoever takes the land keeps the guard.')`
+
+## battle.js: `App.sheets.battle`, no args, always `fixed`, everything from `state.fight`
+The best screen in the game. No scrolling at 375 x 667 until the result.
+- `UI.view(fight.key, { left: attacker, right: foe })`. Under it two names (mine left, theirs right, species, small rarity) and the score: two big numbers and one bar split by share of the total, mine `--mint`, theirs `--red`, with "You need more than 23 to win" (a tie holds). The head start is
+  named: "Ammit started 18 ahead."
+- Rounds so far, one line each, `data-key="round:0"` on the element: both moves with icon and word, who scored and how much: "Strike beats Trick · +14 for you". Same move: "Both Block · Ammit +3" or "Both Block · nobody scores". If `War.why(...)` gives a reason for the winner's move, add it small
+  ("Water drowns fire"); when a myth changed the points don't guess, leave it out.
+- What I know: "Usually" + its instinct icons, always. An element with `data-key="tell"`: when `fight.peek` is for this round "Signal Hill sees it: Strike next."; else when `fight.tell` "It gives itself away: it will not Strike."; else empty.
+- Three big buttons in a row, `move:strike`, `move:block`, `move:trick`: icon at zoom 3, word, "beats Trick" (`UI.LOSES`), and "+12 if it lands" from `War.worth(side, move, foeSide)` with `state.fight.s.sides`. Tint strong moves (`War.edge(...).times > 1`) `.good` with "strong" and weak ones "weak"; words, not only colour.
+- `peek` steel button "Ask Signal Hill" only when I own `signal-hill` and `!state.sides.me.peeked` and the fight isn't done.
+- After a press: play the round as a short moment before the next choice, at most 700 ms, skipped with reduced motion (`Kit.still()`): attacker and guard step toward each other (CSS steps), the two move icons show above them, the points float up. The buttons must work again at once in the tests, so never
+  block on a timer; a new press just cuts the animation short.
+- **Result** when `fight.done`: "You win" / "You lose" as a headline in place of the buttons; what changed: "Dry Court is yours, and so is Ammit." · "Ammit is yours." · "The wall falls. Ammit still holds Dry Court." · "Ammit held Dry Court."; where a captured creature went if not the Vault (on display, or sold for
+  half because every place is full: compare `place` / `owner`); `why.decided`, and `why.instead` if any; "Hart is tired until day 5" when tired. Gold `done`: "Choose a guard" when I took land, else "Back to the map".
+  `done`: `App.act('finish')`, then `App.stack = []` and, if I took land (`won`, `what === 'attack'`, the land's owner is `me`), `App.open('place', { key })`, else `App.render()`.
+- First season tip above the buttons: `UI.tip('moves', 'Strike beats Trick. Trick beats Block. Block beats Strike.')`
+
+## night.js
+**`App.sheets.night`**, args `{ before: { day, points, tokens, land, owned } }`, `wide: false`, `fixed`. Reads `state.report`. Title "Night 3" with the moon icon. In this order:
+1. **What happened to you**, only fights where `from === 'me'` or land of mine was walked into (`walk` with the key in `before.land`): one panel each, element `data-key="fight:<land key>"`, both creatures from `r.cast` (never look the creature up, it may be gone), "Vesper's Kraken took Lowtown and kept Hart" in `.bad` or
+   "Hart held Lowtown against Vesper's Kraken" in `.good` or "Your wall at Lowtown fell. Hart is still there.", the rounds as small icon pairs, then `why.decided`. For the defender `why.instead` is no use, leave it out. Nothing happened: "Nobody touched your land."
+2. **Points**: four rows sorted by points, flag, name, "+7", total, and a bar scaled to the best total. Mine highlighted. Changes in place are said ("You move up to 2nd").
+3. **For you**: Tokens gained, listings sold, "Hart is ready again" for creatures awake now that weren't, new visitors on or next to my land ("A wild Kraken is at The Gate").
+4. **Elsewhere**, inside a closed `<details>`: the other `text` lines.
+Foot: gold `next`: "Start day 4", or "See how it ended" when `state.over` → `App.swap('ending')`; otherwise `App.close()`.
+
+**`App.sheets.ending`**, `fixed`. "You win the season" or "Vesper wins the season"; `UI.view` of the winner's best place with their highest legend creature; four final rows as above; a small line chart drawn on a canvas from `state.history` (four colours plus the flag at the end of each line, 7 nights, pixel steps); "Your season": captured, stolen from
+you, hunted, fights won of all, favourite move from `tally`; your best creature as a `UI.tile`. Foot: gold `again` "New season" → `App.leave()`; steel `look` "Look at the map" → `App.stack = []; App.go('season')`.
+
+**`App.tabs.season`**: the same four rows, land held, the chart, "Night 3 of 7", the last night's report again (button `report` when `App.ui.before` exists; set it in `night`), a short "How to score" box from RULES.md, and a stone button `leave` "Leave this season" that asks "Sure?" on the first press.
+
+## start.js: `App.tabs.start`
+A title screen. The world map picture (`WORLD_PNG`, first of four frames side by side, use it as a background cropped to the middle) behind "Turf War" in big pixel type. If `App.saved()`: gold `resume` "Carry on, day 3" (day = 1 + number of `endDay` in `log`). Then:
+- "Pick your home": four `.choice` buttons `home:<region>` for the home regions, each with `UI.img('card-' + region)` cropped to its picture, the region's name and "Omen, Ophan, Filament, Talaria" (its four species). One is chosen at first.
+- "Rivals": `level:easy` "First season" (march once a day, make more mistakes) and `level:full` "Full strength". Default easy until `App.played() > 0`.
+- Rules in four short `.facts` lines: beat a guard and you keep the land and the guard; guards score every night, more at home; anything on guard can be taken, the Vault is safe; most points after seven nights wins.
+- `begin` "Start" (gold, or steel if there is a saved season, with the note "Your saved season ends"). `App.ui` is reset by `begin`, so keep the picks in `App.ui.home` and `App.ui.level`.
+
+## creatures.js
+**`App.tabs.creatures`**: "Working" with "4 of 6", tiles for vault, guard and listed ones, key `creature:<id>` → `App.open('creature', { id })`, tired ones `grey`, ready ones first; then "On display", "0 of 3", with one line saying what display is for (safe, seen by everyone, can't work). Empty places are drawn as dashed outlines, 112 x 178.
+
+**`App.sheets.creature`**, args `{ id, mode, price }`. Body: `UI.card(c)`, one line in its own voice (`UI.species(c).voice.idle`, or `voice.idle2` if mine), what it is doing, "Usually" + instinct. Then what can be done, only what applies:
+| Key | When | Does |
+|---|---|---|
+| `to-guard` gold "Put on guard" / "Move" | mine, vault or guard, I have land | lists my land as `at:<key>` buttons with "At home, scores 3" or "Away, scores 1" and who guards it now → `App.swap('place', { key, pick: id })` |
+| `recall` | mine, guard | back to the Vault |
+| `tonic` "Wake it · 40" | mine, tired, vault or guard | disabled with "You need 20 more Tokens" |
+| `show` / `unshow` | mine, vault or guard / display | disabled with the reason when three are shown or six are working |
+| `sell` | mine, vault | price stepper: starts at `UI.price(c)`, `price:-10`, `price:10`, clamped 10 to 999; "You get 57 after the 5% fee"; how likely in words (up to its usual price: sells most nights; up to a quarter more: some nights; up to half more: rarely; above: nobody pays that); gold `list` |
+| `unlist` | mine, listed | shows its price |
+| `buy` gold "Buy · 60" | stock | disabled with "You need 20 more Tokens" or "You have no free place". After buying say it can march tomorrow |
+A rival's or wild creature shows the card, where it is and its habit, and nothing to press.
+
+## exchange.js
+**`App.tabs.exchange`**: "For sale": four tiles (`stock:<id>`, state = "60 Tokens" and "Too dear" when I can't pay) → `App.open('creature', { id })`. "One leaves every night." "Your listings" if any. "Items": three rows `item:lure`, `item:tonic`, `item:wall` with icon, price and one line on what they do → `App.open('item', { name })`.
+**`App.sheets.item`**, args `{ name }`: big icon, what it does, then "Use it where?" with one `use:<land key or creature id>` button per place the game would accept (own land with no visitor; own land never walled; own tired creatures in vault or guard). None: say so in a sentence. Not enough Tokens: buttons disabled and the
+missing amount shown. After use: toast, close.
