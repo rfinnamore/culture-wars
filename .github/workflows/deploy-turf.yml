@@ -1,14 +1,14 @@
 name: Deploy turf prototype to GitHub Pages
 
-# Publishes the playable turf war at /culture-wars/turf/ beside the live game. The artifact is the
-# normal web build plus the one self-contained page from prototypes/turf/ui/, so the rest of the
-# site stays exactly as main has it (this branch contains main).
+# Publishes the playable turf war at /culture-wars/turf/ beside the live game.
+# The web build always comes from main, so this can never roll the live site back; the prototype
+# page comes from prototype/relay-moth. The github-pages environment allows this branch too.
 on:
   push:
     branches: [prototype/relay-moth]
     paths:
       - prototypes/turf/**
-      - prototypes/look/art/**
+      - prototypes/look/**
       - prototypes/world/world.png
       - prototypes/world/layout.json
       - prototypes/world/world.json
@@ -38,18 +38,36 @@ jobs:
       VITE_SUPABASE_URL: https://lqpjrxpuacuifoyrcyxj.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_jde_tcbHi6iqpwCV7bHm4g_UKk39ciD
     steps:
-      - uses: actions/checkout@v4
+      - name: The live web app (from main)
+        uses: actions/checkout@v4
+        with: { ref: main }
+      - name: The prototype sources (from this branch)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          path: proto
+          sparse-checkout: |
+            prototypes/turf
+            prototypes/look
+            prototypes/world
+            prototypes/roster
+            prototypes/menus
+            prototypes/war
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with: { node-version: 26 }
       - run: npm ci --prefix web
       - run: npm run build --prefix web
-      - run: npm test --prefix web || true # not the gate for the prototype; the checks below are
-      - run: node --test prototypes/turf/test_fight.mjs prototypes/turf/test_engine.mjs prototypes/turf/ui/test_screens.mjs
-      - run: node prototypes/turf/ui/build.mjs && git diff --exit-code prototypes/turf/ui/index.html
+      - name: Check the prototype
+        working-directory: proto
+        run: |
+          node --test prototypes/turf/test_fight.mjs prototypes/turf/test_engine.mjs prototypes/turf/ui/test_screens.mjs
+          node prototypes/turf/ui/build.mjs
+          git diff --exit-code prototypes/turf/ui/index.html || { echo "prototypes/turf/ui/index.html is stale: run node prototypes/turf/ui/build.mjs and commit it"; exit 1; }
       - name: Add the turf prototype beside the game
         run: |
           mkdir -p web/dist/turf
-          cp prototypes/turf/ui/index.html web/dist/turf/index.html
+          cp proto/prototypes/turf/ui/index.html web/dist/turf/index.html
       - uses: actions/upload-pages-artifact@v3
         with: { path: web/dist }
 
