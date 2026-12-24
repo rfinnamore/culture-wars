@@ -1,6 +1,6 @@
 # Roadmap
 
-_2026-12-24 · Plan of record. **Now: M5, the Alpha.** Next step: M5.1, one fight screen with effects, shown to Ryan._
+_2026-12-24 · Plan of record. **Now: M5, the Alpha.** M5.1 is done. Next step: M5.2, design on paper._
 
 | Milestone | What | State |
 |---|---|---|
@@ -22,7 +22,7 @@ Set by Ryan, 2026-12-24: bring everything together around the core mechanics int
 - Tiers follow `culture-wars-model-routing`. Anything that moves Tokens or creatures, or grants power, is `core` and gets the Astra review.
 - One new chat per step.
 
-### M5.1 The look, proven on one screen ← waiting for Ryan's phone check
+### M5.1 The look, proven on one screen **done 2026-12-24**
 Prototype only. Needs no decisions from Ryan.
 - [x] `design`: how a real fight runs: [FIGHT.md](FIGHT.md).
 - [x] `ui`: pixelfx copied into `web/src/fx/pixelfx` (core and 12 effects) behind `web/src/fx/fx.js`.
@@ -32,10 +32,10 @@ Prototype only. Needs no decisions from Ryan.
 - [x] Ryan saw the filmed fight: "looks great" (2026-12-24).
 - [x] One quiet screen, the exchange: Buy and your Tokens in view, two creatures to a row, one coin when you pay.
 - [x] Both published to `/turf/` together, as he asked (2026-12-24).
-- [ ] **Ryan plays a fight and buys a creature on his own phone.**
+- [x] Ryan on the published build: "this looks good". **The fight, the `fx` module and the volumes are now frozen.** He didn't say how it ran on his phone, so smoothness and Safari stay open in M5.7.
 - **Done when:** Ryan has played a fight on his own phone and says yes, and both screens pass the five checks. Then the fight, the `fx` module and the volumes are frozen.
 
-### M5.2 Design on paper, and simulate it
+### M5.2 Design on paper, and simulate it ← next
 - [ ] Ryan's three decisions, listed at the bottom of this page.
 - [ ] The open list in [FIGHT.md](FIGHT.md): friendly shield, plan scouting by a second account, fights as locks, Mandrake, one clock or three.
 - [ ] Real time: when night falls, guards that stay a night, the timer, players who are away, server-run rivals. Change the prototype engine to match and run `strategies.mjs` at 200 seasons on both levels. **The one-night guard rule changes the balance; don't assume it holds.**
@@ -82,7 +82,7 @@ Prototype only. Needs no decisions from Ryan.
 - [ ] **Release only on Ryan's word.** Database first, then the site. Then a signed-in check on the live site.
 
 ### Decisions only Ryan can make
-None blocks M5.1. All three are needed in M5.2.
+All three are needed in M5.2. Asked on 2026-12-24, not answered yet.
 1. **The old game at the switch.** 40 hubs, prices, pools, sieges and Tokens go. _My recommendation: start fresh. He is the only player, and it won't be this cheap again. The 68 Founders stay one of a kind and go into the wild._
 2. **What survives a season.** _My recommendation: creatures, looks, history and results stay. Land, points and Tokens reset._
 3. **Do the server's rivals stay in the real world** until enough people join? _My recommendation: yes. Five people on 24 territories may never meet._

@@ -70,6 +70,10 @@ _Agreed in chat, built as a prototype, kept. None of it is in the real game yet:
 - `scripts/simulate-economy.ts` played 30 days with 6, 15 and 40 bots. Today's numbers did not inflate, kept resales high, let the most sellers profit, and left even the poorest bot above its starting 1000 T. Lower rent and higher fees mainly slowed trading. Bots are not people: re-check with real data after the friend playtest.
 - The leaderboard ranks by the current price of what a player owns. Wallets are private, so it is called Holdings, not net worth.
 
+## M5.1 approved (Ryan, 2026-12-24)
+- The new fight and the quiet exchange are good ("this looks good", on the published `/turf/` build). The fight, the `fx` module and the effect volumes are frozen.
+- That covers the additions to the locked look he was told about: shadows under creatures, breathing out of step, and smaller cards in the shop on short phones.
+
 ## Open
 _The first three need Ryan before M5.2 can finish; my recommendations are at the bottom of the M5 section in [ROADMAP.md](state/ROADMAP.md)._
 1. **What happens to the live game at the switch?** Hubs, prices and Tokens go away with the turf war. Ryan is the only player, so a fresh start is cheap now. He decides.

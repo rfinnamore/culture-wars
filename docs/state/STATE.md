@@ -1,6 +1,6 @@
 # State of the project
 
-_Checked 2026-12-24, 02:55 UTC. **Live:** 68 creatures, habitats and the pixel interface (released 2026-12-24). **Turf war prototype:** kept by Ryan, playable at https://rfinnamore.github.io/culture-wars/turf/. **Now:** M5, the Alpha. M5.1 (new fight screen with effects, quiet exchange) is published to `/turf/` and waits for Ryan's phone check._
+_Checked 2026-12-24, 19:50 UTC. **Live:** 68 creatures, habitats and the pixel interface (released 2026-12-24). **Turf war prototype:** kept by Ryan, playable at https://rfinnamore.github.io/culture-wars/turf/. **Now:** M5, the Alpha. M5.1 is done and published to `/turf/` (new fight with effects, quiet exchange); M5.2, design on paper, is next._
 
 [Roadmap](ROADMAP.md) · [The Alpha](ALPHA.md) · [Visual style](VISUAL-STYLE.md) · [Creatures](CREATURES.md) · [Release record](RELEASE-CREATURES.md) · [Decisions made for Ryan](REVIEW-LOG.md)
 
@@ -102,4 +102,4 @@ reselling and collecting rent were run on the live database as made-up players a
 - Kept for reference: `relay-moth/` (first art proof), `roster/` (the art and founder source), `menus/` (interface design), `showdown/` (first fight).
 
 ## Next
-Ryan's phone check closes M5.1 in [ROADMAP.md](ROADMAP.md). Then M5.2, design on paper, in a new chat.
+M5.2 in [ROADMAP.md](ROADMAP.md), in a new chat: see [NEXT-CHAT.md](NEXT-CHAT.md). It starts with Ryan's three season questions.

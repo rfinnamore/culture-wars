@@ -227,3 +227,4 @@ Not checked: a real phone, Safari, a screen reader. No outside code review: noth
 
 Not checked: a real phone, Safari, a screen reader. No outside code review: nothing here changes how Tokens move. DeepSeek coded it ($0.013 on the key).
 
+**Ryan, 2026-12-24, after both screens were published:** "this looks good". M5.1 closed. He didn't report on phone speed or Safari.

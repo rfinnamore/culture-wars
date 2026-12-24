@@ -11,7 +11,7 @@ _A real test on our screens. **Middle is the target:** one effect, our colours, 
 ## The look
 - **Late-90s pixel art.** Thick dark outlines (`#0d0a1a`), stone, sand, wood and glow. Favourites to measure against: Sunfall, Dry Court, Greywater.
 - **50 colours**, in `INK` in [`prototypes/world/art.py`](../../prototypes/world/art.py). Nothing on screen uses a colour from outside it, except the text colours in `ui.css`.
-- **Whole pixels.** Cards, windows and scenes at 3 screen pixels to one drawn, icons at 2, the header at 1.5. Phones under 360 px wide use 2.5 for cards. A window that must show a whole card with its button (a creature for sale, a capture) goes to 2.5 or 2 on a short screen (M5.1; Ryan can veto). No blur, gradients, rounded corners or smooth scaling.
+- **Whole pixels.** Cards, windows and scenes at 3 screen pixels to one drawn, icons at 2, the header at 1.5. Phones under 360 px wide use 2.5 for cards. A window that must show a whole card with its button (a creature for sale, a capture) goes to 2.5 or 2 on a short screen (M5.1, approved 2026-12-24). No blur, gradients, rounded corners or smooth scaling.
 - **Cards** are built from their region. Rarity is a crest with its own shape. Species name first, own name small.
 - **Windows** are cut stone with gold corners over deep blue. **One gold button per screen**, the thing to do next.
 - **Type:** Jersey 10 for names, numbers and buttons; the plain font for sentences, never under 13 px.
@@ -51,7 +51,7 @@ Working source: `prototypes/look/paint.py` (art), `prototypes/turf/ui/kit.js` an
 
 **Text inside effects:** some draw their own letters in their own font. Don't use `ui/quest-complete`, `ui/achievement` or `ui/countdown`; their words can't be changed through an option. Ours are drawn in Jersey 10.
 
-### Picks in the fight (M5.1; Ryan on the filmed fight: "looks great", phone check pending)
+### Picks in the fight (M5.1, approved and frozen 2026-12-24)
 Timing, colours and placement live in [`web/src/fx/picks.js`](../../web/src/fx/picks.js). Change them there.
 
 | Where | Effect | Volume | Note |
