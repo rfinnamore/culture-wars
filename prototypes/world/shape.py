@@ -110,3 +110,16 @@ def crossing(owner, a, b):
     """The shortest straight line over water between two territories: the shore pixel at each end."""
     shore = {k: [p for p, o in owner.items() if o == k and any((p[0] + dx, p[1] + dy) not in owner for dx, dy in AROUND)] for k in (a, b)}
     return min(((p, q) for p in shore[a] for q in shore[b]), key=lambda s: math.dist(*s))
+
+
+GROUND = 9  # a landmark stands this far below its marker, whatever its size
+
+
+def frame_of(t):
+    """Where a territory's landmark sits: left, top of its 40 x 40 plan, its flag, its foot, and the boxes to keep clear of drawing, name and flag."""
+    k, (x, y) = t['scale'], t['at']
+    foot = y + GROUND + round((k - 1) * 16)  # tall ones stand lower, so they don't lean into the place behind them
+    left, top = x - round(20 * k), foot - round(33 * k)
+    flag = t.get('flag', [x + round(11 * k) - 3, top - 1])
+    name = max(23, len(t['name']) * 2 + 4)
+    return left, top, flag, foot, [(x - round(18 * k), top + round(3 * k), x + round(18 * k), foot + 3), (x - name, foot + 1, x + name, foot + 14), (flag[0] - 1, flag[1] - 1, flag[0] + 15, flag[1] + 18)]

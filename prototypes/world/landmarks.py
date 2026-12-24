@@ -4,7 +4,7 @@ Each function takes the animation frame, 0 to 3. Only smoke, light, water and si
 """
 import math
 
-from art import Art, box, ell, line, poly, ring, tube
+from art import Art, Size, box, cells, ell, line, poly, ring, tube
 from shape import BRIDGES, W, crossing, layout
 
 STONE, GOLD, GLASS, PALE = 'dcba', 'lDCB', 'HGFE', 'WWdc'
@@ -14,12 +14,13 @@ def smoke(a, x, y, f, tones='cba', lean=1, size=2):
     """Four puffs climbing and thinning out; the loop is seamless."""
     for i in range(3):
         rise = i * 4 + f
-        cx, cy, r = x + lean * (rise * rise // 26) + (i % 2), y - rise, size + i * .5 - (1 if i == 2 and f > 1 else 0)
+        k = Size.k
+        cx, cy, r = round((x + lean * (rise * rise // 26) + (i % 2)) * k), round((y - rise) * k), (size + i * .5 - (1 if i == 2 and f > 1 else 0)) * k
         puff = {(px, py) for px in range(int(cx - r), int(cx + r) + 2) for py in range(int(cy - r), int(cy + r) + 2) if (px - cx) ** 2 + (py - cy) ** 2 <= r * r + .6}
         for p in puff:
             if i == 2 and (p[0] + p[1]) % 2:
                 continue
-            a.light(tones[0] if (p[0] - 1, p[1] - 1) not in puff else tones[1] if (p[0] + 1, p[1] + 1) in puff else tones[2], p)
+            a.lit(tones[0] if (p[0] - 1, p[1] - 1) not in puff else tones[1] if (p[0] + 1, p[1] + 1) in puff else tones[2], [p])
 
 
 def signal_hill(f):
@@ -53,10 +54,9 @@ def arclight(f):
     bolts = [[(16, 10), (18, 7), (19, 11), (21, 8), (22, 12), (24, 10)], [(16, 9), (17, 12), (20, 9), (21, 13), (23, 9), (24, 11)],
              [(16, 11), (18, 9), (19, 13), (22, 10), (23, 12), (24, 9)], [(16, 10), (18, 12), (20, 7), (21, 10), (23, 8), (24, 10)]]
     path = line(*bolts[f])
-    a.light('i', *{(x + dx, y + dy) for x, y in path for dx, dy in ((0, 1), (0, -1))})
-    a.light('W', *path)
+    a.lit('i', {(x + dx, y + dy) for x, y in path for dx, dy in ((0, 1), (0, -1))}).lit('W', path)
     tip = [(9, 5), (14, 4), (31, 6), (26, 4)][f]
-    a.light('i', *line((12 if tip[0] < 20 else 28, 7), tip))
+    a.lit('i', line((12 if tip[0] < 20 else 28, 7), tip))
     return a
 
 
@@ -99,7 +99,7 @@ def lowtown(f):
         a.dots('W', (25, 22), (27, 21), (27, 22), (27, 23), (29, 22))
     a.rect('b', 25, 5, 25, 8).rect('b', 23, 6, 27, 6).rect('b', 12, 8, 12, 11).dots('P', (25, 4))
     a.shade(box(26, 6, 29, 8), 'dcba')
-    a.light('k', *line((14, 10), (18, 9), (23, 8)))
+    a.lit('k', line((14, 10), (18, 9), (23, 8)))
     return a
 
 
@@ -151,10 +151,11 @@ def blackvent(f):
             body |= ell(cx - r, y - 4, cx + r, y + 2)
         cx = x + lean
         body |= poly((cx - 3, top + 5), (cx - 3, top), (cx - 1, top + 2), (cx + 2, top + 1), (cx + 3, top + 5))
-        a.shade({p for p in body if p[1] <= 33}, 'cbam')
+        a.shade(body & box(0, 0, 39, 33), 'cbam')
         a.dots('q', (cx - 1, top + 2), (cx, top + 2), (cx + 1, top + 2)).dots('r', (cx, top + 2))
         crack = line((cx, top + 5), (cx - 1, top + 9), (cx + 1, top + 12), (x, 32)) & body
-        a.flat({p for p in crack if p[1] < 33}, 'q' if f % 2 else 'o').dots('r', *[p for p in crack if (p[1] - f * 2) % 8 == 0 and p[1] < 33])
+        crack &= box(0, 0, 39, 32)
+        a.flat(crack, 'q' if f % 2 else 'o').flat({p for p in crack if (p[1] - f * 2) % 8 == 0}, 'r')
     a.rect('q', 7, 34, 14, 34).rect('q', 24, 34, 31, 34).dots('r', (8 + f, 34), (26 + f, 34))
     smoke(a, 27, 14, (f + 2) % 4, 'bak', 1, 1.4)
     smoke(a, 12, 11, (f + 1) % 4, 'bak', 1, 1.4)
@@ -259,8 +260,8 @@ def mirrorpan(f):
     a.shade(ell(5, 12, 35, 34), 'HGFE')
     a.flat(ell(7, 14, 33, 32), '0', line='E')
     inside = ell(7, 14, 33, 32)
-    a.flat({p for p in inside if p[1] > 26}, '1').flat({p for p in inside if p[1] > 29}, '2')
-    a.flat({p for p in inside if p[1] in (26, 29) and p[0] % 2}, '1')
+    a.flat(inside & box(0, 27, 39, 39), '1').flat(inside & box(0, 30, 39, 39), '2')
+    a.flat({p for p in inside & (box(0, 26, 39, 26) | box(0, 29, 39, 29)) if p[0] % 2}, '1')
     a.flat(ell(21, 16, 29, 24), 'l').flat(ell(24, 15, 31, 22) & inside, '0').dots('W', (22, 19), (22, 20), (23, 22))
     stars = ((11, 18), (15, 16), (13, 23), (18, 21), (17, 27), (28, 27), (10, 25), (23, 28), (31, 23))
     for i, p in enumerate(stars):
@@ -298,8 +299,8 @@ def quiet_furnace(f):
     a.flat(inner, 'E').flat(ell(13, 17, 27, 40) & box(0, 0, 39, 30), 'n').flat(ell(15, 20 - f % 2, 25, 40) & box(0, 0, 39, 30), 'q').flat(ell(17, 23, 23, 40) & box(0, 0, 39, 30), 'r')
     a.flat(ell(19, 26, 21, 40) & box(0, 0, 39, 30), 'W')
     for x in (13, 20, 27):
-        a.flat({(x, y) for y in range(9, 31)} & dome, 'G')
-    a.flat({(x, 18) for x in range(8, 33)} & dome, 'G')
+        a.flat(box(x, 9, x, 30) & dome, 'G')
+    a.flat(box(8, 18, 32, 18) & dome, 'G')
     a.flat(line((12, 22), (13, 16), (16, 12)), 'W').dots('W', (18, 11), (11, 25))
     a.rect('k', 18, 5, 22, 8).rect('r', 19, 5, 21, 7).dots('W', (19, 5)).rect('b', 20, 2, 20, 4)
     a.rect('a', 9, 31, 31, 31).dots('d', *[(x, 32) for x in range(11, 30, 4)])
@@ -312,9 +313,9 @@ def the_gate(f):
     a.shade(poly((8, 29), (8, 11), (12, 4), (20, 0), (28, 4), (32, 11), (32, 29)), 'dcba')
     door = (ell(12, 6, 28, 26) & box(0, 0, 39, 16)) | box(12, 16, 28, 29)
     a.flat(door, 'I', line='k')
-    a.shade({p for p in door if p[0] < 19 - (p[1] > 20)}, 'LKJJ', line=None).shade({p for p in door if p[0] > 22 + (p[1] > 20)}, 'KJJI', line=None)
-    slit = {p for p in door if 19 - (p[1] > 20) <= p[0] <= 22 + (p[1] > 20)}
-    a.flat(slit, 'M').flat({p for p in slit if 20 <= p[0] <= 21}, 'W')
+    slit = door & (box(19, 0, 22, 20) | box(18, 21, 23, 39))
+    a.shade(door & (box(0, 0, 18, 20) | box(0, 21, 17, 39)), 'LKJJ', line=None).shade(door & (box(23, 0, 39, 20) | box(24, 21, 39, 39)), 'KJJI', line=None)
+    a.flat(slit, 'M').flat(slit & box(20, 0, 21, 39), 'W')
     for y in (13, 18, 23, 27):
         a.dots('I', (14, y), (15, y), (16, y), (25, y), (26, y))
     a.dots('r', (16, 20), (16, 21), (25, 20), (25, 21))
@@ -374,7 +375,7 @@ def greywater(f):
     a.shade(ell(6, 3, 24, 14), 'xvut')
     for i, (x, n) in enumerate(((6, 11), (8, 15), (11, 9), (14, 13), (17, 10), (20, 14), (22, 10), (24, 6))):
         sway = 1 if (f + i) % 4 == 0 else 0
-        a.flat({(x + (sway if y > 9 + n - 3 else 0), y) for y in range(9, 9 + n)}, 'v' if i % 2 else 'u').flat({(x + 1, y) for y in range(10, 7 + n)}, 't')
+        a.flat(cells((x + (sway if y > 9 + n - 3 else 0), y) for y in range(9, 9 + n)), 'v' if i % 2 else 'u').flat(box(x + 1, 10, x + 1, 6 + n), 't')
     a.dots('x', (10, 5), (13, 4), (16, 5), (9, 7))
     a.shade(box(30, 15, 33, 23), 'dcba').shade(poly((25, 21), (26, 17), (28, 17), (29, 21)), 'dcba')
     return a
@@ -433,7 +434,7 @@ def saltgate(f):
     a.flat(ell(15, 19, 25, 40) & box(0, 0, 39, 33), 'B', line='k').flat(ell(16, 20, 24, 40) & box(0, 0, 39, 33), 'k')
     for x in (18, 20, 22):
         a.rect('A', x, 21, x, 25)
-    a.flat({(x, 24) for x in range(17, 24)}, 'A')
+    a.flat(box(17, 24, 23, 24), 'A')
     a.shade(poly((3, 34), (6, 29), (9, 34)), 'WWdc').shade(poly((31, 34), (34, 30), (37, 34)), 'WWdc')
     a.ground(poly((16, 34), (24, 34), (26, 37), (14, 37)), 'D')
     return a

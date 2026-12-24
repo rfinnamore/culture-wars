@@ -19,40 +19,65 @@ INK = {
     'N': '#55311f', 'O': '#96602f', 'P': '#d8404a',                                  # wood, and warning red
 }
 RGB = {c: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for c, h in INK.items()}
-N = 40  # room for one landmark
+N = 72  # room for one landmark at its largest
+
+
+class Size:
+    """Landmarks are drawn from shapes on a 40 x 40 plan. Changing k redraws them bigger or smaller with crisp edges, instead of stretching pixels."""
+    k = 1.0
+
+
+def _at(v):
+    return round(v * Size.k)
 
 
 def _mask(draw):
     im = Image.new('1', (N, N))
     draw(ImageDraw.Draw(im))
     px = im.load()
+    assert px is not None
     return {(x, y) for y in range(N) for x in range(N) if px[x, y]}
 
 
+def cells(spots):
+    """Plan pixels as real ones: each covers whatever its square grew or shrank to, never less than one."""
+    if Size.k == 1:
+        return set(spots)
+    out = set()
+    for x, y in spots:
+        for px in range(_at(x), max(_at(x) + 1, _at(x + 1))):
+            for py in range(_at(y), max(_at(y) + 1, _at(y + 1))):
+                out.add((px, py))
+    return out
+
+
 def poly(*pts):
-    return _mask(lambda d: d.polygon(pts, fill=1, outline=1))
+    q = [(_at(x), _at(y)) for x, y in pts]
+    return _mask(lambda d: d.polygon(q, fill=1, outline=1))
 
 
 def ell(x0, y0, x1, y1):
-    return _mask(lambda d: d.ellipse((x0, y0, x1, y1), fill=1, outline=1))
+    return _mask(lambda d: d.ellipse((_at(x0), _at(y0), max(_at(x0), _at(x1 + 1) - 1), max(_at(y0), _at(y1 + 1) - 1)), fill=1, outline=1))
 
 
 def box(x0, y0, x1, y1):
-    return {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
+    return {(x, y) for x in range(_at(x0), max(_at(x0) + 1, _at(x1 + 1))) for y in range(_at(y0), max(_at(y0) + 1, _at(y1 + 1)))}
 
 
 def line(*pts):
-    return _mask(lambda d: d.line(pts, fill=1))
+    q = [(_at(x), _at(y)) for x, y in pts]
+    return _mask(lambda d: d.line(q, fill=1))
 
 
 def tube(pts, r0, r1=None):
     """A tapered curve through the points: radius r0 at the start, r1 at the end."""
     r1 = r0 if r1 is None else r1
+    pts, r0, r1 = [(x * Size.k, y * Size.k) for x, y in pts], r0 * Size.k, r1 * Size.k
     p = [pts[0], *pts, pts[-1]]
     path = []
     for i in range(1, len(p) - 2):
-        for s in range(24):
-            t = s / 24
+        for s in range(32):
+            t = s / 32
             path.append(tuple(.5 * (2 * p[i][k] + (p[i + 1][k] - p[i - 1][k]) * t
                                     + (2 * p[i - 1][k] - 5 * p[i][k] + 4 * p[i + 1][k] - p[i + 2][k]) * t * t
                                     + (3 * p[i][k] - p[i - 1][k] - 3 * p[i + 1][k] + p[i + 2][k]) * t ** 3) for k in (0, 1)))
@@ -113,20 +138,26 @@ class Art:
         return self.flat(box(x0, y0, x1, y1), c)
 
     def dots(self, c, *pts):
-        for p in pts:
+        for p in cells(pts):
             self.solid[p] = c
         return self
 
     def light(self, c, *pts):
-        for p in pts:
+        for p in cells(pts):
             self.glow[p] = c
+        return self
+
+    def lit(self, c, mask):
+        """Like light, for a mask that is already in real pixels."""
+        for q in mask:
+            self.glow[q] = c
         return self
 
     def rows(self, x, y, rows):
         for j, row in enumerate(rows):
             for i, c in enumerate(row):
                 if c not in '. ':
-                    self.solid[x + i, y + j] = c
+                    self.dots(c, (x + i, y + j))
         return self
 
     def ground(self, mask, c, dither=False):

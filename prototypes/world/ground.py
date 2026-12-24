@@ -1,10 +1,12 @@
 """Sea, coast, terrain, scenery, mountains and harbours. Everything under the 24 landmarks."""
+import heapq
 import math
 import random
 
 from art import wave
+from dressing import DRESSING, SEA
 from features import PIECES, piece
-from shape import AROUND, BRIDGES, H, T, W, WALLS, cells, crossing, rough
+from shape import AROUND, BRIDGES, H, T, W, WALLS, WAYS, cells, crossing, frame_of, rough
 
 # Per region: deep, dark, main, light, shore line, two cliff tones.
 RAMP = {
@@ -37,7 +39,8 @@ BITS = {
     'solar-dunes': [
         ['..kk....', '.kvuk.k.', '.kvukkvk', 'kkvukvuk', 'vkvuuukk', 'uuvukkk.', 'kkvuk...', '.kvuk...', '.kkkk...'],
         ['...kkk...', '..kDCBk..', '.kDCkBAk.', 'kDCCkBBAk', 'kDCCkBBAk', 'kkkkkkkkk'],
-        ['.kkk.', 'kDCBk', 'kCBAk', 'kkkkk'],
+        ['.kk..', 'kvuk.', 'kvukk', 'kvvuk', 'kuukk', '.kkk.'],
+        ['..k.k..', '.kvkvk.', 'kvuuuvk', '.kuOuk.', '..kOk..', '..kOk..', '..kkk..'],
         ['....DDDD...', '..DDCCCBBA.', 'DDCCCBBAAAA'],
         ['...DDD..', '.DDCCBA.', 'DCCBBAAA'],
     ],
@@ -89,6 +92,7 @@ def peak(half, seed):
     return rows
 
 
+TRAIL = {'neon-grid': 'h', 'geothermal': 'm', 'canopy': '9', 'solar-dunes': 'A', 'shallows': '9', 'glass-fields': 'E', 'hollow': 'L'}
 PEAKS = [peak(8, 3), peak(5, 14), peak(10, 25), peak(7, 36), peak(9, 47)]
 
 # Rocks nobody owns, in open water: left, top, drawing.
@@ -116,8 +120,13 @@ class Ground:
         for pair in BRIDGES:
             for x, y in crossing(self.owner, *pair):
                 self.taken |= {(x + i, y + j) for i in range(-8, 9) for j in range(-9, 8)}
-        self.pieces = []
+        self.foot = {k: frame_of(t)[3] for k, t in T.items()}
+        self.keep = {k: frame_of(t)[4] for k, t in T.items()}
+        self.pieces = self._set_pieces()
+        self._bumps = {}
+        self.trails = self._trails()
         self.bits = self._scatter()
+        self.life = self._life()
         self.lip = {p for p, k in self.owner.items() if any(self.owner.get((p[0] - dx, p[1] - dy), k) != k for dx, dy in ((1, 0), (0, 1)))}
         self.edge = {p for p, k in self.owner.items() if any(self.owner.get((p[0] + dx, p[1] + dy), k) != k for dx, dy in ((1, 0), (0, 1)))}
 
@@ -151,24 +160,26 @@ class Ground:
             rng = random.Random(key)
             region, mine = t['region'], [p for p, k in self.owner.items() if k == key]
             rng.shuffle(mine)
-            placed = []
-            def clear(foot, side=17):
-                for p in foot:
-                    dx, dy = p[0] - t['at'][0], p[1] - t['at'][1]
-                    drawing, name, flag = abs(dx) < side and -20 < dy < 23, abs(dx) < 23 and 9 < dy < 23, 6 < dx < 24 and -27 < dy < -6
-                    if self.owner.get(p) != key or p in self.taken or drawing or name or flag:
-                        return False
-                return True
+            placed = [(x + w / 2, y + h / 2, w, h) for x, y, _, w, h in self.pieces]
+            zones = [b for k, boxes in self.keep.items() if math.dist(T[k]['at'], t['at']) < 110 for b in boxes]
 
-            if key in PIECES:
-                drawing, w, h = piece(PIECES[key])
-                spots = [(x, y) for x, y in mine if clear([(x + i, y + j) for i, j in drawing], 14)]
-                if not spots:
-                    raise SystemExit(f'{key}: no room for its set piece, {w} x {h}')
-                # as far from the landmark as from the coast, so it sits inland
-                x, y = max(spots, key=lambda p: min(math.dist((p[0] + w / 2, p[1] + h / 2), t['at']), 48) + rng.random())
+            def clear(foot):
+                return all(self.owner.get(p) == key and p not in self.taken and not any(x0 <= p[0] <= x1 and y0 <= p[1] <= y1 for x0, y0, x1, y1 in zones) for p in foot)
+            # what belongs to this place, as close round the landmark as it fits
+            foot_at, kinds = (t['at'][0], self.foot[key] - 4), DRESSING[key]
+            wanted, n = max(3, len(mine) // 800), 0
+            for x, y in sorted(mine, key=lambda p: math.dist(p, foot_at) + wave(p[0] // 3, p[1] // 3, 71) * 22):
+                if n >= wanted:
+                    break
+                bit = kinds[n % len(kinds)]
+                w, h = len(bit[0]), len(bit)
+                if not clear([(x + i, y + j) for i in range(-1, w + 1) for j in range(-1, h + 1)]):
+                    continue
+                if any(abs(x + w / 2 - a) < (w + c) / 2 + 3 and abs(y + h / 2 - b) < (h + d) / 2 + 2 for a, b, c, d in placed):
+                    continue
                 placed.append((x + w / 2, y + h / 2, w, h))
-                self.pieces.append((x, y, drawing))
+                out.append((y + h, x, y, bit))
+                n += 1
             most = len(mine) // {'canopy': 380, 'neon-grid': 330, 'glass-fields': 480}.get(region, 800)
             order = sorted(mine, key=lambda p: -round(self.near[p] / 4))
             big, small = [b for b in BITS[region] if len(b[0]) * len(b) > 48], [b for b in BITS[region] if len(b[0]) * len(b) <= 48]
@@ -188,6 +199,88 @@ class Ground:
                 placed.append((x + w / 2, y + h / 2, w, h))
                 out.append((y + h, x, y, bit))
         return sorted(out, key=lambda b: b[0])
+
+    def _set_pieces(self):
+        out = []
+        zones = [b for boxes in self.keep.values() for b in boxes]
+        for fn, homes in PIECES:
+            drawing, w, h = piece(fn)
+            for key in homes:
+                t = T[key]
+                spots = [(x, y) for (x, y), k in self.owner.items() if k == key and all(
+                    self.owner.get((x + i, y + j)) == key and (x + i, y + j) not in self.taken and not any(x0 <= x + i <= x1 and y0 <= y + j <= y1 for x0, y0, x1, y1 in zones) for i, j in drawing)]
+                if spots:
+                    x, y = max(spots, key=lambda p: min(math.dist((p[0] + w / 2, p[1] + h / 2), t['at']), 60) + wave(*p, 7))
+                    out.append((x, y, drawing, w, h))
+                    self.taken |= {(x + i, y + j) for i in range(-1, w + 1) for j in range(-1, h + 1)}
+                    break
+            else:
+                print(f'note: no room for {fn.__name__}')
+        return out
+
+    def _trails(self):
+        """A worn path from each landmark to the next along every way. Scenery keeps off it."""
+        out = {}
+        blocked = {p for k, boxes in self.keep.items() for x0, y0, x1, y1 in boxes[:1] for p in ((x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 - 3))}
+        peaks = set(self.taken)
+        for a, b in sorted(WAYS):
+            start, end = ((T[k]['at'][0], self.foot[k] + 1) for k in (a, b))
+            best, came, heap = {start: 0.0}, {}, [(0.0, start)]
+            while heap:
+                d, q = heapq.heappop(heap)
+                if q == end:
+                    break
+                if d > best[q]:
+                    continue
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        p = (q[0] + dx, q[1] + dy)
+                        if p == q or self.owner.get(p) not in (a, b):
+                            continue
+                        c = d + math.hypot(dx, dy) * max(.2, 1.2 + self.bumps(p) - (.7 if p in out else 0)) + (6 if p in peaks else 2 if p in blocked else 0)
+                        if c < best.get(p, 1e9):
+                            best[p], came[p] = c, q
+                            heapq.heappush(heap, (c, p))
+            if end not in came:
+                print(f'note: no trail from {a} to {b}')
+                continue
+            q, path = end, []
+            while q != start:
+                path.append(q)
+                q = came[q]
+            for i, q in enumerate(path):
+                out.setdefault(q, i)
+        self.taken |= {(x + i, y + j) for x, y in out for i in (-1, 0, 1) for j in (-1, 0, 1)}
+        return out
+
+    def bumps(self, p):
+        """What a spot costs to walk over: rough ground winds the trail, and the shore is best avoided."""
+        if p not in self._bumps:
+            self._bumps[p] = rough(p[0], p[1], 810) * 1.1 + (2 if self.far_in(p) < 4 else 0)
+        return self._bumps[p]
+
+    def far_in(self, p):
+        """Roughly how far inland a pixel is, up to 4."""
+        for d in range(1, 4):
+            if any((p[0] + dx * d, p[1] + dy * d) not in self.owner for dx, dy in AROUND):
+                return d
+        return 4
+
+    def _life(self):
+        """Puts each sea creature in the roomiest open water left on the visible map."""
+        out, used = [], [(158, 356, 44, 34)]  # the serpent's strait
+        for frames in SEA:
+            w, h = max(len(r) for r in frames[0]), len(frames[0])
+            def room(x, y):
+                spots = [(x + i, y + j) for i in range(0, w + 1, 4) for j in range(0, h + 1, 4)]
+                near = min(self.far.get(p, 0) for p in spots)
+                return -1 if near < 5 or any(abs(x + w / 2 - a) < (w + c) / 2 + 6 and abs(y + h / 2 - b) < (h + d) / 2 + 6 for a, b, c, d in used) else min(near, 11)
+            x, y = max(((x, y) for x in range(4 - self.b, W + self.b - w - 4, 4) for y in range(4 - self.b, H + self.b - h - 4, 4)), key=lambda p: room(*p) - (6 if p[0] < 1 or p[1] < 1 or p[0] + w > W - 1 or p[1] + h > H - 1 else 0))
+            if room(x, y) < 0:
+                continue
+            used.append((x + w / 2, y + h / 2, w, h))
+            out.append((x, y, frames))
+        return out
 
     def _range(self):
         out = []
@@ -289,11 +382,16 @@ class Ground:
             else:
                 g[x, y] = self.sea(x, y, f)
         self.swell(g, f)
+        for (x, y), i in self.trails.items():
+            if i % 6 < 4:
+                g[x, y] = TRAIL[self.region[x, y]]
         for x, y, rows in ISLETS:
             self.stamp(g, x, y, rows)
+        for x, y, looks in self.life:
+            self.stamp(g, x, y, looks[f // 2])
         for _, x, y, bit in self.bits:
             self.stamp(g, x, y, bit)
-        for x, y, drawing in self.pieces:
+        for x, y, drawing, _, _ in self.pieces:
             for (i, j), c in drawing.items():
                 g[x + i, y + j] = c
         for _, x, y, rows in self.peaks:
