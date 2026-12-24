@@ -1,0 +1,31 @@
+/* Night report, season ending and season tab: score rows, the line chart and report panels. */
+.nt-title{display:flex;align-items:center;gap:8px;font:400 30px/1 var(--px);color:var(--sand)}
+.nt-ranks{display:grid;gap:6px}
+.nt-rank{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:8px;row-gap:4px;align-items:center;min-width:0;padding:6px 8px;background:var(--deep);box-shadow:inset 0 0 0 2px var(--line)}
+.nt-rank.mine{box-shadow:inset 0 0 0 3px var(--mint)}
+.nt-flag{display:flex;flex:none}
+.nt-who{min-width:0}
+.nt-who b{display:block;font:400 21px/1 var(--px);color:var(--sand)}
+.nt-who small{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.nt-gain{font:400 20px/1 var(--px);color:var(--green);text-align:right}
+.nt-total{font:400 24px/1 var(--px);color:var(--sand)}
+.nt-bar{grid-column:1/-1;display:block;height:10px;background:#2a1b46;box-shadow:inset 0 0 0 2px #0b0a1e}
+.nt-bar i{display:block;height:100%;background:var(--gold)}
+.nt-rank.mine .nt-bar i{background:var(--mint)}
+.nt-move{grid-column:1/-1;font-size:13px;line-height:1.25}
+.nt-chart{display:block;width:100%;height:auto;image-rendering:pixelated;background:#0b0a1e;box-shadow:inset 0 0 0 2px var(--line)}
+.nt-fight{gap:8px}
+.nt-cast{display:grid;grid-template-columns:auto auto;gap:6px 8px;justify-content:start;align-items:end}
+.nt-cast p{grid-column:1/-1;font-size:15px;line-height:1.3}
+.nt-rounds{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.nt-round{display:inline-flex;align-items:center;gap:1px;padding:2px;background:#0b0a1e}
+.nt-elsewhere{padding:0}
+.nt-elsewhere summary{display:flex;align-items:center;min-height:44px;padding:0 10px;cursor:pointer;background:var(--deep-lo);box-shadow:inset 0 0 0 2px var(--line);font:400 21px/1 var(--px);color:var(--sand)}
+.nt-else-list{padding:8px 10px;display:grid;gap:5px}
+.nt-elsewhere p{font-size:13px;line-height:1.3}
+.nt-season{display:grid;gap:14px;min-width:0}
+.nt-season>*{min-width:0}
+.nt-stats{display:grid;gap:6px}
+.nt-stats p{font-size:15px;line-height:1.3}
+.nt-fav{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.nt-best{display:grid;gap:4px;justify-items:center;text-align:center;padding-top:4px}
