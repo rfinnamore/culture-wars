@@ -47,13 +47,13 @@ The rounds already played, the guard's habit (public), the round 3 tell, and a S
 | The tell is stored | reload for a second tell, which names the move exactly |
 | Leaving is a loss | scout every guard for free |
 
-## Open for M5.2
-Each needs a simulation or Ryan before it is built. The friendly shield turned up while writing this page. The other four, and the numbers against one try per attacker, came from an Opus review (2026-12-24).
+## Settled in M5.2
+_2026-12-24. The rules and the numbers behind them: [REAL-TIME.md](REAL-TIME.md). Where this differs from the page above, this wins._
 
-| Problem | Where I'd start |
+| Problem | Settled |
 |---|---|
-| **The friendly shield.** Land can be fought once a day, so a friend can lose on purpose early and nobody else can touch it | After a hold, close the land for a few hours, not the day. **Not** one try per attacker: a fresh home guard holds 47% of the time against one attacker, 22% against two, 10% against three |
-| **A second account buys the plan.** It loses on purpose, sees all three moves, and the main account wins next | A guard still standing draws a new plan from its habit, unless its owner changed it. This changes what "my plan" means, so it is Ryan's call |
+| **The friendly shield.** Land could be fought once a day, so a friend could lose on purpose and nobody else could touch it | Two sides may try a land each day. A capture or a fallen wall closes it |
+| **A second account buys the plan.** It loses on purpose, sees all three moves, and the main account wins next | Ryan: a guard still standing draws a new plan from its habit, unless its owner set one during the fight |
 | **An open fight is a free lock** on the land and the guard until it ends | A fight that times out never closes the land |
-| **Mandrake tires a guard that holds,** against "a guard that holds is not tired" | Decide whether the myth or the rule wins |
-| **A long dead spot loses the fight** even with repeats handled | One 3-minute clock for the whole fight instead of 45 s a round |
+| **Mandrake tires a guard that holds,** against "a guard that holds is not tired" | The rule wins. Its card text needs that changed when this goes into the real game |
+| **A long dead spot loses the fight** even with repeats handled | One 3-minute clock for the whole fight. This replaces [The clock](#the-clock) above |

@@ -1,5 +1,12 @@
 # Decisions
 
+## The switch and the seasons — Ryan, 2026-12-24 (M5.2)
+- **The old game is wiped at the switch:** its hubs, prices, pools, sieges and Tokens go. The 68 Founders stay one of a kind and go into the wild.
+- **Between seasons of the new game you keep** creatures, profile looks, trophies, history, results **and Tokens**. Land and points reset. Keeping Tokens was his change to my recommendation.
+- **Computer rivals stay** in the real world until enough people join. How many is enough is still to be set.
+- **A guard that survives a fight draws a new plan** from its habit, unless its owner set a new one during the fight. Losing on purpose to read a plan is then worth nothing. A hand-picked plan lasts until somebody attacks it.
+- **The creature he would want back is Omen.**
+
 ## The Alpha — Ryan, 2026-12-24
 - **The turf war is kept.** Everything from here is one milestone, **M5, the Alpha**: a full game around the core mechanics we built. Scope he named: a landing page for new players, a tutorial after signing in, better profiles and Vaults,
   collecting, trading and exchange, items, the economy, and ways for admins to control it. My design for each: [ALPHA.md](state/ALPHA.md).
@@ -75,12 +82,9 @@ _Agreed in chat, built as a prototype, kept. None of it is in the real game yet:
 - That covers the additions to the locked look he was told about: shadows under creatures, breathing out of step, and smaller cards in the shop on short phones.
 
 ## Open
-_The first three need Ryan before M5.2 can finish; my recommendations are at the bottom of the M5 section in [ROADMAP.md](state/ROADMAP.md)._
-1. **What happens to the live game at the switch?** Hubs, prices and Tokens go away with the turf war. Ryan is the only player, so a fresh start is cheap now. He decides.
+_The old game, what carries over and the computer rivals were answered on 2026-12-24 (above), which settles items 1, 3 and 8._
 2. **Do stats matter in the live game?** Not today, and the app says so. In the turf war they decide fights, so that line has to go. Stats would still never pay Tokens.
-3. **What carries over between seasons?** Item 8 below was written for the old game and clashes with permanent stealing and one-of-a-kind Founders. Settle it in M5.2.
 4. **Multi-accounts.** Discord login only for alpha, small starting balance, minimum account age. Otherwise alts buy the main account's hubs to funnel it their starting Tokens.
 5. **Does being bought out hurt?** Decay mostly answers this: a quick buyout pays the old owner about 19%, but after about 3 days of 5% decay it pays less than they spent, before dividends. Check in playtest.
 7. **Paid Vault Shields.** Drop; sell cosmetics only. Paid protection is pay-to-win.
-8. **Season reset.** Tokens and hubs reset; creatures become display-only trophies and new copies are minted each season.
 9. **Frontend.** Vite. Next.js only if per-page link previews become essential.

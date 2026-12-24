@@ -36,7 +36,7 @@ Prototype only. Needs no decisions from Ryan.
 - **Done when:** Ryan has played a fight on his own phone and says yes, and both screens pass the five checks. Then the fight, the `fx` module and the volumes are frozen.
 
 ### M5.2 Design on paper, and simulate it ← next
-- [ ] Ryan's three decisions, listed at the bottom of this page.
+- [x] Ryan's three decisions, at the bottom of this page (2026-12-24).
 - [ ] The open list in [FIGHT.md](FIGHT.md): friendly shield, plan scouting by a second account, fights as locks, Mandrake, one clock or three.
 - [ ] Real time: when night falls, guards that stay a night, the timer, players who are away, server-run rivals. Change the prototype engine to match and run `strategies.mjs` at 200 seasons on both levels. **The one-night guard rule changes the balance; don't assume it holds.**
 - [ ] Economy: the four fixes in ALPHA.md, one at a time. First target: a player who shops ends a season with less than three nights' income unspent.
@@ -70,10 +70,10 @@ Prototype only. Needs no decisions from Ryan.
 - **Done when:** somebody who has never seen it gets from the link to a first posted guard in under ten minutes on a slow phone, without help.
 
 ### M5.7 Polish
+- [ ] **First:** Omen's blink removes its eyes, so the face goes blank about one beat in nine. Draw closed eyes. It is the creature Ryan would most want back.
 - [ ] Every screen through the five checks in VISUAL-STYLE.md, still first, then with effects.
 - [ ] A real phone, Safari, a screen reader, reduced motion, 320 px. None has been checked yet.
 - [ ] Empty, loading, offline and error states for every screen.
-- [ ] Omen's blink removes its eyes, so the face goes blank about one beat in nine. Draw closed eyes.
 
 ### M5.8 Rehearsal and switch
 - [ ] The finish line in ALPHA.md, on a private copy.
@@ -81,11 +81,8 @@ Prototype only. Needs no decisions from Ryan.
 - [ ] Rehearse the switch from the old game on a copy of the live data, following the pattern in [RELEASE-CREATURES.md](RELEASE-CREATURES.md).
 - [ ] **Release only on Ryan's word.** Database first, then the site. Then a signed-in check on the live site.
 
-### Decisions only Ryan can make
-All three are needed in M5.2. Asked on 2026-12-24, not answered yet.
-1. **The old game at the switch.** 40 hubs, prices, pools, sieges and Tokens go. _My recommendation: start fresh. He is the only player, and it won't be this cheap again. The 68 Founders stay one of a kind and go into the wild._
-2. **What survives a season.** _My recommendation: creatures, looks, history and results stay. Land, points and Tokens reset._
-3. **Do the server's rivals stay in the real world** until enough people join? _My recommendation: yes. Five people on 24 territories may never meet._
+### Ryan's decisions, 2026-12-24
+The old game is wiped at the switch; the 68 Founders go into the wild. Creatures, looks, trophies, history, results **and Tokens** carry between seasons; land and points reset. Computer rivals stay until enough people join. See [DECISIONS.md](../DECISIONS.md).
 
 ---
 
@@ -123,4 +120,4 @@ _The friends' reason to open the game, and the way back to it._
 | M4.5 | Pixel art, 16 species, 68 Founders, new interface. Live 2026-12-24. One signed-in purchase on the live site was never checked | [RELEASE-CREATURES.md](RELEASE-CREATURES.md) |
 | M4.6 | Turf war prototype: world map, rules, engine, rivals, look, ten screens. Playing well wins 26% against three rivals (fair is 25%); lazy plans 0 to 4%; always attacking the leader 13 to 16%. Played through six times by script at three screen sizes | [turf BRIEF](../../prototypes/turf/BRIEF.md) |
 
-**M4.6 verdict.** Ryan went straight to building a full game around it: "bring everything around the core mechanics we've built". That is a **keep**. He hasn't said which creature he would want back; ask in passing.
+**M4.6 verdict.** Ryan went straight to building a full game around it: "bring everything around the core mechanics we've built". That is a **keep**. The creature he would want back: **Omen** (2026-12-24).
