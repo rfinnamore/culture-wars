@@ -93,21 +93,15 @@ Ryan is the admin **and** a player, so the tools have to be fair as well as safe
 | **Events** | a double wild night, one region that calls rare creatures, a prize at The Gate. Announced a day ahead, and the server picks the region |
 | **Hand-outs** | give or take Tokens or an ordinary creature, with a reason. Always through the ledger. Never to the admin's own account, never a Founder that exists, never a Void |
 | **Brakes** | pause the exchange, trades or marches, in public and with a reason, never across a night; a message to all players |
-| **Gauges** | Tokens made and destroyed each night by reason, wins by home region, item use, unusual trades and captures. **Totals only during a season**, names afterwards, because players can't see each other's Tokens |
+| **Gauges** | Tokens made and destroyed each night by reason, wins by home region, item use, unusual trades and captures. **Totals only during a season**, names afterwards, because players can't see each other's Tokens. Repeat captures or repeated losing attacks between the same two accounts are named at any time: those are public already |
 | **Log** | who, what, before, after, why. No role can edit or remove a row, and every row also goes to the public feed. Needed before there is a second admin |
 
 - **No admin screen ever shows a guard's plan.**
 - Admin rights are checked in the database for every action, never only in the app.
 
 ## Playing in real time
-The prototype takes turns. The real game can't. To settle on paper and in a simulation before any code:
-- When night falls, and whether a day in the game is a day in real life. My start: yes, one fixed hour, seven nights a season.
-- **Posting for one minute.** Moving a creature is free, so I could guard with my best one just before night, score, and pull it back just after, risking nothing. That breaks the whole idea. My start: a guard scores only if it has
-  stood since the night before, and can't leave until it has stood through one. The prototype hid this because rivals moved before night. It also covers everybody attacking in the last minute. Check what it does to a season's balance.
-- **Walking out of a fight.** Starting one spends the march. Leaving it is a loss after a timer, or it becomes free scouting of a guard's plan.
-- Somebody who is asleep or away for two days. Their guards already defend with plans set in advance.
-- Too few people for 24 territories. My start: Vesper, Marrow and Halloran stay in the world, run by the server, and step back as people join.
-- Fights are resolved by the server, one round at a time. A plan never reaches another player's browser, not even after an error.
+Settled and simulated in M5.2: **[REAL-TIME.md](REAL-TIME.md)**. A game day is a real day, a guard scores only after standing a night, fights are resolved by the server one round at a time, and a plan never reaches another player's browser, not even after an error.
+The computer rivals stay until enough people join.
 
 ## Not in the Alpha
 Breeding, Void, clans in the scoring, raids, weather that changes rules, sound, payments, push notifications, more than 16 species. Discord alerts are the next milestone.

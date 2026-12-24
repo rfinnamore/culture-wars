@@ -1,44 +1,36 @@
-# Next chat: M5.2, design on paper
+# Next chat: M5.2, part two
 
 Paste this as the opening message:
 
-> Culture Wars: start M5.2. You are my Lead Dev / PM.
+> Culture Wars: finish M5.2. You are my Lead Dev / PM.
 > Repo: `/opt/data/projects/culture-wars`, branch `prototype/relay-moth`.
-> Load `culture-wars-model-routing` and `prototype-fast`. Read `docs/state/NEXT-CHAT.md` first, then `docs/state/ROADMAP.md`, `docs/state/ALPHA.md`,
-> `docs/state/FIGHT.md`, `docs/DECISIONS.md`, `AGENTS.md` and `prototypes/turf/RULES.md`.
+> Load `culture-wars-model-routing` and `prototype-fast`. Read `docs/state/NEXT-CHAT.md` first, then `docs/state/ROADMAP.md`, `docs/state/REAL-TIME.md`, `docs/state/ALPHA.md`,
+> `docs/DECISIONS.md`, `AGENTS.md` and `prototypes/turf/ENGINE.md`.
 > Check git status and route.py budget, then tell me what's left.
 
 **Pick the subscription model for the chat** (`claude-subscription-directsdk-experimental`, the profile's default), so it doesn't spend the workers' budget.
 
 ## Where things stand
-- **M5.1 is done.** Ryan on the published build: "this looks good". The fight, the `fx` module and the volumes are frozen. Don't retune them unless he asks.
-- **`/turf/` and the live game:** both serve `main`, which has all the M5.1 code. The branch is ahead only by the handoff docs. Leave the live game alone until M5.8.
-- **M5.2 has not started.** Paper and prototype only: nothing hosted, no deploy.
-- Effects live in `web/src/fx/`; the page build packs them with the Vite in `web/`, so run `npm ci --prefix web` first.
-- Checks (100 passing on 2026-12-24): `node --test prototypes/turf/test_fight.mjs prototypes/turf/test_engine.mjs prototypes/turf/ui/test_screens.mjs prototypes/turf/ui/test_fx.mjs prototypes/war/test_engine.mjs prototypes/world/test_map.mjs`.
+- **M5.1 is frozen:** the fight screen, the `fx` module and the volumes. Don't retune them unless Ryan asks.
+- **Ryan's answers (2026-12-24):** the old game is wiped at the switch; creatures and Tokens carry between seasons; computer rivals stay; a surviving guard draws a new plan; the creature he would want back is Omen.
+- **Real time is done:** rules and numbers in REAL-TIME.md, switches in the engine (all off by default), `test_live.mjs`. `/turf/` and the live game are unchanged.
+- Checks (118 passing on 2026-12-24): `node --test prototypes/turf/test_live.mjs prototypes/turf/test_fight.mjs prototypes/turf/test_engine.mjs prototypes/turf/ui/test_screens.mjs prototypes/turf/ui/test_fx.mjs prototypes/war/test_engine.mjs prototypes/world/test_map.mjs` (run `npm ci --prefix web` first on a fresh clone).
+- The final rule set for simulations: `RULES='{"standing":true,"staggered":true,"redraw":true,"tries":2,"tonics":1,"walls":2}'` with `strategies.mjs` (200 seasons takes about 4 minutes) and `carry.mjs`.
 
-## Your job: M5.2
-The full checklist is in ROADMAP.md. Done when every rule has a number and a simulation behind it, Fable has attacked it once, and Ryan has seen a one-page summary.
-
-1. **Ask Ryan these first**, as numbered questions. He has seen them and not answered. Don't build on a guess.
-   1. Does the old game get wiped at the switch? _Recommended: yes, he is the only player. The 68 Founders stay one of a kind and go into the wild._
-   2. What carries over between seasons? _Recommended: keep creatures, profile looks, trophies, history and results; reset land, points and Tokens._
-   3. Do the computer rivals stay in the real world until enough people join? _Recommended: yes, five people on 24 territories may never meet._
-2. While he answers, do what doesn't depend on it: real time in the prototype engine (night, one-night guards, timer, players who are away), then `strategies.mjs` at 200 seasons on both levels.
-3. Settle the open list in FIGHT.md. The second-account scouting fix changes what "my plan" means, so that one is his call.
-4. Economy, one fix at a time, then exchange range and trade limits with second accounts simulated.
-5. Tables, functions, who reads what, lock order, admin dials, seasons. Re-check the two audit gaps (details stay out of the repo).
-
-In passing: which creature would he want back? He never said.
+## The rest of M5.2, in this order
+1. **Seats.** Six players (Ryan and five friends) on a map with four home starts. Find a layout and run the balance on it. Everything server-side depends on the answer.
+2. **Economy**, one drain at a time. First add the spender from `carry.mjs` to `strategies.mjs` as a strategy: it beats "plays well" clearly, so tuning against "plays well" would mislead.
+3. **Exchange range, trade limits and waiting times**, with second accounts simulated, including feeding a main account through captures.
+4. **Tables, functions, who reads what, lock order, admin dials with their limits, seasons.** Read the private re-check note in the audit folder first (path under Watch out); nothing from it goes in the repo.
+5. **Fable attacks the whole design once**, then Ryan gets a one-page summary.
 
 ## How Ryan wants it run
 - Opus designs, draws and checks. DeepSeek codes from a written contract. Astra reviews everything that moves Tokens or creatures. Fable gives a second opinion on big choices.
 - Decide design, naming and taste yourself, log it in REVIEW-LOG.md, move on. Ask before anything live, public or irreversible, and before changing what the game is.
 - Short, plain messages. He reads on his phone and answers by number. One composite picture beats a description.
-- He reacts to what he sees. He rejected tacky names, flat faces and stiff stances. Bold shapes and character beat neatness.
 
 ## Watch out
-- **A push to `main` deploys the live site.** Push only to `prototype/relay-moth`, docs included. When Ryan wants to try something on his phone, ask him before merging to `main`; that is what updates `/turf/`.
+- **A push to `main` deploys the live site.** Push only to `prototype/relay-moth`, docs included.
 - The repo is public. Read `git log origin/<branch>..HEAD` before pushing. The audit's findings stay out of docs, commits and comments; the report is in `/opt/data/profiles/app/secrets/culture-wars-audit/`.
 - Never print or hint which old card became which creature. Never rerun `scripts/make-creature-seed.mjs`.
 - One chat per branch. `docs/state/SPECIES.md` is generated by `prototypes/roster/species_doc.py`.

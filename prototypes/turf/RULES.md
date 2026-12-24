@@ -15,7 +15,8 @@ You act, then the three rivals act in a random order, then night falls and guard
 - **Attack a territory.** Beat its guard and you take the land *and keep the guard*. If nobody is guarding, you walk in without a fight, and nobody gets tired.
 - **Hunt a visitor.** Wild creatures turn up for two nights on land of their own habitat, and everyone can see them. Beat one, on your land or next to it, and it is yours.
 
-Each creature marches at most once a day. Each territory, and each visitor, can be fought once a day, so land changes hands at most once a day.
+Each creature marches at most once a day (a Tonic buys a second march). Each territory, and each visitor, can be fought once a day, so land changes hands at most once a day.
+The real game plays in real time and differs in places: [REAL-TIME.md](../../docs/state/REAL-TIME.md).
 A side with no land may march anywhere.
 
 **Everything else is free and unlimited:** move creatures between Vault, guard and display, set a guard's three hidden moves, buy, list, use items.

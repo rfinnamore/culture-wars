@@ -228,3 +228,20 @@ Not checked: a real phone, Safari, a screen reader. No outside code review: noth
 Not checked: a real phone, Safari, a screen reader. No outside code review: nothing here changes how Tokens move. DeepSeek coded it ($0.013 on the key).
 
 **Ryan, 2026-12-24, after both screens were published:** "this looks good". M5.1 closed. He didn't report on phone speed or Safari.
+
+## M5.2, real time, 2026-12-24
+| Decision | Why |
+|---|---|
+| Each new rule is a switch in the prototype engine, off by default | Saved practice runs replay from the seed, and `/turf/` must not change under Ryan |
+| Guards must stand a night; no "can't leave" lock | Leaving already costs the points, so one rule does both jobs |
+| Two sides may try a land a day; a fallen wall closes it; a holding guard is never tired | One try made a friendly shield. The other two stop a second try being set up |
+| One 3-minute clock per fight | Forgiving on a phone, one deadline on the server |
+| One Tonic a day, two walls a season | Walls and Tonics turned carried Tokens into wins (54% to 81%). Purchases of creatures and lures did not |
+| Chose limits over "items only from this season's Tokens" | Both worked; limits keep one wallet |
+| Kept the coding model's extra rule: a bot never moves a standing guard | Not in the brief. 600 seasons showed it wins at least as often |
+| Rest lasts at least 12 hours; legends start over; seats are fixed for a season | From the Opus attack. The 12 hours is not simulated |
+| Geothermal to start on ashfall + blackvent, applied in M5.3 | Best of its six pairs, 22%. Changing the prototype would change `/turf/` |
+
+**Opus attacked [REAL-TIME.md](REAL-TIME.md)** (subscription). Fixed: the march-before-and-after-night double, the untested full veteran team, two contradictions, pair gauges during a season.
+Carried to the trade step: a second account posting guards for the main one to take. **Declined:** "only a capture closes a land" (with five attackers a guard would almost never hold), and "later captures from the same account go home" (it would undo Ryan's rule that you keep what you take).
+DeepSeek coded the switches ($0.08 on the key); I added the new-plan, wall-limit and two-try rules. No Astra review: nothing here moves real Tokens. An earlier figure in chat (a bank taking wins from 35% to 62%) compared two different strategies; the table in REAL-TIME.md is the like-for-like one.

@@ -35,20 +35,22 @@ Prototype only. Needs no decisions from Ryan.
 - [x] Ryan on the published build: "this looks good". **The fight, the `fx` module and the volumes are now frozen.** He didn't say how it ran on his phone, so smoothness and Safari stay open in M5.7.
 - **Done when:** Ryan has played a fight on his own phone and says yes, and both screens pass the five checks. Then the fight, the `fx` module and the volumes are frozen.
 
-### M5.2 Design on paper, and simulate it ← next
+### M5.2 Design on paper, and simulate it ← in progress
 - [x] Ryan's three decisions, at the bottom of this page (2026-12-24).
-- [ ] The open list in [FIGHT.md](FIGHT.md): friendly shield, plan scouting by a second account, fights as locks, Mandrake, one clock or three.
-- [ ] Real time: when night falls, guards that stay a night, the timer, players who are away, server-run rivals. Change the prototype engine to match and run `strategies.mjs` at 200 seasons on both levels. **The one-night guard rule changes the balance; don't assume it holds.**
-- [ ] Economy: the four fixes in ALPHA.md, one at a time. First target: a player who shops ends a season with less than three nights' income unspent.
-- [ ] Exchange range, trade limits and waiting times, with second accounts in the simulation.
+- [x] The open list in [FIGHT.md](FIGHT.md): friendly shield, plan scouting by a second account, fights as locks, Mandrake, one clock or three.
+- [x] Real time: [REAL-TIME.md](REAL-TIME.md), switches in the prototype engine, 200 seasons on both levels (2026-12-24). Attacked once by Opus; Fable still to come on the whole design.
+- [ ] Economy: item limits are done (they stop carried Tokens buying wins). Still to do: the four drains in ALPHA.md, one at a time. First target: a player who shops ends a season with less than three nights' income unspent.
+- [ ] Exchange range, trade limits and waiting times, with second accounts in the simulation. Include feeding a main account through captures.
+- [ ] **Seats: six players on a map with four home starts.** Layout and balance run, before the tables.
 - [ ] Tables, functions, who may read what, and lock order. The admin dials with their lowest and highest values. Seasons: start, end, what carries over.
-- [ ] Re-check the two high-priority gaps from the 2026-12-23 audit against this design. They apply to the live game and must be closed before anyone is invited. **Details stay out of this public repo.**
+- [x] Re-checked the two high-priority gaps from the 2026-12-23 audit against this design, on paper (2026-12-24). What M5.3 must do about them is noted outside the repo. They must be closed before anyone is invited. **Details stay out of this public repo.**
 - **Done when:** every rule has a number and a simulation behind it, Fable has attacked it once, and Ryan has seen a one-page summary.
 
 ### M5.3 The turf war for real
 - [ ] `core`: territories, creatures, guards, marches, server-resolved fights, visitors, nights, points. Plans never leave the server. New migrations only, tested ten times in a row, reviewed.
 - [ ] `core`: close the two audit gaps, or show the new design removed them.
-- [ ] `core`: Vesper, Marrow and Halloran run by the server, if Ryan agrees.
+- [ ] `core`: Vesper, Marrow and Halloran run by the server (Ryan agreed).
+- [ ] Seed geothermal on ashfall + blackvent, and re-measure home balance.
 - [ ] `ui`: map, place, fight and night screens in the real app, from the prototype's kit.
 - **Done when:** a full seven-night season has been played on the local stack with at least two real accounts and the server's rivals, and the books balance every night. **Play it before starting M5.4:** prices and limits depend on what we learn.
 
