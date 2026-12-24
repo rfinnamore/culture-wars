@@ -21,6 +21,21 @@ Both are classic scripts wrapped in an IIFE, no DOM, no imports, usable in Node 
 - **tonics, buys:** each side may use at most `rules.tonics` Tonics and `rules.buys` exchange purchases per day; counters reset at night.
 - **walls:** each side may build at most `rules.walls` walls in a season.
 
+### Six seats, drains and trade limits (M5.2)
+More switches in `rules`, also off by default: `{ seats: 4, first: null, pay: 10, release: false, wallStep: 0, perFoe: 0, market: null }`.
+
+- **seats:** 4 or 6. With 6 the sides are `me, vesper, marrow, halloran, sable, corrigan` ("Sable", "Corrigan") and the homes `neon-grid, geothermal, canopy, solar-dunes, shallows, glass-fields`; `me` takes `home`, the others the rest in that order.
+  First land of the two new homes: shallows `tidewall, drowned-market`; glass-fields `mirrorpan, shatterline`. Their four starters are two different random species from each habitat in the region's `mix`.
+  Everything that is a count of the four-seat world grows with it: `seats` creatures for sale (never above `seats + 2`), `seats - 1` visitors at the start, `seats` visitors at most and `seats / 2` new ones a night. `TurfBot` works for any number of sides.
+- **first:** an object `{ [home]: [key, key] }` that replaces the first land of the homes it names.
+- **pay:** Tokens per territory per night.
+- **release:** when true, a creature won with no free place still goes to the exchange, but pays nothing.
+- **wallStep:** a wall costs `50 + wallStep` for every territory held above two. `get.wallPrice(side)` gives the price now; bots use it.
+- **perFoe:** each side may send at most this many attacks a day at land owned by the same other side (walk-ins and lost clocks count; wild land and hunts don't). `targets` leaves out what is used up, and `march` says so in a plain sentence.
+- **market:** `{ low, high, buys }`. `list` refuses a price below `low`% or above `high`% of the tier price (round the lowest price up and the highest down). `buy(id)` also works on a creature another side has listed: the same checks as stock (a free place, enough Tokens), the seller gets `floor(95%)`, legend
+  starts over, `marched = true`, and a `sold` entry goes in the report. Each side may buy at most `buys` creatures from other players in a season (0 = none), and the sales at night count and respect it. `rules.buys`, the daily limit, counts stock only.
+- **books:** always on: `state.books[side] = { pay, release, sold, stock, players, lure, tonic, wall }`, running totals with money out negative (`sold` is what the seller received, `players` what a buyer paid another side). A side's Tokens are always 60 plus the sum of its books.
+
 ## `createTurf(data, seed, home = 'neon-grid', level = 'full', rules = {})` -> game
 `data = { layout, manifest }`: `prototypes/world/layout.json` and `prototypes/roster/manifest.json`. All randomness comes from one seeded generator; the same seed, home and actions
 give the same season. `level` is `'full'` or `'easy'`, kept in `state.level`; easy rivals use `TurfBot.EASY`. `game = { state, get, act(name, ...args), play(side, name, ...args), random }`. `act` is `play('me', ...)`.
