@@ -46,6 +46,13 @@ node scripts/make-creature-data.mjs    # creature data for the web app, from the
 - One chat per branch. Two chats sharing this folder swept each other's staged files into the wrong commit.
 - Before pushing, run `git log origin/<branch>..HEAD` and read what is going out. The repo is public.
 
+### pixelfx
+Copied in, not installed. To look something up: `git clone https://github.com/patch-gg/pixelfx $TMPDIR/pixelfx && git -C $TMPDIR/pixelfx checkout 5294518ce7c72e48b6100a744596e0acf57f2826`. `docs/CATALOG.md` lists all 244 effects,
+`docs/AUTHORING.md` explains how to make one, and `node tools/render.mjs <id> --gif` shows one. Rules and first picks: [VISUAL-STYLE.md](VISUAL-STYLE.md). Keep its `LICENSE` and `NOTICE.md` with the copy.
+
+### The turf war page
+`node prototypes/turf/ui/build.mjs` builds it. A push to `main` publishes it at `/culture-wars/turf/` together with the game; GitHub Pages refuses every other branch.
+
 ## Database migrations
 ```bash
 cd /opt/data/projects/culture-wars

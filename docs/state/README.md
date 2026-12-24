@@ -5,13 +5,15 @@ Everything a new chat needs to work on the project. Read in this order, then the
 | # | File | What it is |
 |---|---|---|
 | 1 | `docs/state/STATE.md` | What exists right now: live URL, database, data, accounts, costs, known gaps |
-| 2 | `docs/state/ROADMAP.md` | Alpha plan and acceptance gates; see also [inventory](PIVOT-AUDIT.md) and [creature design](CREATURES.md) |
+| 2 | `docs/state/ROADMAP.md` | The plan of record: M5 the Alpha, step by step, with checks |
+| 2b | `docs/state/ALPHA.md` | **What we are building now** and why: front door, tutorial, Vault, profile, collecting, exchange, trades, items, economy, admin |
+| 2c | `docs/state/VISUAL-STYLE.md` | **The locked look** and how pixelfx is used. Read before drawing or building any screen |
 | 3 | `docs/state/OPERATIONS.md` | Runbook: commands, secrets locations, deploy, model routing, computer use |
 | 4 | `docs/DECISIONS.md` | Ryan's locked decisions and open questions; do not re-open locked ones |
 | 5 | `docs/HANDOFF.md` | Historical concept only; see DECISIONS.md for overrides |
 | 6 | `AGENTS.md` | Hard rules for all code (money, locks, RLS, tests) |
-| 7 | `docs/state/CORE-LOOP.md`, `docs/state/WORLD-MAP.md` | **What we are building next:** the turf war and its map. Read before designing anything |
-| 7b | `prototypes/war/BRIEF.md` | The first war prototype. Its types and fights carry over; its war rules don't |
+| 7 | `docs/state/CORE-LOOP.md`, `docs/state/WORLD-MAP.md` | The turf war and its map: what Ryan agreed and why |
+| 7b | `prototypes/turf/BRIEF.md`, `RULES.md`, `ENGINE.md`, `ui/SCREENS.md` | The working turf war. The real version starts from these |
 | 8 | `docs/state/RELEASE-CREATURES.md` | How the creatures were released, and the pattern for the next release |
 | 9 | `docs/state/REVIEW-LOG.md` | Every decision made on Ryan's behalf, and why |
 | 10 | `docs/state/NEXT-CHAT.md` | The opening message for a fresh chat on the next milestone |
@@ -21,7 +23,7 @@ Reference, when you need it: `STATS.md` (natures and stats), `SPECIES.md` (gener
 
 ## Project in one paragraph
 **Culture Wars** is a web-first game of escalating buyouts, collecting and clan warfare. Players own
-original pixel-art creatures and city hubs, live since 2026-12-24, and the next version turns the game into a turf war over an original world.
+original pixel-art creatures and city hubs, live since 2026-12-24. The Alpha now being built turns the game into a turf war over an original world.
 Read [CREATURES.md](CREATURES.md) before art or schema work. Discord
 is the social hub. React + Vite + TypeScript PWA on GitHub Pages, Supabase (Postgres, Auth,
 Realtime-free polling) for everything stateful. Live: https://rfinnamore.github.io/culture-wars/
@@ -34,7 +36,7 @@ Realtime-free polling) for everything stateful. Live: https://rfinnamore.github.
   `supabase/migrations/`; run `npm run test:db` at least 10 times; get the Astra review for `core`;
   deploy with the dry-run then `--yes` (see OPERATIONS.md).
 - **Deploy**: push to `main` → GitHub Actions builds and deploys the web app to Pages.
-- **Players are not invited until milestone 5b.** Do not share the link for playtests before then.
+- **Players are not invited until milestone M7.** Do not share the link for playtests before then.
 
 ## Keep this folder current
 Every chat ends by updating the files here, then committing and pushing:

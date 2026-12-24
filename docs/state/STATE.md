@@ -1,12 +1,13 @@
 # State of the project
 
-_Checked 2026-12-24, 02:55 UTC. **Live:** 68 creatures, habitats and the pixel interface (released 2026-12-24). **Next:** a prototype of a different core loop, the turf war. Playable from start to finish in `prototypes/turf/ui/`, waiting for Ryan's verdict._
+_Checked 2026-12-24, 02:55 UTC. **Live:** 68 creatures, habitats and the pixel interface (released 2026-12-24). **Turf war prototype:** kept by Ryan, playable at https://rfinnamore.github.io/culture-wars/turf/. **Now:** M5, the Alpha, which moves it into the real game and builds everything around it. Nothing of M5 is built yet._
 
-[Roadmap](ROADMAP.md) · [Creatures](CREATURES.md) · [Release record](RELEASE-CREATURES.md) · [Decisions made for Ryan](REVIEW-LOG.md)
+[Roadmap](ROADMAP.md) · [The Alpha](ALPHA.md) · [Visual style](VISUAL-STYLE.md) · [Creatures](CREATURES.md) · [Release record](RELEASE-CREATURES.md) · [Decisions made for Ryan](REVIEW-LOG.md)
 
 ## Live
 - **App**: https://rfinnamore.github.io/culture-wars/ (GitHub Pages, deployed from `main` by
   `.github/workflows/deploy-web.yml`, which carries the publishable Supabase key).
+- **Turf war prototype**: https://rfinnamore.github.io/culture-wars/turf/, one offline page. `deploy-web.yml` rebuilds it from `main` beside the game. It has no accounts and touches no data.
 - **Repo**: https://github.com/rfinnamore/culture-wars (public). `main` is deploy.
 - **Supabase project**: `lqpjrxpuacuifoyrcyxj`, https://lqpjrxpuacuifoyrcyxj.supabase.co
 - **Auth**: Discord only (email provider off). Supabase Site URL is
@@ -70,7 +71,7 @@ reselling and collecting rent were run on the live database as made-up players a
 - 1 account: `finnalips` (Ryan's Discord), owning 2 hubs (Tokyo, Seoul) and 1 creature.
 - 108 assets (40 hubs, 68 creatures), none retired. 60 ordinary, 4 Shiny, 2 Albino, 2 Glitch; ten hubs per habitat. 3 sales ever. No clans, no sieges.
 - `check_books()` empty. 13 migrations applied, the latest `20261225000300`.
-- OpenRouter: $39.60 left at the last check; floor unchanged.
+- OpenRouter: about $33 left on 2026-12-24 after planning M5 ($100 a month, resets monthly); floor unchanged. About $5 of that day went on the planning chat itself, which was running through OpenRouter instead of the subscription.
 
 ## Known gaps and bugs
 - Retiring cannot be undone from the app, and no record says which admin did it. Fine with one
@@ -91,13 +92,13 @@ reselling and collecting rent were run on the live database as made-up players a
 - Supabase dashboard is logged in in Ryan's Chrome; routing scripts live in the routing skill.
 
 ## Prototypes (standalone pages; the game imports none of them)
+- **`prototypes/turf/`** (M4.6): **the base for the Alpha.** Rules, engine, rivals, strategy test and the whole interface in `ui/`. Known faults: Tokens pile up, and at 375 x 667 the fight window scrolls and cuts off the move buttons.
+- **`prototypes/look/`** (M4.6): the approved cards, crests, windows and buttons, painted by `paint.py`.
 - **`prototypes/war/`** (M4.6): a seven-day war against a bot called Red, with eight types, one special rule per species and guards with
   secret plans. Ryan played it on 2026-12-23: "a little arbitrary at the moment but its a good start". It is replaced by the turf war.
   Rules and test results: [BRIEF.md](../../prototypes/war/BRIEF.md). No database side, no outside review.
-- **`prototypes/world/`** (M4.6): the original world map as pixel art, 24 territories in 7 regions, on a page with made-up owners. Ryan called it beautiful; it was then enlarged, with uneven regions and two islands, as he asked. No game behind it yet.
+- **`prototypes/world/`** (M4.6): the original world map as pixel art, 24 territories in 7 regions, on a page with made-up owners. Ryan called it beautiful; it was then enlarged, with uneven regions and two islands, as he asked. The turf war is played on it.
 - Kept for reference: `relay-moth/` (first art proof), `roster/` (the art and founder source), `menus/` (interface design), `showdown/` (first fight).
 
 ## Next
-1. The turf war prototype, map first: [CORE-LOOP.md](CORE-LOOP.md), [WORLD-MAP.md](WORLD-MAP.md).
-2. Ryan plays a season and says keep, change or drop.
-3. Economy hardening before anyone is invited.
+M5.1 in [ROADMAP.md](ROADMAP.md): one fight screen and one quiet screen with pixelfx, shown to Ryan. Then design on paper.

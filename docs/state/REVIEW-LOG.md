@@ -3,11 +3,29 @@
 Decisions made on Ryan's behalf, newest first, with what still needs him. The creatures and new interface are live since 2026-12-24.
 
 ## Waiting on Ryan
-1. A look at the bigger map. Rules and engine are next.
+1. Three decisions for M5.2: the old game at the switch, what survives a season, whether the server's rivals stay. My recommendations are in [ROADMAP.md](ROADMAP.md). Nothing waits on them until then.
 2. Optional: ask GitHub Support to erase the old commits that listed the old-to-new cards.
 
 **Settled 2026-12-24:** he looked at the live site: "looks great". Creature names now lead with the species, as he asked.
 **Settled 2026-12-23:** creature release approved and done; the audit report stays private and is out of the repo.
+
+## Seventh run, 2026-12-24: planning the Alpha
+Ryan: a new milestone from here, a full alpha around the core mechanics; the look is locked; pixelfx throughout, "beautiful but not busy". Docs only, no game code.
+
+| Decision | Why | Second opinion |
+|---|---|---|
+| Read his message as "keep" for the turf war | He asked for a whole game around it | not asked |
+| The old M4.7 is part of M5; Discord becomes M6 and friends M7 | He wanted everything from here in one milestone. Same order as before | not asked |
+| First step is one fight with effects, not design or database work | He reacts to what he sees, and screens should be built once | agreed, if the real fight is settled on paper first. Added |
+| Play a full season in real time before building the exchange | Prices and limits depend on it | Fable's point, accepted |
+| A guard must stand a night before it scores or leaves | Otherwise you post for one minute and risk nothing | Fable's point, accepted, to be simulated |
+| No Tokens in trades; same rarity; limits per account; joining creatures can't be passed on | Second accounts | first is mine, the rest Fable's |
+| The tutorial is a practice season in the browser and pays nothing | A real night is hours away, and nothing can be farmed | must not be cut, says Fable |
+| Admin gauges show totals only during a season; changes announced a day ahead; no hand-outs to yourself | Ryan is admin and player | Fable's points, accepted |
+| pixelfx is copied in at a fixed commit, with our own small module in front | It can't change under us, and one place keeps the rules | not asked |
+| The world map keeps its own movement; lists and forms get no effects | Most effects are bigger than the map's drawings. Stock fog hid the place names | not asked |
+
+---
 
 ## Sixth run, 2026-12-24: the bigger world
 Ryan: "that is beautiful good job", then: bigger island, drawings a tad smaller, uneven regions, maybe an island. Favourites: Sunfall, Dry Court, Greywater. He wants the UI and creature cards redesigned to match.

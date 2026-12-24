@@ -1,6 +1,6 @@
 # The next version: a turf war
 
-_Agreed in outline with Ryan, 2026-12-24. Nothing here is built. The live game still runs the old rules._
+_Agreed in outline with Ryan, 2026-12-24. Built as a prototype and kept the same day; tested numbers are in [RULES.md](../../prototypes/turf/RULES.md) and win where the two differ. The live game still runs the old rules. Moving it there: [ALPHA.md](ALPHA.md)._
 
 **In one line:** land calls creatures, creatures take land, and your best creature only counts when you risk it.
 

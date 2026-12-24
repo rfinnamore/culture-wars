@@ -1,7 +1,16 @@
 # Decisions
 
-## The next version — Ryan, 2026-12-24
-_Agreed in chat. None of it is live: the live game still runs the rules further down, and nothing there changes until he approves a release. His words and my design:
+## The Alpha — Ryan, 2026-12-24
+- **The turf war is kept.** Everything from here is one milestone, **M5, the Alpha**: a full game around the core mechanics we built. Scope he named: a landing page for new players, a tutorial after signing in, better profiles and Vaults,
+  collecting, trading and exchange, items, the economy, and ways for admins to control it. My design for each: [ALPHA.md](state/ALPHA.md).
+- **The visual style is locked:** "so far its fantastic, so the next step is polish". Changing it needs him. [VISUAL-STYLE.md](state/VISUAL-STYLE.md).
+- **pixelfx is used heavily through the whole game, including the UI, under one rule: "beautiful but not busy".** https://github.com/patch-gg/pixelfx is an approved dependency, copied in at a fixed commit.
+- **A first season has easier rivals** (Ryan, earlier the same day). In the Alpha they live in the tutorial's practice season.
+- **Trading is new.** So far he had agreed to listings and items only. My conditions, not his: creatures for creatures, no Tokens in a trade, same rarity, limits per account.
+- **Order of milestones:** the Alpha, then Discord (M6), then friends (M7). Still no invitations before M7.
+
+## The turf war — Ryan, 2026-12-24
+_Agreed in chat, built as a prototype, kept. None of it is in the real game yet: the live game still runs the rules further down, and nothing there changes until he approves a release. His words and my design:
 [CORE-LOOP.md](state/CORE-LOOP.md)._
 - **A turf war, not a market.** Land is won by fighting. This will replace buying hubs and paying for sieges.
 - **Stealing is permanent and happens in fights.** Take a territory and you keep its guard. This will replace forced buyouts and escalating prices, and with them the rule to
@@ -11,7 +20,7 @@ _Agreed in chat. None of it is live: the live game still runs the rules further 
 - **Show pieces and workhorses are both real ways to play.** Creatures on your profile are safe and don't work.
 - **An original world map:** 24 territories in 7 regions, made for phones, late-90s pixel art. This will replace the 40 real cities. Spec: [WORLD-MAP.md](state/WORLD-MAP.md).
 - **The map sets the look of the whole game** (Ryan, 2026-12-24): "the whole ui and the cards for the creatures will have to be redesigned with some of that language!!" His favourites are
-  Sunfall, Dry Court and Greywater. Redesign in the prototype first; the live game keeps its look until a release he approves.
+  Sunfall, Dry Court and Greywater. Done in the prototype and approved; the live game keeps its look until a release he approves.
 
 ## Direction from Ryan — 2026-12-23, supersedes the real-world launch brief
 - **Original creatures replace pop-culture collectibles.** No celebrities, athletes, political sets or third-party character art. Mythological and religious figures are allowed (Ryan, 2026-12-23). Handcrafted 16-bit pixel art, one signature palette per species, temperament and field notes. No on-demand image generation. Keep the project name for now.
@@ -62,9 +71,10 @@ _Agreed in chat. None of it is live: the live game still runs the rules further 
 - The leaderboard ranks by the current price of what a player owns. Wallets are private, so it is called Holdings, not net worth.
 
 ## Open
+_The first three need Ryan before M5.2 can finish; my recommendations are at the bottom of the M5 section in [ROADMAP.md](state/ROADMAP.md)._
 1. **What happens to the live game at the switch?** Hubs, prices and Tokens go away with the turf war. Ryan is the only player, so a fresh start is cheap now. He decides.
 2. **Do stats matter in the live game?** Not today, and the app says so. In the turf war they decide fights, so that line has to go. Stats would still never pay Tokens.
-3. **What carries over between seasons?** Item 8 below was written for the old game and clashes with permanent stealing and one-of-a-kind Founders. Settle it before M4.7.
+3. **What carries over between seasons?** Item 8 below was written for the old game and clashes with permanent stealing and one-of-a-kind Founders. Settle it in M5.2.
 4. **Multi-accounts.** Discord login only for alpha, small starting balance, minimum account age. Otherwise alts buy the main account's hubs to funnel it their starting Tokens.
 5. **Does being bought out hurt?** Decay mostly answers this: a quick buyout pays the old owner about 19%, but after about 3 days of 5% decay it pays less than they spent, before dividends. Check in playtest.
 7. **Paid Vault Shields.** Drop; sell cosmetics only. Paid protection is pay-to-win.

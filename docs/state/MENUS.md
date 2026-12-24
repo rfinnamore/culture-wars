@@ -1,4 +1,6 @@
-# Menus: full design
+# Menus: the live game
+
+> **Describes the game that is live today.** The Alpha replaces these screens. For new work use [VISUAL-STYLE.md](VISUAL-STYLE.md) and [`prototypes/turf/ui/SCREENS.md`](../../prototypes/turf/ui/SCREENS.md).
 
 _Approved, built in `web/` and live since 2026-12-24. Where the two differ, the app is right. Prototype: `prototypes/menus/index.html`. Style and shared parts: `shell.css`, `kit.js`, `app.js`. Reference screen: `screens/creature.js`._
 
@@ -34,5 +36,5 @@ _Approved, built in `web/` and live since 2026-12-24. Where the two differ, the 
 Built in `web/src/screens/` against the existing `api.ts` calls; the prototype is not imported. Read and unread activity is kept in browser storage, and
 armed buttons disarm after five seconds.
 
-## Later, not in Alpha
-The turf war ([CORE-LOOP.md](CORE-LOOP.md)) will need its own map, territory, fight and exchange screens. Its prototype comes first. Alpha shows stats with one quiet line: they don't change price, dividends or rent.
+## What replaces them
+The turf war's own map, place, fight, night, creature and exchange screens, already built in the prototype. The line saying stats have no effect goes with the old game.
