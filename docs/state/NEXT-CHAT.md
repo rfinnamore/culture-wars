@@ -20,7 +20,7 @@ Paste this as the opening message:
   - `prototypes/roster/`: all sprites, plus the Python pixel tools. `prototypes/menus/{kit.js,shell.css}`: the interface style.
 
 ## Order of work
-Steps 1 to 4 of M4.6 are done. Step 5 needs Ryan: he plays, then **keep, change or drop** against `prototypes/turf/BRIEF.md`. Ask him which creature he wants back and why he made his last three moves.
+Live at rfinnamore.github.io/culture-wars/turf/ (deploy-web.yml copies the rebuilt page into web/dist/turf). Steps 1 to 4 of M4.6 are done. Step 5 needs Ryan: he plays, then **keep, change or drop** against `prototypes/turf/BRIEF.md`. Ask him which creature he wants back and why he made his last three moves.
 Keep leads to M4.7, which starts with design and the economy hardening, not with code. Change means one rule or number at a time, then `strategies.mjs` at 200 seasons, both levels.
 **Open rule problem:** Tokens pile up with nothing to buy (numbers in `prototypes/turf/BRIEF.md`). Settle it with Ryan after he has played.
 Seen while testing: you can win nearly every fight and still lose the season, because points come from guards at home. The screen now shows tonight's score; watch whether he notices it.

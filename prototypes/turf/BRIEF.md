@@ -1,6 +1,6 @@
 # Turf war prototype
 
-Open `ui/index.html`. It works offline, on a phone or a computer, and keeps your season if you close it.
+Live at https://rfinnamore.github.io/culture-wars/turf/ (published with the site on every push to `main`). Locally open `ui/index.html`: it works offline, on a phone or a computer, and keeps your season if you close it.
 
 ```text
 QUESTION:   Does the turf war give you a reason for every move?
