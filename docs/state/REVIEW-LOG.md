@@ -3,11 +3,32 @@
 Decisions made on Ryan's behalf, newest first, with what still needs him. The creatures and new interface are live since 2026-12-24.
 
 ## Waiting on Ryan
-1. **The core loop:** build a prototype of [CORE-LOOP.md](CORE-LOOP.md), change it, or drop it? It would remove the exchange.
+1. Nothing blocks the next build. He sees the world map first, before anything is built around it.
 2. Optional: ask GitHub Support to erase the old commits that listed the old-to-new cards.
 
 **Settled 2026-12-24:** he looked at the live site: "looks great". Creature names now lead with the species, as he asked.
 **Settled 2026-12-23:** creature release approved and done; the audit report stays private and is out of the repo.
+
+## Fourth run, 2026-12-24: the turf war, planned not built
+Ryan talked the loop through with me and set the direction: [CORE-LOOP.md](CORE-LOOP.md) has his words next to each decision. These are the calls I made inside it. He has heard the
+ones marked *told*; the rest are new.
+
+| Decision | Why |
+|---|---|
+| Guarding puts a creature at risk; the Vault and display spots are safe (*told*) | Makes "score with it or keep it safe" the main choice |
+| Rarer creatures rest longer (*told*) | Without a cost, the rarest team wins and captures more |
+| Mutations stay looks only (*told*) | He wants people to save their Voids. Nobody saves their best fighter |
+| The wild makes ordinary new creatures; the 68 become Founders (*told*) | 68 is too few, and only nine are Common |
+| No ransom or win-back day | He chose permanent stealing after I offered it |
+| Seven regions: four home regions, two mixed, one shared centre | Gives him 24 territories without needing new species |
+| Mountains split west from east; cross at the Hollow or by ferry | On an open map no place matters more than another. All four home regions stay equally placed |
+| One effect per landmark, starting with two of seven | "Complex" should come from the map, not from a rulebook |
+| You against three rivals in the prototype | One rival leaves most of 24 territories empty |
+| The map is drawn first and shown to him alone | He reacts to what he sees, and everything else sits on top of it |
+
+**Risk he should know about:** 24 territories is double what Fable advised for five friends. Wild guards have to fill the gaps.
+
+---
 
 ## Third run, 2026-12-23: making it a game
 Ryan: "right now its just a bidding simulator", then asked for types with strengths and weaknesses, more unique than Pokémon.

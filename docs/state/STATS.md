@@ -2,7 +2,7 @@
 
 _2026-12-23. Stats and natures are live and visible, but have no effect. Numbers live in `prototypes/roster/manifest.json`; `scripts/simulate-stats.mjs` checks them._
 
-**Two ideas for using them:** the war prototype ([BRIEF.md](../../prototypes/war/BRIEF.md)), which adds types and is getting a second version after Ryan's first playtest, and the older siege clocks under *Garrison* below. If the war prototype is kept, it replaces Showdown and Garrison.
+**Next:** the turf war ([CORE-LOOP.md](CORE-LOOP.md)) makes stats decide fights. There, rarer creatures get slightly better stats and rest longer, which changes two rules on this page: every species totalling 24, and rarity adding nothing. Showdown and Garrison below are replaced by it.
 
 ## The one rule
 **Stats move clocks, never Tokens.** No stat, nature, rarity or mutation changes a price, a dividend, rent or a fee. A creature is worth more only because someone wants it.

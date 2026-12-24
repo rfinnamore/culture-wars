@@ -35,4 +35,4 @@ Built in `web/src/screens/` against the existing `api.ts` calls; the prototype i
 armed buttons disarm after five seconds.
 
 ## Later, not in Alpha
-Guard fights have their own screens in `prototypes/war/`; they join this list only if Ryan keeps that prototype. Alpha shows stats with one quiet line: they don't change price, dividends or rent.
+The turf war ([CORE-LOOP.md](CORE-LOOP.md)) will need its own map, territory, fight and exchange screens. Its prototype comes first. Alpha shows stats with one quiet line: they don't change price, dividends or rent.

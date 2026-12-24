@@ -5,7 +5,7 @@ CORE VERB:  Attack a guarded hub: choose who goes in, then out-read three hidden
 THROWAWAY:  yes. Nothing in the real game imports this.
 KEEP IF:    you start another season without being asked, and can name one fight or theft you remember.
 KILL IF:    one creature or one move answers everything, or you win by buying guards instead of fighting.
-RESULT:     2026-12-23 retune. Ryan: "feels a little arbitrary at the moment but its a good start". Next version in docs/state/ROADMAP.md, M4.6.
+RESULT:     2026-12-23 retune. Ryan: "feels a little arbitrary at the moment but its a good start". Replaced by the turf war (docs/state/CORE-LOOP.md), which keeps these types and fights.
 
 ## Types: eight domains
 Every creature has two. Its first powers **Strike**, its second powers **Trick**, and both count when it is hit. Block has no domain.

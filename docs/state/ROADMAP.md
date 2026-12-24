@@ -1,8 +1,8 @@
 # Roadmap to Alpha
 
-_2026-12-24 · Plan of record. M0–M4.5 are live. M4.6 is a prototype going into its second version. No invitations until 5b._
+_2026-12-24 · Plan of record. M0–M4.5 are live. **Next: M4.6, the turf war prototype on an original world map.** No invitations until 5b._
 
-**Order:** M4.5 creatures (live) → M4.6 war (second version) → M4.7 economy hardening → M5 Discord → 5b private Alpha. Deferred features stay on the roadmap without blocking the first playable test. No economy rewrite in the theme pass.
+**Order:** M4.5 creatures (live) → M4.6 turf war prototype → M4.7 real version, with economy hardening → M5 Discord → 5b private Alpha. Deferred features stay on the roadmap without blocking the first playable test. No economy rewrite in the theme pass.
 
 - [x] Audit existing assets, modules and economy. [Inventory](PIVOT-AUDIT.md) · [proposed data and art contract](CREATURES.md).
 - Tiers follow the `culture-wars-model-routing` skill: `core`, `ui` and `bulk` = DeepSeek 1214, schema and RPC design = Opus, every `core` diff gets the Astra `review`. See OPERATIONS.md for test and deploy gates.
@@ -46,31 +46,37 @@ calling the RPCs on the hosted DB in a rolled-back transaction. The 5b playtest 
 - **Done when:** rehearse the backwards-compatible data update and UI on a disposable non-production stack, hard reload signed in, compare content and books, and confirm owners can recognize their converted assets. Any production release is a separate owner-controlled step, not authorized by this plan. Do not invite anyone yet.
 - [x] Released on Ryan's word, 2026-12-24: [record](RELEASE-CREATURES.md). Still open: one signed-in purchase on the live site.
 
-## M4.6 — War prototype (second version next)
-Why: Ryan called the game "just a bidding simulator", and he is right. Every action in the live game is spending Tokens, so nobody can outplay anybody.
-- [x] Eight types, one special rule per species, solved balance, bot opponent, playable seven-day war: [`prototypes/war/`](../../prototypes/war/BRIEF.md).
-- [x] Ryan played it, 2026-12-23: "feels a little arbitrary at the moment but its a good start". Verdict: **change, then play again**.
-- [ ] **Agree the loop first.** On 2026-12-24 he said what felt arbitrary is the whole loop: why buy land, why want creatures, and why an exchange. Proposal: [CORE-LOOP.md](CORE-LOOP.md).
-- [ ] Second version, built around that loop. Also make every result explainable:
-  - **An honest tell.** A guard visibly signals its next move. Today the first move of an unscouted fight is close to a blind guess.
-  - **A reason.** After a fight, say in one line what decided it (type, stat, read or special rule) and what would have won.
-  - **Less to memorise.** Show only what matters in this fight; introduce special rules one at a time over the first war.
-- [ ] He plays again. **Keep** if he starts another war unasked. **Drop** if it still feels arbitrary.
-- [ ] If kept, `design` the real-time version before any code. It must settle:
-  - **Which war system stays.** Live sieges are won by spending; guard fights are won by reading. Keep one, or say exactly how they combine.
-  - Guard plans stay on the server and are never sent to a rival's browser. The server resolves every round.
-  - How long "tired" lasts in real time, and when an owner who is asleep can be attacked.
-  - Whether the winning clan gets first claim on a hub, and seven-day seasons. Both change locked rules, so Ryan confirms them.
-  - War rewards stay points, never Tokens.
-- [ ] Then `core` migrations, tests and review.
+## M4.6 — Turf war prototype (next build)
+Why: Ryan asked "why am i buying these areas, why do i want these creatures". Today Tokens buy land and creatures, which earn Tokens, and none of it is for anything.
+Design: [CORE-LOOP.md](CORE-LOOP.md) · [WORLD-MAP.md](WORLD-MAP.md). Everything stays in `prototypes/`. Nothing touches the live game or the database.
 
-## M4.7 — Economy hardening (before 5b)
-An audit on 2026-12-23 read every migration. The two most serious items are confirmed in the code and already apply to the live game, so the creature
-release doesn't make them worse, but both must be fixed before anyone is invited. Details stay out of this public repo (Ryan, 2026-12-23).
-- [ ] `core`: fix both high-priority items in a new migration, with tests and the Astra review.
-- [ ] `design`: settle the medium items after the war decision, since that may replace sieges.
+Done so far:
+- [x] First war prototype: eight types, 16 special rules, solved balance, bot. [`prototypes/war/`](../../prototypes/war/BRIEF.md). Ryan: "a little arbitrary at the moment but its a good start".
+- [x] Direction agreed 2026-12-24: turf war, permanent stealing, exchange for listings and items, original world.
+- [x] Draft world layout, checked for phone size and fairness: `prototypes/world/`.
+
+Build, in this order:
+- [ ] **1. The map as art** (`design`). The world on a phone-sized page in the late-90s look: seven regions, 24 landmark drawings, moving water, ownership shown with
+  made-up owners. **Show Ryan before going on.** Meets "Done when" in WORLD-MAP.md.
+- [ ] **2. Rules and engine** (`design`, then `core`). A new engine on `layout.json`, reusing `prototypes/war/rules.js` for fights. You and three rivals, one home region each; the rest
+  is wild. Vault, guard or display; capture; wild creatures; legend and points; rest by rarity; exchange with listings and three items.
+- [ ] **3. Prove it isn't broken** before building screens (`bulk`). Extend `strategies.mjs`. Hiding everything, never guarding, buying everything and only hunting wild
+  creatures must all lose to playing well, and an early leader must not win nearly every time.
+- [ ] **4. Screens** (`ui`): map, territory scene, fight with a tell and a reason, Vault and display, exchange, night report, season end.
+- [ ] **5. Play a whole season** at 375 px through the real buttons, then give it to Ryan. **Keep** if he starts another unasked and can say why he made each move.
+
+## M4.7 — The real version (only if M4.6 is kept)
+- [ ] `design`: real time instead of turns: when night falls, how long tired lasts, what happens to a sleeping player. Guard plans stay on the server and never reach a
+  rival's browser; the server resolves every round.
+- [ ] `design`: what is removed from the live game (forced buyouts, pools and dividends, hub prices, sieges, 40 cities) and what happens to what Ryan owns. **He decides.**
+- [ ] `core`: economy hardening. An audit on 2026-12-23 found two high-priority gaps that already apply to the live game. Both must be closed before anyone is invited. Details stay
+  out of this public repo (Ryan, 2026-12-23). Re-check them against the new design first, because it may remove the parts they concern.
+- [ ] `core`: rules against passing Tokens or creatures between accounts through listings, with a simulation and the Astra review.
+- [ ] `core` migrations, tests and review, then `ui` in the real app.
 
 ## M5 — Discord
+_Written before the turf war. The alerts change with it: captures, territories taken, nightly scores and a season winner instead of buyouts and sieges._
+
 Why: Discord is the social hub; friends need a reason to open it and a way back to the game.
 - Decisions to lock before coding: where the bot runs (options: Supabase Edge Function for the
   HTTP interactions endpoint + a tiny REST-only role sync on pg_cron/pg_net; or a small Node
@@ -97,9 +103,9 @@ game, `/f top` answers in the server, and a clan leader's role shows up. Confirm
 
 ## 5b — Private Alpha
 
-**Risk to plan for:** five people across 68 creatures and 40 hubs may never fight. Pre-split them into two clans with neighbouring hubs, book one siege window when everyone is online, and write down beforehand what the three days must answer.
+**Risk to plan for:** five people on 24 territories may never meet. Start them near the Hollow, and write down beforehand what the test must answer.
 
-Only now may Ryan invite five friends for three days. Track first purchase, resale, returns to the Vault, clan formation, siege participation and supply. Ask which individual they would buy back and why. Decide whether collection plus war works **before** adding supply or another source of yield.
+Only now may Ryan invite five friends, for one seven-night season. Track first wild win, first capture, how often best creatures guard, exchange use and supply. Ask which individual they would buy back and why. Decide whether collecting plus war works **before** adding supply or another source of yield.
 
 ## Phase 2 and later — retained, not shipped
 

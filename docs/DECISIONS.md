@@ -1,5 +1,16 @@
 # Decisions
 
+## The next version — Ryan, 2026-12-24
+_Agreed in chat. None of it is live: the live game still runs the rules further down, and nothing there changes until he approves a release. His words and my design:
+[CORE-LOOP.md](state/CORE-LOOP.md)._
+- **A turf war, not a market.** Land is won by fighting. This will replace buying hubs and paying for sieges.
+- **Stealing is permanent and happens in fights.** Take a territory and you keep its guard. This will replace forced buyouts and escalating prices, and with them the rule to
+  preserve escalating buyouts.
+- **The exchange is for listing creatures by choice, and for items.** This will replace the eight pools and daily dividends.
+- **Rarer is generally stronger.** This will replace "rarity is collector status only". My condition: rarer creatures also rest longer, and Shiny, Albino, Glitch and Void stay looks only.
+- **Show pieces and workhorses are both real ways to play.** Creatures on your profile are safe and don't work.
+- **An original world map:** 24 territories in 7 regions, made for phones, late-90s pixel art. This will replace the 40 real cities. Spec: [WORLD-MAP.md](state/WORLD-MAP.md).
+
 ## Direction from Ryan — 2026-12-23, supersedes the real-world launch brief
 - **Original creatures replace pop-culture collectibles.** No celebrities, athletes, political sets or third-party character art. Mythological and religious figures are allowed (Ryan, 2026-12-23). Handcrafted 16-bit pixel art, one signature palette per species, temperament and field notes. No on-demand image generation. Keep the project name for now.
 - **Species drawn from living worship** (Gaja, Ananta, Seraph, Ophan) never get a Glitch or Void version and never taunt (Ryan, 2026-12-23).
@@ -49,8 +60,9 @@
 - The leaderboard ranks by the current price of what a player owns. Wallets are private, so it is called Holdings, not net worth.
 
 ## Open
-1. **Which war system?** Live sieges are won by spending, prototype guard fights by reading the opponent. Decide after Ryan's playtest whether one replaces the other. If guard fights stay, two locked rules are up for change: "anyone can buy a breached hub" (first claim for the winning clan) and the season length (seven days).
-2. **Do stats matter in the live game?** Today they don't, and the app says so. If guard fights ship, that line has to go. Stats would still never change a price, dividend or rent.
+1. **What happens to the live game at the switch?** Hubs, prices and Tokens go away with the turf war. Ryan is the only player, so a fresh start is cheap now. He decides.
+2. **Do stats matter in the live game?** Not today, and the app says so. In the turf war they decide fights, so that line has to go. Stats would still never pay Tokens.
+3. **What carries over between seasons?** Item 8 below was written for the old game and clashes with permanent stealing and one-of-a-kind Founders. Settle it before M4.7.
 4. **Multi-accounts.** Discord login only for alpha, small starting balance, minimum account age. Otherwise alts buy the main account's hubs to funnel it their starting Tokens.
 5. **Does being bought out hurt?** Decay mostly answers this: a quick buyout pays the old owner about 19%, but after about 3 days of 5% decay it pays less than they spent, before dividends. Check in playtest.
 7. **Paid Vault Shields.** Drop; sell cosmetics only. Paid protection is pay-to-win.

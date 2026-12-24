@@ -10,8 +10,8 @@ Everything a new chat needs to work on the project. Read in this order, then the
 | 4 | `docs/DECISIONS.md` | Ryan's locked decisions and open questions; do not re-open locked ones |
 | 5 | `docs/HANDOFF.md` | Historical concept only; see DECISIONS.md for overrides |
 | 6 | `AGENTS.md` | Hard rules for all code (money, locks, RLS, tests) |
-| 7 | `docs/state/CORE-LOOP.md` | The open question: why land, why creatures. Read before designing anything |
-| 7b | `prototypes/war/BRIEF.md` | The war prototype: types, fight rules, balance and what the playtest must answer |
+| 7 | `docs/state/CORE-LOOP.md`, `docs/state/WORLD-MAP.md` | **What we are building next:** the turf war and its map. Read before designing anything |
+| 7b | `prototypes/war/BRIEF.md` | The first war prototype. Its types and fights carry over; its war rules don't |
 | 8 | `docs/state/RELEASE-CREATURES.md` | How the creatures were released, and the pattern for the next release |
 | 9 | `docs/state/REVIEW-LOG.md` | Every decision made on Ryan's behalf, and why |
 | 10 | `docs/state/NEXT-CHAT.md` | The opening message for a fresh chat on the next milestone |
@@ -21,7 +21,7 @@ Reference, when you need it: `STATS.md` (natures and stats), `SPECIES.md` (gener
 
 ## Project in one paragraph
 **Culture Wars** is a web-first game of escalating buyouts, collecting and clan warfare. Players own
-original pixel-art creatures and city hubs, live since 2026-12-24, and a war prototype gives those creatures something to do.
+original pixel-art creatures and city hubs, live since 2026-12-24, and the next version turns the game into a turf war over an original world.
 Read [CREATURES.md](CREATURES.md) before art or schema work. Discord
 is the social hub. React + Vite + TypeScript PWA on GitHub Pages, Supabase (Postgres, Auth,
 Realtime-free polling) for everything stateful. Live: https://rfinnamore.github.io/culture-wars/

@@ -1,32 +1,44 @@
-# Next chat: a loop with a reason in it
+# Next chat: build the turf war prototype, starting with the map
 
 Paste this as the opening message:
 
-> Culture Wars: continue. You are my Lead Dev / PM. Repo: `/opt/data/projects/culture-wars`, branch `prototype/relay-moth`.
-> First: load `culture-wars-model-routing`; read `docs/state/README.md`, STATE, ROADMAP, OPERATIONS,
-> `docs/DECISIONS.md`, `AGENTS.md`, `prototypes/war/BRIEF.md` and this file;
-> check git status and route.py budget and tell me what's left.
-> Then pick up at the first unfinished item under "Order of work".
+> Culture Wars: start M4.6, the turf war prototype. You are my Lead Dev / PM.
+> Repo: `/opt/data/projects/culture-wars`, branch `prototype/relay-moth`.
+> Load `culture-wars-model-routing` and `prototype-fast`. Read `docs/state/NEXT-CHAT.md` first, then
+> `docs/state/CORE-LOOP.md`, `docs/state/WORLD-MAP.md`, `docs/state/ROADMAP.md`, `docs/state/OPERATIONS.md`,
+> `docs/DECISIONS.md`, `AGENTS.md` and `prototypes/war/BRIEF.md`.
+> Check git status and route.py budget, tell me what's left, then start with step 1: the world map as art.
+> Show me the map before you build anything around it.
 
 ## Where things stand
-- **Live game:** 68 creatures, 40 hubs with habitats, the pixel interface, clans, Strongholds and sieges. Ryan is the only player.
-- **The loop is the open question.** Ryan likes the live look, but asked why he would buy land or want creatures, and said buying off an exchange feels strange. Proposal: `docs/state/CORE-LOOP.md`. The war prototype is the base for its fights.
-- **How Ryan wants it run:** Opus designs and checks, DeepSeek codes, and Fable gives a second opinion on choices he would normally make when he is away. He does not want to be asked about design or naming calls: decide, log them in REVIEW-LOG.md, move on. Still ask before anything live, public or irreversible.
+- **Live game:** 68 creatures, 40 real-city hubs, the pixel interface, clans, Strongholds, sieges, forced buyouts. Ryan likes how it looks. He is the only player. **Leave it alone.**
+- **What's next:** a prototype of a different core loop on an original world. Ryan agreed the outline in chat on 2026-12-24; CORE-LOOP.md separates his decisions from my design.
+- **Ready to use:**
+  - `prototypes/world/layout.json` and `check_layout.py`: 24 territories, 7 regions, borders, walls, ferries. The script also computes each territory's shape.
+  - `prototypes/war/rules.js`: types, special rules and the three-round fight, already balanced. Reuse it.
+  - `prototypes/war/{engine,app,strategies,balance}`: last version's engine, screens and tests. A pattern to follow, not code to extend; the rules differ too much.
+  - `prototypes/roster/`: all sprites, plus the Python pixel tools. `prototypes/menus/{kit.js,shell.css}`: the interface style.
 
 ## Order of work
-1. **Get his answer on CORE-LOOP.md.** It removes the exchange and changes locked rules, so he decides.
-2. **Prototype it** as the second version of `prototypes/war/` (M4.6 in the roadmap). Goal: before each move he can say why.
-   Keep `strategies.mjs` passing its purpose: skill wins, no shortcut does. Then he plays again.
-3. **If he keeps it,** design the real version from the M4.6 list. No database work before that design is settled.
-4. **Economy hardening** (M4.7), before anyone is invited. Details: `/opt/data/profiles/app/secrets/culture-wars-audit/`. Ryan wants that report private.
-5. **M5 Discord:** settle where the bot runs, then build alerts from `events` and `asset_sales`.
-6. **Before 5b invitations:** a real phone and Safari, a live siege with two accounts, and the two-clan plan in the roadmap.
+The five steps under M4.6 in the roadmap. In short: map art, **show Ryan**, rules and engine, prove no cheap strategy wins, screens, full playthrough, Ryan plays.
+
+## How Ryan wants it run
+- Opus designs, draws and checks. DeepSeek codes from a written contract. Fable gives a second opinion on choices he would normally make when he is away.
+- Decide design, naming and taste calls, log them in REVIEW-LOG.md and move on. Ask before anything live, public or irreversible.
+- Keep messages short. He reads on his phone and in the desktop app.
+- On art he reacts to what he sees: he rejected tacky names, flat faces and stiff stances. Bold shapes and character beat neatness.
+
+## Lessons that cost time
+- Test bots against bots, then simple strategies against the bot. Fair-looking bot results hid a trick that won 98% of wars.
+- If posting a guard stops it attacking, nobody guards. Being captured is a much bigger cost, so check this first.
+- Look at every screen yourself at 375 px. In the headless browser use `deviceScaleFactor=1`.
+- Scratch is wiped after a day idle. Tools live in `/opt/data/profiles/app/tools/` (`gh`, `postgrest`, release scripts).
 
 ## Watch out
-- A push to `main` deploys the live site. Work on `prototype/relay-moth`; ask before releasing anything that changes the game.
-- The repo is public. Keep the audit's findings out of docs, commits and code comments. Read `git log origin/<branch>..HEAD` before pushing.
-- Never print or hint which old card became which creature.
-- Never rerun `scripts/make-creature-seed.mjs`: its output is a deployed migration.
+- A push to `main` deploys the live site. Work and push only on `prototype/relay-moth`.
+- The repo is public. Read `git log origin/<branch>..HEAD` before pushing. Keep the audit's findings out of docs, commits and comments; the report is in
+  `/opt/data/profiles/app/secrets/culture-wars-audit/`.
+- Never print or hint which old card became which creature. Never rerun `scripts/make-creature-seed.mjs`.
 - One chat per branch. `docs/state/SPECIES.md` is generated by `prototypes/roster/species_doc.py`.
 
 ## Rules

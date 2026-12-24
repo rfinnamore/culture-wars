@@ -1,6 +1,6 @@
 # State of the project
 
-_Checked 2026-12-24, 02:55 UTC. **Live:** 68 creatures, habitats and the pixel interface (released 2026-12-24). **Prototype:** the war game, being reworked after Ryan's first playtest._
+_Checked 2026-12-24, 02:55 UTC. **Live:** 68 creatures, habitats and the pixel interface (released 2026-12-24). **Next:** a prototype of a different core loop, the turf war. Agreed 2026-12-24, not started._
 
 [Roadmap](ROADMAP.md) · [Creatures](CREATURES.md) · [Release record](RELEASE-CREATURES.md) · [Decisions made for Ryan](REVIEW-LOG.md)
 
@@ -92,11 +92,12 @@ reselling and collecting rent were run on the live database as made-up players a
 
 ## Prototypes (standalone pages; the game imports none of them)
 - **`prototypes/war/`** (M4.6): a seven-day war against a bot called Red, with eight types, one special rule per species and guards with
-  secret plans. Ryan played it on 2026-12-23: "a little arbitrary at the moment but its a good start". Next version in the roadmap.
+  secret plans. Ryan played it on 2026-12-23: "a little arbitrary at the moment but its a good start". It is replaced by the turf war.
   Rules and test results: [BRIEF.md](../../prototypes/war/BRIEF.md). No database side, no outside review.
+- **`prototypes/world/`** (M4.6): draft layout of the original world map, 24 territories in 7 regions, with a checker and a rough sketch. No art yet.
 - Kept for reference: `relay-moth/` (first art proof), `roster/` (the art and founder source), `menus/` (interface design), `showdown/` (first fight).
 
 ## Next
-1. Ryan's answer on the core loop: [CORE-LOOP.md](CORE-LOOP.md).
-2. A prototype of it, built on the war prototype.
+1. The turf war prototype, map first: [CORE-LOOP.md](CORE-LOOP.md), [WORLD-MAP.md](WORLD-MAP.md).
+2. Ryan plays a season and says keep, change or drop.
 3. Economy hardening before anyone is invited.

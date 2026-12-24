@@ -1,6 +1,6 @@
 # Creature Alpha: collection and data contract
 
-**Live since 2026-12-24.** [Release record](RELEASE-CREATURES.md) · [Audit of the old game](PIVOT-AUDIT.md). Ryan approved all 16 species, their names and the founder rule. The names have had light web searches, not a trademark check. Everything about breeding, Void and habitat bonuses is still a proposal.
+**Live since 2026-12-24.** The turf war ([CORE-LOOP.md](CORE-LOOP.md)) will add ordinary wild creatures, reset rarity and drop the Dawn and Dusk pools; the art, genomes and 68 Founders stay. [Release record](RELEASE-CREATURES.md) · [Audit of the old game](PIVOT-AUDIT.md). Ryan approved all 16 species, their names and the founder rule. The names have had light web searches, not a trademark check. Everything about breeding, Void and habitat bonuses is still a proposal.
 
 ## One creature, one existing asset
 
