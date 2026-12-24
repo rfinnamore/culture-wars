@@ -19,7 +19,7 @@ Paste this as the opening message:
 
 ## The rest of M5.2, in this order
 1. **Seats.** Six players (Ryan and five friends) on a map with four home starts. Find a layout and run the balance on it. Everything server-side depends on the answer.
-2. **Economy**, one drain at a time. First add the spender from `carry.mjs` to `strategies.mjs` as a strategy: it beats "plays well" clearly, so tuning against "plays well" would mislead.
+2. **Economy**, one drain at a time. First add the spender from `carry.mjs` to `strategies.mjs` as a strategy: it beats "plays well" clearly, so tuning against "plays well" would mislead. Then check "only attacks the leader": on full strength it rose from 16% to 31% under the real-time rules, close to "plays well" at 35%. If one habit still comes close to the best play, change the rule that makes it pay.
 3. **Exchange range, trade limits and waiting times**, with second accounts simulated, including feeding a main account through captures.
 4. **Tables, functions, who reads what, lock order, admin dials with their limits, seasons.** Read the private re-check note in the audit folder first (path under Watch out); nothing from it goes in the repo.
 5. **Fable attacks the whole design once**, then Ryan gets a one-page summary.
