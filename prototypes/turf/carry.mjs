@@ -20,6 +20,15 @@ function veteran(g) {
     c.tier = i < 2 ? 'crown' : 'epic'; c.stats = Fight.strong(c.stats, c.tier); c.legend = Fight.TIERS[c.tier].legend
   })
 }
+/** A veteran with all six working places full: the roster above and two more Epics or better. */
+function fullTeam(g) {
+  veteran(g)
+  Object.values(g.state.creatures).filter((c) => c.place === 'stock').slice(0, 2).forEach((c) => {
+    if (RANK[c.tier] < 2) { c.tier = 'epic'; c.stats = Fight.strong(c.stats, c.tier); c.legend = Fight.TIERS[c.tier].legend }
+    c.owner = 'me'; c.place = 'vault'; c.price = null
+  })
+}
+const ROSTERS = [['four starters', () => {}], ['two Crowns, an Epic', veteran], ['six, all strong', fullTeam]]
 const stock = (g) => Object.values(g.state.creatures).filter((c) => c.place === 'stock').sort(best)
 /** Buys every Epic or Crown it can house, wakes everybody and walls everything. */
 function spend(g) {
@@ -40,7 +49,7 @@ function wake(g) {
 function season(seed, bank, roster, rules) {
   const g = createTurf(data, seed, HOMES[seed % 4], 'full', rules)
   g.state.sides.me.tokens += bank
-  if (roster) veteran(g)
+  roster(g)
   let spent = 0
   while (!g.state.over) {
     const before = g.state.sides.me.tokens
@@ -56,13 +65,13 @@ function season(seed, bank, roster, rules) {
 const RULESETS = { 'no limit on items': BASE, 'one Tonic a day and two walls a season': { ...BASE, tonics: 1, walls: 2 } }
 console.log(`${SEASONS} seasons each, against three newcomers with 60 Tokens. Share of seasons won (Tokens spent / left).`)
 for (const [label, rules] of Object.entries(RULESETS)) {
-  console.log(`\n${label}\n${'brings from last season'.padEnd(26)}${'starting creatures'.padStart(24)}${'two Crowns and an Epic'.padStart(26)}`)
+  console.log(`\n${label}\n${'brings from last season'.padEnd(26)}${ROSTERS.map(([name]) => name.padStart(24)).join('')}`)
   for (const bank of [0, 200, 500, 1000]) {
-    const cells = [false, true].map((roster) => {
+    const cells = ROSTERS.map(([, roster]) => {
       let wins = 0, spent = 0, left = 0
       for (let seed = 1; seed <= SEASONS; seed++) { const r = season(seed, bank, roster, rules); wins += r.win; spent += r.spent; left += r.left }
       return `${Math.round((100 * wins) / SEASONS)}% (${Math.round(spent / SEASONS)} / ${Math.round(left / SEASONS)})`
     })
-    console.log(`${`${bank} Tokens`.padEnd(26)}${cells[0].padStart(24)}${cells[1].padStart(26)}`)
+    console.log(`${`${bank} Tokens`.padEnd(26)}${cells.map((c) => c.padStart(24)).join('')}`)
   }
 }
