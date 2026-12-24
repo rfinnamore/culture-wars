@@ -1,5 +1,5 @@
 // Can the rules be cheated? Plays simple strategies for "me" against the three rivals. A fair share is 25%.
-// Usage: [LEVEL=easy] node prototypes/turf/strategies.mjs [seasons] [only]
+// Usage: [LEVEL=easy] [RULES='{"standing":true,"staggered":true}'] node prototypes/turf/strategies.mjs [seasons] [only]
 import { readFileSync } from 'node:fs'
 import '../war/rules.js'
 import './fight.js'
@@ -9,7 +9,7 @@ import './bot.js'
 const { War, Fight, createTurf, TurfBot } = globalThis
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
 const data = { layout: read('../world/layout.json'), manifest: read('../roster/manifest.json') }
-const LEVEL = process.env.LEVEL || 'full'
+const LEVEL = process.env.LEVEL || 'full', RULES = JSON.parse(process.env.RULES || '{}') // the real-time switches in engine.js
 if (process.env.EASY) Object.assign(TurfBot.EASY, JSON.parse(process.env.EASY)) // try other numbers without editing bot.js
 const SEASONS = Number(process.argv[2] ?? 200), ONLY = process.argv[3], // a third argument runs only strategies containing it; 'none' skips them
   HOMES = ['neon-grid', 'geothermal', 'canopy', 'solar-dunes'], SIDES = ['me', 'vesper', 'marrow', 'halloran']
@@ -31,6 +31,7 @@ const guardAll = (g, order) => {
 }
 /** Fills land so tonight's score is highest: the pair that scores most first. */
 const guardPoints = (g) => {
+  if (RULES.standing) return guardAll(g, (a, b) => b.legend - a.legend)
   const pts = (c, k) => (g.get.fits(c.id, k) ? c.legend + (g.get.tired(c.id) ? 0 : 0.5) : 1), used = new Set()
   recallAll(g)
   const pairs = g.get.owned('me').filter((c) => c.place === 'vault').flatMap((c) => g.get.land('me').map((k) => ({ c, k, v: pts(c, k) }))).sort((a, b) => b.v - a.v)
@@ -40,21 +41,26 @@ const recallAll = (g) => { for (const c of g.get.owned('me')) if (c.place === 'g
 const shop = (g) => { const c = Object.values(g.state.creatures).filter((x) => x.place === 'stock' && x.price <= g.state.sides.me.tokens).sort((a, b) => b.price - a.price)[0]; if (c && g.get.working('me').length < 6) g.act('buy', c.id) }
 const odds = (g) => (t, c) => g.get.odds(c.id, t.key, t.what), best = (a, b) => RANK[b.tier] - RANK[a.tier], worst = (a, b) => RANK[a.tier] - RANK[b.tier]
 const walls = (g) => { for (const k of g.get.land('me')) if (g.state.land[k].guard) g.act('wall', k) }
+// Once a guard has to stand a night to score, pulling it in and out throws the night away, so nobody sensible does.
+const rearrange = RULES.standing ? () => {} : recallAll
 
 const PLANS = {
   'random everything': (g) => { shop(g); march(g, () => rnd(), 0); guardAll(g, () => rnd() - 0.5) },
   'plays well (the bots’ own brain)': (g) => TurfBot.turn(g, 'me'),
   '  the same, one move in three random': (g) => TurfBot.turn(g, 'me', { ...TurfBot.STYLES.me, slip: 0.33 }),
   '  the same, every move random': (g) => TurfBot.turn(g, 'me', { ...TurfBot.STYLES.me, slip: 1 }),
-  'simple habits: best odds, guard at home': (g) => { shop(g); recallAll(g); march(g, odds(g)); guardAll(g, best) },
+  'simple habits: best odds, guard at home': (g) => { shop(g); rearrange(g); march(g, odds(g)); guardAll(g, best) },
   'simple habits, but reads “tonight you score”': (g) => { shop(g); march(g, (t, c) => odds(g)(t, c) + (t.what === 'attack' && g.get.owned('me').some((x) => g.get.fits(x.id, t.key)) ? 0.15 : 0)); guardPoints(g) },
-  'hides everything, only marches': (g) => { shop(g); march(g, odds(g)) },
-  'never marches, only guards': (g) => { shop(g); recallAll(g); guardAll(g, best); walls(g) },
-  'hides its best, guards with Commons': (g) => { shop(g); recallAll(g); march(g, odds(g)); guardAll(g, worst); for (const c of g.get.owned('me')) if (c.place === 'guard' && c.tier !== 'common') g.act('recall', c.id) },
-  'only hunts wild creatures': (g) => { shop(g); recallAll(g); march(g, (t, c) => (t.what === 'hunt' ? odds(g)(t, c) : null)); guardAll(g, best) },
-  'only takes wild land': (g) => { shop(g); recallAll(g); march(g, (t, c) => (t.what === 'attack' && !g.state.land[t.key].owner ? odds(g)(t, c) : null)); guardAll(g, best) },
-  'only attacks the leader': (g) => { const top = g.get.standings().find((x) => x !== 'me'); shop(g); recallAll(g); march(g, (t, c) => odds(g)(t, c) + (g.state.land[t.key].owner === top ? 1 : 0)); guardAll(g, best) },
-  'hoards until day 5, then raids': (g) => { shop(g); if (g.state.day < 5) { recallAll(g); guardAll(g, best) } else { recallAll(g); march(g, (t, c) => odds(g)(t, c) + (g.state.land[t.key].owner ? 1 : 0)); guardAll(g, best) } }
+  'hides everything, only marches': (g) => { recallAll(g); shop(g); march(g, odds(g)) },
+  'never marches, only guards': (g) => { shop(g); rearrange(g); guardAll(g, best); walls(g) },
+  'hides its best, guards with Commons': (g) => { shop(g); rearrange(g); march(g, odds(g)); guardAll(g, worst); for (const c of g.get.owned('me')) if (c.place === 'guard' && c.tier !== 'common') g.act('recall', c.id) },
+  'only hunts wild creatures': (g) => { shop(g); rearrange(g); march(g, (t, c) => (t.what === 'hunt' ? odds(g)(t, c) : null)); guardAll(g, best) },
+  'only takes wild land': (g) => { shop(g); rearrange(g); march(g, (t, c) => (t.what === 'attack' && !g.state.land[t.key].owner ? odds(g)(t, c) : null)); guardAll(g, best) },
+  'only attacks the leader': (g) => { const top = g.get.standings().find((x) => x !== 'me'); shop(g); rearrange(g); march(g, (t, c) => odds(g)(t, c) + (g.state.land[t.key].owner === top ? 1 : 0)); guardAll(g, best) },
+  'plays well, away days 3 and 4': (g) => { if (g.state.day !== 3 && g.state.day !== 4) TurfBot.turn(g, 'me') },
+  'plays well, looks every other day': (g) => { if (g.state.day % 2) TurfBot.turn(g, 'me') },
+  'posts guards at the last minute': { day: (g) => { recallAll(g); shop(g); march(g, odds(g)) }, before: (g) => guardAll(g, best), after: recallAll },
+  'hoards until day 5, then raids': (g) => { shop(g); if (g.state.day < 5) { rearrange(g); guardAll(g, best) } else { rearrange(g); march(g, (t, c) => odds(g)(t, c) + (g.state.land[t.key].owner ? 1 : 0)); guardAll(g, best) } }
 }
 
 console.log(`${SEASONS} seasons each. Points are averages.\n${'strategy'.padEnd(42)} wins   mine  best rival  land  fights won`)
@@ -62,8 +68,8 @@ for (const [name, day] of Object.entries(PLANS)) {
   if (ONLY && !name.includes(ONLY)) continue
   let wins = 0, mine = 0, rival = 0, land = 0, won = 0, fights = 0
   for (let seed = 1; seed <= SEASONS; seed++) {
-    const g = createTurf(data, seed, HOMES[seed % 4], LEVEL)
-    while (!g.state.over) { day(g); g.act('endDay') }
+    const g = createTurf(data, seed, HOMES[seed % 4], LEVEL, RULES), turn = day.day ?? day
+    while (!g.state.over) { turn(g); g.act('endDay', day.before, day.after) }
     if (g.state.winner === 'me') wins++
     mine += g.state.sides.me.points; rival += Math.max(...SIDES.slice(1).map((x) => g.state.sides[x].points)); land += g.get.land('me').length; won += g.state.tally.won; fights += g.state.tally.won + g.state.tally.lost
   }
@@ -76,9 +82,9 @@ if (LEVEL !== 'full') process.exit(0) // the rest measures the full game
 const byHome = {}, byStyle = {}, bySide = {}, lead = [0, 0, 0, 0, 0, 0, 0], n = SEASONS * 2
 let taken = 0, guards = 0, bestGuard = 0, bestAll = 0, wild = 0, margin = 0, kept = 0
 for (let seed = 1; seed <= n; seed++) {
-  const g = createTurf(data, seed + 5000, HOMES[(seed >> 1) % 4]), even = seed % 2 === 0 // every home gets both kinds of season
-  const styles = { ...TurfBot.STYLES }
+  const even = seed % 2 === 0, styles = { ...TurfBot.STYLES } // every home gets both kinds of season
   if (even) for (const x of SIDES) TurfBot.STYLES[x] = styles.me
+  const g = createTurf(data, seed + 5000, HOMES[(seed >> 1) % 4], 'full', RULES)
   while (!g.state.over) {
     TurfBot.turn(g, 'me')
     for (const c of g.get.owned('me')) if (c.tier !== 'common') { bestAll++; if (c.place === 'guard') bestGuard++ }
