@@ -75,7 +75,7 @@
     else if (r.kind === 'hold') { line = `${gName} held ${UI.landName(r.key)} against ${UI.who(r.side)}’s ${aName}`; cls = 'good' }
     else { line = r.text; cls = r.won ? 'bad' : 'good' }
     return h('article', { class: 'box nt-fight', 'data-key': `fight:${r.key}` },
-      h('div', { class: 'nt-cast' }, UI.sprite(attacker, 48), UI.sprite(guard, 48), h('p', { class: cls }, line)),
+      h('div', { class: 'nt-cast' }, [[attacker, UI.who(r.side)], [guard, 'Yours']].map(([c, whose]) => h('span', { class: 'nt-fighter' }, UI.sprite(c, 48), h('span', {}, UI.species(c).name, h('small', { class: 'muted' }, whose)))), h('p', { class: cls }, `${line}${/[.]$/.test(line) ? '' : '.'}`)),
       r.rounds && r.rounds.length > 0 && h('div', { class: 'nt-rounds' }, r.rounds.map((rd) =>
         h('span', { class: 'nt-round', role: 'img', 'aria-label': `${UI.MOVE[rd.moves[0]]} then ${UI.MOVE[rd.moves[1]]}` }, UI.icon(rd.moves[0], 1.5), UI.icon(rd.moves[1], 1.5)))),
       r.why && h('p', { class: 'small muted' }, r.why.decided))
@@ -151,16 +151,19 @@
       h('p', { class: 'nt-fav' }, 'Favourite move: ', fav ? [UI.icon(fav, 1.5), UI.MOVE[fav]] : 'none yet'),
       bestCreature && h('div', { class: 'nt-best' }, h('p', { class: 'small muted' }, 'Your best creature'), UI.tile(bestCreature, { key: 'best' })))
 
+    const rival = winner === 'me' ? get.standings()[1] : winner, each = (side) => Math.round(s.sides[side].points / s.days)
+    const why = `Points come from guards at home. Yours scored about ${each('me')} a night, ${UI.who(rival)}’s about ${each(rival)}.`
     const body = [
       h('h2', { class: 'nt-title pad' }, title),
       UI.view(key, best ? { right: best } : {}),
+      h('p', { class: 'pad' }, why),
       UI.box('Final points', h('div', { class: 'nt-ranks' }, scoreRows(s, { showLand: true }))),
-      h('div', { class: 'pad' }, h('section', { class: 'box' }, h('h3', {}, 'The season so far'), chart(s))),
+      UI.box('Points over time', chart(s)),
       UI.box('Your season', season)
     ]
     const foot = h('div', { class: 'pair' },
       UI.button('New season', { kind: 'gold', key: 'again', onclick: () => App.leave() }),
-      UI.button('Look at the map', { kind: 'steel', key: 'look', onclick: () => { App.stack = []; App.go('season') } }))
+      UI.button('Look around', { kind: 'steel', key: 'look', onclick: () => { App.stack = []; App.go('season') } }))
     return { title, body, foot, fixed: true }
   }
 
@@ -179,7 +182,7 @@
       }
     })
     return h('div', { class: 'nt-season' },
-      h('h2', { class: 'nt-title' }, UI.icon('moon', 2), `Night ${nightNow} of ${s.days}`),
+      h('h2', { class: 'nt-title' }, UI.icon('moon', 2), `Day ${nightNow} of ${s.days}`),
       UI.box('Points', h('div', { class: 'nt-ranks' }, scoreRows(s, { showLand: true }))),
       h('section', { class: 'box' }, h('h3', {}, 'Points over time'), chart(s)),
       report,

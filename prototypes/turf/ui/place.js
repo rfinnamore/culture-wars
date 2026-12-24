@@ -15,9 +15,8 @@
   function foePanel(get, c, key, what, wall) {
     const sp = UI.species(c), inst = UI.nature(c).instinct
     return h('section', { class: 'box place-foe' },
-      h('h3', {}, what === 'hunt' ? `${sp.name} is visiting` : `${sp.name} on guard`),
-      h('p', { class: 'place-sub' }, `${Fight.TIERS[c.tier].name} · ${ownerName(c.owner)}`),
-      h('p', {}, `Starts ${get.edge(key, what)} ahead: ${foeReason(get, c, key)}.`),
+      h('div', { class: 'place-foehead' }, h('h3', {}, what === 'hunt' ? `${sp.name} is visiting` : `${sp.name} on guard`), h('span', { class: 'place-sub' }, Fight.TIERS[c.tier].name)),
+      h('p', {}, `Starts ${get.edge(key, what)} ahead, ${{ wild: 'like every wild creature', tired: 'because it is tired', 'at home here': 'because it is at home here', 'away from home': 'because it is away from home' }[foeReason(get, c, key)]}.`),
       inst && h('p', {}, 'Usually ', UI.plan(inst)),
       wall && what !== 'hunt' && h('p', { class: 'place-wall' }, UI.icon('wall', 2), ' A wall stands here.'))
   }
@@ -119,7 +118,7 @@
     const pick = list.find((x) => x.c.id === args.send)
     const rows = list.map(({ c, p }) => UI.row(c, {
       key: `send:${c.id}`, chosen: c.id === args.send,
-      note: c.place === 'guard' && c.at ? `Leaves ${UI.landName(c.at)} weaker tonight` : undefined,
+      note: c.place === 'guard' && c.at ? `Guards ${UI.landName(c.at)}${foe ? '. Tonight its legend won’t grow and it is easier to take' : ''}` : undefined,
       right: h('span', { class: 'place-odds' }, h('span', { class: 'place-num' }, `${UI.tens(p)} in 10`), UI.odds(p)),
       onclick: () => { args.send = c.id; App.render() }
     }))
@@ -206,8 +205,8 @@
       body.push(h('p', { class: 'place-reason' }, noWayReason(key, l, hasAttack, hasHunt, get, s)))
     }
 
-    const tip = UI.tip('guard', 'Guards score every night, but whoever takes the land keeps the guard.')
+    const tip = mine && UI.tip('guard', 'Guards score every night, but whoever takes the land keeps the guard.')
     if (tip) body.unshift(tip)
-    return { title: land.name, body: h('div', { class: 'pad' }, body), foot }
+    return { title: land.name, body: [UI.view(key, { right: showFoe }), h('div', { class: 'pad' }, body)], foot }
   }
 })()

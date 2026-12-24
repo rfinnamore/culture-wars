@@ -15,9 +15,7 @@
       ? War.why(sides[w].species, winMove, sides[1 - w].species).find((x) => x.good)
       : null
     return h('div', { class: `bt-round ${w === 0 ? 'mine' : w === 1 ? 'foe' : ''}`, 'data-key': `round:${i}` },
-      h('span', { class: 'bt-r-moves' }, UI.icon(mine, 1.5), UI.MOVE[mine], h('span', { class: 'muted' }, ' vs '), UI.icon(theirs, 1.5), UI.MOVE[theirs]),
-      h('span', { class: 'bt-r-line' }, line),
-      why && h('small', { class: 'muted' }, why.text))
+      UI.icon(mine, 1.5), UI.icon(theirs, 1.5), h('span', { class: 'bt-r-line' }, line, why && h('small', { class: 'muted' }, `${why.text}.`)))
   }
 
   // A pressing move: big icon, word, what it beats, what it is worth, and a word for strong or weak.
@@ -52,16 +50,16 @@
     const lastRound = f.s.rounds.at(-1)
     const hit = App.ui.hit && lastRound && App.ui.hit.n === f.s.rounds.length && Date.now() - App.ui.hit.at < 700 && !Kit.still()
 
-    const stage = h('div', { class: `bt-stage ${hit ? 'hit' : ''}` },
+    const stage = h('div', { class: `bt-stage ${hit ? 'hit' : ''} ${f.done ? 'over' : ''}` },
       UI.view(f.key, { left: attacker, right: foe }),
       hit && h('div', { class: 'bt-hit', 'aria-hidden': 'true' },
-        h('span', { class: 'bt-hit-move left' }, UI.icon(lastRound.moves[0], 2)),
-        h('span', { class: 'bt-hit-move right' }, UI.icon(lastRound.moves[1], 2)),
+        h('span', { class: 'bt-hit-move left' }, UI.icon(lastRound.moves[0], 3)),
+        h('span', { class: 'bt-hit-move right' }, UI.icon(lastRound.moves[1], 3)),
         lastRound.points > 0 && h('b', { class: `bt-hit-pts ${lastRound.winner === 0 ? 'mine' : 'foe'}` }, `+${lastRound.points}`)))
 
     const names = h('div', { class: 'bt-names pad' },
-      h('div', { class: 'bt-name left' }, h('b', {}, mineName), h('small', {}, `“${attacker.name}”`), h('small', {}, Fight.TIERS[attacker.tier].name)),
-      h('div', { class: 'bt-name right' }, h('b', {}, foeName), h('small', {}, `“${foe.name}”`), h('small', {}, Fight.TIERS[foe.tier].name)))
+      h('div', { class: 'bt-name left' }, h('b', {}, mineName), h('small', {}, `Yours · ${Fight.TIERS[attacker.tier].name}`)),
+      h('div', { class: 'bt-name right' }, h('b', {}, foeName), h('small', {}, `${f.from === 'wild' ? 'Wild' : UI.who(f.from)} · ${Fight.TIERS[foe.tier].name}`)))
 
     const score = h('div', { class: 'bt-score pad' },
       h('div', { class: 'bt-nums' },
@@ -70,8 +68,7 @@
           h('i', { class: 'mine', style: `width:${(myScore / total) * 100}%` }),
           h('i', { class: 'foe', style: `width:${(foeScore / total) * 100}%` })),
         h('b', { class: 'foe' }, String(foeScore))),
-      h('p', { class: 'bt-need' }, `You need more than ${foeScore} to win`),
-      f.edge > 0 && h('p', { class: 'bt-edge muted' }, `${foeName} started ${f.edge} ahead.`))
+      !f.done && h('p', { class: 'bt-need' }, f.s.rounds.length ? `You need more than ${foeScore} to win.` : `${f.edge > 0 ? `${foeName} starts ${f.edge} ahead. ` : ''}Highest score wins.`))
 
     const rounds = h('div', { class: 'bt-rounds pad' }, f.s.rounds.map((r, i) => roundLine(r, i, f.s.sides, foeName)))
 
@@ -81,7 +78,7 @@
     else if (!f.done && f.tell) tellText = `It gives itself away: it will not ${UI.MOVE[f.tell]}.`
     const instinct = UI.nature(foe) && UI.nature(foe).instinct
     const know = h('div', { class: 'bt-know pad' },
-      h('div', { class: 'bt-habit' }, h('span', {}, 'Usually'), instinct && UI.plan(instinct)),
+      h('div', { class: 'bt-habit' }, h('span', {}, `Round ${roundNow + 1} of 3. It usually goes`), instinct && h('span', { class: 'plan', role: 'img', 'aria-label': instinct.map((m) => UI.MOVE[m]).join(', then ') }, instinct.map((m) => UI.icon(m, 1.5)))),
       h('p', { class: 'bt-tell', 'data-key': 'tell' }, tellText))
 
     let main, foot
@@ -94,7 +91,7 @@
             onclick: () => { App.ui.hit = null; App.act('peek'); App.render() }
           }))
         : null
-      const tip = UI.tip('moves', 'Strike beats Trick. Trick beats Block. Block beats Strike.')
+      const tip = !roundNow && UI.tip('moves', 'Strike beats Trick. Trick beats Block. Block beats Strike.')
       main = [stage, names, score, rounds, know, tip, moves, peek]
       foot = null
     } else {

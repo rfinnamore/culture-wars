@@ -258,7 +258,7 @@
       }
       const foeId = what === 'hunt' ? l.visitor : l.guard, foe = state.creatures[foeId]
       const s = Fight.begin({ species: c.species, stats: c.stats }, { species: foe.species, stats: foe.stats }, edge)
-      state.fight = { side, key, what, attacker: id, foe: foeId, edge, s, tell: null, peek: null, done: false, won: null, why: null, start: s.score.slice() }
+      state.fight = { side, key, what, attacker: id, foe: foeId, from: foe.owner, edge, s, tell: null, peek: null, done: false, won: null, why: null, start: s.score.slice() }
       return ok(`${full(c)} marches on ${landName(key)}.`)
     }
     function moveAction(side, move) {

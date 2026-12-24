@@ -10,7 +10,7 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   let reduced = motion.matches
 
-  let root = null, stage, canvas, native, overlay, panel, tipSlot
+  let root = null, stage, canvas, native, overlay, panel
   let ctx, screen, octx, outlineCv, outlineKey = '', selKey = '', selPixels = []
   let targetKey = '', targetPixels = []
   let ownersByT = [], marchKeys = [], selIdx = -1, version = 0, wasConnected = false
@@ -86,8 +86,8 @@
     targetKey = key
     targetPixels = []
     if (!marchKeys.length) return
-    const set = new Set(marchKeys), owners = terrs.map((t) => (set.has(t.key) ? 't' : null))
-    for (const p of WorldMap.outline(cells, W, H, owners)) if (p.ring === 1) targetPixels.push(p.i)
+    const set = new Set(marchKeys), owners = terrs.map((t) => (set.has(t.key) ? t.key : null)) // each place gets its own edge, even beside another
+    for (const p of WorldMap.outline(cells, W, H, owners)) targetPixels.push(p.i)
   }
 
   function draw(ms) {
@@ -119,10 +119,10 @@
     })
     ctx.globalAlpha = 1
     ensureTargets()
-    if (targetPixels.length && (reduced || Math.floor(ms / 520) % 2 === 0)) {
-      ctx.fillStyle = COL.g
-      for (const i of targetPixels) ctx.fillRect((i % W) + BLEED, Math.floor(i / W) + BLEED, 1, 1)
-    }
+    // Gold dashes that walk along the edge. The gaps leave the owner's colour in view.
+    const step = reduced ? 0 : Math.floor(ms / 260)
+    ctx.fillStyle = COL.g
+    for (const i of targetPixels) { const x = i % W, y = Math.floor(i / W); if ((x + y + step) % 8 < 5) ctx.fillRect(x + BLEED, y + BLEED, 1, 1) }
     const bob = reduced ? 0 : Math.floor(ms / 520) % 2
     terrs.forEach((t) => {
       const l = s.land[t.key]
@@ -200,8 +200,7 @@
       selectKey(i >= 0 ? terrs[i].key : null)
     })
     panel = h('section', { class: 'tmap-panel', 'aria-live': 'polite' })
-    tipSlot = h('div', { class: 'tmap-tips' })
-    root = h('div', { class: 'tmap' }, stage, panel, tipSlot)
+    root = h('div', { class: 'tmap' }, stage, panel)
     motion.addEventListener('change', (e) => { reduced = e.matches; t0 = performance.now() })
     img.addEventListener('load', () => { version++ })
   }
@@ -218,8 +217,10 @@
       else if (!awake.length) line = 'Nobody is awake. End the day.'
       else if (!targets.length) line = 'Nothing left to march on today. End the day.'
       else line = 'Pick a place with a gold edge to march on.'
-      const bare = get.land('me').find((k) => !s.land[k].guard)
-      info = h('div', { class: 'tmap-info' }, h('p', {}, line),
+      const bare = get.land('me').find((k) => !s.land[k].guard), best = UI.SIDES.slice(1).sort((a, b) => UI.tonight(b) - UI.tonight(a))[0]
+      const score = `Tonight your guards score ${UI.tonight('me')}. ${UI.who(best)}’s score ${UI.tonight(best)}.`
+      const tip = UI.tip('map', 'Gold edges are places you can march on. You get three marches a day.')
+      info = tip ? h('div', { class: 'tmap-info' }, tip) : h('div', { class: 'tmap-info' }, h('p', {}, line), h('p', { class: 'tmap-score' }, score),
         bare && h('p', { class: 'muted' }, `${UI.landName(bare)} has no guard.`))
     } else {
       const l = s.land[selKeyNow], guard = l.guard ? s.creatures[l.guard] : null, visitor = l.visitor ? s.creatures[l.visitor] : null
@@ -227,7 +228,7 @@
         ? h('span', { class: 'tmap-own' }, 'Wild')
         : h('span', { class: 'tmap-own' }, UI.flag(l.owner, 1.5), ownerLabel(l.owner))
       let detail
-      if (l.owner === 'me') detail = guard ? `${UI.species(guard).name} guards it, ${get.fits(guard.id, selKeyNow) ? guard.legend : 1} points tonight` : 'No guard'
+      if (l.owner === 'me') detail = guard ? `${UI.species(guard).name} guards it, ${UI.plural(get.fits(guard.id, selKeyNow) ? guard.legend : 1, 'point')} tonight` : 'No guard'
       else detail = guard ? `${UI.species(guard).name} on guard, starts ${get.edge(selKeyNow, 'attack')} ahead` : 'No guard'
       const ts = get.targets('me').filter((t) => t.key === selKeyNow)
       let act = 'Look'
@@ -238,7 +239,7 @@
         h('div', { class: 'tmap-head' }, h('h2', {}, UI.landName(selKeyNow)), ownerEl),
         h('p', {}, detail),
         visitor && h('p', { class: 'muted' }, `A wild ${UI.species(visitor).name} is here`),
-        h('div', { class: 'tmap-open' }, UI.button(act, { kind: 'steel', key: `open:${selKeyNow}`, onclick: () => { App.ui.arm = false; App.open('place', { key: selKeyNow }) } })))
+        h('div', { class: 'tmap-open' }, UI.button(act, { kind: act === 'Attack' || act === 'Hunt' || (act === 'Guard' && !guard) ? 'gold' : 'steel', key: `open:${selKeyNow}`, onclick: () => { App.ui.arm = false; App.open('place', { key: selKeyNow }) } })))
     }
     const marches = s.sides.me.marches
     const canNow = marches <= 0 || !get.awake('me').length || !get.targets('me').length
@@ -272,7 +273,6 @@
       btn.setAttribute('aria-label', label)
     })
     updatePanel(s, get)
-    tipSlot.replaceChildren(UI.tip('map', 'Gold edges are places you can march on. You get three marches a day.') || '')
     version++
     if (root.isConnected) layout()
   }

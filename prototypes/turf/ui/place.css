@@ -4,6 +4,8 @@
 .place-region{color:var(--muted);font-size:14px}
 .place-line{font-size:14px;line-height:1.35}
 .place-sub{font-size:13px;color:var(--muted)}
+.place-foe{gap:6px;padding:10px 12px;font-size:15px}
+.place-foehead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .place-foe h3{font:400 21px/1.05 var(--px);color:var(--sand)}
 .place-wall{display:flex;align-items:center;gap:6px;font-size:14px}
 .place-plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}

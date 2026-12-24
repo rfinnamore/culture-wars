@@ -52,7 +52,7 @@ such as "Kraken is tired until day 4." or "You need 20 more Tokens."
 
 | Action | Rule |
 |---|---|
-| `march(id, key, what)` | own creature, awake, not marched, `marches > 0`, target in `targets(side)`. Costs one march and sets `marched`. No guard: take the land at once (walk-in). Otherwise `state.fight = { side, key, what, attacker: id, foe: id, edge, s: Fight.begin(...), tell: null, peek: null, done: false, won: null, why: null }` |
+| `march(id, key, what)` | own creature, awake, not marched, `marches > 0`, target in `targets(side)`. Costs one march and sets `marched`. No guard: take the land at once (walk-in). Otherwise `state.fight = { side, key, what, attacker: id, foe: id, from: the foe's owner when it began, edge, s: Fight.begin(...), tell: null, peek: null, done: false, won: null, why: null }` |
 | `move(m)` | one round against the foe's planned move. When the round about to be played is `Fight.TELL_ROUND`, `fight.tell = Fight.tell(planned, random)` is already set, before the player chooses. After the third round: settle |
 | `peek()` | holder of `signal-hill` only, once a day, during its own fight, before the last round is played: `fight.peek = { round, move }`, the true move for the coming round |
 | `finish()` | clears a finished fight |

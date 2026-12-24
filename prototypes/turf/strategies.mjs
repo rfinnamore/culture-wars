@@ -29,6 +29,13 @@ const guardAll = (g, order) => {
   const land = g.get.land('me'), team = g.get.owned('me').filter((c) => c.place === 'vault').sort(order)
   for (const c of team) { const free = land.filter((k) => !g.state.land[k].guard), k = free.find((x) => g.get.fits(c.id, x)) ?? free[0]; if (k) g.act('post', c.id, k) }
 }
+/** Fills land so tonight's score is highest: the pair that scores most first. */
+const guardPoints = (g) => {
+  const pts = (c, k) => (g.get.fits(c.id, k) ? c.legend + (g.get.tired(c.id) ? 0 : 0.5) : 1), used = new Set()
+  recallAll(g)
+  const pairs = g.get.owned('me').filter((c) => c.place === 'vault').flatMap((c) => g.get.land('me').map((k) => ({ c, k, v: pts(c, k) }))).sort((a, b) => b.v - a.v)
+  for (const { c, k } of pairs) if (!used.has(c.id) && !used.has(k)) { used.add(c.id); used.add(k); g.act('post', c.id, k) }
+}
 const recallAll = (g) => { for (const c of g.get.owned('me')) if (c.place === 'guard') g.act('recall', c.id) }
 const shop = (g) => { const c = Object.values(g.state.creatures).filter((x) => x.place === 'stock' && x.price <= g.state.sides.me.tokens).sort((a, b) => b.price - a.price)[0]; if (c && g.get.working('me').length < 6) g.act('buy', c.id) }
 const odds = (g) => (t, c) => g.get.odds(c.id, t.key, t.what), best = (a, b) => RANK[b.tier] - RANK[a.tier], worst = (a, b) => RANK[a.tier] - RANK[b.tier]
@@ -40,6 +47,7 @@ const PLANS = {
   '  the same, one move in three random': (g) => TurfBot.turn(g, 'me', { ...TurfBot.STYLES.me, slip: 0.33 }),
   '  the same, every move random': (g) => TurfBot.turn(g, 'me', { ...TurfBot.STYLES.me, slip: 1 }),
   'simple habits: best odds, guard at home': (g) => { shop(g); recallAll(g); march(g, odds(g)); guardAll(g, best) },
+  'simple habits, but reads “tonight you score”': (g) => { shop(g); march(g, (t, c) => odds(g)(t, c) + (t.what === 'attack' && g.get.owned('me').some((x) => g.get.fits(x.id, t.key)) ? 0.15 : 0)); guardPoints(g) },
   'hides everything, only marches': (g) => { shop(g); march(g, odds(g)) },
   'never marches, only guards': (g) => { shop(g); recallAll(g); guardAll(g, best); walls(g) },
   'hides its best, guards with Commons': (g) => { shop(g); recallAll(g); march(g, odds(g)); guardAll(g, worst); for (const c of g.get.owned('me')) if (c.place === 'guard' && c.tier !== 'common') g.act('recall', c.id) },

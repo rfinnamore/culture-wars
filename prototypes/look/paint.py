@@ -289,7 +289,7 @@ def main():
     save('legend-on', legend(True).pixels(), 11, 11)
     save('legend-off', legend(False).pixels(), 11, 11)
     save('window', window().pixels(), 24, 24)
-    for name, ramp in (('gold', 'WDCA'), ('stone', 'dcba'), ('steel', 'hgfe')):
+    for name, ramp in (('gold', 'WDCA'), ('stone', 'dcba'), ('steel', 'hgff')):
         save(f'button-{name}', button(ramp).pixels(), 18, 18)
     court = scene('solar-dunes', 116, 72, 50, 'dry-court', 1.75, (40, 60), False)
     shadow(court, 86, 63, 18)

@@ -16,6 +16,8 @@
 .tmap-open .lbtn{font-size:19px;min-height:44px;border-width:14px}
 .tmap-end{align-self:stretch;display:flex;align-items:center}
 .tmap-end .lbtn{width:118px;max-width:100%;font-size:19px;line-height:1.05}
-.tmap-end .lbtn span{margin:-10px -10px -6px}
-.tmap-tips{position:absolute;left:8px;right:8px;top:6px;z-index:2;pointer-events:none}
-.tmap-tips .tip{pointer-events:auto}
+.tmap-end .lbtn>span{margin:-10px -10px -6px}
+.tmap-info .tip{padding:6px 8px;font-size:14px;line-height:1.3}
+.tmap-info .tip p{font-size:14px}
+@media (min-width:700px){.tmap-panel{grid-template-columns:minmax(0,440px) auto;justify-content:center;gap:24px}}
+.tmap-score{color:var(--green)!important}

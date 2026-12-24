@@ -131,7 +131,10 @@ the repo, so a determined reader could work them out. What is gone is a ready-ma
 | Losing a march costs one more day of rest | Attacking was free | Fable found it |
 | One Wall per territory all season | A Wall every night made a guard untouchable | Fable found it |
 | Talaria no longer ignores tiredness, it only skips the extra day after a loss | Neon Grid won 39% of even seasons; now 28% | not asked |
-| Cards are built from their region, rarity is a crest with its own shape | Ryan asked for the map's language on the UI | waiting for Ryan |
+| Cards are built from their region, rarity is a crest with its own shape | Ryan asked for the map's language on the UI | **Ryan: yes** |
+| Easy rivals march once a day, slip more and never build walls | Ryan wanted an easier first season | not asked |
+| Tonight's score is always on screen | A test player won 18 of 20 fights and still lost. Seeing the number takes simple play from 30% to 48% in a first season | not asked |
+| A season is saved as its seed and the list of moves, and dropped if the rules change | Small, and an old save can't break a new version | not asked |
 
 Astra reviewed the engine: 12 findings. **Fixed:** two sides could pay for one lure; the bot ignored a rival with no land; a fight between two of the same species didn't say which was which. **Documented:** the bot's
 guarding sums. **Declined:** ledger, bigint and database tests, which don't apply to a browser prototype with no accounts; tiring a creature that walks into empty land; checking a home name no player can type;

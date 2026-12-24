@@ -1,13 +1,12 @@
-# Next chat: turf war screens
+# Next chat: Ryan's verdict on the turf war
 
 Paste this as the opening message:
 
-> Culture Wars: continue M4.6, the turf war prototype. You are my Lead Dev / PM.
+> Culture Wars: M4.6, the turf war prototype. You are my Lead Dev / PM.
 > Repo: `/opt/data/projects/culture-wars`, branch `prototype/relay-moth`.
-> Load `culture-wars-model-routing` and `prototype-fast`. Read `docs/state/NEXT-CHAT.md` first, then
-> `docs/state/CORE-LOOP.md`, `docs/state/WORLD-MAP.md`, `docs/state/ROADMAP.md`, `docs/state/OPERATIONS.md`,
-> `docs/DECISIONS.md`, `AGENTS.md`, `prototypes/world/BRIEF.md`, `prototypes/look/BRIEF.md`, `prototypes/turf/RULES.md` and `prototypes/turf/ENGINE.md`.
-> Check git status and route.py budget, tell me what's left, then start step 4b: the screens.
+> Load `culture-wars-model-routing` and `prototype-fast`. Read `docs/state/NEXT-CHAT.md` first, then `prototypes/turf/BRIEF.md`,
+> `prototypes/turf/RULES.md`, `docs/state/CORE-LOOP.md`, `docs/state/ROADMAP.md` and `docs/DECISIONS.md`.
+> Check git status and route.py budget. Here is what I thought of the prototype: ...
 
 ## Where things stand
 - **Live game:** 68 creatures, 40 real-city hubs, the pixel interface, clans, Strongholds, sieges, forced buyouts. Ryan likes how it looks. He is the only player. **Leave it alone.**
@@ -15,14 +14,15 @@ Paste this as the opening message:
 - **Ready to use:**
   - `prototypes/world/`: the map as art, which Ryan called beautiful on 2026-12-24. The engine reads its links from `layout.json`: `ways`, `bridges` and `ferries`. `walls` can't be crossed. Territory size is looks only.
   - `prototypes/turf/`: rules, engine, rival bots and strategy test for a whole season. Run `node --test prototypes/turf/*.mjs` style tests by name: `test_fight.mjs`, `test_engine.mjs`. `strategies.mjs 200` takes about 3 minutes.
-  - `prototypes/look/`: four region cards, crests, list cards and one window. **Get Ryan's reaction before drawing the rest.**
+  - `prototypes/turf/ui/`: the whole game. `kit.js` has the cards, windows and buttons Ryan approved; `test_screens.mjs` presses every button in Node.
   - `prototypes/war/rules.js`: types, special rules and the three-round fight, already balanced. Reuse it.
   - `prototypes/war/{engine,app,strategies,balance}`: last version's engine, screens and tests. A pattern to follow, not code to extend; the rules differ too much.
   - `prototypes/roster/`: all sprites, plus the Python pixel tools. `prototypes/menus/{kit.js,shell.css}`: the interface style.
 
 ## Order of work
-The five steps under M4.6 in the roadmap. Steps 1 to 3 are done and 4a is waiting for Ryan. Next: screens, full playthrough, Ryan plays.
-Watch while playing: the rivals may be too hard for a newcomer. Someone who only picks the best odds and guards at home wins 9 to 10%, and 13 to 16% by always attacking the leader. `slip` in `bot.js` makes them weaker.
+Steps 1 to 4 of M4.6 are done. Step 5 needs Ryan: he plays, then **keep, change or drop** against `prototypes/turf/BRIEF.md`. Ask him which creature he wants back and why he made his last three moves.
+Keep leads to M4.7, which starts with design and the economy hardening, not with code. Change means one rule or number at a time, then `strategies.mjs` at 200 seasons, both levels.
+Seen while testing: you can win nearly every fight and still lose the season, because points come from guards at home. The screen now shows tonight's score; watch whether he notices it.
 
 ## How Ryan wants it run
 - Opus designs, draws and checks. DeepSeek codes from a written contract. Fable gives a second opinion on choices he would normally make when he is away.

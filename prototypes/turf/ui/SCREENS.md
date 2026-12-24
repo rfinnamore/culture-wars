@@ -24,6 +24,7 @@ Classic scripts in an IIFE, `'use strict'`, no imports, no libraries. Build elem
 ## Words
 Plain and short; a 12-year-old should follow it. Headline = species ("Hart"); the creature's own name is small, in quotes or after a dot. Never show ids, keys, stat maths or the words "odds", "edge", "tier", "AI" or "bot".
 Say "starts 18 ahead", "wins about 7 times in 10", "tired until day 4". "1 day", "2 days". No exclamation marks.
+Everywhere the player decides something, what it does to tonight's score should be in view: `UI.tonight(side)`. Seeing it takes a simple first-season player from 30% to 48% wins.
 **Secret:** a rival's or wild creature's `plan` must never be read or shown. Its habit is public: `UI.nature(c).instinct`, shown as "Usually" plus `UI.plan(...)`.
 
 ## Pieces in `UI` (read `kit.js` first)

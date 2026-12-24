@@ -63,10 +63,10 @@ Build, in this order:
   is wild. Vault, guard or display; capture; wild creatures; legend and points; rest by rarity; exchange with listings and three items.
 - [x] **3. Prove it isn't broken** before building screens (`bulk`). _Done 2026-12-24: playing well wins 26% against three rivals (fair is 25%), always attacking the leader 13 to 16%, simple habits 9 to 10%, the lazy plans 0 to 4%. The leader after night one wins 28%, after night four 64%._ Extend `strategies.mjs`. Hiding everything, never guarding, buying everything and only hunting wild
   creatures must all lose to playing well, and an early leader must not win nearly every time.
-- [ ] **4a. The look** (`design`). _Sample drawn 2026-12-24, waiting for Ryan: [`prototypes/look/`](../../prototypes/look/BRIEF.md)._ Creature card and window style in the map's language: thick dark outlines, stone, sand, wood and glow from its palette, region materials on the card. Draw **one card and
+- [x] **4a. The look** (`design`). _Approved by Ryan 2026-12-24: [`prototypes/look/`](../../prototypes/look/BRIEF.md)._ Creature card and window style in the map's language: thick dark outlines, stone, sand, wood and glow from its palette, region materials on the card. Draw **one card and
   one window, show Ryan**, then the rest. Can run alongside steps 2 and 3.
-- [ ] **4b. Screens** (`ui`): map, territory scene, fight with a tell and a reason, Vault and display, exchange, night report, season end.
-- [ ] **5. Play a whole season** at 375 px through the real buttons, then give it to Ryan. **Keep** if he starts another unasked and can say why he made each move.
+- [x] **4b. Screens** (`ui`). _Done 2026-12-24: [`prototypes/turf/ui/`](../../prototypes/turf/BRIEF.md). First season has easier rivals (Ryan)._ Contents: map, territory scene, fight with a tell and a reason, Vault and display, exchange, night report, season end.
+- [ ] **5. Play a whole season** at 375 px through the real buttons (_done 2026-12-24, six seasons at three screen sizes_), then give it to Ryan (_waiting for his verdict_). **Keep** if he starts another unasked and can say why he made each move.
 
 ## M4.7 — The real version (only if M4.6 is kept)
 - [ ] `design`: real time instead of turns: when night falls, how long tired lasts, what happens to a sleeping player. Guard plans stay on the server and never reach a

@@ -143,7 +143,7 @@
     else if (lead) first = `${names[1]} started ${edge} ahead, and that was enough.`
     else {
       const move = big.moves[won], why = War.why(state.sides[won].species, move, state.sides[1 - won].species).find((x) => x.good)
-      first = `Round ${big.i + 1} decided it: ${names[won]}’s ${NAME[move]} scored ${big.points}.${why ? ` ${why.text}.` : ''}`
+      first = `Round ${big.i + 1} decided it: ${NAME[move]} scored ${big.points} for ${names[won]}.${why ? ` ${why.text}.` : ''}`
     }
     if (won === 0) return { decided: first, instead: null }
     const start = begin(state.sides[0], state.sides[1], edge), mine = state.rounds.map((r) => r.moves[0]), theirs = state.rounds.map((r) => r.moves[1])

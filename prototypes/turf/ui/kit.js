@@ -43,6 +43,8 @@
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`, tens = (p) => Math.max(0, Math.min(10, Math.round(p * 10)))
   /** "wins about 7 times in 10" */
   const chance = (p) => (p >= 0.97 ? 'almost always wins' : p <= 0.03 ? 'almost never wins' : `wins about ${tens(p)} ${tens(p) === 1 ? 'time' : 'times'} in 10`)
+  /** Points a side's guards score tonight if nobody takes them. Everybody can see this, because guards and their legends are public. */
+  const tonight = (side) => App.game.get.land(side).reduce((n, k) => { const g = App.game.state.land[k].guard; return n + (g ? (App.game.get.fits(g, k) ? App.game.state.creatures[g].legend : 1) : 0) }, 0)
   /** What a creature is doing, in one or two short lines. */
   const doing = (c) => {
     const tired = App.game.get.tired(c.id)
@@ -87,12 +89,12 @@
   const box = (title, ...kids) => h('section', { class: 'box' }, title && h('h3', {}, title), kids)
   const odds = (p) => h('div', { class: 'odds', 'aria-hidden': 'true' }, Array.from({ length: 10 }, (_, i) => h('i', { class: i < tens(p) ? 'on' : '' })))
   /** A painted place with creatures standing in it. at 'right' leaves the landmark in view on the left; 'middle' keeps it between two fighters. */
-  const view = (key, { left, right, sign = landName(key), at = left ? 'middle' : 'right' } = {}) => h('div', { class: `view ${at}`, style: `background-image:url(${ART[`scene-${key}`]})` },
+  const view = (key, { left, right, sign = landName(key), at = left ? 'middle' : 'right' } = {}) => h('div', { class: `view at-${at}`, style: `background-image:url(${ART[`scene-${key}`]})` },
     sign && h('div', { class: 'sign' }, sign), left && h('div', { class: 'stand left' }, sprite(left, 144, true)), right && h('div', { class: 'stand right' }, sprite(right, 144, true)))
   /** A guard's three moves in order. */
   const plan = (moves) => h('span', { class: 'plan', role: 'img', 'aria-label': moves.map((m) => MOVE[m]).join(', then ') }, moves.map((m) => icon(m, 2)))
   /** A hint for the first season. It stays away once dismissed. */
   const tip = (id, text) => (App.game.state.level !== 'easy' || App.seen(id) ? null : h('div', { class: 'tip' }, h('p', {}, text), h('button', { type: 'button', class: 'x', 'data-key': `tip:${id}`, 'aria-label': 'Got it', onclick: () => { App.saw(id); App.render() } }, 'Got it')))
 
-  globalThis.UI = { h, sprite, tok, img, icon, rows, INK, SIDES, owner, who, flag, species, nature, place, landName, price, MOVE, LOSES, plural, tens, chance, doing, card, tile, row, button, box, odds, view, plan, tip }
+  globalThis.UI = { h, sprite, tok, img, icon, rows, INK, SIDES, owner, who, flag, species, nature, place, landName, price, MOVE, LOSES, plural, tens, chance, tonight, doing, card, tile, row, button, box, odds, view, plan, tip }
 })()
