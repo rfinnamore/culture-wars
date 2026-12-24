@@ -1,5 +1,5 @@
 import { useGame } from '../game'
-import { readCreature } from '../lib/creatures'
+import { fullName, readCreature } from '../lib/creatures'
 import { Btn } from '../ui/Btn'
 import { Say } from '../ui/Say'
 import { Scene } from '../ui/Scene'
@@ -49,7 +49,7 @@ export function WonSheet({ id, from, paid }: WonSheetProps) {
       </div>
       {creature?.genome && <Say name={card.name} line={line} />}
       <Win>
-        <h3>{from ? `You took ${card.name} from ${from}` : `${card.name} is yours`}</h3>
+        <h3>{from ? `You took ${fullName(card)} from ${from}` : `${fullName(card)} is yours`}</h3>
         <div className="row">
           <span>Paid</span>
           <Tok n={paid} size={16} />

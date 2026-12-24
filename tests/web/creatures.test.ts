@@ -5,6 +5,8 @@ import {
   BIOMES,
   STATS,
   frameColours,
+  fullName,
+  namesOf,
   natureOf,
   readGenome,
   speciesOf,
@@ -138,4 +140,14 @@ test('data files contain no old card slug or name from the seed migration', () =
       }
     }
   }
+})
+
+test('the species leads, and an unreadable creature still has a name', () => {
+  for (const f of founders) {
+    const card = { name: f.name, genome: { v: 1, species: f.species, parts: f.parts, mutation: f.mutation, nature: f.nature, note: f.note } }
+    assert.deepEqual(namesOf(card), { lead: manifest.species[f.species].name, given: f.name })
+    assert.equal(fullName(card), `${manifest.species[f.species].name} “${f.name}”`)
+  }
+  assert.deepEqual(namesOf({ name: 'Altar Light', genome: { v: 2 } }), { lead: 'Altar Light', given: null })
+  assert.equal(fullName({ name: 'Altar Light', genome: null }), 'Altar Light')
 })

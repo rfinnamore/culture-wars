@@ -22,6 +22,7 @@ import {
   GameError,
 } from './lib/api'
 import type { Card, Clan, ClanRole, GameConfig, GameEvent, Hub, HubEdge, Market, Sale, Siege, StrongholdHub } from './lib/api'
+import { namesOf } from './lib/creatures'
 import { formatTokens, friendlyError } from './lib/format'
 import { supabase } from './lib/supabase'
 import { clansByPlayer } from './lib/war'
@@ -419,13 +420,13 @@ export function Shell({ session, motion, setMotion, plainText, setPlainText }: S
   if (top) {
     switch (top.name) {
       case 'creature':
-        sheetTitle = cards.find((card) => String(card.id) === String(top.id))?.name ?? 'Creature'
+      case 'won': {
+        const card = cards.find((entry) => String(entry.id) === String(top.id))
+        sheetTitle = card ? namesOf(card).lead : 'Creature'
         break
+      }
       case 'hub':
         sheetTitle = hubs.find((hub) => String(hub.id) === String(top.id))?.name ?? 'Hub'
-        break
-      case 'won':
-        sheetTitle = top.from ? 'Taken' : 'Yours'
         break
       case 'member': {
         const member = clans?.flatMap((clan) => clan.members).find((entry) => entry.user_id === top.userId)

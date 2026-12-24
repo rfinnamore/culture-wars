@@ -1,6 +1,6 @@
 import { useGame } from '../game'
 import type { Card } from '../lib/api'
-import { STATS, readCreature } from '../lib/creatures'
+import { STATS, namesOf, readCreature } from '../lib/creatures'
 import { Rarity } from '../ui/Rarity'
 import { Sprite } from '../ui/Sprite'
 import { Tok } from '../ui/Tok'
@@ -14,7 +14,8 @@ export interface CreatureTileProps {
 
 export function CreatureTile({ card, stat }: CreatureTileProps) {
   const game = useGame()
-  const { genome, species, stats } = readCreature(card.genome)
+  const { genome, stats } = readCreature(card.genome)
+  const { lead, given } = namesOf(card)
   const mine = card.owner_id !== null && String(card.owner_id) === game.me
   const owner = mine
     ? 'Yours'
@@ -32,8 +33,8 @@ export function CreatureTile({ card, stat }: CreatureTileProps) {
       onClick={() => game.open({ name: 'creature', id: String(card.id) })}
     >
       <Sprite genome={card.genome} size={96} />
-      <span className="name">{card.name}</span>
-      {species && <span className="small muted">{species.name}</span>}
+      <span className="name">{lead}</span>
+      {given && <span className="given">{given}</span>}
       <span className="row mk-marks">
         <Rarity rarity={card.rarity} />
         {mutation && <span className="tag mk-mut">{mutation}</span>}

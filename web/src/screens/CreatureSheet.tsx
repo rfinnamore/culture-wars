@@ -177,8 +177,7 @@ export function CreatureSheet({ id }: CreatureSheetProps) {
       </div>
       <Say name={card.name} line={line} />
       <div className="row">
-        {species && <span className="px">{species.name}</span>}
-        {species && <span className="muted small">{species.kind}</span>}
+        {species && <span className="px">{species.kind}</span>}
         <Rarity rarity={card.rarity} />
         {mutation && <span className="tag mk-mut">{mutation}</span>}
         {species && <Habitat biome={species.biome} />}

@@ -1,5 +1,5 @@
 import { useGame } from '../game'
-import { readCreature } from '../lib/creatures'
+import { fullName, namesOf, readCreature } from '../lib/creatures'
 import { formatTokens } from '../lib/format'
 import { rentDue, rentTotal } from '../lib/rent'
 import { activeLayers } from '../lib/war'
@@ -82,7 +82,7 @@ export function VaultScreen() {
       .map((item) => ({
         kind: 'creature' as const,
         id: String(item.card.id),
-        name: item.card.name,
+        name: fullName(item.card),
         biome: item.biome ?? 'map',
         price: item.card.current_price,
       })),
@@ -124,8 +124,8 @@ export function VaultScreen() {
                     <Sprite genome={feature.card.genome} size={144} alive />
                   </div>
                 </div>
-                <span className="name">{feature.card.name}</span>
-                {feature.species && <span className="small muted">{feature.species.name}</span>}
+                <span className="name">{namesOf(feature.card).lead}</span>
+                {feature.species && <span className="given">{feature.card.name}</span>}
                 <span className="row mk-marks">
                   <Rarity rarity={feature.card.rarity} />
                   {featureMutation && <span className="tag mk-mut">{featureMutation}</span>}

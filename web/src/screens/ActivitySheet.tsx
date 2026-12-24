@@ -3,6 +3,7 @@ import { useGame } from '../game'
 import type { Sheet } from '../game'
 import type { GameEvent, Sale } from '../lib/api'
 import { concernsMe, FEED_KINDS, unreadCount, unreadLosses } from '../lib/activity'
+import { fullName, namesOf } from '../lib/creatures'
 import { formatTokens, timeAgo } from '../lib/format'
 import { Btn } from '../ui/Btn'
 import { Icon } from '../ui/Icon'
@@ -148,8 +149,13 @@ export function ActivitySheet() {
     const hub = game.hubs.find((entry) => String(entry.id) === String(sale.asset_id))
     if (hub) return { name: hub.name, sheet: { name: 'hub', id: hub.id } }
     const card = game.cards.find((entry) => String(entry.id) === String(sale.asset_id))
-    if (card) return { name: card.name, sheet: { name: 'creature', id: card.id } }
+    if (card) return { name: namesOf(card).lead, sheet: { name: 'creature', id: card.id } }
     return null
+  }
+
+  const soldName = (sale: Sale): string => {
+    const card = game.cards.find((entry) => String(entry.id) === String(sale.asset_id))
+    return card ? fullName(card) : sale.asset?.name ?? 'a hub'
   }
 
   const renderSale = (sale: Sale) => {
@@ -162,7 +168,7 @@ export function ActivitySheet() {
           <span className="grow">
             <span className="so-activity-text">
               <strong>{sale.buyer_id === game.me ? 'You' : sale.buyer?.username ?? 'Unknown player'}</strong> bought{' '}
-              {sale.asset?.name ?? 'a hub'}
+              {soldName(sale)}
               {sale.seller && <> from <strong>{sale.seller_id === game.me ? 'you' : sale.seller.username}</strong></>}{' '}
               for <span className="so-price">{formatTokens(sale.price)} Tokens</span>
             </span>

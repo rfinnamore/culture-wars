@@ -111,6 +111,18 @@ export function readCreature(value: unknown): Creature {
   return { genome, species: speciesOf(genome), stats: statsOf(genome) }
 }
 
+/** The species leads everywhere. `given` is what this one is called, or null if we can't read the species. */
+export function namesOf(card: { name: string; genome: unknown }): { lead: string; given: string | null } {
+  const { species } = readCreature(card.genome)
+  return species ? { lead: species.name, given: card.name } : { lead: card.name, given: null }
+}
+
+/** For sentences: Seraph “Altar Light”. */
+export function fullName(card: { name: string; genome: unknown }): string {
+  const { lead, given } = namesOf(card)
+  return given ? `${lead} “${given}”` : lead
+}
+
 export function natureOf(g: Genome): Nature {
   const nature = natureMap.get(g.nature)
   if (!nature) throw new Error(`Unknown nature: ${g.nature}`)

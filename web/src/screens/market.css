@@ -31,7 +31,7 @@
 .mk-shelf-item .tile{height:100%}
 .mk-shelf-feature{justify-self:center;width:min(100%,228px)}
 .mk-feature .stage{width:100%;height:180px}
-.mk-feature .name{font-size:18px}
+.mk-feature .name{font-size:30px}
 
 @media(min-width:600px){
   .mk-hab{display:flex;flex-wrap:wrap;gap:6px}
