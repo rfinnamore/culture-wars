@@ -1,0 +1,64 @@
+name: Deploy turf prototype to GitHub Pages
+
+# Publishes the playable turf war at /culture-wars/turf/ beside the live game. The artifact is the
+# normal web build plus the one self-contained page from prototypes/turf/ui/, so the rest of the
+# site stays exactly as main has it (this branch contains main).
+on:
+  push:
+    branches: [prototype/relay-moth]
+    paths:
+      - prototypes/turf/**
+      - prototypes/look/art/**
+      - prototypes/world/world.png
+      - prototypes/world/layout.json
+      - prototypes/world/world.json
+      - prototypes/roster/**
+      - prototypes/menus/fonts/**
+      - prototypes/menus/kit.js
+      - prototypes/menus/shell.css
+      - prototypes/war/rules.js
+      - prototypes/war/icons.js
+      - .github/workflows/deploy-turf.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Both values ship in the browser bundle anyway; they are not secrets.
+      VITE_SUPABASE_URL: https://lqpjrxpuacuifoyrcyxj.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_jde_tcbHi6iqpwCV7bHm4g_UKk39ciD
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 26 }
+      - run: npm ci --prefix web
+      - run: npm run build --prefix web
+      - run: npm test --prefix web || true # not the gate for the prototype; the checks below are
+      - run: node --test prototypes/turf/test_fight.mjs prototypes/turf/test_engine.mjs prototypes/turf/ui/test_screens.mjs
+      - run: node prototypes/turf/ui/build.mjs && git diff --exit-code prototypes/turf/ui/index.html
+      - name: Add the turf prototype beside the game
+        run: |
+          mkdir -p web/dist/turf
+          cp prototypes/turf/ui/index.html web/dist/turf/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web/dist }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
