@@ -14,7 +14,7 @@ WAYS = {tuple(sorted(p)) for p in layout['ways']}
 TOUCH = 6  # a way through needs at least this many shared border pixels
 SEED = 24000  # picked from 260: keeps every agreed way and wall, and the coast has some character
 # Water cut in where regions meet, so each one has its own outline: x, y, radius.
-INLETS = [(2, 76, 13), (2, 147, 13), (158, 75, 13), (158, 148, 13), (45, 7, 10), (116, 8, 9), (47, 226, 12), (113, 226, 12), (80, 50, 6), (80, 161, 7)]
+INLETS = [(3, 103, 18), (3, 198, 18), (213, 101, 18), (213, 200, 18), (61, 9, 14), (157, 11, 12), (63, 305, 16), (153, 305, 16), (108, 68, 8), (108, 217, 9)]
 AROUND = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
@@ -33,7 +33,7 @@ def noise(x, y, seed, size):
 
 
 def rough(x, y, seed):
-    return noise(x, y, seed, 19) * .6 + noise(x, y, seed + 1, 8) * .3 + noise(x, y, seed + 2, 4) * .15
+    return noise(x, y, seed, 25.65) * .6 + noise(x, y, seed + 1, 10.8) * .3 + noise(x, y, seed + 2, 5.4) * .15
 
 
 def pieces(spots):
@@ -68,12 +68,12 @@ def cells():
     bays = list(layout['harbours'].values())
     for y in range(H):
         for x in range(W):
-            px, py = x + rough(x, y, 11 + SEED) * 9, y + rough(x, y, 23 + SEED) * 9
+            px, py = x + rough(x, y, 11 + SEED) * 12, y + rough(x, y, 23 + SEED) * 12
             d, key = min((math.hypot(px - t['at'][0], py - t['at'][1]), k) for k, t in T.items())
             edge = min(x, y, W - 1 - x, H - 1 - y)
             ragged = rough(x, y, 37 + SEED)
-            wet = any(math.hypot(x - a, y - b) < r - ragged * 4 for a, b, r in INLETS) or any(math.hypot(x - a, y - b) < 5.2 for a, b in bays)
-            if edge >= 3 and d < 22 + ragged * 8 and not wet:
+            wet = any(math.hypot(x - a, y - b) < r - ragged * 5.4 for a, b, r in INLETS) or any(math.hypot(x - a, y - b) < 7 for a, b in bays)
+            if edge >= 4 and d < 29.7 + ragged * 10.8 and not wet:
                 owner[x, y] = key
     # one solid piece each: no stray specks
     for k in T:
@@ -88,7 +88,7 @@ def cells():
     # fill puddles too small to read as water
     sea = {(x, y) for x in range(W) for y in range(H)} - set(owner)
     for piece in pieces(sea)[1:]:
-        if len(piece) < 14:
+        if len(piece) < 24:
             for p in piece:
                 owner[p] = min(T, key=lambda k: math.dist(p, T[k]['at']))
     # only agreed ways and walls may touch; anything else gets a channel of water, so the map never lies

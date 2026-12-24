@@ -13,7 +13,8 @@ from PIL import Image, ImageDraw
 from shape import FERRIES, H, HERE, T, TOUCH, W, WALLS, WAYS, cells, layout, shared
 
 founders = json.loads((HERE.parent / 'roster' / 'founders.json').read_text())['founders']
-TAP = 22  # native pixels; 44 on screen at 2x
+SCALE = 1.5  # CSS pixels per native pixel on the smallest phone we support well, 375 x 667
+TAP = 44 / SCALE
 
 owner = cells()
 border = shared(owner)
@@ -40,9 +41,9 @@ say(all(abs(h[0] - T[k]['at'][0]) + abs(h[1] - T[k]['at'][1]) < 45 and k in {x f
 names = {f['name'].lower() for f in founders}
 say(not [t['name'] for t in T.values() if t['name'].lower() in names], 'no territory shares a name with a founder')
 gap, a, b = min((math.dist(T[a]['at'], T[b]['at']), a, b) for a, b in combinations(T, 2))
-say(gap >= TAP, f'closest markers are {gap:.0f} native px apart, {gap * 2:.0f} on screen ({a}, {b})')
+say(gap >= TAP, f'closest markers are {gap:.0f} native px apart, {gap * SCALE:.0f} on screen ({a}, {b})')
 area = {k: sum(1 for v in owner.values() if v == k) for k in T}
-say(min(area.values()) >= TAP * TAP, f'smallest territory {min(area, key=area.get)} is {min(area.values())} px, needs {TAP * TAP}')
+say(min(area.values()) >= TAP * TAP, f'smallest territory {min(area, key=area.get)} is {min(area.values())} px, needs {TAP * TAP:.0f}')
 xs, ys = [p[0] for p in owner], [p[1] for p in owner]
 print('     land spans', min(xs), max(xs), min(ys), max(ys), 'of', W, H)
 degree = {k: len(v) for k, v in near.items()}
@@ -61,7 +62,7 @@ print(f'     {len(roads)} roads, {len(FERRIES)} ferries, {len(WALLS)} walls; lon
 print('     borders without a wall:', ', '.join(f'{a}/{b} {border[a, b]}' for a, b in sorted(roads) if T[a]['region'] != T[b]['region']))
 
 if len(sys.argv) > 1:
-    S = 4
+    S = 3
     im = Image.new('RGB', (W, H), '#16244a')
     rgb = lambda h, f=1: tuple(min(255, int(int(h[i:i + 2], 16) * f)) for i in (1, 3, 5))
     for (x, y), k in owner.items():
