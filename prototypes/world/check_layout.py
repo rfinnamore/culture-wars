@@ -4,46 +4,21 @@ Usage: /opt/hermes/.venv/bin/python prototypes/world/check_layout.py [SKETCH.png
 """
 import json
 import math
-import random
 import sys
 from collections import deque
 from itertools import combinations
-from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-HERE = Path(__file__).parent
-layout = json.loads((HERE / 'layout.json').read_text())
+from shape import FERRIES, H, HERE, T, TOUCH, W, WALLS, WAYS, cells, layout, shared
+
 founders = json.loads((HERE.parent / 'roster' / 'founders.json').read_text())['founders']
-W, H = layout['size']
-T = {t['key']: t for t in layout['territories']}
 TAP = 22  # native pixels; 44 on screen at 2x
 
-rng = random.Random(9)
-waves = [(rng.uniform(.04, .16), rng.uniform(.04, .16), rng.uniform(0, 6.3), rng.uniform(.9, 1.7)) for _ in range(6)]
-wobble = lambda x, y, o: sum(a * math.sin(fx * x + fy * y + p + o) for fx, fy, p, a in waves)
-
-owner = {}
-for y in range(H):
-    for x in range(W):
-        px, py = x + wobble(x, y, 0), y + wobble(y, x, 2)
-        d, key = min((math.hypot(px - t['at'][0], py - t['at'][1]), k) for k, t in T.items())
-        edge = min(x, y, W - 1 - x, H - 1 - y)
-        if edge >= 4 and d < 22 + wobble(x, y, 4) * .6:
-            owner[x, y] = key
-
-shared = {}
-for (x, y), k in owner.items():
-    for n in ((x + 1, y), (x, y + 1)):
-        o = owner.get(n)
-        if o and o != k:
-            pair = tuple(sorted((k, o)))
-            shared[pair] = shared.get(pair, 0) + 1
-walls = {tuple(sorted(p)) for p in layout['walls']}
-ferries = {tuple(sorted(p)) for p in layout['ferries']}
-touching = {p for p, n in shared.items() if n >= 6}
-roads = touching - walls
-edges = roads | ferries
+owner = cells()
+border = shared(owner)
+roads = {p for p, n in border.items() if n >= TOUCH} - WALLS
+edges = roads | FERRIES
 near = {k: sorted({b if a == k else a for a, b in edges if k in (a, b)}) for k in T}
 
 def far(start, skip=None):
@@ -59,7 +34,9 @@ def far(start, skip=None):
 problems = []
 say = lambda ok, text: (print('ok  ' if ok else 'FAIL', text), ok or problems.append(text))
 say(len(T) == 24 and len(layout['regions']) == 7, '24 territories in 7 regions')
-say(walls <= set(shared), f'walls sit on real borders {sorted(walls - set(shared))}')
+say(WALLS <= set(border), f'walls sit on real borders {sorted(WALLS - set(border))}')
+say(roads == WAYS == set(border) - WALLS, f'the drawn borders are exactly the agreed ways {sorted(roads ^ WAYS)}')
+say(all(abs(h[0] - T[k]['at'][0]) + abs(h[1] - T[k]['at'][1]) < 45 and k in {x for f in FERRIES for x in f} for k, h in layout['harbours'].items()) and len(layout['harbours']) == 2 * len(FERRIES), 'every ferry end has a harbour')
 names = {f['name'].lower() for f in founders}
 say(not [t['name'] for t in T.values() if t['name'].lower() in names], 'no territory shares a name with a founder')
 gap, a, b = min((math.dist(T[a]['at'], T[b]['at']), a, b) for a, b in combinations(T, 2))
@@ -80,8 +57,8 @@ doors = {r: sum(1 for a, b in edges if (T[a]['region'] == r) != (T[b]['region'] 
 say(max(reach.values()) - min(reach.values()) <= .35, f'home regions are equally central { {r: round(v, 2) for r, v in reach.items()} }')
 say(max(centre.values()) - min(centre.values()) <= .5, f'and equally close to the Hollow { {r: round(v, 2) for r, v in centre.items()} }')
 say(max(doors[r] for r in homes) - min(doors[r] for r in homes) <= 1, f'ways into each region {doors}')
-print(f'     {len(roads)} roads, {len(ferries)} ferries, {len(walls)} walls; longest trip {max(max(far(k).values()) for k in T)}')
-print('     borders without a wall:', ', '.join(f'{a}/{b} {shared[a, b]}' for a, b in sorted(roads) if T[a]['region'] != T[b]['region']))
+print(f'     {len(roads)} roads, {len(FERRIES)} ferries, {len(WALLS)} walls; longest trip {max(max(far(k).values()) for k in T)}')
+print('     borders without a wall:', ', '.join(f'{a}/{b} {border[a, b]}' for a, b in sorted(roads) if T[a]['region'] != T[b]['region']))
 
 if len(sys.argv) > 1:
     S = 4
@@ -89,17 +66,17 @@ if len(sys.argv) > 1:
     rgb = lambda h, f=1: tuple(min(255, int(int(h[i:i + 2], 16) * f)) for i in (1, 3, 5))
     for (x, y), k in owner.items():
         c = layout['regions'][T[k]['region']]['colour']
-        border = [owner.get(n) for n in ((x + 1, y), (x, y + 1))]
-        pair = next((tuple(sorted((k, o))) for o in border if o and o != k), None)
+        beside = [owner.get(n) for n in ((x + 1, y), (x, y + 1))]
+        pair = next((tuple(sorted((k, o))) for o in beside if o and o != k), None)
         shade = 1 + ((sum(map(ord, k)) % 5) - 2) * .06
-        im.putpixel((x, y), rgb('#0b0714') if pair in walls else rgb(c, .6) if pair else rgb('#e9d9a8') if None in border else rgb(c, shade))
+        im.putpixel((x, y), rgb('#0b0714') if pair in WALLS else rgb(c, .6) if pair else rgb('#e9d9a8') if None in beside else rgb(c, shade))
     im = im.resize((W * S, H * S), Image.NEAREST)
     d = ImageDraw.Draw(im)
-    for a, b in walls:
+    for a, b in WALLS:
         for (x, y), k in owner.items():
             if any(tuple(sorted((k, owner.get(n) or k))) == (a, b) for n in ((x + 1, y), (x, y + 1))):
                 d.rectangle([x * S - 3, y * S - 3, x * S + 6, y * S + 6], fill='#f6efdf')
-    for a, b in ferries:
+    for a, b in FERRIES:
         (x1, y1), (x2, y2) = T[a]['at'], T[b]['at']
         steps = 26
         for i in range(0, steps, 2):
