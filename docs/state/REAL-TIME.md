@@ -8,7 +8,7 @@ _M5.2, 2026-12-24. The rules the real game will run. Fights: [FIGHT.md](FIGHT.md
 ## The clock
 | Rule | Number |
 |---|---|
-| A game day | one real day. Night falls at one fixed hour (an admin dial; the hour itself is not chosen yet) |
+| A game day | one real day. Night falls at 21:00 Toronto time (an admin dial) |
 | A season | seven nights |
 | Marches | three a day, reset at night. None can start in the last 5 minutes before night |
 | A fight | one 3-minute clock for all three rounds. If it runs out, the attacker loses |
@@ -31,39 +31,38 @@ Without the 12 hours, a player online at night marches just before nightfall and
 
 ## Computer rivals
 They stay until enough people join (Ryan). The server takes each rival's turn at a random time of day, so some move before you log in and some after.
-**Not decided:** how many people is enough, and whether a rival leaves in the middle of a season.
+**Enough is six:** free seats are rivals for the whole season, and none leaves in the middle.
 
 ## Carried Tokens and creatures
-Each cell is the share of seasons won by one side bringing this from last season, against three newcomers with 60 Tokens, all playing to spend well (`prototypes/turf/carry.mjs`, 200 seasons).
-
-| Brings from last season | No limit on items | With the limits |
-|---|---|---|
-| nothing | 54% | 50% |
-| 200 Tokens | 62% | 51% |
-| 500 Tokens | 74% | 53% |
-| 1,000 Tokens | 81% | 50% |
-| a full team of six strong creatures, no Tokens | 53% | 45% |
-| the same team and 1,000 Tokens | 88% | 49% |
-
-With the limits, neither a bank nor a team buys a measurable edge (200 seasons can't see a few points). Rarer creatures rest longer, and legends start over.
-
-**The other fix tried:** items payable only with Tokens earned this season. It also works (53% to 57%) but needs two balances, so the limits are simpler.
-**Still open:** nothing yet drains Tokens. A bank of 1,000 ends the season at 532. That is the economy step.
+One Tonic a day and two walls a season keep a bank from buying a season outright: without them, 1,000 Tokens won 81% against newcomers. A bank still helps a little, a strong team doesn't. Numbers, and a correction to what this page said first: [ECONOMY.md](ECONOMY.md#correction-a-bank-does-buy-an-edge).
 
 ## Being away
 Guards keep defending and scoring. Missing days 3 and 4 takes a good player from 35% to 13% on full strength, and from 79% to 69% on easy. Looking every other day keeps 25%. Kept, but watch it with real friends: it may be too harsh.
 
-## Known imbalance
-Geothermal wins too little with an identical brain on every side: 14% to 18% (fair is 25%), 22% under the old rules. Of its six starting pairs **ashfall + blackvent** does best, 22%. Use that pair when the server seeds a season (M5.3), and re-measure.
+## Six seats
+**Two players start in the Neon Grid, two in the Canopy, one in Geothermal and one in the Dunes.** The Shallows, the Glass Fields and the Hollow belong to nobody: that is where people meet.
 
-## Known holes, not yet closed
-- **Two helpers** can still shield one land for a day. The admin gauges should watch for repeated losing attacks.
-- **A second account can feed a main one** by posting guards for it to capture. One candidate: a creature you got for joining goes home instead, if it is captured in your first season. Settle with the trade limits.
-- **Seats.** The map has four home starts, and you with five friends need six. Needs a layout and a balance run before the server's tables are designed.
+| Seat | Starts with | Wins (fair is 16.7%) |
+|---|---|---|
+| Neon Grid, west | Signal Hill, Switchyard | 13.6% |
+| Neon Grid, east | Arclight, Lowtown | 16.6% |
+| Geothermal | Blackvent, Ember Coast | 18.1% |
+| Canopy, coast | Greywater, High Bough | 17.0% |
+| Canopy, inland | Rootway, Thornmere | 15.2% |
+| Solar Dunes | Saltgate, Long Noon | 19.4% |
+
+3,000 seasons, everybody playing the same way, ±0.7, on seeds that weren't used to choose the layout.
+**The obvious layout lost:** giving the Shallows and the Glass Fields a player each left the Glass Fields with 4% and the Canopy with 28%. Another pair of lands there, all three lands, or free walls did not fix it; 40 layouts were tried.
+If everybody attacks rivals first, the seats win 13% to 19%. The seat you get is drawn by lot.
+**What it costs:** two people share a home region and its four species, so they start as neighbours and rivals.
+
+## Known holes
+- **Two helpers** can still shield one land for a day. The admin gauges watch for repeated losing attacks.
+- **Two people helping each other** is worth far more than any trade rule can stop: [ECONOMY.md](ECONOMY.md#two-people-helping-each-other). One seat per person is the answer.
 
 ## For the server (M5.3)
 - A guard row needs the time it took its post; night scores only posts older than the last nightfall.
 - A fight copies the plan at the start. At the end, draw a new plan only if the owner hasn't saved one since.
 - Lost clocks are settled by the next request and by a job every minute; night settles any overdue fight first.
 - Item limits and tries are counted in the database, under the same locks as the action.
-- Creature and Token purchases from other players still need their own limits: next step.
+- Everything else: [SERVER.md](SERVER.md).
