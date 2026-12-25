@@ -11,7 +11,7 @@ create table turf.nights (
 -- ---------------------------------------------------------------- Tokens leaving
 
 create function turf.burn(p_player bigint, p_amount bigint, p_reason text, p_season bigint, p_creature bigint default null) returns void
-language plpgsql volatile set search_path = '' as $$
+language plpgsql volatile set search_path = pg_catalog, pg_temp as $$
 declare v_txn uuid := gen_random_uuid();
 begin
   if p_amount < 0 then raise exception 'burn_negative'; end if;
@@ -23,7 +23,7 @@ end $$;
 -- ---------------------------------------------------------------- visitors
 
 -- One visitor for a land. One in eight is a Founder that is out in the wild, if one of the rolled rarity suits the land; the odds of each rarity stay the same.
-create function turf.add_visitor(s turf.seasons, p_land text, p_leaves int, p_at timestamptz) returns bigint language plpgsql volatile set search_path = '' as $$
+create function turf.add_visitor(s turf.seasons, p_land text, p_leaves int, p_at timestamptz) returns bigint language plpgsql volatile set search_path = pg_catalog, pg_temp as $$
 declare v_tier text := turf.visitor_tier(p_land, s.dials); v_id bigint; c turf.creatures;
 begin
   if turf.roll(8) = 0 then
@@ -42,7 +42,7 @@ begin
 end $$;
 
 -- Out of play. A Founder is back in the wild and can turn up again; nothing is deleted.
-create function turf.vanish(p_season bigint, p_ids bigint[]) returns void language plpgsql volatile set search_path = '' as $$
+create function turf.vanish(p_season bigint, p_ids bigint[]) returns void language plpgsql volatile set search_path = pg_catalog, pg_temp as $$
 begin
   delete from turf.plans where creature_id = any (p_ids);
   update turf.creatures c set owner_id = null, place = 'gone', land = null, stood = null, price = null, leaves_after = null, rests_until = null, given = false,
@@ -51,7 +51,7 @@ end $$;
 
 -- ---------------------------------------------------------------- the night
 
-create function turf.end_season(s turf.seasons, p_at timestamptz) returns void language plpgsql volatile set search_path = '' as $$
+create function turf.end_season(s turf.seasons, p_at timestamptz) returns void language plpgsql volatile set search_path = pg_catalog, pg_temp as $$
 declare r record;
 begin
   -- Points, then land, then the better last night, then by lot.
@@ -77,7 +77,7 @@ begin
   update turf.seasons set state = 'done', night_due = null, ended_at = p_at where id = s.id;
 end $$;
 
-create function turf.run_night(s turf.seasons) returns turf.seasons language plpgsql volatile set search_path = '' as $$
+create function turf.run_night(s turf.seasons) returns turf.seasons language plpgsql volatile set search_path = pg_catalog, pg_temp as $$
 declare v_at timestamptz := s.night_due; v_points jsonb; v_pay jsonb; r record; v_free int;
 begin
   -- A guard that has stood since the last nightfall scores: its legend on ground that suits it, 1 anywhere else.
@@ -135,7 +135,7 @@ begin
 end $$;
 
 -- Everything overdue, in order, each as of when it should have happened: fights whose clock ran out, then every night that is due.
-create or replace function turf.catch_up(p_season turf.seasons, p_at timestamptz) returns turf.seasons language plpgsql volatile set search_path = '' as $$
+create or replace function turf.catch_up(p_season turf.seasons, p_at timestamptz) returns turf.seasons language plpgsql volatile set search_path = pg_catalog, pg_temp as $$
 declare r record;
 begin
   if p_season.state <> 'running' then return p_season; end if;
@@ -147,7 +147,7 @@ begin
 end $$;
 
 -- The scheduler's part, every minute. A late or missing run changes nothing, because every move catches up first.
-create function turf.tick() returns void language plpgsql volatile set search_path = '' as $$
+create function turf.tick() returns void language plpgsql volatile set search_path = pg_catalog, pg_temp as $$
 declare s turf.seasons;
 begin
   select * into s from turf.seasons where state = 'running' for no key update;
@@ -155,7 +155,7 @@ begin
 end $$;
 
 -- The brake. Nothing happens while it is on, and nobody loses by it: overdue nights are not made up for, and an open fight gets a fresh clock.
-create function turf.pause(p_on boolean) returns void language plpgsql volatile set search_path = '' as $$
+create function turf.pause(p_on boolean) returns void language plpgsql volatile set search_path = pg_catalog, pg_temp as $$
 declare s turf.seasons; v_at timestamptz;
 begin
   select * into s from turf.seasons where state in ('running', 'paused') for no key update;
@@ -170,7 +170,7 @@ end $$;
 
 -- ---------------------------------------------------------------- items and the market
 
-create function turf.do_use_item(s turf.seasons, p_me bigint, p_at timestamptz, a jsonb) returns jsonb language plpgsql volatile set search_path = '' as $$
+create function turf.do_use_item(s turf.seasons, p_me bigint, p_at timestamptz, a jsonb) returns jsonb language plpgsql volatile set search_path = pg_catalog, pg_temp as $$
 declare v_item text := a ->> 'item'; v_land text := a ->> 'land'; c turf.creatures; l turf.lands; v_price int;
 begin
   if v_item is null or v_item not in ('tonic', 'lure', 'wall') then perform turf.refuse('bad_request'); end if;
@@ -190,6 +190,7 @@ begin
       if s.night = 7 then perform turf.refuse('last_day'); end if; -- nobody would come
       if exists (select 1 from turf.creatures where season_id = s.id and land = v_land and place = 'visit') then perform turf.refuse('has_a_visitor'); end if;
       if exists (select 1 from turf.uses where season_id = s.id and player_id = p_me and night = s.night and what = 'lure') then perform turf.refuse('used_today'); end if;
+      if exists (select 1 from turf.uses where season_id = s.id and land = v_land and night = s.night and what = 'lure') then perform turf.refuse('already_lured'); end if; -- by whoever held it before
     else
       if l.walled then perform turf.refuse('had_a_wall'); end if;
       if (select count(*) from turf.uses where season_id = s.id and player_id = p_me and what = 'wall') >= (s.dials ->> 'walls_a_season')::int then perform turf.refuse('used_this_season'); end if;
@@ -203,7 +204,7 @@ begin
 end $$;
 
 -- The market's own creatures. Buying from other players comes with slice M5.4.
-create function turf.do_buy(s turf.seasons, p_me bigint, p_at timestamptz, a jsonb) returns jsonb language plpgsql volatile set search_path = '' as $$
+create function turf.do_buy(s turf.seasons, p_me bigint, p_at timestamptz, a jsonb) returns jsonb language plpgsql volatile set search_path = pg_catalog, pg_temp as $$
 declare c turf.creatures; v_place text;
 begin
   select * into c from turf.creatures where id = (a ->> 'creature')::bigint and season_id = s.id and place = 'stock';
@@ -217,7 +218,7 @@ begin
   return turf.yes(jsonb_build_object('paid', c.price, 'place', v_place));
 end $$;
 
-create or replace function turf.step(p_fn text, s turf.seasons, p_me bigint, p_at timestamptz, a jsonb) returns jsonb language plpgsql volatile set search_path = '' as $$
+create or replace function turf.step(p_fn text, s turf.seasons, p_me bigint, p_at timestamptz, a jsonb) returns jsonb language plpgsql volatile set search_path = pg_catalog, pg_temp as $$
 begin
   return case p_fn
     when 'post' then turf.do_post(s, p_me, p_at, a)
@@ -233,13 +234,13 @@ begin
   end;
 end $$;
 
-create function turf_api.use_item(request uuid, item text, most int, creature bigint default null, land text default null) returns jsonb language sql volatile security definer set search_path = '' as $$
+create function turf_api.use_item(request uuid, item text, most int, creature bigint default null, land text default null) returns jsonb language sql volatile security definer set search_path = pg_catalog, pg_temp as $$
   select turf.act(turf.me(), request, 'use_item', jsonb_build_object('item', item, 'most', most, 'creature', creature, 'land', land)) $$;
-create function turf_api.buy(request uuid, creature bigint, most int) returns jsonb language sql volatile security definer set search_path = '' as $$
+create function turf_api.buy(request uuid, creature bigint, most int) returns jsonb language sql volatile security definer set search_path = pg_catalog, pg_temp as $$
   select turf.act(turf.me(), request, 'buy', jsonb_build_object('creature', creature, 'most', most)) $$;
 
 -- How a finished or running season went, night by night. Tokens are never in it.
-create function turf_api.season_result(season bigint) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+create function turf_api.season_result(season bigint) returns jsonb language plpgsql stable security definer set search_path = pg_catalog, pg_temp as $$
 declare s turf.seasons;
 begin
   if not turf.invited() then return turf.no('not_invited'); end if;
@@ -251,7 +252,7 @@ begin
     'nights', (select coalesce(jsonb_agg(jsonb_build_object('night', n.night, 'fell_at', n.fell_at, 'points', n.points) order by n.night), '[]') from turf.nights n where n.season_id = s.id)));
 end $$;
 
-create function turf.see_mine(v_me bigint) returns jsonb language plpgsql stable set search_path = '' as $$
+create function turf.see_mine(v_me bigint) returns jsonb language plpgsql stable set search_path = pg_catalog, pg_temp as $$
 declare s turf.seasons;
 begin
   select x.* into s from turf.seats t join turf.seasons x on x.id = t.season_id where t.player_id = v_me and x.state <> 'done';
@@ -260,16 +261,19 @@ begin
     'tokens', (select balance from turf.purses where player_id = v_me),
     'home', (select home from turf.seats where season_id = s.id and player_id = v_me),
     'marches', (select coalesce(jsonb_agg(jsonb_build_object('at', at, 'night', night, 'creature', creature_id, 'land', land, 'what', what) order by at), '[]')
-      from turf.marches where player_id = v_me and season_id = s.id and (night = s.night or at > clock_timestamp() - interval '12 hours')),
+      from turf.marches where player_id = v_me and ((season_id = s.id and night = s.night) or at > clock_timestamp() - interval '12 hours')),
     'uses', (select coalesce(jsonb_agg(jsonb_build_object('what', what, 'night', night, 'creature', creature_id, 'land', land) order by id), '[]')
       from turf.uses where player_id = v_me and season_id = s.id and (night = s.night or what = 'wall')),
+    'pay', (select coalesce(jsonb_agg(jsonb_build_object('night', n.night, 'tokens', n.pay -> v_me::text) order by n.night), '[]') from turf.nights n where n.season_id = s.id),
+    'tokens_log', (select coalesce(jsonb_agg(jsonb_build_object('at', x.created_at, 'amount', x.amount, 'reason', x.reason, 'creature', x.creature_id) order by x.id desc), '[]')
+      from (select * from turf.ledger where player_id = v_me order by id desc limit 40) x),
     'fight', (select turf.fight_view(id) from turf.fights where player_id = v_me and settled_at is null),
     'creatures', (select coalesce(jsonb_agg(turf.card(c) || jsonb_build_object('place', c.place, 'land', c.land, 'given', c.given,
         'plan', (select to_jsonb(p.moves) from turf.plans p where p.creature_id = c.id)) order by c.id), '[]') from turf.creatures c where c.owner_id = v_me)
   ));
 end $$;
 
-create or replace function turf_api.mine() returns jsonb language sql stable security definer set search_path = '' as $$
+create or replace function turf_api.mine() returns jsonb language sql stable security definer set search_path = pg_catalog, pg_temp as $$
   select case when turf.me() is not null then turf.see_mine(turf.me()) when turf.invited() then turf.no('not_joined') else turf.no('not_invited') end
 $$;
 

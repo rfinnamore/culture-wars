@@ -194,7 +194,7 @@ test('while a fight is on, both creatures stay where they are', async () => {
 
 test('rounds go in order, repeats give the stored answer, and the tell never lies or changes', async () => {
   const s = await season(), [u] = s.us; let tells = new Set()
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 24; i++) { // 24 coin flips: all the same once in eight million runs
     const [key] = await nextTo(s, 0), foe = await give(s, 1, key, STRONG), [c] = await arm(s, 0, WEAK); await db.q('update turf.creatures set rests_until = null where owner_id = $1', [s.me[0]]); const f = (await march(u, c, key)).fight.id, play = (round: any, move: any) => db.move(u, 'play_round', { fight: f, round, move })
     assert.equal((await play(2, 'strike')).why, 'wrong_round'); assert.equal((await play(1, 'bite')).why, 'bad_move'); assert.equal((await play(null, 'strike')).why, 'wrong_round')
     const one = await play(1, 'block'); assert.equal(one.fight.tell, null); assert.deepEqual(await play(1, 'block'), one); assert.equal((await play(1, 'trick')).why, 'round_played')
@@ -202,7 +202,7 @@ test('rounds go in order, repeats give the stored answer, and the tell never lie
     await play(3, 'block'); assert.equal((await play(3, 'block')).fight.settled, true); assert.equal((await play(3, 'trick')).why, 'round_played')
     await db.q("update turf.marches set night = 7, at = at - interval '2 days' where season_id = $1", [s.id]); await db.q('delete from turf.plans where creature_id = $1', [foe]); await db.q("update turf.creatures set owner_id = null, place = 'gone', land = null, stood = null where id = $1", [foe]); await db.q('update turf.lands set owner_id = null where season_id = $1 and key = $2', [s.id, key])
   }
-  assert.equal(tells.size, 2)
+  assert.equal(tells.size, 2, 'both tells turn up')
 })
 
 test('Signal Hill shows its holder one coming move a night', async () => {

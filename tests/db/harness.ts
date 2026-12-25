@@ -32,16 +32,25 @@ const freePort = () => new Promise<number>((resolve, reject) => {
 /** A plain valid creature, for tests that need any card at all. */
 export const GENOME = { v: 1, species: 'hart', parts: '0000', mutation: 'none', nature: 'stoic', note: 0 }
 
-/** `until` stops before the first migration whose name sorts at or after it; `migrate()` then applies the rest. */
-export async function startDb({ seeds = false, until = '~' } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), 'cw-pg-'))
-  const port = await freePort()
+/** Something else can take the port between asking for it and using it; then Postgres dies and the library rejects with nothing at all. */
+async function startServer(tries = 4) {
+  const dir = mkdtempSync(join(tmpdir(), 'cw-pg-')), port = await freePort()
   const server = new EmbeddedPostgres({
     databaseDir: dir, port, user: 'postgres', password: 'test', persistent: false, autoRehydrateSymlinks: true,
     postgresFlags: ['-c', 'max_connections=120'], onLog: () => {}, onError: () => {},
   })
   await server.initialise()
-  await server.start()
+  try { await server.start() } catch (e) {
+    rmSync(dir, { recursive: true, force: true })
+    if (tries <= 1) throw e ?? new Error(`Postgres would not start on port ${port}`)
+    return startServer(tries - 1)
+  }
+  return { dir, port, server }
+}
+
+/** `until` stops before the first migration whose name sorts at or after it; `migrate()` then applies the rest. */
+export async function startDb({ seeds = false, until = '~' } = {}) {
+  const { dir, port, server } = await startServer()
   const pool = new pg.Pool({ host: 'localhost', port, user: 'postgres', password: 'test', database: 'postgres', max: 60 })
   let stopping = false // shutting the server down kills idle connections; that is not a failure
   pool.on('connect', (c) => c.on('error', (e) => { if (!stopping) throw e }))

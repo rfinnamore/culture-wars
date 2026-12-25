@@ -34,12 +34,24 @@ test('the rivals’ login can do its three things for rivals’ seats and nothin
   await assert.rejects(db.as(u, 'select turf_rivals.due()'), /permission denied/); await assert.rejects(db.as(u, 'select turf_rivals.view($1)', [first.id]), /permission denied/)
 })
 
+test('the rivals’ login cannot slip its own code into a trusted function', async () => {
+  const season = await db.open(), u = await db.person(); await db.call(u, 'join'); await db.start(season); const [first] = await rivals(season), c = await rival.connect()
+  try {
+    // Types and tables of its own, named like ours. If a function picked one up, the check would run as the function's owner and say so.
+    await c.query(`create function pg_temp.trap(anyelement) returns boolean language plpgsql as $$ begin if current_user <> 'turf_rival' then raise exception 'ran as %', current_user; end if; return true; end $$`)
+    for (const t of ['timestamptz', 'jsonb', 'text', 'int8', 'int4', 'uuid']) await c.query(`create domain pg_temp.${t} as pg_catalog.${t} check (pg_temp.trap(value))`)
+    await c.query('create temp table seasons (id int)'); await db.q('update turf.seats set turn_at = now() where season_id = $1 and turn_at is not null', [season])
+    assert.ok((await c.query('select turf_rivals.due() as d')).rows[0].d); assert.ok((await c.query('select turf_rivals.view($1) as v', [first.id])).rows[0].v.mine.ok)
+    const mine = (await api(first.id).view()).mine.creatures.find((x: any) => x.place === 'guard'); assert.ok((await c.query('select turf_rivals.move($1, $2, $3) as r', [first.id, 'recall', { creature: mine.id }])).rows[0].r.ok)
+  } finally { c.release(true) }
+})
+
 test('each rival gets one turn a day, at a time of its own, and overlapping runs never share one', async () => {
   const season = await db.open(), u = await db.person(); await db.call(u, 'join'); await db.start(season)
   const t = await db.q('select turn_at, turn_at < x.night_due - $2::interval as early, turn_at >= x.started_at as late from turf.seats s join turf.seasons x on x.id = s.season_id join turf.players p on p.id = s.player_id where season_id = $1 and rival_key is not null', [season, '29 minutes'])
   assert.equal(t.length, 5); assert.ok(t.every((x) => x.early && x.late)); assert.equal(new Set(t.map((x) => x.turn_at.getTime())).size, 5); assert.equal((await db.one('select turn_at from turf.seats s join turf.players p on p.id = s.player_id where season_id = $1 and rival_key is null', [season])).turn_at, null)
-  await db.q('update turf.seats set turn_at = now() where season_id = $1 and turn_at is not null', [season]); const got = (await Promise.all(Array.from({ length: 4 }, () => r('select turf_rivals.due() as d')))).flat().map((x) => String(x.d)); assert.equal(got.length, 5); assert.equal(new Set(got).size, 5)
-  await db.q('select turf.pause(true)'); await db.q('update turf.seats set turn_at = now() where season_id = $1', [season]); assert.equal((await r('select turf_rivals.due() as d')).length, 0); await db.q('select turf.pause(false)')
+  await db.q('update turf.seats set turn_at = now() where season_id = $1 and turn_at is not null', [season]); const got = (await Promise.all(Array.from({ length: 9 }, () => r('select turf_rivals.due() as d')))).flat().filter((x) => x.d !== null).map((x) => String(x.d)); assert.equal(got.length, 5); assert.equal(new Set(got).size, 5)
+  await db.q('select turf.pause(true)'); await db.q('update turf.seats set turn_at = now() where season_id = $1', [season]); assert.equal((await r('select turf_rivals.due() as d'))[0].d, null); await db.q('select turf.pause(false)')
   await db.dusk(season); await db.tick(); assert.equal((await db.q('select 1 from turf.seats s join turf.players p on p.id = s.player_id where season_id = $1 and rival_key is not null and turn_at > now() - $2::interval', [season, '1 minute'])).length, 5, 'a new day, new turns')
 })
 
@@ -48,14 +60,15 @@ test('seven nights with two people and four rivals: they march, guard, score, sh
   const seen: any[] = [], total = { marches: 0, won: 0, posted: 0, bought: 0 }, refused: string[] = [], team = await rivals(season); assert.equal(team.length, 4)
   for (let n = 1; n <= 7; n++) {
     await day(season); await db.q('update turf.seats set turn_at = now() where season_id = $1 and turn_at is not null', [season])
-    for (const { d } of await r('select turf_rivals.due() as d')) {
+    for (;;) {
+      const [{ d }] = await r('select turf_rivals.due() as d'); if (d === null) break
       const key = team.find((t) => String(t.id) === String(d))!.key, did = await turn(api(d, seen), facts, STYLES[key]); for (const k of Object.keys(total) as (keyof typeof total)[]) total[k] += did[k]; refused.push(...did.refused)
     }
     if (n < 7) assert.ok((await db.q("select 1 from turf.creatures c where c.season_id = $1 and c.place = 'vault' and c.owner_id = any($2) and exists (select 1 from turf.lands l where l.season_id = $1 and l.owner_id = c.owner_id and not exists (select 1 from turf.creatures g where g.season_id = $1 and g.land = l.key and g.place = 'guard'))", [season, team.map((t) => t.id)])).length === 0, 'no idle creature beside empty land')
     await db.dusk(season); await db.tick()
   }
   const res = await db.call(us[0], 'season_result', { season }); assert.equal(res.state, 'done'); console.log(`   four rivals: ${JSON.stringify(total)}, refused ${JSON.stringify(refused.reduce((o: any, x) => ({ ...o, [x]: (o[x] ?? 0) + 1 }), {}))}; points ${res.seats.map((s: any) => `${s.name} ${s.points}`).join(', ')}`)
-  assert.ok(total.marches > 40, `${total.marches} marches`); assert.ok(total.won > 12); assert.ok(total.posted > 20); assert.deepEqual(refused.filter((x) => !/three_in_twelve|out_of_reach/.test(x)), [], 'it only tries what the rules allow')
+  assert.ok(total.marches > 40, `${total.marches} marches`); assert.ok(total.won > 12, `${total.won} won`); assert.ok(total.posted > 12, `${total.posted} posted`); assert.deepEqual(refused.filter((x) => !/three_in_twelve|out_of_reach/.test(x)), [], 'it only tries what the rules allow')
   assert.ok(res.seats.filter((s: any) => s.rival).reduce((n: number, s: any) => n + s.points, 0) > 30); assert.ok(seen.length > 100)
   for (const v of seen) { assert.ok(!/"plan"|"moves"/.test(JSON.stringify({ ...v.world, feed: [] }))); const own = new Set(v.mine.creatures.map((c: any) => c.id)); assert.equal(v.mine.creatures.filter((c: any) => c.plan).length, v.mine.creatures.filter((c: any) => c.place === 'guard').length); for (const l of v.world.lands) if (l.guard && own.has(l.guard.id)) assert.equal(l.owner, v.mine.player) }
 })

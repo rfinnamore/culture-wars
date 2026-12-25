@@ -69,9 +69,9 @@ export async function turn(api, facts, style, random = Math.random) {
   async function march() {
     const skip = new Set()
     for (let tries = 0; tries < 8 && left() > 0; tries++) {
-      const night = v.world.season.night, gone = new Set(v.mine.marches.filter((m) => m.night === night).map((m) => m.creature)), fresh = new Set(v.mine.uses.filter((u) => u.night === night && ['stock', 'bought', 'trade'].includes(u.what)).map((u) => u.creature))
-      const woken = new Set(v.mine.uses.filter((u) => u.night === night && u.what === 'tonic').map((u) => u.creature))
-      const team = at('vault', 'guard').filter((c) => !tired(c) && !fresh.has(c.id) && (!gone.has(c.id) || woken.has(c.id)))
+      const night = v.world.season.night, went = (c) => v.mine.marches.filter((m) => m.night === night && m.creature === c.id).length, fresh = new Set(v.mine.uses.filter((u) => u.night === night && ['stock', 'bought', 'trade'].includes(u.what)).map((u) => u.creature))
+      const woken = (c) => v.mine.uses.filter((u) => u.night === night && u.what === 'tonic' && u.creature === c.id).length // each Tonic is worth one more march
+      const team = at('vault', 'guard').filter((c) => !tired(c) && !fresh.has(c.id) && went(c) <= woken(c))
       const all = team.flatMap((c) => targets().map((t) => ({ c, t, p: odds(c, t) }))).filter((x) => x.p >= style.least && !skip.has(`${x.c.id} ${x.t.land} ${x.t.what}`))
       const worth = (x) => x.p + (x.t.what === 'hunt' ? style.hunt : x.t.owner ? style.bold : 0), top = all.sort((a, b) => worth(b) - worth(a))[0]
       if (!top) return

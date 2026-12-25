@@ -50,13 +50,13 @@ Nothing is stored that can be counted, so there is nothing to drift. Nothing is 
 | `use_item` | item, creature or land, the most I'll pay | price from the dials |
 | `list`, `unlist`, `buy` | creature, price or the most I'll pay | M5.4, except buying from the market's own stock |
 | `offer`, `answer`, `withdraw` | two creatures, or an offer | M5.4. You can only ask for a creature you can see on display. An offer is the first yes and never changes; `answer` is the second. A different offer is a new one |
-| `world`, `mine`, `profile`, `season_result` | nothing, or a name | the only reads |
+| `world`, `mine`, `feed`, `season_result`, `profile` (M5.5) | nothing, or an id | the only reads |
 | `admin_*` | | each checks for an admin inside |
 
 - Every changing call carries a **request id** made by the phone. Sending it again returns the first answer and does nothing.
 - The server decides who you are from the login, never from what is sent. Prices, balances, the time and chance are never sent by a phone.
 - Chance (tells, plans, visitors, stock) comes from the database's cryptographic source, so earlier results don't predict later ones.
-- Functions run as their owner with an empty search path. Postgres lets everybody run a new function unless told otherwise, so that default is switched off, each migration revokes again, and a test compares every grant with the table above.
+- Functions run as their owner with `search_path = pg_catalog, pg_temp`. An empty path is not safe for a login that can run its own SQL, such as the rivals'. Postgres lets everybody run a new function unless told otherwise, so that default is switched off, each migration revokes again, and a test compares every grant with the table above.
 - **An admin hand-out** to somebody in a season takes the same locks as a move there. A guard's plan is never shown to an admin.
 
 ## What everybody, only you, and nobody can see
