@@ -7,6 +7,8 @@
 create schema turf_api; -- the only turf schema browsers are given, and it holds nothing but functions
 revoke all on schema turf_api from public;
 grant usage on schema turf_api to authenticated;
+-- Postgres lets everybody run a new function unless told otherwise. Not per schema: there it could only add to this default.
+alter default privileges revoke execute on functions from public;
 
 -- ---------------------------------------------------------------- small helpers
 
@@ -39,7 +41,7 @@ $$;
 create table turf.dials (
   key text primary key, value int not null, lowest int not null, highest int not null, check (value between lowest and highest)
 );
--- docs/state/ECONOMY.md. A season copies these when it starts, so a change begins with the next one.
+-- docs/state/ECONOMY.md. A season copies these when it opens, so a change begins with the next one.
 insert into turf.dials (key, value, lowest, highest) values
   ('pay', 10, 5, 15), ('start_tokens', 60, 0, 120),
   ('lure_price', 30, 10, 100), ('tonic_price', 40, 20, 120), ('wall_price', 50, 25, 150),
@@ -57,11 +59,12 @@ create table turf.guest_list (
 create table turf.players (
   id bigint generated always as identity primary key,
   user_id uuid unique references auth.users (id) on delete restrict,
+  discord_id text unique, -- the guest this is, so one guest can't come back as a second player through another login
   rival_key text unique,
   name text not null check (char_length(name) between 1 and 32),
   starters_at timestamptz,
   created_at timestamptz not null default clock_timestamp(),
-  check (num_nonnulls(user_id, rival_key) = 1)
+  check (num_nonnulls(user_id, rival_key) = 1), check ((user_id is null) = (discord_id is null))
 );
 
 create table turf.purses (
@@ -73,9 +76,9 @@ create table turf.seasons (
   state text not null default 'open' check (state in ('open', 'running', 'paused', 'done')),
   night int not null default 0 check (night between 0 and 7), -- the day being played: 1 to 7, and 0 before the start
   night_due timestamptz,
-  dials jsonb not null default '{}',
+  dials jsonb not null,
   opened_at timestamptz not null default clock_timestamp(), started_at timestamptz, ended_at timestamptz,
-  check (state = 'open' or (night > 0 and started_at is not null)),
+  check (state in ('open', 'done') or (night > 0 and started_at is not null)), -- an open season can be called off
   check ((night_due is not null) = (state in ('running', 'paused')))
 );
 -- One world at a time. This is also why a player can't sit in two unfinished seasons.
@@ -138,7 +141,7 @@ create unique index creatures_one_guard on turf.creatures (season_id, land) wher
 create unique index creatures_one_visitor on turf.creatures (season_id, land) where place = 'visit';
 create index creatures_owner_idx on turf.creatures (owner_id);
 create index creatures_season_idx on turf.creatures (season_id, owner_id);
-create index creatures_name_idx on turf.creatures (species, name) where place <> 'gone';
+create index creatures_name_idx on turf.creatures (species, name) where place <> 'gone' or founder is not null;
 
 -- Read by the fight and by the guard's owner only. Kept apart so that no query on creatures can carry a plan along.
 create table turf.plans (
@@ -226,7 +229,7 @@ begin
   v_shift := turf.roll(cardinality(v_names));
   loop
     v_name := v_names[1 + (k + v_shift) % cardinality(v_names)] || case when k < cardinality(v_names) then '' else ' ' || to_char(k / cardinality(v_names) + 1, 'FMRN') end;
-    exit when not exists (select 1 from turf.creatures where species = p_species and name = v_name and place <> 'gone');
+    exit when not exists (select 1 from turf.creatures where species = p_species and name = v_name and (place <> 'gone' or founder is not null));
     k := k + 1;
   end loop;
   return v_name;
@@ -344,7 +347,7 @@ language plpgsql volatile set search_path = '' as $$
 declare v_kin text[]; v_first boolean; v_rare int := 1 + turf.roll(4); v_start int; v_missing int; i int;
 begin
   select array(select key from turf.species_facts s where s.habitat = h.habitat order by s.key) into strict v_kin from turf.home_facts h where h.key = p_home;
-  select value into strict v_start from turf.dials where key = 'start_tokens';
+  select (dials ->> 'start_tokens')::int into strict v_start from turf.seasons where id = p_season;
   select starters_at is null into strict v_first from turf.players where id = p_player;
 
   update turf.creatures c set season_id = p_season, rests_until = null, legend = t.legend
@@ -373,17 +376,16 @@ begin
 end $$;
 
 create function turf.open_season() returns bigint language sql volatile set search_path = '' as $$
-  insert into turf.seasons default values returning id
+  insert into turf.seasons (dials) select jsonb_object_agg(key, value) from turf.dials returning id
 $$;
 
 -- Fills the free seats with computer rivals and lays out the world.
 create function turf.start_season(p_season bigint) returns void language plpgsql volatile set search_path = '' as $$
-declare v turf.seasons; v_at timestamptz; v_dials jsonb; v_rival text; v_player bigint; r record; v_guard bigint;
+declare v turf.seasons; v_at timestamptz; v_rival text; v_player bigint; r record; v_guard bigint;
 begin
   select * into v from turf.seasons where id = p_season for no key update;
   if v.state is distinct from 'open' then perform turf.refuse('not_open'); end if;
   v_at := clock_timestamp();
-  select jsonb_object_agg(key, value) into v_dials from turf.dials;
 
   foreach v_rival in array array['vesper', 'marrow', 'halloran', 'sable', 'corrigan', 'thessaly'] loop
     exit when (select count(*) from turf.seats where season_id = p_season) >= 6;
@@ -394,16 +396,16 @@ begin
     perform turf.sit(v_player, p_season, v_at);
   end loop;
 
-  update turf.seasons set state = 'running', night = 1, started_at = v_at, dials = v_dials,
-    night_due = turf.next_night(v_at + interval '12 hours', (v_dials ->> 'night_hour')::int) where id = p_season;
+  update turf.seasons set state = 'running', night = 1, started_at = v_at,
+    night_due = turf.next_night(v_at + interval '12 hours', (v.dials ->> 'night_hour')::int) where id = p_season;
   insert into turf.lands (season_id, key, owner_id)
   select p_season, f.key, s.player_id from turf.land_facts f
   left join (select unnest(h.first_lands) as key, s.player_id from turf.seats s join turf.home_facts h on h.key = s.home where s.season_id = p_season) s on s.key = f.key;
 
-  -- Two guards each: creatures that suit the land, the least rare first, so nobody's best is risked for them.
+  -- Two guards each, the least rare first, so nobody's best is risked for them.
   for r in select key, owner_id from turf.lands where season_id = p_season and owner_id is not null order by key loop
     select c.id into strict v_guard from turf.creatures c join turf.tier_facts t on t.key = c.tier
-    where c.owner_id = r.owner_id and c.place = 'vault' order by turf.fits(c.species, r.key) desc, t.rank, c.id limit 1;
+    where c.owner_id = r.owner_id and c.place = 'vault' order by t.rank, turf.fits(c.species, r.key) desc, c.id limit 1;
     update turf.creatures set place = 'guard', land = r.key, stood = 0 where id = v_guard;
     perform turf.set_plan_for(v_guard, null, v_at);
   end loop;
@@ -411,9 +413,9 @@ begin
     perform turf.new_creature(turf.fitting_species(r.key),
       turf.roll_tier(case when r.key = 'the-gate' then '{"rare": 70, "epic": 22, "crown": 8}'::jsonb else '{"common": 75, "rare": 20, "epic": 5}'::jsonb end), null, p_season, 'guard', r.key);
   end loop;
-  for i in 1 .. 6 loop perform turf.add_stock(p_season, v_dials); end loop;
+  for i in 1 .. 6 loop perform turf.add_stock(p_season, v.dials); end loop;
   for r in select key from turf.lands where season_id = p_season order by gen_random_uuid() limit 5 loop
-    perform turf.new_creature(turf.fitting_species(r.key), turf.visitor_tier(r.key, v_dials), null, p_season, 'visit', r.key, p_leaves => 3);
+    perform turf.new_creature(turf.fitting_species(r.key), turf.visitor_tier(r.key, v.dials), null, p_season, 'visit', r.key, p_leaves => 3);
   end loop;
 end $$;
 
@@ -432,6 +434,9 @@ begin
   return c;
 end $$;
 
+-- Refuses while a creature is in a fight. Slice 2 fills this in.
+create function turf.at_peace(p_creature bigint) returns void language plpgsql stable set search_path = '' as $$ begin end $$;
+
 create function turf.unpost(p_creature bigint, p_place text) returns void language plpgsql volatile set search_path = '' as $$
 begin
   update turf.creatures set place = p_place, land = null, stood = null where id = p_creature;
@@ -442,12 +447,13 @@ create function turf.do_post(s turf.seasons, p_me bigint, p_at timestamptz, a js
 declare c turf.creatures := turf.mine(p_me, a); v_land text := a ->> 'land'; v_plan text[]; v_old bigint; v_stood int;
 begin
   if c.place not in ('vault', 'guard') then perform turf.refuse('wrong_place'); end if;
+  perform turf.at_peace(c.id);
   if not exists (select 1 from turf.lands where season_id = s.id and key = v_land and owner_id = p_me) then perform turf.refuse('not_your_land'); end if;
   if jsonb_typeof(a -> 'plan') = 'array' then v_plan := array(select jsonb_array_elements_text(a -> 'plan')); end if;
   if v_plan is not null and not turf.good_plan(v_plan) then perform turf.refuse('bad_plan'); end if;
   v_stood := case when c.place = 'guard' and c.land = v_land then c.stood else s.night end; -- a new plan on the same land keeps it standing
   select id into v_old from turf.creatures where season_id = s.id and land = v_land and place = 'guard' and id <> c.id;
-  if v_old is not null then perform turf.unpost(v_old, 'vault'); end if;
+  if v_old is not null then perform turf.at_peace(v_old); perform turf.unpost(v_old, 'vault'); end if;
   update turf.creatures set place = 'guard', land = v_land, stood = v_stood where id = c.id;
   perform turf.set_plan_for(c.id, v_plan, p_at);
   return turf.yes(jsonb_build_object('stood', v_stood, 'plan', (select moves from turf.plans where creature_id = c.id)));
@@ -457,6 +463,7 @@ create function turf.do_recall(s turf.seasons, p_me bigint, p_at timestamptz, a 
 declare c turf.creatures := turf.mine(p_me, a);
 begin
   if c.place <> 'guard' then perform turf.refuse('not_guarding'); end if;
+  perform turf.at_peace(c.id);
   perform turf.unpost(c.id, 'vault');
   return turf.yes();
 end $$;
@@ -475,6 +482,7 @@ create function turf.do_show(s turf.seasons, p_me bigint, p_at timestamptz, a js
 declare c turf.creatures := turf.mine(p_me, a);
 begin
   if c.place not in ('vault', 'guard') then perform turf.refuse('wrong_place'); end if;
+  perform turf.at_peace(c.id);
   if (select count(*) from turf.creatures where owner_id = p_me and place = 'display') >= 3 then perform turf.refuse('display_full'); end if;
   perform turf.unpost(c.id, 'display');
   return turf.yes();
@@ -521,7 +529,11 @@ begin
   if s.state = 'open' then return turf.no('not_started'); end if;
   if s.state = 'paused' then return turf.no('paused'); end if;
   if s.id is not null then
-    s := turf.catch_up(s, v_at);
+    begin s := turf.catch_up(s, v_at);
+    exception when others then -- a raw message could name a hidden plan. Everything is undone; an admin can pause the season
+      raise log 'turf catch_up, season %: % %', s.id, sqlstate, sqlerrm;
+      raise exception 'broken';
+    end;
     if s.state = 'done' then return turf.no('season_over'); end if;
   end if;
 
@@ -533,7 +545,7 @@ begin
     when sqlstate 'TF001' then v := turf.no(sqlerrm);
     when others then
       get stacked diagnostics v_code = returned_sqlstate, v_message = message_text;
-      insert into turf.faults (player_id, fn, args, code, message) values (p_me, p_fn, p_args, v_code, v_message);
+      insert into turf.faults (player_id, fn, args, code, message) values (p_me, p_fn, p_args - 'plan', v_code, v_message); -- we read these, and nobody reads a plan
       return turf.no('broken'); -- not stored under the request id, so trying again can work
   end;
   insert into turf.requests (player_id, id, fn, args, answer) values (p_me, p_request, p_fn, p_args, v);
@@ -554,8 +566,9 @@ begin
   if s.state <> 'open' then return turf.no('already_started'); end if;
   if (select count(*) from turf.seats where season_id = s.id) >= 6 then return turf.no('full'); end if;
 
-  insert into turf.players (user_id, name)
-  select auth.uid(), turf.clean_name(coalesce(i.identity_data -> 'custom_claims' ->> 'global_name', i.identity_data ->> 'full_name', i.identity_data ->> 'name'))
+  if exists (select 1 from turf.players where discord_id = turf.my_discord() and user_id <> auth.uid()) then return turf.no('other_login'); end if;
+  insert into turf.players (user_id, discord_id, name)
+  select auth.uid(), i.provider_id, turf.clean_name(coalesce(i.identity_data -> 'custom_claims' ->> 'global_name', i.identity_data ->> 'full_name', i.identity_data ->> 'name'))
   from auth.identities i where i.user_id = auth.uid() and i.provider = 'discord' order by i.provider_id limit 1
   on conflict (user_id) do nothing;
   select id into strict v_player from turf.players where user_id = auth.uid() for no key update;

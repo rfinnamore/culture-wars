@@ -37,7 +37,8 @@ export async function startTurf() {
     /** Ends whatever is unfinished, so each test can open its own season. */
     async clear() {
       await q("update turf.creatures set place = case when owner_id is null then 'gone' when place = 'display' then 'display' else 'vault' end, season_id = null, land = null, stood = null, price = null, leaves_after = null where season_id is not null")
-      await q("delete from turf.plans")
+      await q("delete from turf.fighters; delete from turf.plans")
+      await q("update turf.fights set settled_at = now(), won = false where settled_at is null")
       await q("update turf.seasons set state = 'done', night_due = null, ended_at = now(), started_at = coalesce(started_at, now()), night = greatest(night, 1) where state <> 'done'")
     },
     open: async () => (await db.one('select turf.open_season() as id')).id as bigint,

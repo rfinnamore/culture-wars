@@ -58,6 +58,26 @@ test('strangers, signed-out visitors and edited profiles get nothing', async () 
   assert.equal((await db.call(await db.person(), 'join')).why, 'already_started'); assert.ok((await db.call(guest, 'join')).ok)
 })
 
+test('one guest is one player, whatever login they come back with', async () => {
+  await db.open(); const u = await db.person(); await db.call(u, 'join')
+  const other = await db.user(); await db.q('update auth.identities set user_id = $2 where user_id = $1', [u, other])
+  assert.equal((await db.call(other, 'join')).why, 'other_login'); assert.equal((await db.q('select 1 from turf.seats s join turf.seasons x on x.id = s.season_id where x.state = $1', ['open'])).length, 1)
+})
+
+test('opening guards are the least rare, a season keeps the dials it opened with, and an open one can be called off', async () => {
+  let season = await db.open(); const u = await db.person(); await db.call(u, 'join'); const me = await db.playerOf(u), c = await mine(u)
+  await db.q("update turf.creatures set species = case when id = $2 then species else 'ammit' end, tier = case when id = $2 then 'crown' else 'common' end where owner_id = $1", [me, c[0].id]) // the only native is a Crown
+  await db.start(season); assert.equal((await mine(u)).find((x) => x.id === c[0].id).place, 'vault')
+  await db.clear(); season = await db.open(); await db.q("update turf.dials set value = 90 where key = 'start_tokens'"); const v = await db.person(); await db.call(v, 'join'); assert.equal((await db.call(v, 'mine')).tokens, 60)
+  await db.q("update turf.dials set value = 60 where key = 'start_tokens'"); await db.q("update turf.seasons set state = 'done' where id = $1", [season]); assert.ok(await db.open())
+})
+
+test('a broken catch-up says nothing about why', async () => {
+  const season = await db.open(), u = await db.person(); await db.call(u, 'join'); await db.start(season); const [{ d }] = await db.q("select pg_get_functiondef('turf.catch_up'::regproc) as d")
+  await db.q("create or replace function turf.catch_up(p_season turf.seasons, p_at timestamptz) returns turf.seasons language plpgsql as $$ begin raise exception 'plan is strike, block, trick'; end $$")
+  await assert.rejects(db.move(u, 'show', { creature: 1 }), (e: Error) => e.message === 'broken'); await db.q(d)
+})
+
 test('names come from Discord, cleaned', async () => {
   await db.open()
   const name = async (data: object) => { const u = await db.person(true, data); await db.call(u, 'join'); return (await db.call(u, 'mine')).name }
@@ -133,7 +153,7 @@ test('a fault undoes the move, says only "broken", and the same request can be t
   await db.q("create function turf.trip() returns trigger language plpgsql as $$ begin raise exception 'secret detail'; end $$; create trigger trip before delete on turf.plans for each row execute function turf.trip()")
   assert.deepEqual(await db.move(u, 'recall', { creature: g.id }, id), { ok: false, why: 'broken' }); assert.deepEqual(await mine(u), before)
   await db.q('drop trigger trip on turf.plans; drop function turf.trip()')
-  assert.match((await db.one('select message from turf.faults')).message, /secret detail/); await db.q('delete from turf.faults')
+  const f = await db.one('select message, args from turf.faults'); assert.match(f.message, /secret detail/); assert.ok(!('plan' in f.args)); await db.q('delete from turf.faults')
   assert.ok((await db.move(u, 'recall', { creature: g.id }, id)).ok)
 })
 
@@ -172,7 +192,7 @@ test('stats, plans and chance match the prototype', async () => {
 test('browsers reach the listed functions and nothing else', async () => {
   const fns = await db.q(`select n.nspname || '.' || p.proname as f, r.rolname as r from pg_proc p join pg_namespace n on n.oid = p.pronamespace, pg_roles r
     where n.nspname in ('turf', 'turf_api') and r.rolname in ('anon', 'authenticated', 'service_role') and has_function_privilege(r.oid, p.oid, 'execute') order by 1`)
-  assert.deepEqual(fns, ['join', 'mine', 'post', 'recall', 'set_plan', 'show', 'unshow', 'world'].map((f) => ({ f: `turf_api.${f}`, r: 'authenticated' })))
+  assert.deepEqual(fns, ['join', 'march', 'mine', 'peek', 'play_round', 'post', 'recall', 'set_plan', 'show', 'unshow', 'world'].map((f) => ({ f: `turf_api.${f}`, r: 'authenticated' })))
   assert.deepEqual(await db.q("select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'turf' and c.relkind = 'r' and not c.relrowsecurity"), [])
   assert.deepEqual(await db.q("select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'turf_api'"), [], 'no tables or views beside the functions')
   assert.deepEqual(await db.q("select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('turf', 'turf_api') and not coalesce(proconfig::text, '') like '%search_path=%'"), [])
