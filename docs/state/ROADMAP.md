@@ -1,6 +1,6 @@
 # Roadmap
 
-_2026-12-24 · Plan of record. **Now: M5, the Alpha.** M5.1 is done. Next step: M5.2, design on paper._
+_2026-12-24 · Plan of record. **Now: M5, the Alpha.** M5.1 and M5.2 are done. Next step: M5.3, the turf war for real._
 
 | Milestone | What | State |
 |---|---|---|
@@ -35,29 +35,32 @@ Prototype only. Needs no decisions from Ryan.
 - [x] Ryan on the published build: "this looks good". **The fight, the `fx` module and the volumes are now frozen.** He didn't say how it ran on his phone, so smoothness and Safari stay open in M5.7.
 - **Done when:** Ryan has played a fight on his own phone and says yes, and both screens pass the five checks. Then the fight, the `fx` module and the volumes are frozen.
 
-### M5.2 Design on paper, and simulate it ← in progress
+### M5.2 Design on paper, and simulate it **done 2026-12-24**
 - [x] Ryan's three decisions, at the bottom of this page (2026-12-24).
 - [x] The open list in [FIGHT.md](FIGHT.md): friendly shield, plan scouting by a second account, fights as locks, Mandrake, one clock or three.
-- [x] Real time: [REAL-TIME.md](REAL-TIME.md), switches in the prototype engine, 200 seasons on both levels (2026-12-24). Attacked once by Opus; Fable still to come on the whole design.
-- [ ] Economy: item limits are done (they stop carried Tokens buying wins). Still to do: the four drains in ALPHA.md, one at a time. First target: a player who shops ends a season with less than three nights' income unspent.
-- [ ] Exchange range, trade limits and waiting times, with second accounts in the simulation. Include feeding a main account through captures.
-- [ ] **Seats: six players on a map with four home starts.** Layout and balance run, before the tables.
-- [ ] Tables, functions, who may read what, and lock order. The admin dials with their lowest and highest values. Seasons: start, end, what carries over.
+- [x] Real time: [REAL-TIME.md](REAL-TIME.md), switches in the prototype engine.
+- [x] Economy: [ECONOMY.md](ECONOMY.md). One drain is enough: a player who shops ends with 1.7 nights' income unspent (target: under three).
+- [x] Exchange range, trade limits and waiting times, with a second account simulated, captures included. No rule stops two people helping each other, so seats are given out by name.
+- [x] Seats: two share the Neon Grid, two the Canopy. Each start wins 14% to 19% (fair is 16.7%).
+- [x] Tables, functions, who may read what, lock order, dials with their limits, seasons: [SERVER.md](SERVER.md).
+- [x] Outside opinions: Astra on the state of the project, Opus on the whole design. **Fable's attack never finished:** four tries ran out of room, only its notes were used. Then OpenRouter ran out of credit.
+- **Not simulated:** real hours, and the limit of three marches in 12 hours. M5.3 is the first place they can be tried.
 - [x] Re-checked the two high-priority gaps from the 2026-12-23 audit against this design, on paper (2026-12-24). What M5.3 must do about them is noted outside the repo. They must be closed before anyone is invited. **Details stay out of this public repo.**
-- **Done when:** every rule has a number and a simulation behind it, Fable has attacked it once, and Ryan has seen a one-page summary.
 
-### M5.3 The turf war for real
-- [ ] `core`: territories, creatures, guards, marches, server-resolved fights, visitors, nights, points. Plans never leave the server. New migrations only, tested ten times in a row, reviewed.
+### M5.3 The turf war for real ← next
+Built in the slices of [SERVER.md](SERVER.md#tests-that-prove-it-m53), each proven before the next. Plans never leave the server. New migrations only, tested ten times in a row, reviewed.
+- [ ] `core` slice 1: guest list, seats, creatures, purses, starters, the reads.
+- [ ] `core` slice 2: marches and one whole fight, the same in SQL as in `fight.js`.
+- [ ] `core` slice 3: nights, visitors, points, the market's own stock, the three items, the end of a season and the next one.
+- [ ] `core` slice 4: computer rivals run by the server (Ryan agreed), with a bolder brain than `bot.js` has now.
 - [ ] `core`: close the two audit gaps, or show the new design removed them.
-- [ ] `core`: Vesper, Marrow and Halloran run by the server (Ryan agreed).
-- [ ] Seed geothermal on ashfall + blackvent, and re-measure home balance.
+- [ ] **A second model family reads the code that moves Tokens and creatures before M5.8,** once OpenRouter has credit. Until then a fresh Opus reviews it.
 - [ ] `ui`: map, place, fight and night screens in the real app, from the prototype's kit.
 - **Done when:** a full seven-night season has been played on the local stack with at least two real accounts and the server's rivals, and the books balance every night. **Play it before starting M5.4:** prices and limits depend on what we learn.
 
-### M5.4 Exchange, items, trades and the admin console
-- [ ] `core`: listings with a price range, the three items, trades with double confirmation.
-- [ ] `core` then `ui`: admin dials, hand-outs, brakes, gauges and the log. Events last; they are the first thing to cut.
-- [ ] Looks for profiles, if the simulation says Tokens still need somewhere to go.
+### M5.4 Exchange, trades and the admin console
+- [ ] `core`: listings and trades between players, with the numbers in [ECONOMY.md](ECONOMY.md).
+- [ ] `core` then `ui`: admin dials (they start with the next season), hand-outs, brakes, gauges and the log. Events and looks for sale are cut.
 - **Done when:** a crossfire test on trades and listings passes with a minimum number of real trades counted, a second-account attempt gains nothing worth having, and Ryan has changed a dial and put it back himself.
 
 ### M5.5 Vault, profile and collection

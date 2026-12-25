@@ -34,6 +34,8 @@ After a deploy Chrome on Ryan's Mac serves the cached page: hard reload **⌘⇧
 node prototypes/war/build.mjs          # rebuild war/index.html after editing its rules, engine, app or style
 node prototypes/war/test_engine.mjs    # rules, engine and 120 bot seasons
 node prototypes/war/balance.mjs        # all 256 matchups (add --grid)
+node prototypes/turf/lab.mjs '{"n":1000,"me":"prefers rivals","show":["homes","money","stuck"]}'  # the turf war under the final rules, six seats; the numbers in ECONOMY.md
+/opt/hermes/.venv/bin/python prototypes/world/seats.py prototypes/world/seats.png                 # the six starts as a picture
 node prototypes/war/strategies.mjs     # does skill win, and is any shortcut too strong? about a minute
 node prototypes/menus/build.mjs && node prototypes/showdown/build.mjs
 P=/opt/hermes/.venv/bin/python; W=prototypes/world      # the world map, in this order

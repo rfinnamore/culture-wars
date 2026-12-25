@@ -10,6 +10,8 @@
 - TypeScript strict. Small modules. No new dependency unless the brief names it. pixelfx is approved, as files copied in at the commit in `docs/state/VISUAL-STYLE.md`.
 - Every screen follows `docs/state/VISUAL-STYLE.md`: beautiful but not busy. The look is locked.
 - Never commit secrets. Never touch production.
+- New turf-war code (schemas `turf`, `turf_api`) follows `docs/state/SERVER.md`: lock the season, then the player,
+  then read `clock_timestamp()` once. The next rule is for the old tables only.
 - Lock order is assets by id, then market, then clans by id, then profiles by id, then wallets by
   user_id. Lock a clan before changing its members or treasury, and check roles after the lock
   (`for no key update`, never `for update`, or foreign keys deadlock). A function touching several

@@ -1,5 +1,14 @@
 # Decisions
 
+## The design for the server — M5.2, 2026-12-24
+_Mine, on Ryan's behalf, each with a measurement or an outside opinion behind it. He can overrule any of them._
+- **A season is six seats:** two in the Neon Grid, two in the Canopy, one in Geothermal, one in the Dunes. Free seats are computer rivals for the whole season, so "enough people" is six.
+- **A creature you have no room for pays nothing.** That alone stops Tokens piling up. No looks for sale.
+- **Attacking rivals first is the best way to play, and that stays.** It is the game he asked for.
+- **No rule can stop two people helping each other,** so each person gets one seat, by name. Open sign-up needs its own design.
+- **One lock per season**, new tables beside the old ones, nothing readable except through functions: [SERVER.md](state/SERVER.md).
+- **Kept against advice:** Opus would have cut computer rivals and trades from the first season. Ryan asked for both, so they are built last instead.
+
 ## The switch and the seasons — Ryan, 2026-12-24 (M5.2)
 - **The old game is wiped at the switch:** its hubs, prices, pools, sieges and Tokens go. The 68 Founders stay one of a kind and go into the wild.
 - **Between seasons of the new game you keep** creatures, profile looks, trophies, history, results **and Tokens**. Land and points reset. Keeping Tokens was his change to my recommendation.

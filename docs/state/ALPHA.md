@@ -74,6 +74,8 @@ A real night is hours away, so a tutorial inside the live world can't show the m
 **Items.** Lure, Tonic and Wall first, and make them earn their place. A fourth item needs a reason one of these can't cover. None adds power inside a fight.
 
 ## 6. Economy
+> **Settled in M5.2: [ECONOMY.md](ECONOMY.md).** Only the first idea below is used, and looks for sale are cut. The prices, trade limits and dials there replace the ones on this page.
+
 **The known fault:** Tokens pile up. After seven nights a player who shops has 491 (easy) or 165 (full); one who doesn't has 1,045 or 441. There is nothing left to want.
 
 What I would try, in this order, each measured alone with `strategies.mjs`:

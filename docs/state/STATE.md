@@ -1,6 +1,6 @@
 # State of the project
 
-_Checked 2026-12-24, 19:50 UTC. **Live:** 68 creatures, habitats and the pixel interface (released 2026-12-24). **Turf war prototype:** kept by Ryan, playable at https://rfinnamore.github.io/culture-wars/turf/. **Now:** M5, the Alpha. M5.1 is done and published to `/turf/`. M5.2, design on paper, is in progress on `prototype/relay-moth`: the [real-time rules](REAL-TIME.md) are settled and simulated; nothing about them is live._
+_Checked 2026-12-24, 19:50 UTC. **Live:** 68 creatures, habitats and the pixel interface (released 2026-12-24). **Turf war prototype:** kept by Ryan, playable at https://rfinnamore.github.io/culture-wars/turf/. **Now:** M5, the Alpha. M5.1 is done and published to `/turf/`. M5.2, the design on paper, is done on `prototype/relay-moth`: [clock and seats](REAL-TIME.md), [economy](ECONOMY.md), [server](SERVER.md). None of it is live._
 
 [Roadmap](ROADMAP.md) · [The Alpha](ALPHA.md) · [Visual style](VISUAL-STYLE.md) · [Creatures](CREATURES.md) · [Release record](RELEASE-CREATURES.md) · [Decisions made for Ryan](REVIEW-LOG.md)
 
@@ -71,7 +71,8 @@ reselling and collecting rent were run on the live database as made-up players a
 - 1 account: `finnalips` (Ryan's Discord), owning 2 hubs (Tokyo, Seoul) and 1 creature.
 - 108 assets (40 hubs, 68 creatures), none retired. 60 ordinary, 4 Shiny, 2 Albino, 2 Glitch; ten hubs per habitat. 3 sales ever. No clans, no sieges.
 - `check_books()` empty. 13 migrations applied, the latest `20261225000300`.
-- OpenRouter: $31.93 left on 2026-12-24 after M5.1 (about $33 after planning M5 ($100 a month, resets monthly); floor unchanged. About $5 of that day went on the planning chat itself, which was running through OpenRouter instead of the subscription).
+- **OpenRouter is nearly empty (2026-12-25):** $4.61 of prepaid credit, shared with Ryan's other agents. Ryan: use only the Claude subscription. `route.py budget` had been showing the monthly cap instead of the credit; it now shows the smaller of the two.
+- Earlier reading, of the cap: $31.93 left on 2026-12-24 after M5.1 (about $33 after planning M5 ($100 a month, resets monthly); floor unchanged. About $5 of that day went on the planning chat itself, which was running through OpenRouter instead of the subscription).
 
 ## Known gaps and bugs
 - Retiring cannot be undone from the app, and no record says which admin did it. Fine with one
@@ -102,4 +103,4 @@ reselling and collecting rent were run on the live database as made-up players a
 - Kept for reference: `relay-moth/` (first art proof), `roster/` (the art and founder source), `menus/` (interface design), `showdown/` (first fight).
 
 ## Next
-The rest of M5.2 in [ROADMAP.md](ROADMAP.md), in a new chat: see [NEXT-CHAT.md](NEXT-CHAT.md). It starts with seating six players.
+M5.3 in [ROADMAP.md](ROADMAP.md), in a new chat: see [NEXT-CHAT.md](NEXT-CHAT.md). It starts with seats, purses and starters.

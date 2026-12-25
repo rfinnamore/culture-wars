@@ -1,5 +1,7 @@
 # How a real fight runs
 
+> **Older page.** The clock, tries and endings the server is built from are in [SERVER.md](SERVER.md). The reasons below still hold.
+
 _M5.1, 2026-12-24. My design, on paper: no server work yet. The numbers are proposals until M5.2 has simulated them._
 
 **In one line:** pressing Send spends the march, each round has a clock, and if the clock runs out you lose.

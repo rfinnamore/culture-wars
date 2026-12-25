@@ -2,8 +2,27 @@
 
 Decisions made on Ryan's behalf, newest first, with what still needs him. The creatures and new interface are live since 2026-12-24.
 
+## Eighth run, 2026-12-24: seats, economy and the server on paper (M5.2)
+Second opinions: **Astra** on the state of the project (first), **Opus** in a fresh session on the whole design, **Fable** notes only (its answer never arrived). Numbers: [ECONOMY.md](ECONOMY.md), [REAL-TIME.md](REAL-TIME.md).
+
+| Decision | Why | Second opinion |
+|---|---|---|
+| New test bench, `lab.mjs`: everybody plays equally well, "me" sits in every home, every share has its error | The old tests set one good shopper against dull rivals and misled me twice | Astra's point |
+| Two seats in the Neon Grid and two in the Canopy, none in the small regions | My first idea gave the Glass Fields 4% of wins | Astra: test the mixed starts before approving them |
+| Correction: a bank of 1,000 Tokens does buy about 7 points | The old test hid it. Nobody gets near that bank by playing | found with Astra's test |
+| Surplus creatures pay nothing; no dearer walls, no lower pay, no looks for sale | The first alone meets the target | Astra: this one first |
+| No limit on attacking one player | It made helping a friend pay more | measured |
+| Nobody is nerfed for attacking rivals first | It is the game; the careful bot was timid | Astra: don't nerf yet |
+| Seats by guest list | No rule stops one person with two seats | Opus |
+| Time read after the lock; pause switch; closed function schema; own role for rivals; three marches in 12 hours; open fights are public; one table for every ending | Holes in my first version | Opus, the first also Fable |
+| Timing out after two rounds uses a try | Abandoning a lost fight was better than finishing it | Opus, Fable |
+| **Not taken:** cut rivals and trades from season one; a cap of 120 on carried Tokens | Ryan asked for all three. Built last, or left as a dial | Opus wanted them cut |
+| **Not taken:** wake the creatures of a player with no land | Tried, changed nothing | Opus |
+
+---
+
 ## Waiting on Ryan
-1. Three decisions for M5.2: the old game at the switch, what survives a season, whether the server's rivals stay. My recommendations are in [ROADMAP.md](ROADMAP.md). Nothing waits on them until then.
+1. Nothing blocks M5.3. OpenRouter credit is wanted before M5.8, for a second model family to read the code that moves Tokens.
 2. Optional: ask GitHub Support to erase the old commits that listed the old-to-new cards.
 
 **Settled 2026-12-24:** he looked at the live site: "looks great". Creature names now lead with the species, as he asked.

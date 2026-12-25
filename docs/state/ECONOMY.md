@@ -33,23 +33,25 @@ REAL-TIME.md first said carried Tokens buy nothing. That test let only one playe
 | 1,000 Tokens, one purchase a day | 24.8% ± 1.0 |
 | two Crowns and an Epic instead of three Commons | 13.1% ± 1.1 (they rest longer) |
 
-It stays as Ryan chose, because honest play never gets near 300. If it ever does, the gauges show it, and a smaller share carried over is the fix.
+It stays as Ryan chose. Somebody who buys nothing at all could save about 330 in a season, but hardly shopping costs more wins (13.8% against 19%) than 300 Tokens buy back. If banks do grow, the gauges show it, and the dial for Tokens carried over is the fix.
 
 ## Which habits win
 | Me, against five who spend well | Wins |
 |---|---|
-| **goes for rivals' land first** | **24.8%** |
+| **goes for rivals' land first** | **24.4%** |
 | the same as everybody | 19% |
-| best odds anywhere | 16.0% |
-| goes for the leader first | 15.1% |
-| plays well, hardly shops | 12.4% |
-| away two days / plays every other day | 10.9% / 9.7% |
-| attacks only the leader | 6.8% |
-| only wild land / never marches / only hunts | 4.2% / 2.1% / 0.4% |
+| goes for the leader first | 17.3% |
+| best odds anywhere | 16.9% |
+| plays well, hardly shops | 13.8% |
+| away two days / plays every other day | 9.7% / 10.3% |
+| attacks only the leader | 7.9% |
+| only wild land / never marches / only hunts | 5.4% / 1.9% / 0.4% |
+
+1,000 seasons each, ± 1.4 or less.
 
 - **The attack-the-leader worry is gone.** It looked strong because the others were dull.
 - **Attacking rivals is the best play we know.** Our careful bot falls to 5% against five attackers, a bolder one manages 15%. That is the game Ryan asked for, so no rule changes. The server's rivals need a bolder brain than today's.
-- **It is a rough game.** If all six play that way, 37% of players lose all their land at some point and 15% end with none. Watch this first with friends.
+- **It is a rough game.** If all six play that way, 37% of players lose all their land at some point and 15% end with none. Watch this first with friends. Waking the creatures of somebody with no land was tried and changed nothing.
 
 ## Two people helping each other
 Seat two plays for me and not for itself.
@@ -76,7 +78,7 @@ Seat two plays for me and not for itself.
 | Fee | 5%, destroyed |
 | Buying from players | two a season each. The market's own creatures don't count |
 | A bought or traded creature | can't march, be listed or be traded until the next night; its legend starts over |
-| Trades | one creature for one, same rarity, **two a season each**, no Tokens. Both confirm the same offer; any change clears both |
+| Trades | one creature for one, same rarity, **two a season each**, no Tokens. You can only ask for a creature on display, because that is all you can see. An offer can't be changed, only replaced, so both people always agree to the same thing |
 | Never for sale or trade | a guard, a tired creature, one in a fight, and **any creature you were given** |
 
 **Given creatures** are starters, top-ups and rescues. They can't be sold or traded, ever; otherwise selling four and being topped up with four new ones each season pays. If somebody captures one, it is an ordinary creature from then on.
@@ -102,4 +104,4 @@ The table refuses a value outside its limits. A change is announced and **starts
 **Not dials, because the fights and the balance were measured with them:** marches a day, rest, the two tries, legends, head starts, the length of a season, a fight's clock.
 
 ## Not simulated
-Real hours and people logging in together, rescues beyond a count (one player in 75 needs one), Founders in the wild, rivals buying from players, several second accounts at once, and people talking to each other. The first season answers those.
+Real hours and people logging in together, the limit of three marches in 12 hours, rescues beyond a count (one player in 75 needs one), Founders in the wild, rivals buying from players, several second accounts at once, and people talking to each other. The first season answers those.

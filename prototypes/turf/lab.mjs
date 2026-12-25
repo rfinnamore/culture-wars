@@ -135,7 +135,7 @@ for (let seed = 1; seed <= job.n; seed++) {
   while (!g.state.over) {
     for (const s of S) { if (!g.get.land(s).length) bare.add(s); if (!at(g, s, 'vault', 'guard').length) empty.add(s) }
     if (job.helper && job.helper !== 'idle' && job.helper !== 'truce') helped(g); else PLAY[job.me](g, 'me')
-    g.act('endDay', null, job.rescue ? () => rescue(g, S) : null)
+    g.act('endDay', null, () => { if (job.rescue) rescue(g, S); if (job.wakes) for (const s of S) if (!g.get.land(s).length) for (const c of g.get.owned(s)) c.rested = Math.min(c.rested, g.state.day) })
     for (const s of S) if (!g.get.owned(s).length) nothing.add(`${seed}${s}`)
   }
   if (job.chain) for (const s of S) { purse[s] = g.state.sides[s].tokens; (chain[lap] ??= []).push(purse[s]) }

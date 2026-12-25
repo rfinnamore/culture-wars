@@ -10,21 +10,21 @@ _M5.2, 2026-12-24. The rules the real game will run. Fights: [FIGHT.md](FIGHT.md
 |---|---|
 | A game day | one real day. Night falls at 21:00 Toronto time (an admin dial) |
 | A season | seven nights |
-| Marches | three a day, reset at night. None can start in the last 5 minutes before night |
+| Marches | three a day, reset at night, **and never more than three in any 12 hours**. None can start in the last 5 minutes before night |
 | A fight | one 3-minute clock for all three rounds. If it runs out, the attacker loses |
 | Season start | every side opens with two home guards already standing |
 | Rest | ends at a nightfall as in the base rules, and **never less than 12 hours after the march** |
 | Legends | start over every season. The best one stays in the creature's history |
 | Seats | fixed when a season starts. A rival never leaves in the middle; a newcomer joins the next season |
 
-Without the 12 hours, a player online at night marches just before nightfall and again just after: six marches in ten minutes, and never weak when attacked. A Tonic still wakes a creature for a second march.
+Without the 12 hours, a player online at night marches just before nightfall and again just after: six marches in ten minutes, and never weak when attacked. Rest alone doesn't stop that, because three other creatures can go; hence the limit on marches too. A Tonic still wakes a creature for a second march.
 **Not simulated:** the prototype has no hours.
 
 ## Rules that changed
 | Rule | Why |
 |---|---|
 | A guard scores only if it has stood on that land, without a break, since the last nightfall. A new plan keeps it standing; leaving or moving starts again | Posting a minute before night and pulling back after won 45% of seasons against three rivals (fair is 25%). Now 0% |
-| Each land can be tried by **two** sides a day, one try each. A hold leaves it open for one more; a capture or a fallen wall closes it | With one try, one friend could lose on purpose and shield the land. It now takes two. A lost clock uses no try |
+| Each land can be tried by **two** sides a day, one try each. A hold leaves it open for one more; a capture or a fallen wall closes it | With one try, one friend could lose on purpose and shield the land. It now takes two. A lost clock uses no try unless two rounds were played |
 | A guard that holds is not tired, Mandrake included | Otherwise a friend sends Mandrake to tire the guard for you |
 | A guard that survives draws a **new plan** from its habit, unless its owner set one during the fight (Ryan) | Knowing a plan took an attacker from 47% to 100% |
 | **One Tonic a day, two walls a season** | Tokens carry over (Ryan). See below |
@@ -44,21 +44,25 @@ Guards keep defending and scoring. Missing days 3 and 4 takes a good player from
 
 | Seat | Starts with | Wins (fair is 16.7%) |
 |---|---|---|
-| Neon Grid, west | Signal Hill, Switchyard | 13.6% |
+| Neon Grid, west | Signal Hill, Switchyard | 13.9% |
 | Neon Grid, east | Arclight, Lowtown | 16.6% |
 | Geothermal | Blackvent, Ember Coast | 18.1% |
-| Canopy, coast | Greywater, High Bough | 17.0% |
+| Canopy, coast | Greywater, High Bough | 16.9% |
 | Canopy, inland | Rootway, Thornmere | 15.2% |
 | Solar Dunes | Saltgate, Long Noon | 19.4% |
 
-3,000 seasons, everybody playing the same way, ±0.7, on seeds that weren't used to choose the layout.
-**The obvious layout lost:** giving the Shallows and the Glass Fields a player each left the Glass Fields with 4% and the Canopy with 28%. Another pair of lands there, all three lands, or free walls did not fix it; 40 layouts were tried.
-If everybody attacks rivals first, the seats win 13% to 19%. The seat you get is drawn by lot.
+![The six starts](../../prototypes/world/seats.png)
+
+5,000 seasons, everybody playing the same way, ±0.5, on seeds that weren't used to choose the layout.
+**The obvious layout lost:** giving the Shallows and the Glass Fields a player each left the Glass Fields with 4% and the Canopy with 28%. Another pair of lands there, all three lands, or free walls did not fix it.
+If everybody attacks rivals first, the seats win 14% to 21%. The seat you get is drawn by lot.
 **What it costs:** two people share a home region and its four species, so they start as neighbours and rivals.
 
 ## Known holes
 - **Two helpers** can still shield one land for a day. The admin gauges watch for repeated losing attacks.
 - **Two people helping each other** is worth far more than any trade rule can stop: [ECONOMY.md](ECONOMY.md#two-people-helping-each-other). One seat per person is the answer.
+- **Marching late in the evening beats marching just after nightfall:** the rest passes while people sleep. The prototype has no hours, so only friends can show how much it matters.
+- **The last day is for spoiling:** new land can't score any more, but taking it still costs the leader. Watch whether that feels good.
 
 ## For the server (M5.3)
 - A guard row needs the time it took its post; night scores only posts older than the last nightfall.
