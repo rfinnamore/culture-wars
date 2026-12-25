@@ -45,8 +45,8 @@ end $$;
 create function turf.vanish(p_season bigint, p_ids bigint[]) returns void language plpgsql volatile set search_path = '' as $$
 begin
   delete from turf.plans where creature_id = any (p_ids);
-  update turf.creatures set owner_id = null, place = 'gone', land = null, stood = null, price = null, leaves_after = null, rests_until = null, given = false,
-    season_id = case when founder is null then season_id end where id = any (p_ids);
+  update turf.creatures c set owner_id = null, place = 'gone', land = null, stood = null, price = null, leaves_after = null, rests_until = null, given = false,
+    legend = t.legend, season_id = case when c.founder is null then c.season_id end from turf.tier_facts t where t.key = c.tier and c.id = any (p_ids);
 end $$;
 
 -- ---------------------------------------------------------------- the night
@@ -54,9 +54,11 @@ end $$;
 create function turf.end_season(s turf.seasons, p_at timestamptz) returns void language plpgsql volatile set search_path = '' as $$
 declare r record;
 begin
+  -- Points, then land, then the better last night, then by lot.
   update turf.seats t set rank = x.rank, lands_held = x.lands from (
-    select y.home, y.lands, row_number() over (order by y.points desc, y.lands desc, y.home) as rank
-    from (select z.home, z.points, (select count(*) from turf.lands l where l.season_id = s.id and l.owner_id = z.player_id) as lands from turf.seats z where z.season_id = s.id) y
+    select y.home, y.lands, row_number() over (order by y.points desc, y.lands desc, y.last desc, gen_random_uuid()) as rank
+    from (select z.home, z.points, (select count(*) from turf.lands l where l.season_id = s.id and l.owner_id = z.player_id) as lands,
+      (select (n.points ->> z.player_id::text)::int from turf.nights n where n.season_id = s.id and n.night = 7) as last from turf.seats z where z.season_id = s.id) y
   ) x where t.season_id = s.id and t.home = x.home;
 
   -- What nobody owns, and everything the rivals had, is out of play.
@@ -105,13 +107,14 @@ begin
   end if;
 
   -- The market: the oldest leaves, then it is filled up to six.
-  perform turf.vanish(s.id, array(select id from turf.creatures where season_id = s.id and place = 'stock' order by created_at, id limit 1));
+  perform turf.vanish(s.id, array(select id from turf.creatures where season_id = s.id and place = 'stock' order by stocked_at, id limit 1));
   for i in 1 .. 6 - (select count(*)::int from turf.creatures where season_id = s.id and place = 'stock') loop perform turf.add_stock(s.id, s.dials); end loop;
 
   -- Visitors: those whose time is up go, lured ones come, then up to three more while there are fewer than six.
   perform turf.vanish(s.id, array(select id from turf.creatures where season_id = s.id and place = 'visit' and leaves_after <= s.night));
+  -- One row per land: it may have been lured, taken and lured again in one day.
   for r in select u.land from turf.uses u where u.season_id = s.id and u.night = s.night and u.what = 'lure' and not exists
-    (select 1 from turf.creatures c where c.season_id = s.id and c.land = u.land and c.place = 'visit') order by u.id loop
+    (select 1 from turf.creatures c where c.season_id = s.id and c.land = u.land and c.place = 'visit') group by u.land order by min(u.id) loop
     perform turf.add_visitor(s, r.land, s.night + 2, v_at);
   end loop;
   v_free := least(3, 6 - (select count(*)::int from turf.creatures where season_id = s.id and place = 'visit'));
@@ -127,6 +130,7 @@ begin
   end loop;
 
   update turf.seasons set night = night + 1, night_due = turf.next_night(v_at, (dials ->> 'night_hour')::int) where id = s.id returning * into strict s;
+  perform turf.plan_turns(s.id, v_at);
   return s;
 end $$;
 
@@ -159,7 +163,9 @@ begin
   v_at := clock_timestamp();
   if p_on then update turf.seasons set state = 'paused' where id = s.id; return; end if;
   update turf.fights set deadline = v_at + interval '3 minutes 3 seconds' where season_id = s.id and settled_at is null;
-  update turf.seasons set state = 'running', night_due = case when night_due < v_at + interval '10 minutes' then turf.next_night(v_at + interval '10 minutes', (dials ->> 'night_hour')::int) else night_due end where id = s.id;
+  update turf.seasons set state = 'running', night_due = case
+    when night_due <= v_at or (night_due < v_at + interval '4 minutes' and exists (select 1 from turf.fights where season_id = s.id and settled_at is null))
+    then turf.next_night(v_at + interval '4 minutes', (dials ->> 'night_hour')::int) else night_due end where id = s.id;
 end $$;
 
 -- ---------------------------------------------------------------- items and the market
@@ -181,6 +187,7 @@ begin
     select * into l from turf.lands where season_id = s.id and key = v_land and owner_id = p_me;
     if l.key is null then perform turf.refuse('not_your_land'); end if;
     if v_item = 'lure' then
+      if s.night = 7 then perform turf.refuse('last_day'); end if; -- nobody would come
       if exists (select 1 from turf.creatures where season_id = s.id and land = v_land and place = 'visit') then perform turf.refuse('has_a_visitor'); end if;
       if exists (select 1 from turf.uses where season_id = s.id and player_id = p_me and night = s.night and what = 'lure') then perform turf.refuse('used_today'); end if;
     else
@@ -207,7 +214,6 @@ begin
   if v_place = 'let go' then perform turf.refuse('no_room'); end if; -- undoes the move
   insert into turf.uses (season_id, night, at, player_id, what, creature_id) values (s.id, s.night, p_at, p_me, 'stock', c.id);
   perform turf.burn(p_me, c.price, 'stock', s.id, c.id);
-  perform turf.tell_all(s, p_at, 'sold', p_me, null, jsonb_build_object('creature', turf.card(c), 'price', c.price));
   return turf.yes(jsonb_build_object('paid', c.price, 'place', v_place));
 end $$;
 
@@ -245,10 +251,9 @@ begin
     'nights', (select coalesce(jsonb_agg(jsonb_build_object('night', n.night, 'fell_at', n.fell_at, 'points', n.points) order by n.night), '[]') from turf.nights n where n.season_id = s.id)));
 end $$;
 
-create or replace function turf_api.mine() returns jsonb language plpgsql stable security definer set search_path = '' as $$
-declare v_me bigint := turf.me(); s turf.seasons;
+create function turf.see_mine(v_me bigint) returns jsonb language plpgsql stable set search_path = '' as $$
+declare s turf.seasons;
 begin
-  if v_me is null then return turf.no(case when turf.invited() then 'not_joined' else 'not_invited' end); end if;
   select x.* into s from turf.seats t join turf.seasons x on x.id = t.season_id where t.player_id = v_me and x.state <> 'done';
   return turf.yes(jsonb_build_object(
     'player', v_me, 'name', (select name from turf.players where id = v_me),
@@ -263,6 +268,10 @@ begin
         'plan', (select to_jsonb(p.moves) from turf.plans p where p.creature_id = c.id)) order by c.id), '[]') from turf.creatures c where c.owner_id = v_me)
   ));
 end $$;
+
+create or replace function turf_api.mine() returns jsonb language sql stable security definer set search_path = '' as $$
+  select case when turf.me() is not null then turf.see_mine(turf.me()) when turf.invited() then turf.no('not_joined') else turf.no('not_invited') end
+$$;
 
 -- ---------------------------------------------------------------- access
 

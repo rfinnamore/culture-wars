@@ -96,6 +96,24 @@ test('items: what they cost, what they do, and their limits', async () => {
   await db.q("select turf.burn($1, balance, 'admin', $2) from turf.purses where player_id = $1", [s.me[0], s.id]); await db.q("update turf.creatures set rests_until = now() + interval '2 days' where id = $1", [c.id]); assert.equal((await use('tonic', { creature: c.id })).why, 'not_enough_tokens'); assert.ok((await creature(c.id)).rests_until, 'nothing happened')
 })
 
+test('a land lured, taken and lured again in one day gets one visitor, and the night still falls', async () => {
+  const s = await season(), key = 'the-well'; await rich(s, 0); await rich(s, 1); await db.q("delete from turf.plans where creature_id in (select id from turf.creatures where season_id = $1 and place = 'visit')", [s.id]); await db.q("update turf.creatures set place = 'gone', land = null, leaves_after = null where season_id = $1 and place = 'visit'", [s.id])
+  await db.q("delete from turf.plans where creature_id in (select id from turf.creatures where season_id = $1 and land = $2)", [s.id, key]); await db.q("update turf.creatures set place = 'gone', land = null, stood = null where season_id = $1 and land = $2", [s.id, key])
+  for (const i of [0, 1]) { await db.q('update turf.lands set owner_id = $3 where season_id = $1 and key = $2', [s.id, key, s.me[i]]); assert.ok((await db.move(s.us[i], 'use_item', { item: 'lure', land: key, most: 30 })).ok) }
+  await night(s); assert.equal((await row(s)).night, 2); assert.equal((await db.q("select 1 from turf.creatures where season_id = $1 and land = $2 and place = 'visit'", [s.id, key])).length, 1)
+  for (let i = 0; i < 5; i++) await night(s); await db.q("delete from turf.plans where creature_id in (select id from turf.creatures where season_id = $1 and place = 'visit')", [s.id]); await db.q("update turf.creatures set place = 'gone', land = null, leaves_after = null where season_id = $1 and place = 'visit'", [s.id])
+  assert.equal((await db.move(s.us[1], 'use_item', { item: 'lure', land: key, most: 30 })).why, 'last_day')
+})
+
+test('the market lets go of what it has had longest, whatever its age, and nobody is told who bought what', async () => {
+  const s = await season(), old = (await vault(s, 0))[0]; await db.q("update turf.creatures set created_at = now() - interval '1 year' where id = $1", [old.id]); await db.q('select turf.let_go(x, $2) from turf.seasons x where x.id = $1', [s.id, old.id])
+  await night(s); assert.equal((await creature(old.id)).place, 'stock'); await rich(s, 0); assert.ok((await db.move(s.us[0], 'buy', { creature: old.id, most: 999 })).ok); assert.ok(!(await db.call(s.us[1], 'world')).feed.some((x: any) => x.player === Number(s.me[0]) && x.kind === 'sold'))
+})
+
+test('a short pause just before night does not cost the day', async () => {
+  const s = await season(); await db.q("update turf.seasons set night_due = clock_timestamp() + interval '5 minutes' where id = $1", [s.id]); const due = (await row(s)).night_due; await db.q('select turf.pause(true)'); await db.q('select turf.pause(false)'); assert.deepEqual((await row(s)).night_due, due)
+})
+
 test('a Tonic buys a second march, and only one', async () => {
   const s = await season(), [u] = s.us, [c] = await vault(s, 0); await rich(s, 0); const keys = (await db.q('select key from turf.lands where season_id = $1 and owner_id is null and turf.reaches($1, $2, key) order by key', [s.id, s.me[0]])).map((r) => r.key)
   const go = async (k: string) => { const r = await db.move(u, 'march', { creature: c.id, land: k, what: 'attack' }); for (let i = 1; r.fight && i <= 3; i++) await db.move(u, 'play_round', { fight: r.fight.id, round: i, move: MOVES[i - 1] }); return r.why }
@@ -165,9 +183,9 @@ test('a whole season, all six at once every day, each night run several times; t
 })
 
 test('a season with rivals: their purses burn, their creatures go wild, and people keep theirs', async () => {
-  const s = await season(1); const f = (await db.one("select id from turf.creatures where season_id = $1 and owner_id <> $2 and place = 'vault' limit 1", [s.id, s.me[0]])).id; await db.q('update turf.creatures set founder = 3 where id = $1', [f])
+  const s = await season(1); const f = (await db.one("select id from turf.creatures where season_id = $1 and owner_id <> $2 and place = 'vault' limit 1", [s.id, s.me[0]])).id; await db.q('update turf.creatures set founder = 3, legend = 7, best_legend = 7 where id = $1', [f])
   await db.q("update turf.seasons set dials = dials || '{\"carry_pct\": 50}' where id = $1", [s.id]); for (let i = 0; i < 7; i++) await night(s)
   assert.equal((await db.one("select sum(balance)::int as n from turf.purses w join turf.players p on p.id = w.player_id where p.rival_key is not null")).n, 0); assert.equal(await purse(s, 0), 100, 'half of 200, by the dial'); assert.equal((await vault(s, 0)).length, 4)
-  const g = await creature(f); assert.equal(g.place, 'gone'); assert.equal(g.season_id, null); assert.equal(g.founder, 3); await db.q('update turf.creatures set founder = null where id = $1', [f])
+  const g = await creature(f); assert.equal(g.place, 'gone'); assert.equal(g.season_id, null); assert.equal(g.founder, 3); assert.ok(g.legend <= 4); assert.equal(g.best_legend, 7); await db.q('update turf.creatures set founder = null where id = $1', [f])
   assert.equal((await db.one("select count(*)::int as n from turf.creatures c join turf.players p on p.id = c.owner_id where p.rival_key is not null")).n, 0); const next = await db.open(); await db.start(next); assert.equal((await db.one("select count(*)::int as n from turf.purses w join turf.players p on p.id = w.player_id where p.rival_key is not null and balance = 60")).n, 6)
 })

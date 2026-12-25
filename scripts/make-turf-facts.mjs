@@ -1,4 +1,5 @@
 // Writes the turf war's fixed facts (map, starts, species, natures, tiers) into a migration, from the prototype's own files.
+// It also gives the rivals' function its own copies of the rules.
 // Usage: node scripts/make-turf-facts.mjs            tests/db/turf-core.test.ts fails if the migration is out of date.
 import { readFileSync, writeFileSync } from 'node:fs'
 import '../prototypes/war/rules.js'
@@ -68,4 +69,19 @@ end $$;
 revoke all on all tables in schema turf from public, anon, authenticated;
 `
 }
-if (process.argv[1] === new URL(import.meta.url).pathname) writeFileSync(FILE, sql())
+/** What the rivals' brain needs: the function folder has to stand on its own, so it gets copies. */
+export const COPIES = new URL('../supabase/functions/turf-rivals/', import.meta.url)
+export function copies() {
+  const layout = read('world/layout.json'), manifest = read('roster/manifest.json'), links = Object.fromEntries(layout.territories.map((t) => [t.key, []]))
+  for (const kind of ['ways', 'bridges', 'ferries']) for (const [a, b] of layout[kind]) { links[a].push(b); links[b].push(a) }
+  const facts = {
+    links, lands: Object.fromEntries(layout.territories.map((t) => { const r = layout.regions[t.region]; return [t.key, r.home ? [r.home] : r.mix] })),
+    species: Object.fromEntries(Object.entries(manifest.species).map(([k, v]) => [k, v.biome])), natures: Object.fromEntries(manifest.natures.map((n) => [n.key, n.instinct])),
+  }
+  const raw = (p) => readFileSync(new URL(`../prototypes/${p}`, import.meta.url), 'utf8')
+  return { 'facts.json': JSON.stringify(facts) + '\n', 'rules.js': raw('war/rules.js'), 'fight.js': raw('turf/fight.js') }
+}
+if (process.argv[1] === new URL(import.meta.url).pathname) {
+  writeFileSync(FILE, sql())
+  for (const [name, body] of Object.entries(copies())) writeFileSync(new URL(name, COPIES), body)
+}

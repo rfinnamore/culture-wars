@@ -128,6 +128,7 @@ create table turf.creatures (
   rests_until timestamptz,
   price int check (price > 0),
   leaves_after int check (leaves_after between 1 and 9), -- a visitor's last night
+  stocked_at timestamptz, -- since when the market has it; the oldest leaves first
   created_at timestamptz not null default clock_timestamp(),
   foreign key (season_id, land) references turf.lands (season_id, key),
   foreign key (season_id, owner_id) references turf.seats (season_id, player_id),
@@ -269,9 +270,9 @@ language plpgsql volatile set search_path = '' as $$
 declare v_id bigint; v_nature text;
 begin
   select key into v_nature from turf.nature_facts order by key offset turf.roll((select count(*)::int from turf.nature_facts)) limit 1;
-  insert into turf.creatures (species, name, nature, parts, tier, stats, given, owner_id, season_id, place, land, stood, legend, best_legend, price, leaves_after)
+  insert into turf.creatures (species, name, nature, parts, tier, stats, given, owner_id, season_id, place, land, stood, legend, best_legend, price, leaves_after, stocked_at)
   select p_species, turf.new_name(p_species), v_nature, turf.roll(2)::text || turf.roll(2) || turf.roll(2) || turf.roll(2), p_tier,
-    turf.stats_of(p_species, v_nature, p_tier), p_given, p_owner, p_season, p_place, p_land, case when p_place = 'guard' then 0 end, t.legend, t.legend, p_price, p_leaves
+    turf.stats_of(p_species, v_nature, p_tier), p_given, p_owner, p_season, p_place, p_land, case when p_place = 'guard' then 0 end, t.legend, t.legend, p_price, p_leaves, case when p_place = 'stock' then clock_timestamp() end
   from turf.tier_facts t where t.key = p_tier returning id into v_id;
   if p_place in ('guard', 'visit') then perform turf.set_plan_for(v_id, null, clock_timestamp()); end if;
   return v_id;
@@ -381,6 +382,12 @@ create function turf.open_season() returns bigint language sql volatile set sear
   insert into turf.seasons (dials) select jsonb_object_agg(key, value) from turf.dials returning id
 $$;
 
+-- Each rival moves once a day, at a random time between p_from and half an hour before night.
+create function turf.plan_turns(p_season bigint, p_from timestamptz) returns void language sql volatile set search_path = '' as $$
+  update turf.seats t set turn_at = p_from + greatest(s.night_due - interval '30 minutes' - p_from, interval '0') * (turf.roll(10000) / 10000.0)
+  from turf.seasons s, turf.players p where s.id = p_season and t.season_id = s.id and p.id = t.player_id and p.rival_key is not null
+$$;
+
 -- Fills the free seats with computer rivals and lays out the world.
 create function turf.start_season(p_season bigint) returns void language plpgsql volatile set search_path = '' as $$
 declare v turf.seasons; v_at timestamptz; v_rival text; v_player bigint; r record; v_guard bigint;
@@ -419,6 +426,7 @@ begin
   for r in select key from turf.lands where season_id = p_season order by gen_random_uuid() limit 5 loop
     perform turf.new_creature(turf.fitting_species(r.key), turf.visitor_tier(r.key, v.dials), null, p_season, 'visit', r.key, p_leaves => 3);
   end loop;
+  perform turf.plan_turns(p_season, v_at);
 end $$;
 
 -- ---------------------------------------------------------------- moves

@@ -123,7 +123,7 @@ In the season's lock: write the `nights` row first (a second run stops there), t
 2. **Start.** Ryan starts it. Free seats become rivals, for the whole season. Nobody joins or leaves in the middle.
 3. **Everybody starts with** two lands with two standing guards, at least four working creatures and at least 60 Tokens. What a returning player lacks is topped up, creatures with Common natives of their home. The server posts the two least rare working creatures with plans from their habits.
 4. **Seven nights.**
-5. **Done.** Results and trophies are written. Listings and offers end, everybody is rested, and your creatures go to your Vault with your Tokens. Rivals' purses are burned, their creatures go wild. Land is gone.
+5. **Done.** Most points wins; then most land, then the better last night, then by lot. Results and trophies are written. Listings and offers end, everybody is rested, and your creatures go to your Vault with your Tokens. Rivals' purses are burned, their creatures go wild. Land is gone.
 
 - **"Enough people" is six.** A season with six people has no rivals. Second worlds come later.
 - **Rescue:** a player who owns nothing at all at nightfall, not even on display, is joined by one Common native of their home. Nobody can be knocked out, and nobody can hide three creatures and ask for more.

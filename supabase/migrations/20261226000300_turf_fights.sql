@@ -185,8 +185,8 @@ begin
     return;
   end if;
   update turf.creatures set place = 'gone', price = null where id in
-    (select id from turf.creatures where season_id = s.id and place = 'stock' order by created_at, id limit greatest(0, (select count(*) from turf.creatures where season_id = s.id and place = 'stock') - 7));
-  update turf.creatures set owner_id = null, place = 'stock', price = turf.price_of(c.tier, s.dials), land = null, stood = null, leaves_after = null, rests_until = null, given = false where id = p_creature;
+    (select id from turf.creatures where season_id = s.id and place = 'stock' order by stocked_at, id limit greatest(0, (select count(*) from turf.creatures where season_id = s.id and place = 'stock') - 7));
+  update turf.creatures set owner_id = null, place = 'stock', stocked_at = clock_timestamp(), price = turf.price_of(c.tier, s.dials), land = null, stood = null, leaves_after = null, rests_until = null, given = false where id = p_creature;
 end $$;
 
 -- A creature changes sides: to the Vault, or on display, or let go. Its legend starts over and it is nobody's gift any more.
@@ -347,10 +347,9 @@ create function turf_api.peek(request uuid, fight bigint) returns jsonb language
 
 -- ---------------------------------------------------------------- the reads, with fights in them
 
-create or replace function turf_api.world() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+create function turf.see_world() returns jsonb language plpgsql stable set search_path = '' as $$
 declare s turf.seasons;
 begin
-  if not turf.invited() then return turf.no('not_invited'); end if;
   select * into s from turf.seasons order by id desc limit 1;
   if s.id is null then return turf.no('no_season'); end if;
   return turf.yes(jsonb_build_object(
@@ -374,6 +373,10 @@ begin
       from (select * from turf.feed where season_id = s.id order by id desc limit 60) x)
   ));
 end $$;
+
+create or replace function turf_api.world() returns jsonb language sql stable security definer set search_path = '' as $$
+  select case when turf.invited() then turf.see_world() else turf.no('not_invited') end
+$$;
 
 create or replace function turf_api.mine() returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare v_me bigint := turf.me(); s turf.seasons;

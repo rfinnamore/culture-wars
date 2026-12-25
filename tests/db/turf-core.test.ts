@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import '../../prototypes/war/rules.js'
 import '../../prototypes/turf/fight.js'
 // @ts-expect-error a plain script
-import { FILE, sql } from '../../scripts/make-turf-facts.mjs'
+import { COPIES, copies, FILE, sql } from '../../scripts/make-turf-facts.mjs'
 import { HOMES, startTurf, type Turf } from './turf.ts'
 
 const { War, Fight } = globalThis as any
@@ -20,7 +20,9 @@ afterEach(async () => {
 const people = (n: number) => Promise.all(Array.from({ length: n }, () => db.person()))
 const mine = async (who: string) => (await db.call(who, 'mine')).creatures as any[]
 
-test('the facts migration matches the prototype files', () => assert.equal(readFileSync(FILE, 'utf8'), sql()))
+test('the facts migration and the rivals’ copies match the prototype files', () => {
+  assert.equal(readFileSync(FILE, 'utf8'), sql()); for (const [name, body] of Object.entries(copies())) assert.equal(readFileSync(new URL(name, COPIES), 'utf8'), body, name)
+})
 
 test('twenty people join at once: six seats, one grant each, fourteen told it is full', async () => {
   await db.open()
@@ -191,11 +193,11 @@ test('stats, plans and chance match the prototype', async () => {
 
 test('browsers reach the listed functions and nothing else', async () => {
   const fns = await db.q(`select n.nspname || '.' || p.proname as f, r.rolname as r from pg_proc p join pg_namespace n on n.oid = p.pronamespace, pg_roles r
-    where n.nspname in ('turf', 'turf_api') and r.rolname in ('anon', 'authenticated', 'service_role') and has_function_privilege(r.oid, p.oid, 'execute') order by 1`)
+    where n.nspname like 'turf%' and r.rolname in ('anon', 'authenticated', 'service_role') and has_function_privilege(r.oid, p.oid, 'execute') order by 1`)
   assert.deepEqual(fns, ['buy', 'join', 'march', 'mine', 'peek', 'play_round', 'post', 'recall', 'season_result', 'set_plan', 'show', 'unshow', 'use_item', 'world'].map((f) => ({ f: `turf_api.${f}`, r: 'authenticated' })))
   assert.deepEqual(await db.q("select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'turf' and c.relkind = 'r' and not c.relrowsecurity"), [])
   assert.deepEqual(await db.q("select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'turf_api'"), [], 'no tables or views beside the functions')
-  assert.deepEqual(await db.q("select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('turf', 'turf_api') and not coalesce(proconfig::text, '') like '%search_path=%'"), [])
+  assert.deepEqual(await db.q("select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname like 'turf%' and not coalesce(proconfig::text, '') like '%search_path=%'"), [])
   const u = await db.person()
   for (const t of await db.q("select tablename as t from pg_tables where schemaname = 'turf'")) await assert.rejects(db.as(u, `select * from turf.${t.t}`), /permission denied/)
   await assert.rejects(db.q("update turf.ledger set amount = 1"), /never changed/); await assert.rejects(db.q('delete from turf.ledger'), /never changed/)
