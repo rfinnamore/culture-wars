@@ -246,7 +246,7 @@ function updatePanel(s, get) {
       h('div', { class: 'tmap-open' }, UI.button(act, { kind: act === 'Attack' || act === 'Hunt' || (act === 'Guard' && !guard) ? 'gold' : 'steel', key: `open:${selKeyNow}`, onclick: () => App.open('place', { key: selKeyNow }) })))
   }
   const night = s.over ? UI.button('How it ended', { kind: 'gold', key: 'ended', onclick: () => App.open('ending') })
-    : h('div', { class: 'tmap-night' }, UI.icon('moon', 2), h('span', {}, s.day === s.days ? 'Last night' : 'Night'), h('b', { 'data-night': '' }, UI.nightIn()))
+    : h('div', { class: 'tmap-night', 'aria-live': 'off' }, UI.icon('moon', 2), h('span', {}, s.day === s.days ? 'Last night' : 'Night'), h('b', { 'data-night': '' }, UI.nightIn()))
   panel.replaceChildren(info, h('div', { class: 'tmap-end' }, night))
 }
 

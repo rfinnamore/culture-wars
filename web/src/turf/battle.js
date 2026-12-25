@@ -163,9 +163,10 @@ App.sheets.battle = () => {
       else change = `${foeName} held ${UI.landName(f.key)}.`
     } else change = f.won ? `${foeName} is yours.` : `${foeName} got away.`
 
+    if (App.ui.stale) change = 'One moment, looking at the map…' // the fight is over, but we couldn't hear yet what it changed
     const captured = f.won && (tookLand || f.what === 'hunt') ? s.creatures[f.foe] : null
     let went = null
-    if (f.won && (tookLand || f.what === 'hunt') && captured?.owner !== 'me') went = `You have no free place, so ${foeName} ${foe.founder ? 'goes back to the wild' : 'goes to the Exchange'}.`
+    if (!App.ui.stale && f.won && (tookLand || f.what === 'hunt') && captured?.owner !== 'me') went = `You have no free place, so ${foeName} ${foe.founder ? 'goes back to the wild' : 'goes to the Exchange'}.`
     else if (captured && captured.place === 'display') went = `${foeName} goes on display.`
 
     const tired = get.tired(f.attacker) ? `${mineName} is tired until ${UI.until(s.creatures[f.attacker].rested)}.` : null

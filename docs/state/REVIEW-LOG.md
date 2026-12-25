@@ -2,6 +2,22 @@
 
 Decisions made on Ryan's behalf, newest first, with what still needs him. The creatures and new interface are live since 2026-12-24.
 
+## Ninth run, 2026-12-25: the turf war on a real server (M5.3)
+Written in the chat; five fresh Opus sessions reviewed it, because OpenRouter is empty. A second model family still has to read it before M5.8.
+
+| Found by | What | Now |
+|---|---|---|
+| review 1 | one guest could come back as a second player through another login; a raw error could name a hidden plan | one guest is one player; errors say `broken` and nothing else |
+| review 2 | asking about an old fight showed where its creatures are now | a fight keeps its own copy of both |
+| review 3 | two players luring the same land on one day would have stopped every later night | one visitor per land, and a test that plays random seasons looking for the next one like it |
+| review 4 | the rivals' login could have slipped its own code into a trusted function | fixed in all of them; a test tries it, and fails on the old setting |
+| review 5 | a phone that slept, a second phone or a pause could leave a fight window that never closes, or play a move nobody chose | the app asks the server how it ended instead of assuming |
+| playing it | rivals picked on the weakest player | they go for the leader |
+
+**Told apart from real faults:** a test helper that skipped the season's lock (deadlocks), a port taken while a test database started, and tests that counted on luck.
+
+---
+
 ## Eighth run, 2026-12-24: seats, economy and the server on paper (M5.2)
 Second opinions: **Astra** on the state of the project (first), **Opus** in a fresh session on the whole design, **Fable** notes only (its answer never arrived). Numbers: [ECONOMY.md](ECONOMY.md), [REAL-TIME.md](REAL-TIME.md).
 

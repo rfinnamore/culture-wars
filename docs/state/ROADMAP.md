@@ -1,6 +1,6 @@
 # Roadmap
 
-_2026-12-24 · Plan of record. **Now: M5, the Alpha.** M5.1 and M5.2 are done. Next step: M5.3, the turf war for real._
+_2026-12-25 · Plan of record. **Now: M5, the Alpha.** M5.1 to M5.3 are done. Next step: M5.4, the exchange, trades and the admin console._
 
 | Milestone | What | State |
 |---|---|---|
@@ -47,18 +47,20 @@ Prototype only. Needs no decisions from Ryan.
 - **Not simulated:** real hours, and the limit of three marches in 12 hours. M5.3 is the first place they can be tried.
 - [x] Re-checked the two high-priority gaps from the 2026-12-23 audit against this design, on paper (2026-12-24). What M5.3 must do about them is noted outside the repo. They must be closed before anyone is invited. **Details stay out of this public repo.**
 
-### M5.3 The turf war for real ← next
-Built in the slices of [SERVER.md](SERVER.md#tests-that-prove-it-m53), each proven before the next. Plans never leave the server. New migrations only, tested ten times in a row, reviewed.
-- [ ] `core` slice 1: guest list, seats, creatures, purses, starters, the reads.
-- [ ] `core` slice 2: marches and one whole fight, the same in SQL as in `fight.js`.
-- [ ] `core` slice 3: nights, visitors, points, the market's own stock, the three items, the end of a season and the next one.
-- [ ] `core` slice 4: computer rivals run by the server (Ryan agreed), with a bolder brain than `bot.js` has now.
-- [ ] `core`: close the two audit gaps, or show the new design removed them.
-- [ ] **A second model family reads the code that moves Tokens and creatures before M5.8,** once OpenRouter has credit. Until then a fresh Opus reviews it.
-- [ ] `ui`: map, place, fight and night screens in the real app, from the prototype's kit.
-- **Done when:** a full seven-night season has been played on the local stack with at least two real accounts and the server's rivals, and the books balance every night. **Play it before starting M5.4:** prices and limits depend on what we learn.
+### M5.3 The turf war for real **done 2026-12-25, not deployed**
+Built in the slices of [SERVER.md](SERVER.md#tests-that-prove-it-m53). Migrations `20261226000100` to `…500`, the rivals' function in `supabase/functions/turf-rivals`, the screens in `web/src/turf` behind the build switch `VITE_TURF`.
+- [x] `core` slice 1: guest list, seats, creatures, purses, starters, the reads.
+- [x] `core` slice 2: marches and one whole fight. 12,288 random fights give the same score, points, myths and rest in SQL and in `fight.js`.
+- [x] `core` slice 3: nights, visitors, points, the market's own stock, the three items, the end of a season and the next one.
+- [x] `core` slice 4: computer rivals run by the server, with their own login and a bolder brain. They go for whoever leads.
+- [x] `core`: the two audit gaps. The new design has neither; the old game's functions go at the switch (M5.8).
+- [x] Five fresh Opus reviews, one per part. Everything they called MUST is fixed and has a test.
+- [ ] **A second model family reads the code that moves Tokens and creatures before M5.8,** once OpenRouter has credit.
+- [x] `ui`: lobby, map, place, fight, night, creatures, exchange and season screens on the real server.
+- [x] **Done when:** a seven-night season was played on the local stack by two signed-in accounts in two browsers and four rivals; the books balanced every night. The accounts were played by a script, through the real buttons.
+- [ ] **Ryan plays a few days of it himself** before the prices in M5.4 are settled.
 
-### M5.4 Exchange, trades and the admin console
+### M5.4 Exchange, trades and the admin console ← next
 - [ ] `core`: listings and trades between players, with the numbers in [ECONOMY.md](ECONOMY.md).
 - [ ] `core` then `ui`: admin dials (they start with the next season), hand-outs, brakes, gauges and the log. Events and looks for sale are cut.
 - **Done when:** a crossfire test on trades and listings passes with a minimum number of real trades counted, a second-account attempt gains nothing worth having, and Ryan has changed a dial and put it back himself.
@@ -84,6 +86,7 @@ Built in the slices of [SERVER.md](SERVER.md#tests-that-prove-it-m53), each prov
 - [ ] The finish line in ALPHA.md, on a private copy.
 - [ ] Astra pass over everything not yet reviewed.
 - [ ] Rehearse the switch from the old game on a copy of the live data, following the pattern in [RELEASE-CREATURES.md](RELEASE-CREATURES.md).
+- [ ] The turf war's own release steps: [OPERATIONS.md](OPERATIONS.md#releasing-the-turf-war-m58).
 - [ ] **Release only on Ryan's word.** Database first, then the site. Then a signed-in check on the live site.
 
 ### Ryan's decisions, 2026-12-24

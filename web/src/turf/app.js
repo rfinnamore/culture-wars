@@ -5,7 +5,8 @@ import { seconds, why } from './words.ts'
 const { h } = Kit, SEEN = 'cw-turf-tips', NIGHT = 'cw-turf-night', EVERY = 15000
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* private window: play on without remembering */ } }
-let root, head, main, tabs, veil, toasts, lastTop = null, offset = 0, asked = 0, shown = '', result = null, fight = null, busy = false, fresh = 0
+let root, head, main, tabs, veil, toasts, lastTop = null, offset = 0, asked = 0, shown = '', result = null, fight = null, busy = false
+let fresh = 0, tried = 0, asking = 0, looked = '' // when we last heard, last asked, how many questions are out, and what only time changes
 
 const App = globalThis.App = {
   net: null, where: 'loading', world: null, mine: null, game: null, tabs: {}, sheets: {}, stack: [], ui: { tab: 'map' },
@@ -15,16 +16,21 @@ const App = globalThis.App = {
   saw(id) { write(SEEN, [...new Set([...(read(SEEN) || []), id])]) },
 
   /** Asks how things are and redraws if something changed. An answer that was overtaken by a newer question is thrown away. */
-  async refresh({ draw = true } = {}) {
-    const n = ++asked
-    if (!(await App.net.signedIn())) { if (n === asked) { Object.assign(App, { where: 'out', game: null }); result = fight = null; App.render() } return }
+  async refresh(how) { asking++; tried = Date.now(); try { return await App.look(how) } finally { asking-- } },
+  /** True when it heard back. */
+  async look({ draw = true } = {}) {
+    const n = ++asked, lost = () => { if (!App.game) { App.where = 'offline'; App.render() } return false }
+    const signed = await App.net.signedIn() // null: can't tell, because the line is down
+    if (n !== asked) return false
+    if (signed === null) return lost()
+    if (!signed) { Object.assign(App, { where: 'out', game: null }); result = fight = null; shown = ''; App.render(); return true }
     const [world, mine] = await Promise.all([App.net.read('world'), App.net.read('mine')])
-    if (n !== asked) return
-    if (world.why === 'offline' || mine.why === 'offline' || world.why === 'broken') { if (!App.game) { App.where = 'offline'; App.render() } return }
+    if (n !== asked) return false
+    if ([world.why, mine.why].some((x) => x === 'offline' || x === 'broken')) return lost()
     const night = world.ok ? `${world.season.id}:${world.season.night}:${world.season.state}` : ''
     if (world.ok && night !== App.ui.resultOf) {
       const r = await App.net.read('season_result', { season: world.season.id })
-      if (n !== asked) return
+      if (n !== asked) return false
       if (r.ok) { result = r; App.ui.resultOf = night; App.ui.tally = App.ui.whole = null }
     }
     if (world.ok) offset = Date.parse(world.now) - Date.now()
@@ -33,13 +39,26 @@ const App = globalThis.App = {
     App.where = world.why ?? (seat ? (state === 'open' ? 'waiting' : 'playing') : state === 'running' || state === 'paused' ? 'watching' : state)
     if (App.where !== 'playing') { App.game = null; fight = null }
     else {
-      // A fight that was open somewhere else, or before a reload, is picked up again. A finished one stays until it is put away.
-      if (mine.fight && mine.fight.id !== fight?.id) fight = createFight(mine.fight, App.ownerNow(mine.fight.land, mine.fight.what))
+      // A fight that was open somewhere else, or before a reload, is picked up again, with the server's clock. A finished one stays until it is put away.
+      const same = mine.fight && mine.fight.id === fight?.id
+      if (mine.fight && (!same || (!fight.done && mine.fight.rounds.length >= fight.s.rounds.length))) fight = createFight(mine.fight, same ? fight.from : App.ownerNow(mine.fight.land, mine.fight.what))
+      // Ours is still going but the server's isn't: it ended on another phone, or its last answer got lost. Ask how.
+      if (!mine.fight && fight && !fight.done) { const r = await App.askFight(); if (n !== asked) return false; if (!r.fight && r.why !== 'offline') fight = null }
       App.game = createGame(world, mine, result, App.now, fight)
     }
-    const now = JSON.stringify([App.where, world, mine], (k, v) => (k === 'now' ? undefined : v))
-    if (now !== shown) { shown = now; App.news(); if (draw) App.render() }
+    if (App.ui.stale) { App.ui.stale = false; shown = '' }
+    const now = JSON.stringify([App.where, App.ui.resultOf, fight, world, mine], (k, v) => (k === 'now' ? undefined : v))
+    if (now !== shown) { shown = now; looked = App.byTime(); App.news(); if (draw) App.render() }
+    return true
   },
+  /** Round 0 is never on, so this can't play a move: a finished fight comes back as it ended, an open one is refused. */
+  async askFight() {
+    const r = await App.net.move('play_round', { fight: fight.id, round: 0, move: 'strike' })
+    if (r.fight) fight = createFight(r.fight, fight.from)
+    return r
+  },
+  /** What changes on screen just because time passes: who is awake, how many marches are left, whether night is close. */
+  byTime() { const g = App.game?.get; return g ? JSON.stringify([g.closing(), g.marchesLeft(), g.awake('me').map((c) => c.id)]) : '' },
   ownerNow(key, what) { const o = App.world.lands.find((l) => l.key === key)?.owner ?? null; return what === 'hunt' || o === null ? 'wild' : o === App.mine.player ? 'me' : `p${o}` },
   /** Opens the report of the last night, once, on the first look after it. */
   news() {
@@ -83,7 +102,7 @@ const App = globalThis.App = {
       const r = await App.net.move(fn, args)
       // A fight's own answer is enough to go on with it. Anything else, and any ending, changes the world.
       if (r.fight) { fight = createFight(r.fight, from); App.game = createGame(App.world, App.mine, result, App.now, fight) }
-      if (!r.fight || fight.done || fn === 'march') await App.refresh({ draw: false })
+      if (!r.fight || fight.done || fn !== 'play_round') { const heard = await App.refresh({ draw: false }); if (!heard && fight?.done) App.ui.stale = true }
       if (!r.ok && !(r.why === 'clock_ran_out' && r.fight)) App.toast(why(r.why), true)
       return { ...r, message }
     } finally { busy = false; root.classList.remove('busy') }
@@ -101,22 +120,33 @@ const App = globalThis.App = {
   },
   /** Moves a fight's clock on. The server allows three seconds more than the clock shows. */
   tick(el) {
+    const put = (node, text) => { if (node.textContent !== text) node.textContent = text }
     const rest = Number(el.dataset.clock) - App.now() - 3000, bar = el.querySelector('.bt-clock-bar'), part = Math.max(0, Math.min(100, rest / 1800))
-    bar.style.background = `linear-gradient(to right, var(--gold) ${part}%, #2a2b5c ${part}%)`; el.lastChild.textContent = seconds(rest); el.classList.toggle('late', rest < 30000)
+    bar.style.background = `linear-gradient(to right, var(--gold) ${part}%, #2a2b5c ${part}%)`; put(el.lastChild, seconds(rest)); el.classList.toggle('late', rest < 30000)
   },
   async start(net) {
     App.net = net; build(); App.render(); await App.refresh()
-    setInterval(() => { if (!document.hidden && !busy && Date.now() - fresh > EVERY && !(fight && !fight.done)) void App.refresh() }, 2000)
+    setInterval(App.poll, 2000)
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy) void App.refresh() })
     setInterval(App.beat, 250)
+  },
+  poll() {
+    if (document.hidden || busy || asking) return
+    if (Date.now() - fresh > EVERY && Date.now() - tried > 4000 && !(fight && !fight.done)) return void App.refresh()
+    const now = App.byTime(); if (now !== looked && !fight) { looked = now; App.render() }
   },
   beat() {
     const s = App.game?.state; if (!s) return
     const clock = document.querySelector('[data-clock]'); if (clock) App.tick(clock)
-    // Time is up: any move now gets the lost fight back as its answer.
-    if (fight && !fight.done && App.now() > fight.deadline + 1000 && !busy) void App.act('move', 'strike').then(() => { App.ui.hit = null; App.render() })
-    const night = document.querySelector('[data-night]'); if (night) night.textContent = UI.nightIn()
-    if (s.due !== null && App.now() > s.due + 2000 && !busy && !fight && Date.now() - fresh > 4000) void App.refresh() // night has fallen; the server runs it within the minute
+    const night = document.querySelector('[data-night]'), text = night && UI.nightIn(); if (night && night.textContent !== text) night.textContent = text
+    if (busy || asking || Date.now() - tried < 3000) return
+    // Time is up here. The server may see it differently, after a pause for example, so ask instead of assuming.
+    if (fight && !fight.done && App.now() > fight.deadline + 1000) return void App.timeUp()
+    if (App.ui.stale || (s.due !== null && s.phase === 'running' && App.now() > s.due + 2000 && !fight)) void App.refresh() // night has fallen; the server runs it within the minute
+  },
+  async timeUp() {
+    busy = true; tried = Date.now()
+    try { const r = await App.askFight(); App.ui.hit = null; const heard = await App.refresh({ draw: false }); if (!heard && r.fight) App.ui.stale = true; App.render() } finally { busy = false; root.classList.remove('busy') }
   },
   render,
 }
@@ -134,7 +164,7 @@ function render() {
   const active = document.activeElement, focus = active && active.dataset ? active.dataset.key : null, lobby = !App.game || (App.ui.lobby && App.game.state.over)
   if (lobby && App.where === 'playing') App.where = 'done'
   root.className = `${lobby ? 'title' : 'playing'}${busy ? ' busy' : ''}`
-  if (lobby) { head.replaceChildren(); tabs.replaceChildren(); veil.hidden = true; veil.replaceChildren(); lastTop = null; main.replaceChildren(App.tabs.start()); main.className = 'page'; main.inert = false; return }
+  if (lobby) { head.replaceChildren(); tabs.replaceChildren(); veil.hidden = true; veil.replaceChildren(); lastTop = null; main.replaceChildren(App.tabs.start()); main.className = 'page'; main.inert = false; if (focus) root.querySelector(`[data-key="${focus}"]`)?.focus({ preventScroll: true }); return }
   const s = App.game.state
   if (s.fight && !App.stack.some((x) => x.name === 'battle')) App.stack = [{ name: 'battle', args: {}, scroll: 0 }]
   if (!s.fight) App.stack = App.stack.filter((x) => x.name !== 'battle')

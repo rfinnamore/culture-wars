@@ -1,6 +1,6 @@
 # The server for the turf war
 
-_M5.2, 2026-12-24. The plan M5.3 and M5.4 build from. **Nothing here exists yet.** Rules and their reasons: [REAL-TIME.md](REAL-TIME.md), [ECONOMY.md](ECONOMY.md), [FIGHT.md](FIGHT.md). Where they differ, this page wins._
+_M5.2, built in M5.3 (2026-12-25) as migrations `20261226000100` to `…500`. **Not deployed.** What is marked M5.4 or M5.5 doesn't exist yet. Rules and their reasons: [REAL-TIME.md](REAL-TIME.md), [ECONOMY.md](ECONOMY.md), [FIGHT.md](FIGHT.md). Where they differ, this page wins._
 
 **In one line:** a season is one small world of six seats, one lock guards all of it, and browsers can only ask questions and send wishes.
 
@@ -136,7 +136,7 @@ Their brain runs in a Supabase Edge Function, called every few minutes by the sc
 - **It has its own database role**, not Supabase's service key. That role can run a few wrapper functions and nothing else, and each refuses a seat that isn't a rival's.
 - The next turn is a time on the seat, claimed under the season's lock, so two runs that overlap can't both take it.
 - If it is down, rivals miss a turn and the game goes on.
-- Today's `bot.js` is too timid: it falls to 5% against people who attack. Give it a bolder brain, measured in `lab.mjs`, before it plays for real.
+- **They want the land of whoever leads**, not of whoever is weakest. When they picked on the weakest, a casual player ended half of all seasons under 5 points; now about one in eight. Numbers: [ECONOMY.md](ECONOMY.md#people-against-the-servers-rivals).
 
 ## Who may join
 Only somebody on the guest list. Ryan adds each person himself, one account each. No other rule stops one person with two seats: see [ECONOMY.md](ECONOMY.md#two-people-helping-each-other). Open sign-up needs its own design later.

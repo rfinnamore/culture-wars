@@ -264,7 +264,7 @@ begin
       from turf.marches where player_id = v_me and ((season_id = s.id and night = s.night) or at > clock_timestamp() - interval '12 hours')),
     'uses', (select coalesce(jsonb_agg(jsonb_build_object('what', what, 'night', night, 'creature', creature_id, 'land', land) order by id), '[]')
       from turf.uses where player_id = v_me and season_id = s.id and (night = s.night or what = 'wall')),
-    'pay', (select coalesce(jsonb_agg(jsonb_build_object('night', n.night, 'tokens', n.pay -> v_me::text) order by n.night), '[]') from turf.nights n where n.season_id = s.id),
+    'pay', (select coalesce(jsonb_agg(jsonb_build_object('night', n.night, 'tokens', n.pay -> v_me::text) order by n.night), '[]') from turf.nights n where n.season_id = (select max(t.season_id) from turf.seats t where t.player_id = v_me)), -- the last season's too, for its final report
     'tokens_log', (select coalesce(jsonb_agg(jsonb_build_object('at', x.created_at, 'amount', x.amount, 'reason', x.reason, 'creature', x.creature_id) order by x.id desc), '[]')
       from (select * from turf.ledger where player_id = v_me order by id desc limit 40) x),
     'fight', (select turf.fight_view(id) from turf.fights where player_id = v_me and settled_at is null),

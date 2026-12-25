@@ -1,5 +1,13 @@
 # Decisions
 
+## Building it for real — M5.3, 2026-12-25
+_Mine, on Ryan's behalf. He can overrule any of them._
+- **The new screens don't use React.** They are the prototype's own, fed by the server, so the look he locked is the look he gets. React goes when the old game does.
+- **The old game and the new one are two builds of one site,** chosen by `VITE_TURF`. Without it the live site can't change by accident.
+- **Rivals go for whoever leads,** not for the weakest. A struggling friend gets room to come back: [ECONOMY.md](state/ECONOMY.md#people-against-the-servers-rivals).
+- **A creature you buy can't march that day.** A capture rests anyway; a bought one would have been a fourth march for Tokens.
+- **Ties at the end:** points, then land, then the better last night, then by lot.
+
 ## The design for the server — M5.2, 2026-12-24
 _Mine, on Ryan's behalf, each with a measurement or an outside opinion behind it. He can overrule any of them._
 - **A season is six seats:** two in the Neon Grid, two in the Canopy, one in Geothermal, one in the Dunes. Free seats are computer rivals for the whole season, so "enough people" is six.

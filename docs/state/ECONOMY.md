@@ -105,3 +105,17 @@ The table refuses a value outside its limits. A change is announced and **starts
 
 ## Not simulated
 Real hours and people logging in together, the limit of three marches in 12 hours, rescues beyond a count (one player in 75 needs one), Founders in the wild, rivals buying from players, several second accounts at once, and people talking to each other. The first season answers those.
+
+## People against the server's rivals
+_M5.3, 2026-12-25. Whole seasons on the real database functions, one person and five rivals, everybody moving once a day in a random order. `scripts/turf-odds.ts`; 60 to 100 seasons a row, so give or take 5 to 6 points._
+
+| Person | Rivals | Wins (fair is 17%) | Last | Points, against the winner's | Under 5 points | Days without land |
+|---|---|---|---|---|---|---|
+| plays well, every day | take what is easiest | 25% | 8% | 33 v 56 | 3% | 0.1 of 7 |
+| casual: guesses half the rounds, misses a day | take what is easiest | 3% | 53% | 12 v 60 | 50% | 2.4 |
+| casual | the same, two marches a day | 2% | 50% | 15 v 71 | 38% | 2.0 |
+| **casual** | **go for the leader (chosen)** | **5%** | **46%** | **18 v 47** | **12%** | **1.1** |
+| plays well | go for the leader (chosen) | 28% | 3% | 31 v 44 | 2% | 0.4 |
+
+- **Weaker rivals don't help a weak player,** because the strongest rival then runs away with it. Who they attack matters more than how well they play.
+- A casual player still comes last nearly half the time against five rivals. With friends in the seats there are fewer of them. If it still stings, `slip` in `brain.js` is the next dial.

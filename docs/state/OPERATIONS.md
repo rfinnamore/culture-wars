@@ -165,3 +165,25 @@ does not poll, which looks like a broken refresh.
 cd /opt/data/projects/culture-wars && npm run dev   # vite on 5173, needs web/.env.local
 ```
 Pages base path is `/culture-wars/` in production builds only; dev is `/`.
+
+## The turf war on this machine
+```
+npm run test:db                         # 104 checks; the turf war's are tests/db/turf-*.test.ts
+npm run test:web                        # presses the real app's buttons against the real functions
+node scripts/turf-soak.ts 12            # random seasons looking for anything that jams, about 4 s each
+node scripts/turf-odds.ts 40 casual     # how a person does against the rivals
+PGLOG=1 node --test tests/db/...        # what Postgres itself says
+node scripts/make-turf-facts.mjs && node scripts/make-turf-web.mjs    # after any change to the map, species, rules.js, fight.js or the shared styles
+```
+**Play it:** build with `VITE_TURF=1` and start `scripts/turf-stack.ts`; the two commands are at the top of that file. `/login/one` and `/login/two` sign in, `/do/open`, `/do/start`, `/do/dusk` and `/do/rivals` move things along. Two people need two browsers.
+
+## Releasing the turf war (M5.8)
+Not before Ryan says so. On top of the usual order (database first, then the site):
+1. Apply `20261226000100` to `…500`. `…500` needs pg_cron, which is on.
+2. Expose the schema `turf_api` in the project's API settings, next to `public`. **Never `turf` or `turf_rivals`.**
+3. Give the database role `turf_rival` a login and a password by hand; put its connection string in the function secret `TURF_RIVAL_DB` and a random `TURF_RIVAL_KEY` beside it. Deploy `turf-rivals` without the login check, because the key does that.
+4. Schedule a call to it every five minutes with the header `x-turf-key`. The key belongs in Supabase Vault, not in a migration. **This job isn't written yet.**
+5. Ryan adds Discord ids to `turf.guest_list`, then `select turf.open_season()` and later `select turf.start_season(id)`, until the admin console exists (M5.4).
+6. Set `VITE_TURF: '1'` in `deploy-web.yml`. Without it the site is still the old game.
+7. Check signed in: join, one march, one night. `select * from turf.check_books()` and `select * from turf.faults` must be empty.
+**Brake:** `select turf.pause(true)`. Nothing is lost while it is on.

@@ -25,6 +25,7 @@ import './shared/creatures.css'
 import './shared/exchange.css'
 import './shared/start.css'
 import './live.css'
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase.ts'
 import { createNet, type Answer, type Ask } from './net.ts'
 
@@ -42,7 +43,7 @@ const ask: Ask = async (fn, args) => {
 document.title = 'Culture Wars'
 await App.start({
   ...createNet(ask),
-  signedIn: async () => (await supabase.auth.getSession()).data.session !== null,
+  signedIn: async () => { const { data, error } = await supabase.auth.getSession(); return data.session ? true : error && isAuthRetryableFetchError(error) ? null : false },
   signIn: async () => {
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: `${location.origin}${import.meta.env.BASE_URL}` } })
     if (error) App.toast('Signing in didn’t work. Try again.', true)

@@ -19,6 +19,9 @@ export async function turn(api, facts, style, random = Math.random) {
   const own = () => v.world.lands.filter((l) => l.owner === me()), fits = (c, key) => facts.lands[key].includes(facts.species[c.species])
   const tired = (c) => !!c.rests_until && Date.parse(c.rests_until) > now(), at = (...places) => v.mine.creatures.filter((c) => places.includes(c.place))
   const left = () => (style.most ?? 3) - Math.max(v.mine.marches.filter((m) => m.night === v.world.season.night).length, v.mine.marches.filter((m) => Date.parse(m.at) > now() - 12 * 3600e3).length)
+  // How far ahead a side is, from 0 to 1. Land of whoever leads is worth taking; land of somebody who is struggling is just land.
+  // Without this they pick on the weakest: a casual player ended half of all seasons under 5 points, now about one in eight (scripts/turf-odds.ts).
+  const ahead = (id) => { const top = Math.max(...v.world.seats.map((s) => s.points)); return top ? v.world.seats.find((s) => s.player === id).points / top : 0.5 }
   const best = (a, b) => RANK[b.tier] - RANK[a.tier] || a.id - b.id
   const move = async (fn, args) => { const r = await api.move(fn, args); if (!r.ok) done.refused.push(`${fn}: ${r.why}`); return r }
   if (!v.world.ok || v.world.season.state !== 'running') return done
@@ -73,7 +76,7 @@ export async function turn(api, facts, style, random = Math.random) {
       const woken = (c) => v.mine.uses.filter((u) => u.night === night && u.what === 'tonic' && u.creature === c.id).length // each Tonic is worth one more march
       const team = at('vault', 'guard').filter((c) => !tired(c) && !fresh.has(c.id) && went(c) <= woken(c))
       const all = team.flatMap((c) => targets().map((t) => ({ c, t, p: odds(c, t) }))).filter((x) => x.p >= style.least && !skip.has(`${x.c.id} ${x.t.land} ${x.t.what}`))
-      const worth = (x) => x.p + (x.t.what === 'hunt' ? style.hunt : x.t.owner ? style.bold : 0), top = all.sort((a, b) => worth(b) - worth(a))[0]
+      const worth = (x) => x.p + (x.t.what === 'hunt' ? style.hunt : x.t.owner ? style.bold * ahead(x.t.owner) : 0), top = all.sort((a, b) => worth(b) - worth(a))[0]
       if (!top) return
       const r = await move('march', { creature: top.c.id, land: top.t.land, what: top.t.what })
       if (r.ok) { done.marches++; if (r.fight) await fight(r.fight) } else if (STOP.has(r.why)) return
