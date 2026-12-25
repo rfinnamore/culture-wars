@@ -37,7 +37,7 @@ async function startServer(tries = 4) {
   const dir = mkdtempSync(join(tmpdir(), 'cw-pg-')), port = await freePort()
   const server = new EmbeddedPostgres({
     databaseDir: dir, port, user: 'postgres', password: 'test', persistent: false, autoRehydrateSymlinks: true,
-    postgresFlags: ['-c', 'max_connections=120'], onLog: () => {}, onError: () => {},
+    postgresFlags: ['-c', 'max_connections=120'], onLog: process.env.PGLOG ? console.error : () => {}, onError: () => {}, // PGLOG=1 shows what Postgres itself says
   })
   await server.initialise()
   try { await server.start() } catch (e) {

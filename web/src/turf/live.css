@@ -1,0 +1,13 @@
+/* What the real game adds to the prototype's styles: a clock that runs, the night's countdown, the lobby. */
+@font-face{font-family:"Jersey 10";font-weight:400 700;font-display:block;src:url("/fonts/jersey-10-latin-400-normal.woff2") format("woff2")}
+#root{display:none}
+#app.busy .lbtn,#app.busy .bt-move{pointer-events:none}
+.bt-clock span{min-width:34px;text-align:right;font:400 20px/1 var(--px);color:var(--sand)}
+.bt-clock.late span{color:var(--red)}
+.tmap-night{display:grid;justify-items:center;gap:3px;width:104px;font:400 17px/1 var(--px);color:var(--muted);text-align:center}
+.tmap-night b{font:400 22px/1.05 var(--px);color:var(--sand)}
+.nt-news{display:grid;gap:6px;font-size:14px;line-height:1.35}
+.start-note{gap:6px}.start-note p{line-height:1.4}
+.start-seats{display:grid;gap:6px}.start-seats li{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.start-seats b{font:400 21px/1 var(--px);color:var(--sand);overflow-wrap:anywhere;min-width:0}
+.start-title{font-size:56px}
+@media (max-width:359px){.start-title{font-size:46px}}

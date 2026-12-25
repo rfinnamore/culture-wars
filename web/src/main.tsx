@@ -1,10 +1,3 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// One of two games. The live build has no VITE_TURF, so the turf war isn't even in its files.
+if (import.meta.env.VITE_TURF === '1') void import('./turf/main.ts')
+else void import('./old.tsx')

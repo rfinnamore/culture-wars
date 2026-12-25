@@ -3,7 +3,7 @@
 // Needs the globals War and Fight (rules.js, fight.js). No plan is ever sent to it except its own guards'.
 
 const RANK = { common: 0, rare: 1, epic: 2, crown: 3 }
-/** bold: how much more it wants a player's land than wild land. hunt: how much it likes visitors. slip: how often it plays a random round. least: chances below this aren't worth a march. */
+/** bold: how much more it wants a player's land than wild land. hunt: how much it likes visitors. slip: how often it plays a random round. least: chances below this aren't worth a march. most: marches a day, if fewer than three. */
 export const STYLES = {
   vesper: { bold: 1, hunt: 0, slip: 0.2, least: 0.35 }, marrow: { bold: 0.3, hunt: 0.1, slip: 0.2, least: 0.5 }, halloran: { bold: 0.4, hunt: 0.35, slip: 0.15, least: 0.4 },
   sable: { bold: 0.7, hunt: 0.05, slip: 0.2, least: 0.4 }, corrigan: { bold: 0.6, hunt: 0.2, slip: 0.2, least: 0.4 }, thessaly: { bold: 0.8, hunt: 0.1, slip: 0.25, least: 0.35 },
@@ -18,7 +18,7 @@ export async function turn(api, facts, style, random = Math.random) {
   const me = () => v.mine.player, now = () => Date.parse(v.world.now), land = (key) => v.world.lands.find((l) => l.key === key)
   const own = () => v.world.lands.filter((l) => l.owner === me()), fits = (c, key) => facts.lands[key].includes(facts.species[c.species])
   const tired = (c) => !!c.rests_until && Date.parse(c.rests_until) > now(), at = (...places) => v.mine.creatures.filter((c) => places.includes(c.place))
-  const left = () => 3 - Math.max(v.mine.marches.filter((m) => m.night === v.world.season.night).length, v.mine.marches.filter((m) => Date.parse(m.at) > now() - 12 * 3600e3).length)
+  const left = () => (style.most ?? 3) - Math.max(v.mine.marches.filter((m) => m.night === v.world.season.night).length, v.mine.marches.filter((m) => Date.parse(m.at) > now() - 12 * 3600e3).length)
   const best = (a, b) => RANK[b.tier] - RANK[a.tier] || a.id - b.id
   const move = async (fn, args) => { const r = await api.move(fn, args); if (!r.ok) done.refused.push(`${fn}: ${r.why}`); return r }
   if (!v.world.ok || v.world.season.state !== 'running') return done

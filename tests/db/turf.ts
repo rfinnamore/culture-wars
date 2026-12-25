@@ -43,14 +43,16 @@ export async function startTurf() {
     },
     open: async () => (await db.one('select turf.open_season() as id')).id as bigint,
     start: (season: bigint) => q('select turf.start_season($1)', [season]),
-    /** Lets time pass: everything the season remembers moves back by this many seconds. */
+    /** Lets time pass: everything the season remembers moves back by this many seconds. Under the season's lock like any move, or it deadlocks with one. */
     async forward(season: bigint, seconds: number) {
-      const by = `$2 * interval '1 second'`
-      await q(`update turf.seasons set night_due = night_due - ${by}, started_at = started_at - ${by} where id = $1`, [season, seconds])
-      await q(`update turf.marches set at = at - ${by} where season_id = $1`, [season, seconds])
-      await q(`update turf.fights set started_at = started_at - ${by}, deadline = deadline - ${by} where season_id = $1`, [season, seconds])
-      await q(`update turf.creatures set rests_until = rests_until - ${by} where season_id = $1`, [season, seconds])
-      await q(`update turf.plans p set set_at = set_at - ${by} from turf.creatures c where c.id = p.creature_id and c.season_id = $1`, [season, seconds])
+      const c = await db.pool.connect(), by = `$2 * interval '1 second'`
+      try {
+        await c.query('begin'); await c.query('select 1 from turf.seasons where id = $1 for no key update', [season])
+        for (const sql of [`turf.seasons set night_due = night_due - ${by}, started_at = started_at - ${by} where id = $1`, `turf.marches set at = at - ${by} where season_id = $1`,
+          `turf.fights set started_at = started_at - ${by}, deadline = deadline - ${by} where season_id = $1`, `turf.creatures set rests_until = rests_until - ${by} where season_id = $1`,
+          `turf.seats set turn_at = turn_at - ${by} where season_id = $1`, `turf.plans p set set_at = set_at - ${by} from turf.creatures c where c.id = p.creature_id and c.season_id = $1`]) await c.query(`update ${sql}`, [season, seconds])
+        await c.query('commit')
+      } catch (e) { await c.query('rollback'); throw e } finally { c.release() }
     },
     /** Waits until just after the next nightfall. The night itself runs with the next move or tick. */
     async dusk(this: any, season: bigint) {
