@@ -192,7 +192,7 @@ test('stats, plans and chance match the prototype', async () => {
 test('browsers reach the listed functions and nothing else', async () => {
   const fns = await db.q(`select n.nspname || '.' || p.proname as f, r.rolname as r from pg_proc p join pg_namespace n on n.oid = p.pronamespace, pg_roles r
     where n.nspname in ('turf', 'turf_api') and r.rolname in ('anon', 'authenticated', 'service_role') and has_function_privilege(r.oid, p.oid, 'execute') order by 1`)
-  assert.deepEqual(fns, ['join', 'march', 'mine', 'peek', 'play_round', 'post', 'recall', 'set_plan', 'show', 'unshow', 'world'].map((f) => ({ f: `turf_api.${f}`, r: 'authenticated' })))
+  assert.deepEqual(fns, ['buy', 'join', 'march', 'mine', 'peek', 'play_round', 'post', 'recall', 'season_result', 'set_plan', 'show', 'unshow', 'use_item', 'world'].map((f) => ({ f: `turf_api.${f}`, r: 'authenticated' })))
   assert.deepEqual(await db.q("select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'turf' and c.relkind = 'r' and not c.relrowsecurity"), [])
   assert.deepEqual(await db.q("select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'turf_api'"), [], 'no tables or views beside the functions')
   assert.deepEqual(await db.q("select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('turf', 'turf_api') and not coalesce(proconfig::text, '') like '%search_path=%'"), [])

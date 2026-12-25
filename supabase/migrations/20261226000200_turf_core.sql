@@ -90,6 +90,7 @@ create table turf.seats (
   player_id bigint not null references turf.players (id),
   points int not null default 0 check (points >= 0),
   turn_at timestamptz, -- a rival's next turn
+  rank int check (rank between 1 and 6), lands_held int, -- how it ended
   primary key (season_id, home), unique (season_id, player_id)
 );
 create index seats_player_idx on turf.seats (player_id);
@@ -123,6 +124,7 @@ create table turf.creatures (
   land text,
   stood int check (stood between 0 and 7), -- the day it took this post; it scores on later nights only
   legend int not null check (legend between 1 and 7),
+  best_legend int not null check (best_legend between legend and 7), -- the highest it ever stood at, whoever owned it
   rests_until timestamptz,
   price int check (price > 0),
   leaves_after int check (leaves_after between 1 and 9), -- a visitor's last night
@@ -267,9 +269,9 @@ language plpgsql volatile set search_path = '' as $$
 declare v_id bigint; v_nature text;
 begin
   select key into v_nature from turf.nature_facts order by key offset turf.roll((select count(*)::int from turf.nature_facts)) limit 1;
-  insert into turf.creatures (species, name, nature, parts, tier, stats, given, owner_id, season_id, place, land, stood, legend, price, leaves_after)
+  insert into turf.creatures (species, name, nature, parts, tier, stats, given, owner_id, season_id, place, land, stood, legend, best_legend, price, leaves_after)
   select p_species, turf.new_name(p_species), v_nature, turf.roll(2)::text || turf.roll(2) || turf.roll(2) || turf.roll(2), p_tier,
-    turf.stats_of(p_species, v_nature, p_tier), p_given, p_owner, p_season, p_place, p_land, case when p_place = 'guard' then 0 end, t.legend, p_price, p_leaves
+    turf.stats_of(p_species, v_nature, p_tier), p_given, p_owner, p_season, p_place, p_land, case when p_place = 'guard' then 0 end, t.legend, t.legend, p_price, p_leaves
   from turf.tier_facts t where t.key = p_tier returning id into v_id;
   if p_place in ('guard', 'visit') then perform turf.set_plan_for(v_id, null, clock_timestamp()); end if;
   return v_id;
@@ -590,7 +592,7 @@ create function turf_api.unshow(request uuid, creature bigint) returns jsonb lan
 -- What anybody may know about a creature. Everything the public sees about one goes through here.
 create function turf.card(c turf.creatures) returns jsonb language sql stable set search_path = '' as $$
   select jsonb_build_object('id', c.id, 'species', c.species, 'name', c.name, 'nature', c.nature, 'parts', c.parts, 'mutation', c.mutation, 'tier', c.tier,
-    'stats', c.stats, 'founder', c.founder, 'legend', c.legend, 'rests_until', c.rests_until, 'stood', c.stood, 'price', c.price, 'leaves_after', c.leaves_after)
+    'stats', c.stats, 'founder', c.founder, 'legend', c.legend, 'best_legend', c.best_legend, 'rests_until', c.rests_until, 'stood', c.stood, 'price', c.price, 'leaves_after', c.leaves_after)
 $$;
 
 -- The public world: the season being played, or the last one.
@@ -604,7 +606,7 @@ begin
     'now', clock_timestamp(),
     'season', jsonb_build_object('id', s.id, 'state', s.state, 'night', s.night, 'night_due', s.night_due, 'dials', s.dials),
     'seats', (select coalesce(jsonb_agg(jsonb_build_object('player', p.id, 'name', p.name, 'home', t.home, 'rival', p.rival_key is not null, 'points', t.points,
-        'display', (select coalesce(jsonb_agg(turf.card(c) order by c.id), '[]') from turf.creatures c where c.owner_id = p.id and c.season_id = s.id and c.place = 'display')) order by t.home), '[]')
+        'display', (select coalesce(jsonb_agg(turf.card(c) order by c.id), '[]') from turf.creatures c where c.owner_id = p.id and c.place = 'display')) order by t.home), '[]')
       from turf.seats t join turf.players p on p.id = t.player_id where t.season_id = s.id),
     'lands', (select coalesce(jsonb_agg(jsonb_build_object('key', l.key, 'owner', l.owner_id, 'wall', l.wall, 'walled', l.walled,
         'guard', (select turf.card(c) from turf.creatures c where c.season_id = s.id and c.land = l.key and c.place = 'guard'),

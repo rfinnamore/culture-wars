@@ -27,6 +27,7 @@ create table turf.fights (
   attacker_id bigint not null references turf.creatures (id), foe_id bigint not null references turf.creatures (id),
   attacker_species text not null, attacker_stats int[] not null, foe_species text not null, foe_stats int[] not null,
   edge int not null check (edge between 0 and 40), plan text[] not null check (turf.good_plan(plan)),
+  cards jsonb not null, -- both creatures as everybody saw them at the start; looking them up later would show where they are now
   tell text check (tell in ('strike', 'block', 'trick')), peek_round int check (peek_round between 1 and 3),
   started_at timestamptz not null, deadline timestamptz not null,
   settled_at timestamptz, won boolean, lapsed boolean not null default false,
@@ -158,11 +159,11 @@ $$;
 
 -- Never the plan. The tell only after round two; a Signal Hill look only for the round it was used on.
 create function turf.fight_view(p_fight bigint) returns jsonb language sql stable set search_path = '' as $$
-  select jsonb_build_object('id', f.id, 'land', m.land, 'what', m.what, 'attacker', turf.card(a), 'foe', turf.card(g), 'edge', f.edge, 'deadline', f.deadline,
+  select jsonb_build_object('id', f.id, 'land', m.land, 'what', m.what, 'edge', f.edge, 'deadline', f.deadline,
       'tell', f.tell, 'peek', case when f.peek_round is not null then jsonb_build_object('round', f.peek_round, 'move', f.plan[f.peek_round]) end,
       'settled', f.settled_at is not null, 'won', f.won, 'lapsed', f.lapsed)
-    || turf.play(f.attacker_species, f.attacker_stats, f.foe_species, f.foe_stats, f.edge, r.attack, r.guard)
-  from turf.fights f join turf.marches m on m.id = f.march_id join turf.creatures a on a.id = f.attacker_id join turf.creatures g on g.id = f.foe_id
+    || f.cards || turf.play(f.attacker_species, f.attacker_stats, f.foe_species, f.foe_stats, f.edge, r.attack, r.guard)
+  from turf.fights f join turf.marches m on m.id = f.march_id
   cross join lateral (select array_agg(attack order by round) as attack, array_agg(guard order by round) as guard from turf.rounds where fight_id = f.id) r
   where f.id = p_fight
 $$;
@@ -195,7 +196,7 @@ begin
   delete from turf.plans where creature_id = p_creature;
   v_place := case when (select count(*) from turf.creatures where owner_id = p_player and place in ('vault', 'guard', 'listed')) < 6 then 'vault'
     when (select count(*) from turf.creatures where owner_id = p_player and place = 'display') < 3 then 'display' else 'let go' end;
-  update turf.creatures c set legend = t.legend, given = false, rests_until = p_rests from turf.tier_facts t where t.key = c.tier and c.id = p_creature;
+  update turf.creatures c set legend = t.legend, given = false, rests_until = greatest(c.rests_until, p_rests) from turf.tier_facts t where t.key = c.tier and c.id = p_creature;
   if v_place = 'let go' then perform turf.let_go(s, p_creature);
   else update turf.creatures set owner_id = p_player, season_id = s.id, place = v_place, land = null, stood = null, price = null, leaves_after = null where id = p_creature; end if;
   return v_place;
@@ -213,7 +214,7 @@ begin
   select turf.play(f.attacker_species, f.attacker_stats, f.foe_species, f.foe_stats, f.edge, array_agg(attack order by round), array_agg(guard order by round)) into r from turf.rounds where fight_id = f.id;
   v_won := not p_lapsed and (r -> 'score' ->> 0)::int > (r -> 'score' ->> 1)::int;
   v_rest := turf.rest_nights(a.species, a.tier, g.species, g.tier, v_won);
-  v_data := jsonb_build_object('attacker', turf.card(a), 'foe', turf.card(g), 'from', m.foe_owner, 'edge', f.edge, 'lapsed', p_lapsed) || r;
+  v_data := f.cards || jsonb_build_object('from', m.foe_owner, 'edge', f.edge, 'lapsed', p_lapsed) || r;
 
   update turf.fights set settled_at = p_at, won = v_won, lapsed = p_lapsed where id = f.id;
   delete from turf.fighters where fight_id = f.id;
@@ -247,6 +248,7 @@ begin
   if exists (select 1 from turf.fights where player_id = p_me and settled_at is null) then perform turf.refuse('finish_your_fight'); end if;
   perform turf.at_peace(c.id);
   if c.rests_until > p_at then perform turf.refuse('tired'); end if;
+  if exists (select 1 from turf.uses where season_id = s.id and night = s.night and creature_id = c.id and what in ('stock', 'bought', 'trade')) then perform turf.refuse('just_arrived'); end if;
   if (select count(*) from turf.marches where season_id = s.id and night = s.night and creature_id = c.id)
     > (select count(*) from turf.uses where season_id = s.id and night = s.night and creature_id = c.id and what = 'tonic') then perform turf.refuse('already_marched'); end if;
   if (select count(*) from turf.marches where season_id = s.id and night = s.night and player_id = p_me) >= 3 then perform turf.refuse('no_marches_left'); end if;
@@ -270,12 +272,12 @@ begin
   insert into turf.marches (season_id, night, at, player_id, creature_id, land, what, foe_owner, walked)
   values (s.id, s.night, p_at, p_me, c.id, v_land, v_what, l.owner_id, g.id is null) returning id into v_march;
   if g.id is null then
-    update turf.lands set owner_id = p_me where season_id = s.id and key = v_land;
+    update turf.lands set owner_id = p_me, wall = false where season_id = s.id and key = v_land; -- a wall protects a guard, not an empty land
     perform turf.tell_all(s, p_at, 'walk', p_me, v_land, jsonb_build_object('attacker', turf.card(c), 'from', l.owner_id));
     return turf.yes(jsonb_build_object('walked', true));
   end if;
-  insert into turf.fights (march_id, season_id, player_id, attacker_id, foe_id, attacker_species, attacker_stats, foe_species, foe_stats, edge, plan, started_at, deadline)
-  select v_march, s.id, p_me, c.id, g.id, c.species, c.stats, g.species, g.stats, turf.edge_of(g, p_at), p.moves, p_at, p_at + interval '3 minutes 3 seconds'
+  insert into turf.fights (march_id, season_id, player_id, attacker_id, foe_id, attacker_species, attacker_stats, foe_species, foe_stats, edge, plan, cards, started_at, deadline)
+  select v_march, s.id, p_me, c.id, g.id, c.species, c.stats, g.species, g.stats, turf.edge_of(g, p_at), p.moves, jsonb_build_object('attacker', turf.card(c), 'foe', turf.card(g)), p_at, p_at + interval '3 minutes 3 seconds'
   from turf.plans p where p.creature_id = g.id returning id into strict v_fight;
   insert into turf.fighters (creature_id, fight_id) values (c.id, v_fight), (g.id, v_fight);
   return turf.yes(jsonb_build_object('fight', turf.fight_view(v_fight)));
@@ -355,7 +357,7 @@ begin
     'now', clock_timestamp(),
     'season', jsonb_build_object('id', s.id, 'state', s.state, 'night', s.night, 'night_due', s.night_due, 'dials', s.dials),
     'seats', (select coalesce(jsonb_agg(jsonb_build_object('player', p.id, 'name', p.name, 'home', t.home, 'rival', p.rival_key is not null, 'points', t.points,
-        'display', (select coalesce(jsonb_agg(turf.card(c) order by c.id), '[]') from turf.creatures c where c.owner_id = p.id and c.season_id = s.id and c.place = 'display')) order by t.home), '[]')
+        'display', (select coalesce(jsonb_agg(turf.card(c) order by c.id), '[]') from turf.creatures c where c.owner_id = p.id and c.place = 'display')) order by t.home), '[]')
       from turf.seats t join turf.players p on p.id = t.player_id where t.season_id = s.id),
     'lands', (select coalesce(jsonb_agg(jsonb_build_object('key', l.key, 'owner', l.owner_id, 'wall', l.wall, 'walled', l.walled,
         'closed', turf.land_closed(s.id, s.night, l.key),

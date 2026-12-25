@@ -71,11 +71,11 @@ test('SQL and the prototype agree on every score, point, myth and rest', async (
 
 test('winning an attack: the land and its guard are yours, the land is empty, both rest', async () => {
   const s = await season(), [u] = s.us, [key] = await nextTo(s, 0), foe = await give(s, 1, key, WEAK), c = (await arm(s, 0, STRONG)).find((x) => x.tier === 'common')!
-  await db.q('update turf.creatures set legend = 4, given = true where id = $1', [foe])
+  await db.q('update turf.creatures set legend = 4, best_legend = 4, given = true where id = $1', [foe])
   const { fight } = await march(u, c, key); assert.equal(fight.edge, 18 - ((await db.one('select turf.fits($1, $2) as f', ['omen', key])).f ? 0 : 6)); assert.deepEqual(fight.rounds, [])
   const end = await fightOut(u, fight); assert.equal(end.won, true); assert.equal(end.settled, true)
   assert.equal((await land(s, key)).owner_id, s.me[0]); assert.equal(await guardOf(s, key), undefined)
-  const g = await creature(foe); assert.equal(g.owner_id, s.me[0]); assert.equal(g.place, 'vault'); assert.equal(g.legend, 1); assert.equal(g.given, false); assert.equal((await creature(c.id)).place, 'vault')
+  const g = await creature(foe); assert.equal(g.owner_id, s.me[0]); assert.equal(g.place, 'vault'); assert.equal(g.legend, 1); assert.equal(g.best_legend, 4); assert.equal(g.given, false); assert.equal((await creature(c.id)).place, 'vault')
   for (const id of [c.id, foe]) assert.ok(Math.abs(await hours(id) - 20) < 0.1, 'a Common is ready at the next nightfall')
   const w = await db.call(s.us[1], 'world'); assert.equal(w.feed[0].kind, 'take'); assert.equal(w.feed[0].rounds.length, 3); assert.equal(w.feed[0].from, Number(s.me[1])); assert.equal(w.lands.find((l: any) => l.key === key).closed, true)
   assert.equal((await db.move(s.us[1], 'post', { creature: foe, land: key })).why, 'not_yours')
@@ -105,6 +105,19 @@ test('a surviving guard draws a new plan, unless its owner set one during the fi
     assert.ok((await db.one("select turf.new_creature('omen', 'common', null, $1, 'guard', $2) as id", [s.id, key])).id)
   }
   assert.ok(same < 8, `the old plan came back ${same} times in 20`)
+})
+
+test('asking about an old fight never shows where its creatures are now', async () => {
+  const s = await season(), [u, v] = s.us, [key] = await nextTo(s, 0), foe = await give(s, 1, key, STRONG), [c] = await arm(s, 0, WEAK), { fight } = await march(u, c, key), end = await fightOut(u, fight)
+  await db.move(v, 'recall', { creature: foe }); await db.q("update turf.creatures set rests_until = now() + interval '1 day' where id = $1", [foe])
+  assert.deepEqual((await db.move(u, 'play_round', { fight: fight.id, round: 1, move: PLAN[0] })).fight, end)
+})
+
+test('a captured guard keeps the longer rest, and walking in takes no wall', async () => {
+  const s = await season(), [u] = s.us, [key, two] = await nextTo(s, 0), foe = await give(s, 1, key, WEAK), [c, d] = await arm(s, 0, STRONG)
+  await db.q("update turf.creatures set rests_until = now() + interval '90 hours' where id = $1", [foe]); await fightOut(u, (await march(u, c, key)).fight); assert.ok(await hours(foe) > 89)
+  const other = await give(s, 1, two, WEAK); await db.q('update turf.lands set wall = true, walled = true where season_id = $1 and key = $2', [s.id, two]); await db.move(s.us[1], 'recall', { creature: other })
+  assert.equal((await march(u, d, two)).walked, true); const l = await land(s, two); assert.equal(l.wall, false); assert.equal(l.walled, true)
 })
 
 test('a wall falls instead of the guard, and closes the land', async () => {

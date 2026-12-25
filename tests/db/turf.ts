@@ -43,6 +43,21 @@ export async function startTurf() {
     },
     open: async () => (await db.one('select turf.open_season() as id')).id as bigint,
     start: (season: bigint) => q('select turf.start_season($1)', [season]),
+    /** Lets time pass: everything the season remembers moves back by this many seconds. */
+    async forward(season: bigint, seconds: number) {
+      const by = `$2 * interval '1 second'`
+      await q(`update turf.seasons set night_due = night_due - ${by}, started_at = started_at - ${by} where id = $1`, [season, seconds])
+      await q(`update turf.marches set at = at - ${by} where season_id = $1`, [season, seconds])
+      await q(`update turf.fights set started_at = started_at - ${by}, deadline = deadline - ${by} where season_id = $1`, [season, seconds])
+      await q(`update turf.creatures set rests_until = rests_until - ${by} where season_id = $1`, [season, seconds])
+      await q(`update turf.plans p set set_at = set_at - ${by} from turf.creatures c where c.id = p.creature_id and c.season_id = $1`, [season, seconds])
+    },
+    /** Waits until just after the next nightfall. The night itself runs with the next move or tick. */
+    async dusk(this: any, season: bigint) {
+      const { s } = await db.one("select extract(epoch from night_due - clock_timestamp())::float8 as s from turf.seasons where id = $1", [season])
+      await this.forward(season, s + 0.001)
+    },
+    tick: () => q('select turf.tick()'),
     playerOf: async (user: string) => (await db.one('select id from turf.players where user_id = $1', [user]))?.id as bigint,
   }
 }

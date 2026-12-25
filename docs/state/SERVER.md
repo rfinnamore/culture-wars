@@ -17,11 +17,11 @@ Every table has row level security on, no policies and no grants, so a mistake s
 
 | Table | Holds | Rules the database enforces |
 |---|---|---|
-| `guest_list` | the login ids Ryan has let in | nobody joins without a row here |
+| `guest_list` | the Discord ids Ryan has let in, so before they ever sign in | nobody joins without a row here, and one guest is one player |
 | `players` | id, `user_id` or `rival_key`, name, when the starters were given | exactly one of user and rival; one player per user; starters once |
 | `purses` | player, balance | never below zero |
 | `ledger` | transaction, account (`purse`, `mint`, `burn`), player, season, creature, amount, reason | every transaction adds up to zero; rows are never changed |
-| `seasons` | state (`open`, `running`, `paused`, `done`), night now, when the next night falls, the dials it plays with | nights 1 to 7 |
+| `seasons` | state (`open`, `running`, `paused`, `done`), night now, when the next night falls, the dials as they were when it opened | nights 1 to 7; one unfinished season at a time |
 | `seats` | season, home, player, points, a rival's next turn | six homes, each once; **a player sits in one unfinished season at most** |
 | `creatures` | species, looks, nature, rarity, stats, Founder number, owner, season, place, land, since when it stands, legend, rests until (a time), price, given (starters, top-ups and rescues; cleared by a capture) | a place fits its other columns (a guard has a land, a listed one a price); Founder numbers are unique |
 | `plans` | creature, three moves, who set it and when | never all three the same. **Read by the fight and its owner only** |
@@ -34,7 +34,7 @@ Every table has row level security on, no policies and no grants, so a mistake s
 | `nights` | season, night, when it ran, points and pay per seat | each night once |
 | `feed` | season, night, what happened, in public facts | what everybody may read |
 | `requests` | player, request id, the function and what was sent, the answer | the same request gets the same answer; the same id with something else is refused |
-| `dials`, `admin_log` | value, lowest, highest, next value; who, what, before, after, why | a value outside its limits is refused by the table, not by the screen; the log can't be edited |
+| `dials`, `admin_log` (M5.4) | value, lowest, highest; who, what, before, after, why | a value outside its limits is refused by the table, not by the screen; the log can't be edited |
 | `land_facts`, `land_links`, `species_facts` | the map and the 16 species, generated from `layout.json` and `manifest.json` | read only |
 
 Nothing is stored that can be counted, so there is nothing to drift. Nothing is deleted: a creature nobody took leaves the season with the place `gone`.
@@ -56,7 +56,7 @@ Nothing is stored that can be counted, so there is nothing to drift. Nothing is 
 - Every changing call carries a **request id** made by the phone. Sending it again returns the first answer and does nothing.
 - The server decides who you are from the login, never from what is sent. Prices, balances, the time and chance are never sent by a phone.
 - Chance (tells, plans, visitors, stock) comes from the database's cryptographic source, so earlier results don't predict later ones.
-- Functions run as their owner with an empty search path. Postgres lets everybody run a new function unless told otherwise, so that default is switched off, and a test compares every grant with the table above.
+- Functions run as their owner with an empty search path. Postgres lets everybody run a new function unless told otherwise, so that default is switched off, each migration revokes again, and a test compares every grant with the table above.
 - **An admin hand-out** to somebody in a season takes the same locks as a move there. A guard's plan is never shown to an admin.
 
 ## What everybody, only you, and nobody can see
@@ -79,9 +79,9 @@ Every changing function does the same five things, in this order:
 5. Check, change, write the ledger, write the answer. One transaction.
 
 - **"No" is an answer, not an error.** A refused move returns `{ ok: false, why }` and commits. If it raised an error, the night rolled in step 4 would be undone and rolled again. Step 5 runs in its own exception block for the same reason: an unexpected error there keeps the catch-up.
-- **If the catch-up itself breaks,** every action would fail with it. An admin can pause a season: nothing is caught up, every move is refused with the reason, reading still works.
+- **If the catch-up itself breaks,** every action would fail with it. An admin can pause a season: nothing is caught up, every move is refused with the reason, reading still works. When it goes on, overdue nights are not made up for and an open fight gets a fresh clock.
 - **Locks, in full: season, then player.** Nothing else is ever locked first. A function that has to look up the season first checks it again once it holds the lock. `join` takes both. Something done between seasons (your display) takes the player only and refuses if the player has a seat. No function locks two seasons.
-- Each running season has its own scheduled job, every minute, that calls the same catch-up. One job over all seasons can't commit between them when written in our house style.
+- A scheduled job calls the same catch-up every minute. There is one unfinished season at a time, so one job is enough.
 - This replaces the lock order in `AGENTS.md` for the new schemas only. No function touches both old and new tables.
 - **The lock is held for one step, never for a whole fight.** An open fight is a row, and that row is what blocks others: its creatures can't be moved, sold, traded or attacked, and the land can't be walled, while it is open.
 
@@ -96,13 +96,15 @@ Every changing function does the same five things, in this order:
 
 The last march is five minutes before night, longer than any fight, so night never meets an open one.
 
+**Known and accepted:** an open fight blocks its land for three minutes. A friend can use that as a short shield, at the price of a march, a tired creature and their one try there today.
+
 ## What every ending does
 | Ending | Land and guard | Tries today | Who rests |
 |---|---|---|---|
-| Attack won | the land is yours and **empty until you post somebody**. The guard goes to your Vault, then display, then the wild | closed | both, the captured one as after a loss |
-| Attack won, wall standing | the wall falls, the guard stays with a new plan | closed | both, the guard as after a loss |
+| Attack won | the land is yours and **empty until you post somebody**. The guard goes to your Vault, then display, then the market (a Founder: the wild), for which nobody is paid | closed | both; the beaten guard one nightfall plus what its rarity adds |
+| Attack won, wall standing | the wall falls, the guard stays with a new plan | closed | both, the same way |
 | Attack lost | the guard stays with a new plan | one used, open for one more side | the attacker only |
-| Walk-in | the land is yours and empty | closed | nobody; the march is spent |
+| Walk-in | the land is yours and empty, without any wall it had | closed | nobody; the march is spent |
 | Hunt won | the visitor is yours | that visitor is gone | both |
 | Hunt lost | the visitor stays with a new plan | nobody hunts it again today | the attacker only |
 
