@@ -96,7 +96,7 @@ From Ryan's sketch: a main view with tower, Apothecary, lake, forest and farm. H
 - **People end up with 10 to 11 creatures,** so 25 is a ceiling few reach in one season.
 - **The forest is sent to twice as often as the farm,** because company is worth more than sap.
 - **The lake makes no difference yet,** even at a full rest. Half a visit a season. Watch whether Ryan uses it.
-- **With four sides home matters less** (24.2% against 20.8%, within the noise). The page he plays has four.
+- **With four sides home matters less** (24.2% against 20.8%, within the noise), **and never trading costs nothing we can measure** (25.6% against 24.2%; an earlier run 24.2% against 26.4%). With six and discoveries it is 17.2% against 21.9%. The page he plays has four, so his impression of the market there says little about six.
 
 ### Discoveries and touches (Ryan, 2026-12-26)
 His words: "allow players to put combos of items to discover different potions all of which wont be known in the game so people can make like custom stuff and sell it; and make it so when something is made by a creature it adds a small extra effect so its unique to just them". First in the Lab; "could be implemented elsewhere".
