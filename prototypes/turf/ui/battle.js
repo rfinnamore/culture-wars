@@ -21,12 +21,12 @@
       const cls = r.winner === 0 ? 'mine' : r.winner === 1 ? 'foe' : 'tie'
       const pts = r.winner === null ? 'nobody' : r.winner === 0 ? `+${r.points} you` : `+${r.points} ${foeName}`
       return h('div', { class: `bt-slot ${cls}`, 'data-key': `round:${i}` },
-        h('span', { class: 'bt-slot-mine' }, UI.icon(r.moves[0], 1.5), UI.MOVE[r.moves[0]]),
-        h('span', { class: 'bt-slot-foe' }, UI.icon(r.moves[1], 1.5), UI.MOVE[r.moves[1]]),
-        h('span', { class: 'bt-slot-pts' }, pts))
+        h('span', { class: 'bt-slot-mine' }, UI.icon(r.moves[0], 1.5), UI.say(UI.MOVE[r.moves[0]], h('i', { class: 'sr' }, UI.MOVE[r.moves[0]]))),
+        h('span', { class: 'bt-slot-foe' }, UI.icon(r.moves[1], 1.5), UI.say(UI.MOVE[r.moves[1]], h('i', { class: 'sr' }, UI.MOVE[r.moves[1]]))),
+        h('span', { class: 'bt-slot-pts' }, UI.say(pts, r.winner === null ? '0' : `+${r.points}`)))
     }
-    if (!f.done && i === f.s.rounds.length) return h('div', { class: 'bt-slot now' }, h('span', {}, `Round ${i + 1}`), h('small', {}, 'your move'))
-    return h('div', { class: 'bt-slot next' }, h('span', {}, `Round ${i + 1}`))
+    if (!f.done && i === f.s.rounds.length) return h('div', { class: 'bt-slot now' }, h('span', {}, UI.say(`Round ${i + 1}`, i + 1)), UI.say(h('small', {}, 'your move')))
+    return h('div', { class: 'bt-slot next' }, h('span', {}, UI.say(`Round ${i + 1}`, i + 1)))
   }
 
   // A pressing move: big icon, word, what it beats, what it is worth, and a word for strong or weak.
@@ -83,7 +83,7 @@
     // The view only gets public creature copies; the foe's plan is never read.
     const attacker = get.view(f.attacker) || { ...f.s.sides[0], id: f.attacker, name: '', parts: '0000', mutation: 'none', tier: 'common' }
     const foe = get.view(f.foe) || { ...f.s.sides[1], id: f.foe, name: '', parts: '0000', mutation: 'none', tier: 'common' }
-    const mineName = UI.species(attacker).name, foeName = UI.species(foe).name
+    const mineName = UI.call(s.creatures[f.attacker] || attacker), foeName = UI.species(foe).name
     const [myScore, foeScore] = f.s.score, total = Math.max(1, myScore + foeScore)
     const tookLand = !!f.won && f.what === 'attack' && s.land[f.key].owner === 'me'
     const roundNow = f.s.rounds.length
@@ -127,15 +127,15 @@
       if (!roundNow) {
         const tip = UI.tip('moves', 'Strike beats Trick. Trick beats Block. Block beats Strike.')
         if (tip) say = tip
-        else say = h('p', { class: 'bt-say' }, `${f.edge > 0 ? `${foeName} starts ${f.edge} ahead. ` : ''}Most points after three rounds wins.`)
+        else say = h('p', { class: 'bt-say' }, `${f.edge > 0 ? `${foeName} starts ${f.edge} ahead. ` : ''}${UI.say('Most points after three rounds wins.', '')}`)
       } else {
-        say = h('p', { class: 'bt-say' }, `${roundSay(lastRound, f.s.sides, foeName)} You need more than ${foeScore}.`)
+        say = h('p', { class: 'bt-say' }, `${roundSay(lastRound, f.s.sides, foeName)}${UI.say(` You need more than ${foeScore}.`, '')}`)
       }
     }
 
     let tellText = ''
-    if (!f.done && f.peek && f.peek.round === roundNow) tellText = `Signal Hill sees it: ${UI.MOVE[f.peek.move]} next.`
-    else if (!f.done && f.tell) tellText = `It gives itself away: it will not ${UI.MOVE[f.tell]}.`
+    if (!f.done && f.peek && f.peek.round === roundNow) tellText = UI.say(`Signal Hill sees it: ${UI.MOVE[f.peek.move]} next.`, `Next: ${UI.MOVE[f.peek.move]}`)
+    else if (!f.done && f.tell) tellText = UI.say(`It gives itself away: it will not ${UI.MOVE[f.tell]}.`, `It won’t ${UI.MOVE[f.tell]}`)
     const instinct = UI.nature(foe) && UI.nature(foe).instinct
     const canPeek = s.land['signal-hill'] && s.land['signal-hill'].owner === 'me' && !s.sides.me.peeked && !f.done
     const know = h('div', { class: 'bt-know' },
@@ -151,9 +151,9 @@
     let foot, result = null
     if (!f.done) {
       const clock = h('div', { class: 'bt-clock' },
-        h('i', { class: 'bt-clock-bar', 'aria-hidden': 'true' }), h('span', {}, 'No clock in practice'))
+        h('i', { class: 'bt-clock-bar', 'aria-hidden': 'true' }), UI.say(h('span', {}, 'No clock in practice')))
       const moves = h('div', { class: 'bt-moves' }, War.MOVES.map((m) => moveButton(m, f.s.sides, onMove)))
-      foot = [clock, moves]
+      foot = [UI.say(clock), moves]
     } else {
       const headline = f.won ? 'You win' : 'You lose'
       let change
@@ -173,11 +173,11 @@
         h('h2', { class: f.won ? 'good' : 'bad' }, headline),
         h('p', { class: 'bt-change' }, change),
         went && h('p', { class: 'muted' }, went),
-        f.why && h('p', {}, f.why.decided),
-        f.why && f.why.instead && h('p', { class: 'muted' }, f.why.instead),
+        !UI.quiet && f.why && h('p', {}, f.why.decided),
+        !UI.quiet && f.why && f.why.instead && h('p', { class: 'muted' }, f.why.instead),
         tired && h('p', { class: 'bt-tired' }, tired))
 
-      foot = UI.button(tookLand ? 'Choose a guard' : 'Back to the map', {
+      foot = UI.button(tookLand ? 'Choose a guard' : UI.say('Back to the map', 'Carry on'), {
         kind: 'gold', key: 'done',
         onclick: () => {
           App.ui.hit = null

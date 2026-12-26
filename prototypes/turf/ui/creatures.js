@@ -41,7 +41,7 @@
           empties(spare(working.length)))),
       h('section', { class: 'creatures-part' },
         h('div', { class: 'creatures-head' }, h('h2', {}, 'On display'), h('span', { class: 'muted' }, `${shown.length} of 3`)),
-        h('p', { class: 'muted creatures-note' }, 'Safe and seen by everyone, but they cannot work.'),
+        UI.say(h('p', { class: 'muted creatures-note' }, 'Safe and seen by everyone, but they cannot work.')),
         h('div', { class: 'cards' },
           shown.map((c) => UI.tile(c, { key: `creature:${c.id}`, onclick: () => App.open('creature', { id: c.id }) })),
           empties(3 - shown.length))))
@@ -76,7 +76,7 @@
         if (args.mode === 'at') {
           actions.push(h('div', { class: 'creatures-at' }, get.land('me').map((key) => {
             const l = state.land[key], guard = l.guard ? state.creatures[l.guard] : null
-            const score = get.fits(c.id, key) ? `At home, scores ${c.legend}` : 'Away, scores 1'
+            const score = UI.say(get.fits(c.id, key) ? `At home, scores ${c.legend}` : 'Away, scores 1', `+${get.fits(c.id, key) ? c.legend : 1} a night`)
             const now = !guard ? 'No guard' : guard.id === c.id ? 'Guards it now' : `Guarded by ${UI.species(guard).name}`
             return h('button', { type: 'button', class: 'choice creatures-at-btn', 'data-key': `at:${key}`, onclick: () => App.swap('place', { key, pick: c.id }) },
               h('b', {}, UI.landName(key)), h('small', {}, `${score} · ${now}`))
@@ -89,7 +89,7 @@
       }
 
       if (get.tired(c.id) && atGuardable) {
-        const note = craft ? (get.have('me', 'tonic') ? null : 'Brew a Tonic in your Lab first') : missing(40, tokens)
+        const note = craft ? (get.have('me', 'tonic') ? null : UI.say('Brew a Tonic in your Lab first', 'Brew one in the Lab')) : missing(40, tokens)
         actions.push(UI.button(craft ? `Use a Tonic · ${get.have('me', 'tonic')}` : 'Wake it · 40', { kind: 'steel', key: 'tonic', disabled: !!note, note, onclick: () => { const r = App.act('tonic', c.id); if (r.ok) App.toast(r.message); App.render() } }))
       }
 
@@ -112,7 +112,7 @@
               h('button', { type: 'button', class: 'choice', 'data-key': 'price:-10', 'aria-label': '10 Tokens less', disabled: price <= 10, onclick: () => { args.price = Math.max(10, price - 10); App.render() } }, '−10'),
               h('span', { class: 'creatures-price-now' }, `${price} Tokens`),
               h('button', { type: 'button', class: 'choice', 'data-key': 'price:10', 'aria-label': '10 Tokens more', disabled: price >= 999, onclick: () => { args.price = Math.min(999, price + 10); App.render() } }, '+10')),
-            h('p', { class: 'muted' }, `You get ${Math.floor((price * 95) / 100)} after the 5% fee.`),
+            h('p', { class: 'muted' }, UI.say(`You get ${Math.floor((price * 95) / 100)} after the 5% fee.`, `You get ${Math.floor((price * 95) / 100)}`)),
             h('p', { class: 'muted' }, saleWords(price, base)),
             UI.button('List for sale', { kind: 'gold', key: 'list', onclick: () => { const r = App.act('list', c.id, price); if (r.ok) App.toast(r.message); App.render() } })))
         }

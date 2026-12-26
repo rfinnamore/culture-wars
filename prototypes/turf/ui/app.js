@@ -14,16 +14,18 @@
     game: null, tabs: {}, sheets: {}, stack: [], ui: { tab: FIRST },
 
     /** A new season. Replaces a saved one. */
-    begin({ seed = Math.floor(Math.random() * 1e9) + 1, home, level }) {
-      run = { build: BUILD, seed, home, level, log: [] }
-      App.game = createTurf(data, seed, home, level, MODE.rules); App.stack = []; App.ui = { tab: FIRST }
+    begin({ seed = Math.floor(Math.random() * 1e9) + 1, home, level, rules = MODE.rules }) {
+      run = { build: BUILD, seed, home, level, rules, log: [] }
+      App.game = createTurf(data, seed, home, level, rules); App.stack = []; App.ui = { tab: FIRST }
       write(SAVE, run); App.render()
     },
+    /** A game that is never saved, for the lesson. */
+    practise({ seed, home, rules }) { run = { practice: true, log: [] }; App.game = createTurf(data, seed, home, 'easy', rules); App.stack = []; App.ui = { tab: FIRST } },
     /** The saved season, or null: { home, level, day }. A season saved by an older build of the rules can't be replayed. */
     saved() { const s = read(SAVE); return s && s.build === BUILD ? s : null },
     /** The engine is deterministic, so a season is its seed and the list of what the player did. */
     resume() {
-      run = App.saved(); App.game = createTurf(data, run.seed, run.home, run.level, MODE.rules)
+      run = App.saved(); App.game = createTurf(data, run.seed, run.home, run.level, run.rules || MODE.rules)
       for (const step of run.log) App.game.act(...step)
       App.stack = []; App.ui = { tab: FIRST }; App.render()
     },
@@ -35,13 +37,13 @@
     /** Every change to the game goes through here. Shows the reason when a move isn't allowed. Does not redraw: call App.render() after. */
     act(...step) {
       const r = App.game.act(...step)
-      if (r.ok) { run.log.push(step); write(SAVE, run) } else App.toast(r.error, true)
+      if (r.ok) { run.log.push(step); if (!run.practice) write(SAVE, run) } else App.toast(r.error, true)
       return r
     },
     endDay() {
       const s = App.game.state, before = { day: s.day, points: Object.fromEntries(UI.SIDES.map((x) => [x, s.sides[x].points])), tokens: s.sides.me.tokens, land: App.game.get.land('me'), owned: App.game.get.owned('me').map((c) => ({ ...c })) }
       if (!App.act('endDay').ok) return App.render()
-      if (App.game.state.over) { write(PLAYED, App.played() + 1); write(SAVE, null) }
+      if (App.game.state.over && !run.practice) { write(PLAYED, App.played() + 1); write(SAVE, null) }
       App.stack = []; App.ui.tab = FIRST; App.open('night', { before })
     },
 
@@ -50,6 +52,8 @@
     /** Swap the top window for another, so closing goes back past both. */
     swap(name, args = {}) { App.stack.pop(); App.open(name, args) },
     close() { App.stack.pop(); App.render() },
+    /** Small things to remember on this device. */
+    note: (k, v) => (v === undefined ? read(k) : write(k, v)),
     toast(text, bad = false) {
       const el = h('div', { class: `toast ${bad ? 'bad' : ''}` }, text); toasts.replaceChildren(el); setTimeout(() => el.remove(), 3600)
     },
@@ -69,7 +73,7 @@
     if (!root) build()
     const active = document.activeElement, focus = active && active.dataset ? active.dataset.key : null
     root.className = App.game ? 'playing' : 'title'
-    if (!App.game) { head.replaceChildren(); tabs.replaceChildren(); veil.hidden = true; main.replaceChildren(App.tabs.start()); main.className = 'page'; main.inert = false; return }
+    if (!App.game) { head.replaceChildren(); tabs.replaceChildren(); veil.hidden = true; main.replaceChildren(App.tabs.start()); main.className = MODE.door ? 'whole' : 'page'; main.inert = false; App.after?.(); return }
     const s = App.game.state
     if (s.fight && !App.stack.some((x) => x.name === 'battle')) App.stack = [{ name: 'battle', args: {}, scroll: 0 }] // picked up again after a reload
     if (s.over && !App.stack.length && App.ui.tab === FIRST) App.stack = [{ name: 'ending', args: {}, scroll: 0 }]
@@ -91,6 +95,7 @@
     const want = (focus && root.querySelector(`[data-key="${focus}"]`)) || (top && top !== lastTop ? veil.querySelector('[data-autofocus]') || veil.querySelector('button') : null)
     if (want) want.focus({ preventScroll: true })
     lastTop = top || null
+    App.after?.()
   }
 
   function build() {

@@ -120,3 +120,9 @@ test('every kind of creature has a touch, stronger when it is rarer, and tempera
 test('signed and discovered flasks are sold, bought and taken back whole', () => {
   const g = make(), me = g.state.sides.me, v = g.state.sides.vesper, by = { name: 'X', species: 'hart', tier: 'rare', kind: 'sap', touch: { farm: 1 } }; me.flasks.push({ id: 'A', what: 'brave', by }, { id: 'B', what: 'tonic', by }); bad(g, 'me', 'offer', 'A', 91); good(g.act('offer', 'A', 45)); good(g.act('offer', 'B', 40)); assert.equal(me.flasks.length, 0); good(g.act('withdraw', g.state.offers[1].id)); assert.equal(me.flasks[0].id, 'B'); good(g.play('vesper', 'take', g.state.offers[0].id)); assert.deepEqual(v.flasks[0].by, by); assert.equal(me.tokens, 60 + 42); bad(g, 'me', 'offer', 'brave', 45)
 })
+
+test('the names on offer are always two real words', () => { for (let seed = 1; seed <= 400; seed++) { const g = make(true, 'canopy', seed); for (const what of ['bloom', 'scent', 'brave', 'stone', 'renown', 'wind']) for (const n of g.get.namesFor(what)) assert.match(n, /^[A-Z][a-z]+ [A-Z][a-z]+$/); assert.ok(g) } })
+test('a companion takes the place of one of the six, and nobody else’s start changes', () => {
+  const pal = { species: 'hart', name: 'Moss', nature: 'loyal', parts: '0000' }, g = make({ pal }), plain = make(), own = g.get.owned('me').filter((c) => c.pal); assert.equal(g.get.owned('me').length, 6); assert.equal(own.length, 1); assert.deepEqual([own[0].name, own[0].nature, own[0].tier, own[0].place], ['Moss', 'loyal', 'common', 'vault']); assert.equal(plain.get.owned('me').filter((c) => c.pal).length, 0)
+  for (const s of Object.keys(g.state.sides)) assert.equal(g.get.owned(s).length, plain.get.owned(s).length)
+})

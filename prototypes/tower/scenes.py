@@ -1,4 +1,4 @@
-"""Paints the wizard's home from Ryan's sketch of 2026-12-26 with the world map's tools and palette: the main view, the farm, the lab, the forest and the lake.
+"""Paints the wizard's home from Ryan's sketch of 2026-12-26 with the world map's tools and palette: the farm, the lab, the forest, the lake and the Apothecary. Home itself is isle.py.
 
 Usage: /opt/hermes/.venv/bin/python prototypes/tower/scenes.py     Writes PNGs into prototypes/tower/art/, one native pixel per pixel.
 Each scene is 132 wide, like the turf war's places. Things that move (creatures, bubbles, smoke) are drawn by the page, not here.
@@ -14,14 +14,13 @@ import paint  # noqa: E402  (sets the canvas size)
 from art import Art, Size, box, ell, line, poly, tube, wave  # noqa: E402
 
 W = 132
-X0, X1 = 0, W  # the main view is painted wider, so a big phone has no bare edges
 STONE, WOOD, LEAF, DARKLEAF = 'dcba', 'BOON', 'xvut', 'vuts'
 
 
 def sky(g, h, tones, stars=0):
     """Dithered bands, dusk above the hills."""
     for y in range(h):
-        for x in range(X0, X1):
+        for x in range(W):
             v = y / h * (len(tones) - 1)
             i, f = int(v), v - int(v)
             g[x, y] = tones[min(len(tones) - 1, i + (1 if f > .75 or f > .5 and (x + y) % 2 or f > .25 and x % 2 == 0 and y % 2 == 0 else 0))]
@@ -30,7 +29,7 @@ def sky(g, h, tones, stars=0):
 
 
 def hills(g, y0, amp, c, edge, seed, to):
-    for x in range(X0, X1):
+    for x in range(W):
         top = round(y0 - amp * (math.sin(x / 17 + seed) * .6 + math.sin(x / 7 + seed * 2) * .25) - 2 * wave(x // 3, 0, seed))
         for y in range(top, to):
             g[x, y] = edge if y == top else c
@@ -39,7 +38,7 @@ def hills(g, y0, amp, c, edge, seed, to):
 def meadow(g, top, bottom, seed=1):
     """Grass with clumps and bare patches, never an even sprinkle."""
     for y in range(top, bottom):
-        for x in range(X0, X1):
+        for x in range(W):
             n = math.sin(x / 13 + seed) + math.sin(y / 5 + x / 29) + math.sin((x + y) / 21)
             g[x, y] = 'v' if n > 1.75 and (x + y) % 2 else 'u' if n > -1.3 else 't' if (x + y) % 2 or n < -1.8 else 'u'
     for i in range(W * (bottom - top) // 95):
@@ -87,7 +86,7 @@ def reeds(a, x, y, n=3):
 
 def road(g, top, bottom, seed=4):
     """Trodden earth with cart ruts."""
-    for x in range(X0, X1):
+    for x in range(W):
         t, b = top + round(1.4 * math.sin(x / 11 + seed)), bottom + round(1.2 * math.sin(x / 15 + seed * 2))
         for y in range(t, b + 1):
             if (x, y) in g:
@@ -124,7 +123,7 @@ def tower(a):
     shaft = box(20, 52, 40, 112)
     a.shade(shaft, STONE)
     for j, y in enumerate(range(56, 112, 5)):
-        a.flat({(x, y) for x in range(21, 40)}, 'b')
+        a.flat(box(21, y, 39, y), 'b')
         a.dots('b', *[(x, y + k) for x in range(24 + (j % 2) * 4, 40, 8) for k in (1, 2, 3)])
     a.flat(box(37, 53, 40, 112), 'b').flat(box(39, 53, 40, 112), 'a')
     a.shade(poly((14, 48), (46, 48), (40, 55), (20, 55)), 'cbaa')
@@ -133,7 +132,7 @@ def tower(a):
     for x in (13, 22, 31, 40):
         a.shade(box(x, 23, x + 7, 31), STONE)
     for j, y in enumerate((35, 40, 45)):
-        a.flat({(x, y) for x in range(14, 46)}, 'b').dots('b', *[(x, y + k) for x in range(18 + (j % 2) * 4, 46, 8) for k in (1, 2, 3)])
+        a.flat(box(14, y, 45, y), 'b').dots('b', *[(x, y + k) for x in range(18 + (j % 2) * 4, 46, 8) for k in (1, 2, 3)])
     a.flat(box(44, 31, 47, 48), 'b')
     for x in (20, 29, 38):
         window(a, x, 36, True, 3, 6)
@@ -173,7 +172,7 @@ def apothecary(a):
     a.shade(box(44, 109, 49, 113), WOOD).shade(ell(43, 105, 50, 110), LEAF).dots('j', (45, 106), (48, 107)).dots('l', (47, 105))
 
 
-def barn(a):
+def barn(a, rails=True):
     """The farm: a barn with a big gambrel roof, and its fence."""
     a.shade(box(88, 128, 119, 146), 'oonn')
     for x in range(91, 119, 4):
@@ -182,76 +181,12 @@ def barn(a):
     a.flat(line((83, 130), (124, 130)), 'N')
     a.shade(box(97, 132, 110, 146), 'WdNN').flat(box(98, 133, 109, 146), 'N').flat(line((98, 133), (109, 146)) | line((109, 133), (98, 146)), 'd').flat(box(103, 133, 104, 146), 'd')
     a.flat(box(100, 119, 107, 125), 'k').flat(box(101, 120, 106, 125), 'r').flat(box(101, 123, 106, 125), 'C')
-    for y in (139, 143):
-        a.shade(box(64, y, 88, y + 1), WOOD)
-    for x in (65, 74, 83):
-        a.shade(box(x, 135, x + 2, 148), WOOD)
+    if rails:
+        for y in (139, 143):
+            a.shade(box(64, y, 88, y + 1), WOOD)
+        for x in (65, 74, 83):
+            a.shade(box(x, 135, x + 2, 148), WOOD)
     a.shade(ell(121, 138, 130, 147), 'DCBA').flat(box(122, 142, 129, 142), 'B')
-
-
-TOP, FOOT = 34, 24  # spare sky and grass, so a tall phone is filled and a short one crops them
-SIDE = 12
-STAND = 13  # the tower stands this far right, which leaves the lake in view
-
-
-def home():
-    """Everything is planned on 132 x 190 and moved down by TOP; the page crops what a screen has no room for."""
-    global X0, X1
-    X0, X1 = -SIDE, W + SIDE
-    g = {}
-    sky(g, 62 + TOP, 'eeffEFGj', 24)
-    g = {(x, y - TOP): c for (x, y), c in g.items()}
-    moon = ell(104, 6, 118, 20) - ell(109, 3, 121, 15)
-    for q in moon:
-        g[q] = 'l'
-    hills(g, 46, 6, 'E', 'F', 2, 62)
-    hills(g, 54, 5, 't', 'u', 5, 64)
-    meadow(g, 58, 190 + FOOT, 1)
-    water = {(x, y) for x, y in ell(0, 60, 80, 94) | {(x, y) for x in range(-SIDE, 41) for y in range(62, 91)}} - {(x, y) for x in range(41) for y in range(56, 63) if y < 61 + x // 14}
-    for x, y in water:
-        rim = y > 66 and ((x, y + 1) not in water or (x + 1, y) not in water)
-        far = (x, y - 1) not in water
-        g[x, y] = '9' if rim else 't' if far else '7' if math.sin(y * 1.3 + math.sin(x / 6) * 1.5) > .82 else '3' if y < 74 else '2'
-    a = Art()
-    a.shade(box(2, 80, 17, 82), WOOD)
-    for x in (4, 15):
-        a.shade(box(x, 83, x + 1, 87), 'ONNN')
-    reeds(a, 21, 93, 3)
-    put(g, a)
-    a = Art()
-    for x, f, z in ((94, 72, 8), (106, 68, 9), (119, 70, 9), (130, 69, 9)):
-        pine(a, x, f, z, 'utss')
-    put(g, a)
-    a = Art()
-    for x, f, z, ramp in ((127, 88, 8, DARKLEAF), (112, 86, 8, DARKLEAF), (103, 97, 8, LEAF), (120, 101, 10, LEAF)):
-        shadow(g, x - z, x + z, f)
-        tree(a, x, f, z, ramp)
-    put(g, a)
-    path(g, [(30 + STAND, 112), (34 + STAND, 130), (52, 146), (58, 162)], 2.2)
-    path(g, [(62 + STAND, 112), (72, 126), (66, 144), (62, 162)], 2.2)
-    path(g, [(112, 100), (102, 108), (86, 120), (72, 128)], 1.8)
-    path(g, [(104, 146), (102, 154), (100, 162)], 2.4)
-    path(g, [(12, 96), (18, 112), (32, 128), (46, 140)], 1.8)
-    shadow(g, 20 + STAND, 72 + STAND, 112, 3)
-    for draw in ((spire,), (tower, apothecary)):
-        a = Art()
-        for fn in draw:
-            fn(a)
-        put(g, a, STAND)
-    a = Art()
-    shadow(g, 86, 124, 146, 3)
-    barn(a)
-    put(g, a)
-    road(g, 160, 177)
-    a = Art()
-    a.shade(box(118, 150, 119, 166), WOOD).shade(poly((112, 151), (126, 151), (130, 154), (126, 157), (112, 157)), 'DCBA').dots('n', *[(x, 154) for x in range(115, 125)], (122, 153), (122, 155), (123, 154))
-    for x, y in ((8, 150), (13, 154), (78, 184), (28, 186), (112, 186), (50, 204), (120, 206)):
-        a.shade(ell(x - 4, y - 3, x + 4, y + 2), LEAF).dots('j', (x - 1, y - 1)).dots('l', (x + 2, y))
-    for x, y in ((8, 128), (56, 186), (94, 185), (14, 203), (90, 206)):
-        a.shade(ell(x - 3, y - 2, x + 3, y + 2), STONE)
-    put(g, a)
-    X0, X1 = 0, W
-    return {(x + SIDE, y + TOP): c for (x, y), c in g.items()}, 190 + TOP + FOOT
 
 
 # --- the close-ups -------------------------------------------------------------------------------------------------------
@@ -427,19 +362,56 @@ def lake():
     return g, 120
 
 
-def wizard():
+def shop():
+    """The Apothecary from the counter: plank wall, shelves of bottles, a lantern and a scale."""
+    g = {}
+    for y in range(104):
+        for x in range(W):
+            g[x, y] = 'm' if x % 12 == 0 else 'O' if x % 12 == 1 and y % 5 else 'n' if wave(x // 3, y // 9, 21) > .86 else 'N'
+    a = Art()
+    for y in (30, 52):
+        a.shade(box(8, y, 124, y + 2), WOOD)
+        for x in (14, 64, 116):
+            a.shade(box(x, y + 3, x + 2, y + 6), 'ONNN')
+    looks = 'iqvjlHPM37'
+    for n, (x, y) in enumerate([(12 + i * 10, 29) for i in range(11)] + [(15 + i * 11, 51) for i in range(10)]):
+        c, k = looks[(n * 3) % len(looks)], n % 3
+        if k == 0:
+            a.flat(ell(x - 3, y - 7, x + 3, y), 'e', line='k').flat(ell(x - 2, y - 5, x + 2, y - 1), c).flat(box(x - 1, y - 11, x + 1, y - 7), 'e').flat(box(x - 1, y - 12, x + 1, y - 11), 'O').dots('W', (x - 2, y - 5))
+        elif k == 1:
+            a.flat(box(x - 2, y - 9, x + 2, y), 'e', line='k').flat(box(x - 2, y - 6, x + 2, y), c).flat(box(x - 1, y - 11, x + 1, y - 10), 'O').dots('W', (x - 2, y - 8), (x - 2, y - 4))
+        else:
+            a.shade(box(x - 3, y - 5, x + 3, y), 'dcba').flat(box(x - 3, y - 3, x + 3, y - 2), c).shade(box(x - 2, y - 7, x + 2, y - 6), WOOD)
+    # a lantern and its light on the wall
+    a.flat(box(98, 0, 98, 12), 'k').shade(box(94, 12, 102, 14), 'CBAN').flat(box(95, 15, 101, 22), 'r', line='k').dots('W', (98, 18), (98, 19), (97, 19)).shade(box(94, 23, 102, 24), 'CBAN')
+    # the counter
+    a.shade(box(0, 78, 131, 83), 'BOON').flat(box(0, 79, 131, 79), 'B')
+    a.shade(box(0, 84, 131, 103), 'ONNm')
+    for x in range(6, 131, 24):
+        a.flat(box(x, 87, x + 18, 101), 'm').shade(box(x + 1, 88, x + 17, 100), 'NNNm')
+    # a scale, coins and a flask waiting for somebody
+    a.shade(box(103, 62, 104, 77), 'DCBA').flat(box(94, 62, 113, 62), 'C').flat(line((94, 63), (91, 70)) | line((94, 63), (97, 70)) | line((113, 63), (110, 70)) | line((113, 63), (116, 70)), 'B').shade(box(90, 70, 98, 71), 'DCBA').shade(box(109, 70, 117, 71), 'DCBA').shade(box(99, 76, 108, 77), 'DCBA').dots('r', (93, 69), (94, 69), (95, 69), (94, 68))
+    a.shade(box(74, 75, 80, 77), 'lrqo').shade(box(76, 72, 82, 74), 'lrqo')
+    put(g, a)
+    return g, 104
+
+
+ROBES = {'blue': 'hgfe', 'red': 'PPon', 'green': 'vuts', 'gold': 'DCBA'}
+
+
+def wizard(robe='hgfe'):
     """The player: a hood, a beard of shadow, a staff with a light. Two frames, 40 x 48 like a creature's box."""
     a = Art()
-    a.shade(poly((14, 46), (15, 26), (19, 20), (27, 20), (31, 26), (33, 46)), 'hgfe')
-    a.flat(line((23, 27), (22, 46)), 'f').flat(line((27, 30), (29, 46)), 'f')
-    a.shade(poly((15, 21), (17, 12), (22, 6), (30, 2), (28, 8), (31, 14), (31, 22), (27, 25), (19, 25)), 'hgfe')
+    a.shade(poly((14, 46), (15, 26), (19, 20), (27, 20), (31, 26), (33, 46)), robe)
+    a.flat(line((23, 27), (22, 46)), robe[2]).flat(line((27, 30), (29, 46)), robe[2])
+    a.shade(poly((15, 21), (17, 12), (22, 6), (30, 2), (28, 8), (31, 14), (31, 22), (27, 25), (19, 25)), robe)
     a.flat(ell(18, 13, 28, 23), 'I').dots('r', (21, 17), (25, 17)).dots('W', (21, 16), (25, 16))
     a.shade(poly((19, 21), (28, 21), (26, 30), (23, 34), (20, 29)), 'WWdc')
     a.flat(box(16, 34, 31, 35), 'C').dots('W', (23, 34)).dots('r', (24, 34))
-    a.shade(tube([(17, 27), (12, 31), (9, 30)], 2.4, 1.8), 'hgfe').dots('D', (8, 30), (8, 29), (7, 30))
+    a.shade(tube([(17, 27), (12, 31), (9, 30)], 2.4, 1.8), robe).dots('D', (8, 30), (8, 29), (7, 30))
     a.shade(box(7, 10, 8, 46), WOOD)
     a.shade(ell(4, 4, 11, 11), '8765').dots('W', (6, 6), (7, 6))
-    a.shade(tube([(30, 27), (34, 32), (33, 36)], 2.2, 1.6), 'hgfe')
+    a.shade(tube([(30, 27), (34, 32), (33, 36)], 2.2, 1.6), robe)
     a.dots('r', (18, 40), (29, 42), (26, 38)).dots('N', *[(x, 47) for x in range(15, 21)], *[(x, 47) for x in range(26, 32)])
     return a
 
@@ -450,11 +422,14 @@ def save(name, g, h, w=W):
 
 if __name__ == '__main__':
     (HERE / 'art').mkdir(exist_ok=True)
-    for fn in (home, farm, lab, forest, lake):
+    for fn in (farm, lab, forest, lake, shop):
         g, h = fn()
-        save(f'tower-{fn.__name__}', g, h, W + 2 * SIDE if fn is home else W)
-    paint.save('tower-wizard', wizard().pixels(), 42, 50, HERE / 'art')
-    Size.k = .55  # redrawn small, not shrunk
-    paint.save('tower-wizard-small', wizard().pixels(), 24, 28, HERE / 'art')
-    Size.k = 1.0
-    print('painted 7')
+        save(f'tower-{fn.__name__}', g, h)
+    for name, robe in ROBES.items():
+        paint.save(f'wizard-{name}', wizard(robe).pixels(), 42, 50, HERE / 'art')
+        Size.k = .7  # redrawn smaller, not shrunk: inside the tower
+        paint.save(f'wizard-{name}-mid', wizard(robe).pixels(), 30, 35, HERE / 'art')
+        Size.k = .44  # and on the isle
+        paint.save(f'wizard-{name}-small', wizard(robe).pixels(), 19, 23, HERE / 'art')
+        Size.k = 1.0
+    print('painted 17')

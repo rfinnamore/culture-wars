@@ -2,8 +2,12 @@
 (function () {
   'use strict'
   const { h, sprite, tok } = Kit
+  /** A page that has a lesson shows the short words: say('the long line', 'short'). null leaves it out. */
+  const quiet = !!globalThis.MODE?.quiet, say = (long, short = null) => (quiet ? short : long)
   const img = (name, cls) => h('img', { src: ART[name], alt: '', class: cls, draggable: 'false' })
   const species = (c) => MANIFEST.species[c.species], nature = (c) => MANIFEST.natures.find((n) => n.key === c.nature)
+  /** Your companion goes by its own name, everybody else by their species. */
+  const call = (c) => (c.pal ? c.name : species(c).name)
   const place = (key) => WORLD.territories.find((t) => t.key === key), landName = (key) => place(key).name
 
   // Pixel drawings: one letter per pixel, coloured by INK.
@@ -65,24 +69,26 @@
     const style = zoom ? `--s:${zoom}` : undefined
     zoom ||= innerWidth < 360 ? 2.5 : 3
     return h('article', { class: `card ${sp.biome}`, style, 'aria-label': `${sp.name}, ${T.name}` },
-      img(`card-${sp.biome}`, 'art'), img(`crest-${c.tier}`, 'crest'), h('div', { class: 'title' }, sp.name), h('div', { class: 'who' }, sprite(c, 48 * zoom, true)),
+      img(`card-${sp.biome}`, 'art'), img(`crest-${c.tier}`, 'crest'), h('div', { class: 'title' }, sp.name), h('div', { class: 'who' }, sprite(c, 64 * zoom, true)),
       h('div', { class: 'shelf' }, h('span', {}, `“${c.name}”`), h('span', {}, `${T.name} · ${n.name}`)),
       h('div', { class: 'slab' }, h('div', { class: 'types' }, type(strike, 'Strike'), type(trick, 'Trick')),
         h('dl', { class: 'nums' }, MANIFEST.stats.map((s, i) => h('div', { class: c.stats[i] > sp.stats[i] ? 'up' : '' }, h('dt', {}, s.name), h('dd', {}, c.stats[i])))),
         h('p', { class: 'myth' }, h('b', {}, `${myth.name}. `), myth.text)),
       h('div', { class: 'pips', role: 'img', 'aria-label': `Legend ${c.legend} of ${most}` }, Array.from({ length: most }, (_, i) => img(i < c.legend ? 'legend-on' : 'legend-off'))))
   }
+  /** A creature fills its window, on whole screen pixels: 64 px on a phone with three to the point, 72 with two. */
+  const tileSize = () => { const d = globalThis.devicePixelRatio || 1; return (48 * Math.max(1, Math.round((4 / 3) * d))) / d }
   /** The card at a third of the size, as a button. state = one or two short lines, else what it is doing. */
   function tile(c, { state, key, onclick, chosen, grey, still } = {}) {
     const sp = species(c), lines = state || doing(c)
     return h('button', { type: 'button', class: `card small ${sp.biome} ${grey ? 'tired' : ''} ${chosen ? 'chosen' : ''}`, 'data-key': key, onclick, 'aria-label': `${sp.name}, ${Fight.TIERS[c.tier].name}. ${lines.join(' ')}`, 'aria-pressed': chosen === undefined ? undefined : String(!!chosen) },
-      img(`card-${sp.biome}`, 'art'), img(`crest-${c.tier}`, 'crest'), h('span', { class: 'title' }, sp.name), h('span', { class: 'who' }, sprite(c, 48, !grey && !still)), h('span', { class: 'state' }, lines.map((x) => h('span', {}, x))))
+      img(`card-${sp.biome}`, 'art'), img(`crest-${c.tier}`, 'crest'), h('span', { class: 'title' }, call(c)), h('span', { class: 'who' }, sprite(c, tileSize(), !grey && !still)), h('span', { class: 'state' }, lines.map((x) => h('span', {}, x))))
   }
   /** A creature as one line of a list. With onclick it is a button. right = anything for the right edge. */
   function row(c, { note, right, key, onclick, chosen, grey } = {}) {
     const sp = species(c)
     return h(onclick ? 'button' : 'div', { type: onclick && 'button', class: `crow ${sp.biome} ${chosen ? 'chosen' : ''} ${grey ? 'grey' : ''}`, 'data-key': key, onclick, 'aria-pressed': chosen === undefined ? undefined : String(!!chosen) },
-      h('span', { class: 'pic' }, sprite(c, 48)), h('span', { class: 'grow' }, h('b', {}, sp.name), h('small', {}, note || `${Fight.TIERS[c.tier].name} · ${c.name}`)), right && h('span', { class: 'end' }, right))
+      h('span', { class: 'pic' }, sprite(c, 48)), h('span', { class: 'grow' }, h('b', {}, call(c)), h('small', {}, note || say(`${Fight.TIERS[c.tier].name} · ${c.name}`, Fight.TIERS[c.tier].name))), right && h('span', { class: 'end' }, right))
   }
 
   /** Main button. kind: gold (the one thing to do), steel, stone. note = a short second line, such as why it is disabled. */
@@ -96,7 +102,7 @@
   /** A guard's three moves in order. */
   const plan = (moves) => h('span', { class: 'plan', role: 'img', 'aria-label': moves.map((m) => MOVE[m]).join(', then ') }, moves.map((m) => icon(m, 2)))
   /** A hint for the first season. It stays away once dismissed. */
-  const tip = (id, text) => (App.game.state.level !== 'easy' || App.seen(id) ? null : h('div', { class: 'tip' }, h('p', {}, text), h('button', { type: 'button', class: 'x', 'data-key': `tip:${id}`, 'aria-label': 'Got it', onclick: () => { App.saw(id); App.render() } }, 'Got it')))
+  const tip = (id, text) => (quiet || App.game.state.level !== 'easy' || App.seen(id) ? null : h('div', { class: 'tip' }, h('p', {}, text), h('button', { type: 'button', class: 'x', 'data-key': `tip:${id}`, 'aria-label': 'Got it', onclick: () => { App.saw(id); App.render() } }, 'Got it')))
 
-  globalThis.UI = { h, sprite, tok, img, icon, rows, INK, SIDES, owner, who, flag, species, nature, place, landName, price, MOVE, LOSES, plural, tens, chance, tonight, doing, card, tile, row, button, box, odds, view, plan, tip }
+  globalThis.UI = { h, sprite, tok, img, icon, rows, INK, SIDES, owner, who, flag, species, call, nature, place, landName, price, MOVE, LOSES, plural, tens, chance, tonight, doing, quiet, say, card, tile, row, button, box, odds, view, plan, tip }
 })()

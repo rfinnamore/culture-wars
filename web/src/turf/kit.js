@@ -65,18 +65,20 @@ function card(c, zoom) {
   const style = zoom ? `--s:${zoom}` : undefined
   zoom ||= innerWidth < 360 ? 2.5 : 3
   return h('article', { class: `card ${sp.biome}`, style, 'aria-label': `${sp.name}, ${T.name}` },
-    img(`card-${sp.biome}`, 'art'), img(`crest-${c.tier}`, 'crest'), h('div', { class: 'title' }, sp.name), h('div', { class: 'who' }, sprite(c, 48 * zoom, true)),
+    img(`card-${sp.biome}`, 'art'), img(`crest-${c.tier}`, 'crest'), h('div', { class: 'title' }, sp.name), h('div', { class: 'who' }, sprite(c, 64 * zoom, true)),
     h('div', { class: 'shelf' }, h('span', {}, `“${c.name}”`), h('span', {}, `${T.name} · ${n.name}`)),
     h('div', { class: 'slab' }, h('div', { class: 'types' }, type(strike, 'Strike'), type(trick, 'Trick')),
       h('dl', { class: 'nums' }, MANIFEST.stats.map((s, i) => h('div', { class: c.stats[i] > sp.stats[i] ? 'up' : '' }, h('dt', {}, s.name), h('dd', {}, c.stats[i])))),
       h('p', { class: 'myth' }, h('b', {}, `${myth.name}. `), myth.text)),
     h('div', { class: 'pips', role: 'img', 'aria-label': `Legend ${c.legend} of ${most}` }, Array.from({ length: most }, (_, i) => img(i < c.legend ? 'legend-on' : 'legend-off'))))
 }
+/** A creature fills its window, on whole screen pixels: 64 px on a phone with three to the point, 72 with two. */
+const tileSize = () => { const d = globalThis.devicePixelRatio || 1; return (48 * Math.max(1, Math.round((4 / 3) * d))) / d }
 /** The card at a third of the size, as a button. state = one or two short lines, else what it is doing. */
 function tile(c, { state, key, onclick, chosen, grey, still } = {}) {
   const sp = species(c), lines = state || doing(c)
   return h('button', { type: 'button', class: `card small ${sp.biome} ${grey ? 'tired' : ''} ${chosen ? 'chosen' : ''}`, 'data-key': key, onclick, 'aria-label': `${sp.name}, ${Fight.TIERS[c.tier].name}. ${lines.join(' ')}`, 'aria-pressed': chosen === undefined ? undefined : String(!!chosen) },
-    img(`card-${sp.biome}`, 'art'), img(`crest-${c.tier}`, 'crest'), h('span', { class: 'title' }, sp.name), h('span', { class: 'who' }, sprite(c, 48, !grey && !still)), h('span', { class: 'state' }, lines.map((x) => h('span', {}, x))))
+    img(`card-${sp.biome}`, 'art'), img(`crest-${c.tier}`, 'crest'), h('span', { class: 'title' }, sp.name), h('span', { class: 'who' }, sprite(c, tileSize(), !grey && !still)), h('span', { class: 'state' }, lines.map((x) => h('span', {}, x))))
 }
 /** A creature as one line of a list. With onclick it is a button. right = anything for the right edge. */
 function row(c, { note, right, key, onclick, chosen, grey } = {}) {

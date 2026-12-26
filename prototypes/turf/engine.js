@@ -21,6 +21,8 @@
     familiar: 0, // materials a familiar of your own would bring each day. Off: Ryan wants people to collect enough creatures for both jobs
     room: 25, // creatures a tower can house, besides the three on display
     start: 6, // creatures everybody begins with
+    pal: null, // { species, name, nature, parts }: the player's companion takes the place of one of the starting creatures
+    sure: false, // the lesson: the first mixture that isn't a known recipe always makes something
     wild: null, // visitors on the map at once; as many as there are seats when null
     haul: 2, // materials from one day's trip
     batch: 1, mastered: 2, // potions from one brew, and from the one recipe a tower has mastered
@@ -173,7 +175,14 @@
         : speciesKeys.filter((sp) => manifest.species[sp].biome === region.home)
       const rareAt = Math.floor(rng() * homeSpecies.length), guards = side !== 'me' || state.rules.standing
       homeSpecies.forEach((species, i) => { const c = makeCreature(species, i === rareAt ? 'rare' : 'common', side, 'vault', { rested: 1 }); if (guards) mine.push(c) })
-      if (craft) for (let i = homeSpecies.length; i < craft.start; i++) makeCreature(homeSpecies[i % homeSpecies.length], 'common', side, 'vault', { rested: 1 })
+      if (craft) {
+        const pal = side === 'me' ? craft.pal : null
+        for (let i = homeSpecies.length; i < craft.start - (pal ? 1 : 0); i++) makeCreature(homeSpecies[i % homeSpecies.length], 'common', side, 'vault', { rested: 1 })
+        if (pal) {
+          const nature = manifest.natures.find((n) => n.key === pal.nature)
+          Object.assign(makeCreature(pal.species, 'common', side, 'vault', { rested: 1 }), { name: pal.name, nature: nature.key, parts: pal.parts, pal: true, stats: Fight.strong(manifest.species[pal.species].stats.map((v, i) => v + (i === nature.up ? 1 : 0) - (i === nature.down ? 1 : 0)), 'common') })
+        }
+      }
       if (guards) {
         mine.sort((a, b) => (b.stats[1] + b.stats[3]) - (a.stats[1] + a.stats[3]))
         keys.filter((k) => state.land[k].owner === side).forEach((key, i) => {
@@ -243,7 +252,7 @@
       helper: (side) => get.owned(side).find((c) => away(c) && c.where === 'lab') || null,
       touch: (id) => touchOf(state.creatures[id]),
       /** Three names to offer whoever finds a potion first. */
-      namesFor(what) { const n = [...what].reduce((x, ch) => x * 31 + ch.charCodeAt(0), seed) >>> 0; return [0, 1, 2].map((i) => `${WORD_A[(n + i * 3) % 10]} ${WORD_B[((n >> 4) + i * 7) % 10]}`) },
+      namesFor(what) { const n = [...what].reduce((x, ch) => x * 31 + ch.charCodeAt(0), seed) >>> 0; return [0, 1, 2].map((i) => `${WORD_A[(n + i * 3) % 10]} ${WORD_B[((n >>> 4) + i * 7) % 10]}`) },
       trips(side) {
         const own = get.owned(side)
         return Math.max(craft.free, own.filter((c) => get.standing(c.id)).length) - own.filter((c) => away(c) && (c.where === 'farm' || c.where === 'forest')).length
@@ -634,7 +643,7 @@
       if (plain) return brewAction(side, plain)
       const missing = KINDS.find((k) => list.filter((x) => x === k).length > bag[k]); if (missing) return fail(`You need more ${missing}.`)
       for (const k of list) bag[k] -= 1
-      const made = hidden.get(key) || null; me.book[key] = made
+      const made = hidden.get(key) || (craft.sure && !me.flasks.some((f) => SECRETS.includes(f.what)) ? 'brave' : null); me.book[key] = made
       if (!made) return ok('It turns grey and goes flat. Nobody will drink that.')
       bottle(side, made)
       if (!state.names[made]) {
@@ -830,7 +839,7 @@
       }
     }
     const game = { state, get, act: (name, ...args) => apply('me', name, args), play: (side, name, ...args) => apply(side, name, args), random: rng }
-    if (state.rules.staggered) stagger()
+    if (state.rules.staggered && !state.rules.calm) stagger() // calm: a first season, where nobody moves before the player has
     return game
   }
   globalThis.createTurf = createTurf

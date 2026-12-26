@@ -91,3 +91,11 @@ Tried 2026-12-24 at 48 px: freeze, burning, halo, divine shield, petrify, stun, 
 3. A capture at the loudest moment: name, numbers and faces readable.
 4. Reduced motion on: nothing moves and nothing is missing.
 5. On a real phone: smooth while an effect plays, and still when the tab is hidden.
+
+## Proportions and words (Ryan, 2026-12-26)
+His words: "The creatures are too small on the creature card and too big on the farm; on screens with the creature always be checking for good proportions so that happens less" and "games too wordy".
+- **A portrait fills its frame.** On a card the creature is 64 card pixels in a window of about 82 x 75. In lists, fights and choices it takes at least half the height.
+- **In a landscape a creature is about seven tenths of a wizard.** On the isle 16 and 23 drawn pixels, inside a place 24 and 35. It is redrawn at that size, never squeezed.
+- **At most 45 words to read on one screen**, map names and printed cards left out. A number and an icon beat a sentence. The lesson explains; the question mark repeats it.
+- **Check:** `node prototypes/tower/walk.cjs 390x844` plays from the front door to day two by touch and fails on proportions, words, cut text, dead ends and errors. Run it at 320x568, 390x844 and 1280x800 before showing any screen. Then look at the pictures.
+- **Home is drawn by the map's own painter** (`prototypes/tower/isle.py` uses `prototypes/world/ground.py`), so the two can't drift apart.

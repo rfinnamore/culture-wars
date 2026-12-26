@@ -12,11 +12,17 @@
 | Farm | steady work | 2 of the creature's own material, even when it is tired |
 | Forest | luck | 1 material of any kind; 35 in 100 a wild creature follows home. Only if awake |
 | Lake | rest | two tired creatures a day are ready again tomorrow |
-| Road | the war | the turf war's map |
+| Boat | the war | the turf war's map |
 
 Farm and forest share one trip a day for each guard that has stood a night, and at least one. The places' jobs are my design; the sketch only names them.
 
-**Files:** `scenes.py` paints, `tower.js` and `tower.css` are the screens, `build.mjs` packs `index.html` with the turf war's screens, `test_tower.mjs` presses every button. `/turf/` isn't affected: the shared screens only change when `MODE` is set.
+**The way in (Ryan, 2026-12-26: "package the whole thing from login to ENGAGING tutorial to game now like a real new player will be onboarded"):** front door, name and robe, companion, lesson, first season.
+- `door.js`: sign-in is a stand-in. This page is offline and can't reach Discord; in the app that button is Supabase's Discord login.
+- `lesson.js`: a practice game on the real rules, led by the companion. Six chapters: a fight, land and a guard, work and the night, potions, selling, ready. About 44 taps. It can be skipped or replayed at any time, carries on after a reload at the same chapter, and gives nothing. The first fight can't be lost; the second can, and starts again.
+- The companion is one of the six creatures everybody starts with, so it is no advantage.
+- `rules.calm`: in a first season nobody moves before the player has. Before, a rival could take a guard before the first tap.
+
+**Files:** `isle.py` paints home, `scenes.py` the places, `tower.js` and `tower.css` are the screens, `walk.cjs` plays it in a real browser, `build.mjs` packs `index.html` with the turf war's screens, `test_tower.mjs` presses every button. `/turf/` isn't affected: the shared screens only change when `MODE` is set.
 **Four sides here,** as in the turf war prototype. The balance numbers in `docs/state/BIG-PICTURE.md` are for six unless they say four.
 
 **Keep if:** after three days Ryan can say what he is building towards and which place he goes to first.

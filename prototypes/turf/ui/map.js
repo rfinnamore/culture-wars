@@ -220,7 +220,9 @@
       const bare = get.land('me').find((k) => !s.land[k].guard), best = UI.SIDES.slice(1).sort((a, b) => UI.tonight(b) - UI.tonight(a))[0]
       const score = `Tonight your guards score ${UI.tonight('me')}. ${UI.who(best)}’s score ${UI.tonight(best)}.`
       const tip = UI.tip('map', 'Gold edges are places you can march on. You get three marches a day.')
-      info = tip ? h('div', { class: 'tmap-info' }, tip) : h('div', { class: 'tmap-info' }, h('p', {}, line), h('p', { class: 'tmap-score' }, score),
+      info = UI.quiet ? h('div', { class: 'tmap-info' }, h('p', { class: 'tmap-line' }, bare ? `${UI.landName(bare)} has no guard` : marches > 0 && awake.length && targets.length ? 'Pick a gold edge' : 'All done here'),
+        h('div', { class: 'tmap-race', role: 'img', 'aria-label': UI.SIDES.map((x) => `${UI.who(x)} ${UI.tonight(x)} tonight`).join(', ') }, UI.SIDES.map((x) => h('span', { class: x === 'me' ? 'mine' : '' }, UI.flag(x, 1.5), `+${UI.tonight(x)}`))))
+        : tip ? h('div', { class: 'tmap-info' }, tip) : h('div', { class: 'tmap-info' }, h('p', {}, line), h('p', { class: 'tmap-score' }, score),
         bare && h('p', { class: 'muted' }, `${UI.landName(bare)} has no guard.`))
     } else {
       const l = s.land[selKeyNow], guard = l.guard ? s.creatures[l.guard] : null, visitor = l.visitor ? s.creatures[l.visitor] : null
@@ -228,8 +230,8 @@
         ? h('span', { class: 'tmap-own' }, 'Wild')
         : h('span', { class: 'tmap-own' }, UI.flag(l.owner, 1.5), ownerLabel(l.owner))
       let detail
-      if (l.owner === 'me') detail = guard ? get.tonight && !get.standing(guard.id) ? `${UI.species(guard).name} guards it, counts from tomorrow` : `${UI.species(guard).name} guards it, ${UI.plural(get.fits(guard.id, selKeyNow) ? guard.legend : 1, 'point')} tonight` : 'No guard'
-      else detail = guard ? `${UI.species(guard).name} on guard, starts ${get.edge(selKeyNow, 'attack')} ahead` : 'No guard'
+      if (l.owner === 'me') detail = guard ? get.tonight && !get.standing(guard.id) ? UI.say(`${UI.species(guard).name} guards it, counts from tomorrow`, `${UI.species(guard).name}, starts tomorrow`) : `${UI.species(guard).name} guards it, ${UI.plural(get.fits(guard.id, selKeyNow) ? guard.legend : 1, 'point')} tonight` : 'No guard'
+      else detail = guard ? UI.say(`${UI.species(guard).name} on guard, starts ${get.edge(selKeyNow, 'attack')} ahead`, `${UI.species(guard).name}, ${get.edge(selKeyNow, 'attack')} ahead`) : 'No guard'
       const ts = get.targets('me').filter((t) => t.key === selKeyNow)
       let act = 'Look'
       if (l.owner === 'me') act = 'Guard'

@@ -66,7 +66,8 @@ Set by Ryan, 2026-12-25: [BIG-PICTURE.md](BIG-PICTURE.md). Offline, in `prototyp
 - [x] `design`: rules and a simulation, with six Brotherhoods of one. With room for 12 creatures, gathering and trading both pay.
 - [x] No familiar: Ryan wants people to collect enough for both jobs.
 - [x] `ui`: the home from Ryan's sketch, gathering, brewing, discoveries, the market and the Great Work beside the map we have: `prototypes/tower`.
-- [ ] Ryan plays three days of it.
+- [x] `ui`: front door, lesson led by a companion, home as an isle in the map's style, far fewer words. Real Discord sign-in comes with the server version (M5.6).
+- [ ] Ryan plays the lesson and three days.
 - [ ] Tower upgrades and the prize (creature, badge, a piece for the Apothecary).
 - **Done when:** Ryan has played it and says what he'd do tomorrow and why.
 

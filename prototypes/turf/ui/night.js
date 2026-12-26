@@ -29,7 +29,7 @@
         h('span', { class: 'nt-gain good' }, `+${gain}`),
         h('b', { class: 'nt-total' }, String(total)),
         h('span', { class: 'nt-bar', 'aria-hidden': 'true' }, h('i', { style: `width:${(total / max) * 100}%` })),
-        move && h('small', { class: 'nt-move muted' }, move))
+        !UI.quiet && move && h('small', { class: 'nt-move muted' }, move))
     })
   }
 
@@ -78,7 +78,7 @@
       h('div', { class: 'nt-cast' }, [[attacker, UI.who(r.side)], [guard, 'Yours']].map(([c, whose]) => h('span', { class: 'nt-fighter' }, UI.sprite(c, 48), h('span', {}, UI.species(c).name, h('small', { class: 'muted' }, whose)))), h('p', { class: cls }, `${line}${/[.]$/.test(line) ? '' : '.'}`)),
       r.rounds && r.rounds.length > 0 && h('div', { class: 'nt-rounds' }, r.rounds.map((rd) =>
         h('span', { class: 'nt-round', role: 'img', 'aria-label': `${UI.MOVE[rd.moves[0]]} then ${UI.MOVE[rd.moves[1]]}` }, UI.icon(rd.moves[0], 1.5), UI.icon(rd.moves[1], 1.5)))),
-      r.why && h('p', { class: 'small muted' }, r.why.decided))
+      !UI.quiet && r.why && h('p', { class: 'small muted' }, r.why.decided))
   }
 
   App.sheets.night = (args) => {
@@ -91,7 +91,7 @@
     touched.forEach((r) => consumed.add(r))
     const whatHappened = touched.length
       ? touched.map(fightPanel)
-      : h('p', { class: 'muted' }, 'Nobody touched your land.')
+      : h('p', { class: 'muted' }, UI.say('Nobody touched your land.', 'A quiet night.'))
 
     const notes = UI.homeNews ? UI.homeNews(s) : []
     const gained = s.sides.me.tokens - before.tokens
@@ -118,9 +118,9 @@
 
     const body = [
       h('h2', { class: 'nt-title pad' }, UI.icon('moon', 2), `Night ${before.day}`),
-      UI.box('What happened to you', whatHappened),
+      UI.box(UI.say('What happened to you'), whatHappened),
       UI.box('Points', h('div', { class: 'nt-ranks' }, scoreRows(s, { before }))),
-      UI.box('For you', notes.length ? notes : h('p', { class: 'muted' }, 'Nothing for you tonight.')),
+      notes.length || !UI.quiet ? UI.box(UI.say('For you', 'Home'), notes.length ? notes : h('p', { class: 'muted' }, 'Nothing for you tonight.')) : null,
       h('div', { class: 'pad' }, rest)
     ]
     const foot = UI.button(s.over ? 'See how it ended' : `Start day ${s.day}`, {
@@ -186,6 +186,7 @@
       UI.box('Points', h('div', { class: 'nt-ranks' }, scoreRows(s, { showLand: true }))),
       h('section', { class: 'box' }, h('h3', {}, 'Points over time'), chart(s)),
       UI.work && UI.work('me'),
+      UI.again && UI.again(),
       report,
       !UI.work && UI.box('How to score',
         h('ul', { class: 'facts' },
