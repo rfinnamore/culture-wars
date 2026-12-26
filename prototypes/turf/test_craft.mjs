@@ -86,3 +86,37 @@ test('with four sides whole seasons run, rivals trade, and the books balance', (
   for (let seed = 1; seed <= 6; seed++) { const g = createTurf(data, seed, 'geothermal', seed % 2 ? 'full' : 'easy', { standing: true, staggered: true, redraw: true, tries: 2, tonics: 1, walls: 2, release: true, craft: true }); while (!g.state.over) good(g.act('endDay')); traded += g.state.traded.length; for (const [x, v] of Object.entries(g.state.sides)) assert.equal(v.tokens, 60 + Object.values(g.state.books[x]).reduce((n, q) => n + q, 0)) }
   assert.ok(traded >= 12, `${traded} trades`)
 })
+
+// --- discoveries and touches ---
+const KINDS = ['quicksilver', 'sulphur', 'sap', 'salt'], rich = (g, n = 60) => { for (const k of KINDS) g.state.sides.me.bag[k] = n; return g }
+const MIXES = KINDS.flatMap((a, i) => KINDS.slice(i).flatMap((b, j) => [[a, b], ...KINDS.slice(i + j).map((c) => [a, b, c])]))
+const found = (g) => { rich(g, 99); const out = {}; for (const m of MIXES) { const n = g.state.sides.me.flasks.length; good(g.act('mix', m)); const f = g.state.sides.me.flasks[n]; if (f) (out[f.what] ??= []).push(m) } return out }
+test('six secret potions, two mixtures each, drawn anew every season and never written down', () => {
+  assert.equal(MIXES.length, 30); const a = found(make(true, 'canopy', 1)), b = found(make(true, 'canopy', 2)); for (const x of [a, b]) { assert.equal(Object.keys(x).length, 6); for (const l of Object.values(x)) assert.equal(l.length, 2) } assert.notDeepEqual(a, b); assert.deepEqual(found(make(true, 'canopy', 1)), a)
+  const g = make(), blank = JSON.stringify(g.state); assert.ok(!/\+(salt|sap|sulphur)/.test(blank)); assert.deepEqual(g.state.sides.me.book, {})
+})
+test('a mixture uses its materials whatever happens, and only my own book remembers', () => {
+  const g = rich(make(), 3), me = g.state.sides.me; bad(g, 'me', 'mix', ['sap']); bad(g, 'me', 'mix', ['sap', 'gold']); bad(g, 'me', 'mix', ['sap', 'sap', 'sap', 'sap']); good(g.act('mix', ['sap', 'sap', 'sap'])); assert.equal(me.bag.sap, 0); assert.ok('sap+sap+sap' in me.book); assert.deepEqual(g.state.sides.vesper.book, {}); assert.match(bad(g, 'me', 'mix', ['sap', 'salt', 'salt']), /more sap/)
+  me.bag.sap = 1; good(g.act('mix', ['salt', 'sap'])); assert.equal(me.bag.tonic, 1, 'a known recipe is still that recipe')
+})
+test('whoever finds it first names it, once, and rivals’ finds are news', () => {
+  const g = make(), all = found(g), what = Object.keys(all)[0]; assert.equal(g.get.namesFor(what).length, 3); for (const n of g.get.namesFor(what)) assert.ok(n.length <= 18); bad(g, 'vesper', 'name', what, 'Mine'); for (const n of ['x', '<b>hi</b>', 'a'.repeat(19)]) bad(g, 'me', 'name', what, n); good(g.act('name', what, 'Black Mercy')); bad(g, 'me', 'name', what, 'Other'); assert.equal(g.state.names[what].name, 'Black Mercy')
+})
+test('one discovered potion a day, and each does what it says', () => {
+  for (const what of ['bloom', 'scent', 'brave', 'stone', 'renown', 'wind']) {
+    const g = make(), [a, b] = vault(g), guard = g.get.owned('me').find((c) => c.place === 'guard'), f = (id) => { g.state.sides.me.flasks.push({ id, what, by: null }) }; f('A'); f('B'); a.rested = what === 'wind' ? 4 : 1
+    if (what === 'stone') { const e = g.get.edge(guard.at, 'attack'); good(g.act('sip', guard.id, 'A')); assert.equal(g.get.edge(guard.at, 'attack'), e + 6) } else if (what === 'brave') { const t = g.get.targets('me').find((x) => x.foe), p = g.get.odds(a.id, t.key, t.what), e = g.get.edge(t.key, t.what); good(g.act('sip', a.id, 'A')); assert.ok(g.get.odds(a.id, t.key, t.what) > p); assert.equal(g.get.edgeFor(a.id, t.key, t.what), Math.max(0, e - 6)); good(g.act('march', a.id, t.key, t.what)); for (const m of ['strike', 'block', 'trick']) good(g.act('move', m)); assert.ok(!a.boost?.attack); good(g.act('finish')) }
+    else { const l = a.legend; good(g.act('sip', a.id, 'A')); if (what === 'renown') assert.equal(a.legend, l + 1); if (what === 'wind') assert.equal(a.rested, 3); if (what === 'bloom') { good(g.act('gather', a.id)); quietNight(g); assert.equal(g.state.sides.me.bag.sap, 5) } if (what === 'scent') { good(g.act('explore', a.id)); quietNight(g); assert.ok(g.state.sides.me.news[0].found) } }
+    if (!['bloom', 'scent'].includes(what)) assert.match(bad(g, 'me', 'sip', b.id, 'B'), /One discovered potion a day|do not have/)
+  }
+})
+test('a helper signs what is brewed, and its touch goes to whoever uses it', () => {
+  const g = rich(make()), [a, b] = vault(g), me = g.state.sides.me; good(g.act('help', a.id)); assert.match(bad(g, 'me', 'help', b.id), /already helping/); bad(g, 'me', 'gather', a.id); assert.equal(g.get.trips('me'), 2, 'the lab takes no trip'); good(g.act('brew', 'tonic')); assert.equal(me.bag.tonic, 0); const [f] = me.flasks; assert.equal(f.by.name, a.name); assert.deepEqual(f.by.touch, g.get.touch(a.id)); assert.equal(g.get.have('me', 'tonic'), 1)
+  f.by.touch = { attack: 3, farm: 1, back: 1 }; const sap = me.bag.sap; f.by.kind = 'sap'; b.rested = 5; good(g.act('tonic', b.id, f.id)); assert.deepEqual(b.boost, { attack: 3, farm: 1 }); assert.equal(me.bag.sap, sap + 1); assert.equal(me.flasks.length, 0)
+})
+test('every kind of creature has a touch, stronger when it is rarer, and temperament changes it', () => {
+  const g = make(), [a] = vault(g), seen = new Set(); for (const species of Object.keys(data.manifest.species)) for (const n of data.manifest.natures) for (const tier of ['common', 'crown']) { Object.assign(a, { species, nature: n.key, tier }); const t = g.get.touch(a.id); assert.ok(Object.values(t).every((x) => x > 0)); seen.add(JSON.stringify([species, n.key, tier, t])); if (t.attack) assert.ok(t.attack <= 6) } assert.equal(seen.size, 384)
+})
+test('signed and discovered flasks are sold, bought and taken back whole', () => {
+  const g = make(), me = g.state.sides.me, v = g.state.sides.vesper, by = { name: 'X', species: 'hart', tier: 'rare', kind: 'sap', touch: { farm: 1 } }; me.flasks.push({ id: 'A', what: 'brave', by }, { id: 'B', what: 'tonic', by }); bad(g, 'me', 'offer', 'A', 91); good(g.act('offer', 'A', 45)); good(g.act('offer', 'B', 40)); assert.equal(me.flasks.length, 0); good(g.act('withdraw', g.state.offers[1].id)); assert.equal(me.flasks[0].id, 'B'); good(g.play('vesper', 'take', g.state.offers[0].id)); assert.deepEqual(v.flasks[0].by, by); assert.equal(me.tokens, 60 + 42); bad(g, 'me', 'offer', 'brave', 45)
+})

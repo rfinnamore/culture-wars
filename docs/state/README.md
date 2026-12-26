@@ -6,7 +6,7 @@ Everything a new chat needs to work on the project. Read in this order, then the
 |---|---|---|
 | 1 | `docs/state/STATE.md` | What exists right now: live URL, database, data, accounts, costs, known gaps |
 | 2 | `docs/state/ROADMAP.md` | The plan of record: M5 the Alpha, step by step, with checks |
-| 2a | `docs/state/BIG-PICTURE.md` | **Who the player is, what a Brotherhood is for, how a season is won.** Ryan's newest direction, not built. Wins over older pages on those points |
+| 2a | `docs/state/BIG-PICTURE.md` | **Who the player is, what a Brotherhood is for, how a season is won.** Ryan's newest direction; playable in `prototypes/tower`, not on the server. Wins over older pages on those points |
 | 2b | `docs/state/ALPHA.md` | **What we are building now** and why: front door, tutorial, Vault, profile, collecting, exchange, trades, items, economy, admin |
 | 2c | `docs/state/VISUAL-STYLE.md` | **The locked look** and how pixelfx is used. Read before drawing or building any screen |
 | 2d | `docs/state/FIGHT.md` | How a real fight will run on the server, and what is still open about it |

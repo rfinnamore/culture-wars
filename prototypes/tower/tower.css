@@ -32,3 +32,6 @@
 .tw-hero .start-map{width:468px;margin-left:-234px;background-size:468px 744px;background-position:0 -246px}
 body.still .bob>*{animation:none}
 @media (prefers-reduced-motion:reduce){.bob>*{animation:none}}
+.tw-sub{display:block;color:var(--green);margin-top:2px}.tw-found{box-shadow:inset 0 0 0 3px var(--gold)}
+.tw-names{display:grid;gap:6px}.tw-own{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:6px;align-items:center}.tw-own input{min-width:0;height:48px;padding:0 10px;border:0;background:#0b0714;color:var(--sand);font:16px var(--body);box-shadow:inset 0 0 0 3px var(--line)}.tw-own input:focus{outline:3px solid var(--mint)}.tw-own .lbtn{font-size:20px}
+.tw-flat{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.tw-flat span{display:flex;filter:grayscale(1);opacity:.7}.tw-bottle{justify-items:stretch;padding-top:10px}.tw-bottle h2{text-align:center}

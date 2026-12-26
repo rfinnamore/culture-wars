@@ -25,12 +25,24 @@
     haul: 2, // materials from one day's trip
     batch: 1, mastered: 2, // potions from one brew, and from the one recipe a tower has mastered
     set: [0, 0, 4], // extra points for each unit of the second, third and fourth kind the Great Work has most of; the last is a full set
-    value: { quicksilver: 10, sulphur: 10, sap: 10, salt: 10, tonic: 40, ward: 50, lure: 30 }, low: 50, high: 200, fee: 5, // the usual price, and how far from it a listing may be, in percent
+    value: { quicksilver: 10, sulphur: 10, sap: 10, salt: 10, tonic: 40, ward: 50, lure: 30, bloom: 45, scent: 45, brave: 45, stone: 45, renown: 45, wind: 45 }, low: 50, high: 200, fee: 5, // the usual price, and how far from it a listing may be, in percent
     tired: true, // a tired creature may gather while it rests; it stays just as tired
     forest: { material: 1, find: 35 }, // what a day in the forest brings: one material of any kind, and in so many of 100 days a wild creature that follows home
     pools: 2, // tired creatures the lake takes in a day; each is fully rested the next morning
     free: 1 // farm and forest trips allowed without a standing guard; above that, one for each guard that stands
   }
+  /** Potions nobody is told about. Which mixtures make them is drawn anew every season and never written into the state. */
+  const SECRETS = ['bloom', 'scent', 'brave', 'stone', 'renown', 'wind'], WAYS = 2 // mixtures for each
+  /** What a creature adds to whatever is brewed while it helps: its kind decides the main touch, its rarity how strong, its temperament a smaller second one. */
+  const TOUCH = { war: 'attack', law: 'guard', root: 'farm', storm: 'finds', dream: 'forest', deep: 'rest', flame: 'back', hunger: 'legend' }
+  const MOOD = { brash: 'war', blunt: 'law', hotheaded: 'flame', stoic: 'law', stubborn: 'root', wary: 'deep', sneaky: 'dream', nosy: 'storm', twitchy: 'storm', smug: 'hunger', dramatic: 'dream', loyal: 'root' }
+  const RANKS = ['common', 'rare', 'epic', 'crown'], size = (what, rank) => (what === 'attack' || what === 'guard' ? 2 + rank : what === 'forest' ? 15 + 5 * rank : what === 'farm' || what === 'finds' ? 1 + (rank >> 1) : 1)
+  const touchOf = (c) => {
+    const main = TOUCH[globalThis.War.SPECIES[c.species].domains[0]], small = TOUCH[MOOD[c.nature]], out = { [main]: size(main, RANKS.indexOf(c.tier)) }
+    out[small] = (out[small] || 0) + (small === 'forest' ? 10 : 1); return out
+  }
+  const mixKey = (list) => list.slice().sort().join('+')
+  const WORD_A = ['Black', 'Quiet', 'Gilded', 'Hollow', 'Seventh', 'Bitter', 'Old', 'Pale', 'Kind', 'Last'], WORD_B = ['Mercy', 'Lantern', 'Oath', 'Ember', 'Bell', 'Harvest', 'Thorn', 'Supper', 'Psalm', 'Moth']
   const fail = (error) => ({ ok: false, error })
   const ok = (message) => ({ ok: true, message })
   const label = (side) => NAMES[side] || 'Nobody'
@@ -86,9 +98,10 @@
     for (const key of keys) state.land[key] = { key, owner: null, guard: null, visitor: null, wall: false, walled: false, fought: 0, hunted: 0, tried: { day: 0, sides: [], lapsed: 0 } }
     const others = homes.filter((h) => h !== home)
     SIDES.forEach((side, i) => { state.sides[side] = { name: NAMES[side], home: side === 'me' ? home : others[i - 1], tokens: 60, points: 0, marches: 3, peeked: false } })
+    const hidden = new Map() // mixture -> secret potion
     if (craft) {
-      state.offers = []; state.traded = []
-      for (const side of SIDES) Object.assign(state.sides[side], { bag: Object.fromEntries([...KINDS, ...Object.keys(craft.recipes)].map((g) => [g, 0])), work: Object.fromEntries(KINDS.map((k) => [k, 0])), master: null, sent: 0, news: [] })
+      state.offers = []; state.traded = []; state.names = {}
+      for (const side of SIDES) Object.assign(state.sides[side], { bag: Object.fromEntries([...KINDS, ...Object.keys(craft.recipes)].map((g) => [g, 0])), work: Object.fromEntries(KINDS.map((k) => [k, 0])), master: null, sent: 0, news: [], flasks: [], book: {}, sipped: 0 })
     }
     const firstLand = { ...(seats === 6 ? FIRST_SIX : FIRST), ...(state.rules.first || {}) }
     for (const side of SIDES) for (const key of firstLand[state.sides[side].home] || []) if (state.land[key]) state.land[key].owner = side
@@ -203,14 +216,17 @@
         for (const k of own) for (const n of nextKeys(k)) if (state.land[n].owner !== side) out.add(n)
         return [...out].sort()
       },
+      /** Head start of whoever is attacked, after the potions both sides drank. id: who marches. */
+      ...(craft ? { edgeFor(id, key, what) { return Math.max(0, get.edge(key, what) - (state.creatures[id]?.boost?.attack || 0)) } } : {}),
       edge(key, what) {
         const l = state.land[key]; if (!l) return 0
         const id = what === 'hunt' ? l.visitor : l.guard
         if (!id) return 0
         const c = state.creatures[id]; if (!c) return 0
         if (c.owner === 'wild') return Fight.EDGE.wild
-        if (isTired(id)) return Fight.EDGE.tired
-        return fits(id, key) ? Fight.EDGE.home : Fight.EDGE.away
+        const extra = (craft && c.boost?.guard) || 0
+        if (isTired(id)) return Fight.EDGE.tired + extra
+        return (fits(id, key) ? Fight.EDGE.home : Fight.EDGE.away) + extra
       },
       targets(side) {
         const reachSet = new Set(get.reach(side)), out = []
@@ -222,9 +238,15 @@
         return out
       },
       /** How many more creatures may go gathering today. */
+      /** Potions of one sort, signed ones too. */
+      have: (side, what) => state.sides[side].bag[what] + state.sides[side].flasks.filter((f) => f.what === what).length,
+      helper: (side) => get.owned(side).find((c) => away(c) && c.where === 'lab') || null,
+      touch: (id) => touchOf(state.creatures[id]),
+      /** Three names to offer whoever finds a potion first. */
+      namesFor(what) { const n = [...what].reduce((x, ch) => x * 31 + ch.charCodeAt(0), seed) >>> 0; return [0, 1, 2].map((i) => `${WORD_A[(n + i * 3) % 10]} ${WORD_B[((n >> 4) + i * 7) % 10]}`) },
       trips(side) {
         const own = get.owned(side)
-        return Math.max(craft.free, own.filter((c) => get.standing(c.id)).length) - own.filter((c) => away(c) && c.where !== 'lake').length
+        return Math.max(craft.free, own.filter((c) => get.standing(c.id)).length) - own.filter((c) => away(c) && (c.where === 'farm' || c.where === 'forest')).length
       },
       /** The materials a land gives. */
       kinds: (key) => habitat(key).map((b) => KIND[b]),
@@ -251,7 +273,7 @@
         if (!foeId) return 1
         const a = state.creatures[id], f = state.creatures[foeId]
         if (!a || !f) return 1
-        const edge = get.edge(key, what), inst = instinctOf(f)
+        const edge = craft ? get.edgeFor(id, key, what) : get.edge(key, what), inst = instinctOf(f)
         const ck = `${a.species}|${a.stats.join(',')}|${f.species}|${f.stats.join(',')}|${edge}|${inst ? inst.join(',') : ''}`
         if (oddsCache.has(ck)) return oddsCache.get(ck)
         const p = Fight.odds({ species: a.species, stats: a.stats }, { species: f.species, stats: f.stats }, edge, inst)
@@ -273,10 +295,17 @@
     const shuffle = (list) => {
       const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }; return a
     }
+    if (craft) {
+      const plain = Object.values(craft.recipes).map(mixKey), all = []
+      KINDS.forEach((a, i) => KINDS.slice(i).forEach((b, j) => { all.push([a, b]); KINDS.slice(i + j).forEach((c) => all.push([a, b, c])) }))
+      const open = shuffle(all.map(mixKey).filter((k) => !plain.includes(k)))
+      SECRETS.forEach((s, i) => { for (let n = 0; n < WAYS; n++) hidden.set(open[i * WAYS + n], s) })
+    }
     const ownCreature = (side, id) => { const c = state.creatures[id]; return !c ? fail('That creature is not here.') : c.owner !== side ? fail('That creature is not yours.') : null }
     const landCheck = (side, key) => !state.land[key] ? fail('That land is not on the map.') : state.land[key].owner !== side ? fail(`${landName(key)} is not yours.`) : null
     const freePlace = (side) => get.working(side).length < room ? 'vault' : get.shown(side).length < 3 ? 'display' : null
     function join(c, side) {
+      delete c.boost
       c.legend = Fight.TIERS[c.tier].legend; c.plan = null; c.at = null; c.price = null; c.until = null; c.stood = null
       if (get.working(side).length < room) { c.owner = side; c.place = 'vault' }
       else if (get.shown(side).length < 3) { c.owner = side; c.place = 'display' }
@@ -300,6 +329,13 @@
       const fresh = state.rules.tries > 1 && f.what === 'attack' && !f.won
       if (days[0] > 0) a.rested = Math.max(a.rested, state.day + days[0]); if (days[1] > 0 && !fresh) foe.rested = Math.max(foe.rested, state.day + days[1])
       const won = f.won
+      if (craft) {
+        for (const [c, i, spent] of [[a, 0, 'attack'], [foe, 1, 'guard']]) if (c.boost) {
+          if (days[i] > 0 && c.boost.rest && c.rested > state.day + 1) { c.rested = Math.max(state.day + 1, c.rested - c.boost.rest); delete c.boost.rest }
+          delete c.boost[spent]
+        }
+        if (won && a.boost?.legend) { a.legend = Math.min(Fight.TIERS[a.tier].legend + 3, a.legend + a.boost.legend); delete a.boost.legend }
+      }
       let wallFell = false, tookLand = false, tookVisitor = false
       if (won && f.what === 'attack') {
         if (l.wall) { l.wall = false; wallFell = true }
@@ -356,7 +392,7 @@
         if (l.hunted === state.day) return fail(`The visitor at ${landName(key)} was already hunted today.`)
         return fail(`You cannot hunt at ${landName(key)}.`)
       }
-      const edge = get.edge(key, what)
+      const edge = craft ? get.edgeFor(id, key, what) : get.edge(key, what)
       state.sides[side].marches -= 1; c.marched = true; if (side === 'me') state.tally.marches += 1
       if (what === 'attack' && SIDES.includes(l.owner) && l.owner !== side) foeAttacks[side][l.owner] = (foeAttacks[side][l.owner] || 0) + 1
       if (what === 'hunt') l.hunted = state.day
@@ -485,32 +521,32 @@
       else if (side !== 'me') report({ side, kind: 'buy', key: null, text: `${NAMES[side]} bought ${full(c)} for ${price} Tokens.` })
       return ok(`${full(c)} is yours.`)
     }
-    function lureAction(side, key) {
+    function lureAction(side, key, flask) {
       const le = landCheck(side, key); if (le) return le
       const l = state.land[key]
       if (l.visitor) return fail(`${landName(key)} already has a visitor.`)
       if (lureState[side] && lureState[side].day === state.day) return fail(`${side === 'me' ? 'You have' : `${NAMES[side]} has`} already used a lure today.`)
       if (Object.values(lureState).some((x) => x.day === state.day && x.key === key)) return fail(`Somebody already lured ${landName(key)} today.`)
-      if (craft) { if (!state.sides[side].bag.lure) return fail('You have no Lure.'); state.sides[side].bag.lure -= 1 }
+      if (craft) { if (lacks(side, 'lure', flask)) return fail('You have no Lure.'); open(side, 'lure', flask, state.creatures[l.guard]) }
       else { if (state.sides[side].tokens < LURE_COST) return fail(need(LURE_COST - state.sides[side].tokens)); pay(side, LURE_COST, 'lure') }
       lureState[side] = { day: state.day, key }; return ok(`${landName(key)} is lured for tonight.`)
     }
-    function tonicAction(side, id) {
+    function tonicAction(side, id, flask) {
       const err = ownCreature(side, id); if (err) return err
       const c = state.creatures[id]
       if (c.place !== 'vault' && c.place !== 'guard') return fail(`${full(c)} cannot take a tonic there.`)
       if (away(c)) return fail(`${full(c)} is out gathering until nightfall.`)
       if (!isTired(id)) return fail(`${full(c)} is not tired.`)
       if (state.rules.tonics > 0 && used[side].tonics >= state.rules.tonics) return fail(side === 'me' ? "You have used today's Tonic." : `${NAMES[side]} has used today's Tonic.`)
-      if (craft) { if (!state.sides[side].bag.tonic) return fail('You have no Tonic.'); state.sides[side].bag.tonic -= 1 }
+      if (craft) { if (lacks(side, 'tonic', flask)) return fail('You have no Tonic.'); open(side, 'tonic', flask, c) }
       else { if (state.sides[side].tokens < TONIC_COST) return fail(need(TONIC_COST - state.sides[side].tokens)); pay(side, TONIC_COST, 'tonic') }
       used[side].tonics += 1; c.rested = Math.min(c.rested, state.day); c.marched = false; return ok(`${full(c)} wakes up.`)
     }
-    function wallAction(side, key) {
+    function wallAction(side, key, flask) {
       const le = landCheck(side, key); if (le) return le
       const l = state.land[key]; if (l.walled) return fail(`${landName(key)} already had a wall this season.`)
       if (state.rules.walls > 0 && wallsBuilt[side] >= state.rules.walls) return fail(side === 'me' ? 'You have built all your walls for this season.' : `${NAMES[side]} has built all their walls for this season.`)
-      if (craft) { if (!state.sides[side].bag.ward) return fail('You have no Ward.'); state.sides[side].bag.ward -= 1 }
+      if (craft) { if (lacks(side, 'ward', flask)) return fail('You have no Ward.'); open(side, 'ward', flask, state.creatures[l.guard]) }
       else { const cost = get.wallPrice(side); if (state.sides[side].tokens < cost) return fail(need(cost - state.sides[side].tokens)); pay(side, cost, 'wall') }
       wallsBuilt[side] += 1; l.wall = true; l.walled = true; return ok(`${landName(key)} is walled.`)
     }
@@ -548,16 +584,18 @@
     function comeHome() {
       for (const side of SIDES) state.sides[side].news = []
       for (const c of Object.values(state.creatures).filter((x) => away(x) && SIDES.includes(x.owner))) {
-        const me = state.sides[c.owner], item = { where: c.where, id: c.id }
+        if (c.where === 'lab') continue
+        const me = state.sides[c.owner], item = { where: c.where, id: c.id }, b = c.boost || {}
         if (c.where === 'lake') c.rested = state.day + 1
         else if (c.where === 'forest') {
-          item.kind = pick(KINDS); item.n = craft.forest.material; me.bag[item.kind] += item.n
-          if (rng() * 100 < craft.forest.find) {
+          item.kind = pick(KINDS); item.n = craft.forest.material + (b.finds || 0); me.bag[item.kind] += item.n
+          if (rng() * 100 < craft.forest.find + (b.forest || 0)) {
             const place = freePlace(c.owner)
             if (place) item.found = makeCreature(pick(speciesKeys), tierRoll(VISIT_TIERS), c.owner, place, { rested: state.day + 1 }).id
             else item.left = true
           }
-        } else { item.kind = get.kind(c.id); item.n = craft.haul; me.bag[item.kind] += item.n }
+          delete b.finds; delete b.forest
+        } else { item.kind = get.kind(c.id); item.n = craft.haul + (b.farm || 0); delete b.farm; me.bag[item.kind] += item.n }
         me.news.push(item)
       }
     }
@@ -573,7 +611,65 @@
       const missing = recipe.find((k) => bag[k] < 1); if (missing) return fail(`You need more ${missing}.`)
       for (const k of recipe) bag[k] -= 1
       const n = state.sides[side].master === potion ? craft.mastered : craft.batch
-      bag[potion] += n; return ok(`You brew ${n} ${potion}.`)
+      if (get.helper(side)) for (let i = 0; i < n; i++) bottle(side, potion); else bag[potion] += n
+      return ok(`You brew ${n} ${potion}.`)
+    }
+    /** A flask of its own: a secret potion, or anything a creature helped with. It is signed by whoever helped. */
+    function bottle(side, what) {
+      const c = get.helper(side)
+      state.sides[side].flasks.push({ id: 'f' + (nextId++), what, by: c ? { name: c.name, species: c.species, tier: c.tier, kind: get.kind(c.id), touch: touchOf(c) } : null })
+    }
+    function helpAction(side, id) {
+      const err = ownCreature(side, id); if (err) return err
+      const c = state.creatures[id]
+      if (c.place !== 'vault') return fail(`${full(c)} can only help from home.`)
+      if (away(c)) return fail(`${full(c)} is already out.`); if (c.marched) return fail(`${full(c)} has already worked today.`)
+      if (get.helper(side)) return fail('Somebody is already helping in the Lab today.')
+      c.marched = true; c.out = state.day; c.where = 'lab'; return ok(`${full(c)} helps in the Lab today.`)
+    }
+    /** Any two or three materials. They are used up whatever happens, and the book remembers. */
+    function mixAction(side, list) {
+      if (!Array.isArray(list) || list.length < 2 || list.length > 3 || !list.every((k) => KINDS.includes(k))) return fail('Mix two or three materials.')
+      const bag = bagOf(side), me = state.sides[side], key = mixKey(list), plain = Object.keys(craft.recipes).find((p) => mixKey(craft.recipes[p]) === key)
+      if (plain) return brewAction(side, plain)
+      const missing = KINDS.find((k) => list.filter((x) => x === k).length > bag[k]); if (missing) return fail(`You need more ${missing}.`)
+      for (const k of list) bag[k] -= 1
+      const made = hidden.get(key) || null; me.book[key] = made
+      if (!made) return ok('It turns grey and goes flat. Nobody will drink that.')
+      bottle(side, made)
+      if (!state.names[made]) {
+        state.names[made] = { by: side, name: null, day: state.day }
+        if (side !== 'me') { state.names[made].name = `${pick(WORD_A)} ${pick(WORD_B)}`; report({ side, kind: 'found', key: null, text: `${label(side)} discovered a new potion and named it ${state.names[made].name}.` }) }
+      }
+      return ok('Something new.')
+    }
+    function nameAction(side, what, name) {
+      const n = state.names[what]; if (!n || n.by !== side) return fail('Only whoever found it first may name it.')
+      if (n.name) return fail('It already has a name.')
+      name = String(name || '').trim().replace(/ +/g, ' '); if (!/^[A-Za-z][A-Za-z' -]{2,17}$/.test(name)) return fail('Use 3 to 18 letters.')
+      n.name = name; return ok(`From now on it is called ${name}.`)
+    }
+    const drink = (c, more) => { c.boost = c.boost || {}; for (const [k, n] of Object.entries(more)) c.boost[k] = (c.boost[k] || 0) + n }
+    /** Takes a potion out of the bag, or a flask if it is named or nothing else is left. Its touch goes to c, if anybody is there. */
+    function open(side, what, flask, c) {
+      const me = state.sides[side], f = flask ? me.flasks.find((x) => x.id === flask) : me.bag[what] ? null : me.flasks.find((x) => x.what === what)
+      if (f) { me.flasks = me.flasks.filter((x) => x !== f); if (f.by) { const { back, ...rest } = f.by.touch; if (back) me.bag[f.by.kind] += back; if (c && c.owner === side) drink(c, rest) } } else me.bag[what] -= 1
+    }
+    const lacks = (side, what, flask) => (flask ? !state.sides[side].flasks.some((f) => f.id === flask && f.what === what) : !get.have(side, what))
+    function sipAction(side, id, flask) {
+      const err = ownCreature(side, id); if (err) return err
+      const c = state.creatures[id], me = state.sides[side], f = me.flasks.find((x) => x.id === flask), max = Fight.TIERS[c.tier].legend + 3
+      if (!f || !SECRETS.includes(f.what)) return fail('You do not have that potion.')
+      if (c.place !== 'vault' && c.place !== 'guard') return fail(`${full(c)} cannot drink there.`)
+      if (away(c)) return fail(`${full(c)} is out until nightfall.`)
+      if (me.sipped === state.day) return fail('One discovered potion a day is enough.')
+      if (f.what === 'renown' && c.legend >= max) return fail(`${full(c)} cannot become more famous.`)
+      if (f.what === 'wind' && !get.owned(side).some((x) => isTired(x.id))) return fail('Nobody is tired.')
+      me.sipped = state.day; open(side, f.what, flask, c)
+      if (f.what === 'bloom') drink(c, { farm: 3 }); else if (f.what === 'scent') drink(c, { forest: 100 }); else if (f.what === 'brave') drink(c, { attack: 6 }); else if (f.what === 'stone') drink(c, { guard: 6 })
+      else if (f.what === 'renown') c.legend += 1
+      else for (const x of get.owned(side)) if (isTired(x.id)) x.rested -= 1
+      return ok(`${full(c)} drinks it.`)
     }
     function masterAction(side, potion) {
       if (!craft.recipes[potion]) return fail('There is no such recipe.')
@@ -581,22 +677,24 @@
       state.sides[side].master = potion; return ok(`Your tower masters the ${potion}.`)
     }
     function offerAction(side, good, price) {
+      const f = state.sides[side].flasks.find((x) => x.id === good); if (f) good = f.what
       if (!goods().includes(good)) return fail('That cannot be sold.')
       const low = Math.ceil((craft.value[good] * craft.low) / 100), high = Math.floor((craft.value[good] * craft.high) / 100)
       if (!Number.isInteger(price) || price < low || price > high) return fail(`Set a price from ${low} to ${high} Tokens.`)
-      if (bagOf(side)[good] < 1) return fail(`You have no ${good} to sell.`)
+      if (f) { state.sides[side].flasks = state.sides[side].flasks.filter((x) => x !== f); state.offers.push({ id: 'o' + (nextId++), seller: side, good, flask: f, price, day: state.day }); return ok(`It is for sale at ${price} Tokens.`) }
+      if (!(bagOf(side)[good] >= 1)) return fail(`You have no ${good} to sell.`)
       bagOf(side)[good] -= 1; state.offers.push({ id: 'o' + (nextId++), seller: side, good, price, day: state.day }); return ok(`Your ${good} is for sale at ${price} Tokens.`)
     }
     function withdrawAction(side, id) {
       const o = state.offers.find((x) => x.id === id && x.seller === side); if (!o) return fail('That is not your listing.')
-      state.offers = state.offers.filter((x) => x !== o); bagOf(side)[o.good] += 1; return ok(`You take back your ${o.good}.`)
+      state.offers = state.offers.filter((x) => x !== o); if (o.flask) state.sides[side].flasks.push(o.flask); else bagOf(side)[o.good] += 1; return ok(`You take back your ${o.good}.`)
     }
     function takeAction(side, id) {
       const o = state.offers.find((x) => x.id === id); if (!o) return fail('That is no longer for sale.')
       if (o.seller === side) return fail('That is your own listing.')
       if (state.sides[side].tokens < o.price) return fail(need(o.price - state.sides[side].tokens))
       state.offers = state.offers.filter((x) => x !== o)
-      pay(side, o.price, 'goodsBought'); earn(o.seller, Math.floor((o.price * (100 - craft.fee)) / 100), 'goodsSold'); bagOf(side)[o.good] += 1
+      pay(side, o.price, 'goodsBought'); earn(o.seller, Math.floor((o.price * (100 - craft.fee)) / 100), 'goodsSold'); if (o.flask) state.sides[side].flasks.push(o.flask); else bagOf(side)[o.good] += 1
       state.traded.push({ day: state.day, good: o.good, price: o.price, seller: o.seller, buyer: side }); return ok(`You buy ${o.good} for ${o.price} Tokens.`)
     }
     // --- night ---
@@ -701,6 +799,10 @@
         case 'rest': return restAction(side, args[0])
         case 'send': return sendAction(side)
         case 'brew': return brewAction(side, args[0])
+        case 'help': return helpAction(side, args[0])
+        case 'mix': return mixAction(side, args[0])
+        case 'name': return nameAction(side, args[0], args[1])
+        case 'sip': return sipAction(side, args[0], args[1])
         case 'master': return masterAction(side, args[0])
         case 'offer': return offerAction(side, args[0], args[1])
         case 'withdraw': return withdrawAction(side, args[0])
@@ -720,9 +822,9 @@
         case 'list': return listAction(side, args[0], args[1])
         case 'unlist': return unlistAction(side, args[0])
         case 'buy': return buyAction(side, args[0])
-        case 'lure': return lureAction(side, args[0])
-        case 'tonic': return tonicAction(side, args[0])
-        case 'wall': return wallAction(side, args[0])
+        case 'lure': return lureAction(side, args[0], args[1])
+        case 'tonic': return tonicAction(side, args[0], args[1])
+        case 'wall': return wallAction(side, args[0], args[1])
         case 'endDay': return endDayAction(side, args[0], args[1])
         default: return fail('Unknown action.')
       }

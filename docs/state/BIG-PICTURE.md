@@ -82,12 +82,38 @@ _2026-12-26. `prototypes/turf/craft-lab.mjs`: six Brotherhoods of one, everybody
 - **Still weak: mastering one recipe changes nothing.** Specializing now comes only from where your creatures are from. It needs a stronger reward.
 - **Still weak: land in different areas.** A Brotherhood of one completes 0.6 full sets a season. Look again with Brotherhoods of three.
 
+### The home, 2026-12-26
+From Ryan's sketch: a main view with tower, Apothecary, lake, forest and farm. He asked for a unique function for each and a cap of about 25 creatures. Played in [`prototypes/tower`](../../prototypes/tower/BRIEF.md), which has the table of what each place does.
+
+| Me, room for 25 | Wins with six (± 2.2) | With four (± 2.3) |
+|---|---|---|
+| the same as everybody | 21.9% | 24.2% |
+| my creatures never leave for farm or forest | 11.7% | 20.8% |
+| I never try a mixture | 20.6% | |
+| nobody helps in my Lab | 19.4% | |
+| I never use the lake (before discoveries) | 20.8% against 19.4% | |
+
+- **People end up with 10 to 11 creatures,** so 25 is a ceiling few reach in one season.
+- **The forest is sent to twice as often as the farm,** because company is worth more than sap.
+- **The lake makes no difference yet,** even at a full rest. Half a visit a season. Watch whether Ryan uses it.
+- **With four sides home matters less** (24.2% against 20.8%, within the noise). The page he plays has four.
+
+### Discoveries and touches (Ryan, 2026-12-26)
+His words: "allow players to put combos of items to discover different potions all of which wont be known in the game so people can make like custom stuff and sell it; and make it so when something is made by a creature it adds a small extra effect so its unique to just them". First in the Lab; "could be implemented elsewhere".
+- **27 mixtures of two or three materials aren't listed. Twelve of them make six secret potions.** My rule: they are drawn anew every season, so no list on Discord spoils it for good. The materials are used up either way.
+- **Whoever finds one first names it,** and everybody sees the name and the effect. Only the finder's book has the mixture.
+- **One creature a day helps in the Lab** and signs what is brewed. Its kind gives the main touch, its rarity the strength, its temperament a second, smaller one. Two creatures alike in all three have the same touch under different names.
+- **One discovered potion a day** per player, so they can't be piled up.
+- In the simulation six players find about three of the six in a season, and trying things neither wins nor loses seasons.
+- **For the server:** mixtures must never reach a browser, not even in an error. A name typed by a player is shown to others, so it needs a word filter and a way for an admin to change it.
+- **Elsewhere later:** creatures that work the farm could sign materials, and Brotherhoods could share a book.
+
 **Rules used:** Tonic = sap + salt, Ward = sulphur + quicksilver, Lure = sap + quicksilver. A tower masters one recipe and brews two at a time of it. Listings from 50% to 200% of the usual price (material 10, Lure 30, Tonic 40, Ward 50), 5% destroyed. Today's limits on using potions stay.
 **Not simulated:** a player who has lost every creature, upgrades, raids, people bargaining, materials emptying between seasons.
 
 ## First playable
 In the offline prototype, not on the server. In this order:
-1. Six Brotherhoods of one: the tower, gathering, brewing, the market, the Great Work as the score.
+1. **Built, waiting for Ryan:** the home, gathering, brewing, discoveries, the market and the Great Work, with four sides.
 2. Tower upgrades paid with what your creatures gather, and the prize: creature, badge and a piece for the tower.
 3. One simple raid on the Compound. Then Brotherhoods of three.
 

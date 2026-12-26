@@ -17,7 +17,7 @@ const RULES = { standing: true, staggered: true, redraw: true, tries: 2, tonics:
 const homes = RULES.seats === 6 ? HOMES : FOUR // seats: 4 is the prototype you can play
 
 let herd = 0, days = 0
-const byHome = {}, chain = [], purse = {}, price = {}, sold = {}, masters = {}, incomes = []; let wins = 0, points = 0, left = 0, sets = 0, trades = 0, spread = 0
+const byHome = {}, chain = [], purse = {}, price = {}, sold = {}, masters = {}, incomes = []; let wins = 0, points = 0, left = 0, sets = 0, trades = 0, spread = 0, names = 0
 TurfBot.turn = (game, side) => CraftBot.turn(game, side, job.field)
 let g
 for (let seed = 1; seed <= job.n; seed++) {
@@ -28,6 +28,7 @@ for (let seed = 1; seed <= job.n; seed++) {
   if (lap) for (const s of S) g.state.sides[s].tokens = Math.max(60, purse[s])
   while (!g.state.over) { CraftBot.turn(g, 'me', job.me); for (const x of S) { herd += g.get.working(x).length; days++ } const r = g.act('endDay'); if (!r.ok) throw new Error(r.error) }
   for (const s of S) { const x = g.state.sides[s], b = g.state.books[s]; left += x.tokens; sets += Math.min(...Object.values(x.work)); purse[s] = x.tokens; if (job.chain) (chain[lap] ??= []).push(x.tokens); if (x.master) masters[x.master] = (masters[x.master] ?? 0) + 1; if (s !== 'me' || job.me === job.field) incomes.push([b.pay, b.goodsSold]) }
+  names += Object.keys(g.state.names).length
   for (const t of g.state.traded) { trades++; sold[t.good] = (sold[t.good] ?? 0) + 1; price[t.good] = (price[t.good] ?? 0) + t.price }
   const p = S.map((s) => g.state.sides[s].points).sort((a, b) => b - a); spread += p.at(-1) / p[0]; points += g.state.sides.me.points
   if (g.state.winner === 'me') wins++; byHome[g.state.sides[g.state.winner].home] = (byHome[g.state.sides[g.state.winner].home] ?? 0) + 1
@@ -35,7 +36,7 @@ for (let seed = 1; seed <= job.n; seed++) {
 const N = job.n, pc = (k) => { const q = k / N; return `${(100 * q).toFixed(1)}%±${(100 * Math.sqrt((q * (1 - q)) / N)).toFixed(1)}` }, per = (x) => (x / N / homes.length).toFixed(1)
 const out = [`${(job.name ?? `${job.me} v ${job.field}`).padEnd(38)} me wins ${pc(wins)}  points ${(points / N).toFixed(0)}`]
 if (job.show) out.push(`homes ${homes.map((h) => `${h} ${((100 * (byHome[h] ?? 0)) / N).toFixed(0)}%`).join(', ')}; last/first ${(spread / N).toFixed(2)}; full sets each ${per(sets)}`,
-  `each player: ${(herd / days).toFixed(1)} creatures on average; a season: ${per(stats.trips)} farm, ${per(stats.forest)} forest and ${per(stats.lake)} lake trips, ${per(stats.tonic)} Tonics, ${per(stats.ward)} Wards, ${per(stats.lure)} Lures used; ${per(trades)} goods bought; ${per(left)} Tokens left; land paid ${(incomes.reduce((n, x) => n + x[0], 0) / incomes.length).toFixed(0)}, selling ${(incomes.reduce((n, x) => n + x[1], 0) / incomes.length).toFixed(0)}`,
+  `each player: ${(herd / days).toFixed(1)} creatures on average; a season: ${per(stats.trips)} farm, ${per(stats.forest)} forest and ${per(stats.lake)} lake trips, ${per(stats.helped)} days with a helper, ${per(stats.tried)} mixtures tried, ${per(names)} secrets first found, ${per(stats.sips)} drunk, ${per(stats.tonic)} Tonics, ${per(stats.ward)} Wards, ${per(stats.lure)} Lures used; ${per(trades)} goods bought; ${per(left)} Tokens left; land paid ${(incomes.reduce((n, x) => n + x[0], 0) / incomes.length).toFixed(0)}, selling ${(incomes.reduce((n, x) => n + x[1], 0) / incomes.length).toFixed(0)}`,
   `sold a season (average price): ${Object.keys(sold).map((k) => `${k} ${(sold[k] / N).toFixed(1)} (${(price[k] / sold[k]).toFixed(0)})`).join(', ')}; towers: ${Object.entries(masters).map(([k, v]) => `${k} ${per(v)}`).join(', ')}`)
 if (job.chain) out.push(`Tokens after each season: ${chain.map((l) => (l.reduce((a, b) => a + b, 0) / l.length).toFixed(0)).join(', ')}`)
 console.log(out.join('\n    '))

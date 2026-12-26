@@ -37,7 +37,7 @@
     const n = get.fits(c.id, key) ? c.legend : 1, now = c.at === key && get.standing(c.id)
     return `${n > 1 || get.fits(c.id, key) ? 'At home' : 'Away from home'}, brings in ${n} ${GIVES(get, key)}${now ? ' tonight' : s.day < s.days ? ' a night, from tomorrow' : ' a night, but it is too late this season'}`
   }
-  const potion = (s, name) => (s.sides.me.bag[name] ? null : `Brew a ${name === 'ward' ? 'Ward' : 'Lure'} in your Lab first`)
+  const potion = (s, name) => (App.game.get.have('me', name) ? null : `Brew a ${name === 'ward' ? 'Ward' : 'Lure'} in your Lab first`)
   function guardSection(args, key, l, get, s) {
     const craft = s.rules.craft
     const cands = get.owned('me').filter((c) => (c.place === 'vault' || c.place === 'guard') && !get.away(c.id))
@@ -97,11 +97,11 @@
         kind: 'steel', key: 'recall',
         onclick: () => { const r = App.act('recall', l.guard); if (r.ok) App.toast(r.message); App.render() }
       }),
-      UI.button(h('span', { class: 'place-lab' }, craft ? UI.good('ward') : UI.icon('wall', 2), craft ? `Use a Ward · ${s.sides.me.bag.ward}` : 'Build a wall · 50'), {
+      UI.button(h('span', { class: 'place-lab' }, craft ? UI.good('ward') : UI.icon('wall', 2), craft ? `Use a Ward · ${get.have('me', 'ward')}` : 'Build a wall · 50'), {
         kind: 'steel', key: 'wall', disabled: !!wallWhy, note: wallWhy || 'Falls instead of the guard the first time it is beaten.',
         onclick: () => { const r = App.act('wall', key); if (r.ok) App.toast(r.message); App.render() }
       }),
-      UI.button(h('span', { class: 'place-lab' }, UI.icon('lure', 2), craft ? `Use a Lure · ${s.sides.me.bag.lure}` : 'Set a lure · 30'), {
+      UI.button(h('span', { class: 'place-lab' }, UI.icon('lure', 2), craft ? `Use a Lure · ${get.have('me', 'lure')}` : 'Set a lure · 30'), {
         kind: 'steel', key: 'lure', disabled: !!lureWhy, note: lureWhy || 'A wild creature turns up here tonight.',
         onclick: () => {
           const r = App.act('lure', key)

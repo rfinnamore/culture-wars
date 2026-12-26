@@ -89,8 +89,8 @@
       }
 
       if (get.tired(c.id) && atGuardable) {
-        const note = craft ? (state.sides.me.bag.tonic ? null : 'Brew a Tonic in your Lab first') : missing(40, tokens)
-        actions.push(UI.button(craft ? `Use a Tonic · ${state.sides.me.bag.tonic}` : 'Wake it · 40', { kind: 'steel', key: 'tonic', disabled: !!note, note, onclick: () => { const r = App.act('tonic', c.id); if (r.ok) App.toast(r.message); App.render() } }))
+        const note = craft ? (get.have('me', 'tonic') ? null : 'Brew a Tonic in your Lab first') : missing(40, tokens)
+        actions.push(UI.button(craft ? `Use a Tonic · ${get.have('me', 'tonic')}` : 'Wake it · 40', { kind: 'steel', key: 'tonic', disabled: !!note, note, onclick: () => { const r = App.act('tonic', c.id); if (r.ok) App.toast(r.message); App.render() } }))
       }
 
       if (atGuardable) {
@@ -150,6 +150,7 @@
           h('p', { class: 'creatures-voice' }, `“${voiceLine(c)}”`),
           h('p', { class: 'creatures-doing' }, UI.doing(c).join(' ')),
           habit(c),
+          UI.boosts && UI.boosts(c),
           actions)
       ],
       foot

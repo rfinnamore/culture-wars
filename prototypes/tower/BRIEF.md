@@ -7,7 +7,7 @@
 
 | Place | Its one job | Rule |
 |---|---|---|
-| Lab (in the tower) | brew | two materials make a potion; one recipe a season makes two at a time |
+| Lab (in the tower) | brew and discover | three known recipes; the rest is found by mixing two or three materials. One creature a day helps and signs what is made |
 | Apothecary | trade | buy from rivals, sell your own goods, buy creatures |
 | Farm | steady work | 2 of the creature's own material, even when it is tired |
 | Forest | luck | 1 material of any kind; 35 in 100 a wild creature follows home. Only if awake |
