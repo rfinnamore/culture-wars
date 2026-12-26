@@ -79,3 +79,4 @@ body.still .bob>*,body.still .lesson-hole{animation:none}
 .dusk{display:flex;align-items:center;gap:8px;color:var(--sand)}.dusk span{display:grid;gap:2px}.dusk b{font:400 20px/1 var(--px)}.dusk small{font:400 18px/1 var(--px);color:var(--muted);white-space:nowrap}.dusk small.bad{color:var(--red)}
 .today{display:grid;gap:6px}.today p{display:flex;align-items:center;gap:7px;font:400 20px/1.1 var(--px);color:var(--muted)}.today b{font-weight:400;color:var(--sand)}
 .fight-clock{display:block;text-align:right;font:400 20px/1 var(--px);color:var(--muted);margin-bottom:6px}.pal.gone{opacity:.45}
+.tmap-info .tmap-one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

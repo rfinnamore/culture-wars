@@ -241,8 +241,8 @@
       else if (ts.some((t) => t.what === 'hunt')) act = 'Hunt'
       info = h('div', { class: 'tmap-info' },
         h('div', { class: 'tmap-head' }, h('h2', {}, UI.landName(selKeyNow)), ownerEl),
-        h('p', {}, detail),
-        visitor && h('p', { class: 'muted' }, `A wild ${UI.species(visitor).name} is here`),
+        UI.quiet ? h('p', { class: 'tmap-one' }, detail, visitor && h('span', { class: 'muted' }, ` · wild ${UI.species(visitor).name}`)) : h('p', {}, detail),
+        !UI.quiet && visitor && h('p', { class: 'muted' }, `A wild ${UI.species(visitor).name} is here`),
         h('div', { class: 'tmap-open' }, UI.button(act, { kind: act === 'Attack' || act === 'Hunt' || (act === 'Guard' && !guard) ? 'gold' : 'steel', key: `open:${selKeyNow}`, onclick: () => { App.ui.arm = false; App.open('place', { key: selKeyNow }) } })))
     }
     const marches = s.sides.me.marches
