@@ -7,9 +7,11 @@ import { SCRIPTS as TURF, globals as turfGlobals, page as turfPage } from '../tu
 
 const at = (p) => new URL(p, import.meta.url), read = (p) => readFileSync(at(p), 'utf8')
 export const RULES = { standing: true, staggered: true, redraw: true, tries: 2, tonics: 1, walls: 2, release: true, craft: true }
+/** Ryan is choosing a name (2026-12-26). This is the only place to change it. */
+export const TITLE = 'Untitled Wizard Game', LINK = 'https://rfinnamore.github.io/culture-wars/wizards/'
 /** Runs before the shared screens. */
 export const MODE = `globalThis.MODE = {
-  save: 'cw-tower-season', first: 'home', door: true, quiet: true, rules: ${JSON.stringify(RULES)},
+  save: 'cw-tower-season', first: 'home', door: true, title: '${TITLE}', quiet: true, rules: ${JSON.stringify(RULES)},
   tabs: [['home', 'Home', 'tower'], ['map', 'Map', 'map'], ['creatures', 'Creatures', 'vault'], ['season', 'Season', 'ranks']]
 }`
 const urls = TURF.map((p) => new URL(`../turf/ui/${p}`, import.meta.url)), bot = urls.findIndex((u) => u.pathname.endsWith('/turf/bot.js'))
@@ -24,7 +26,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c'), old = await turfPage()
   const styles = old.slice(old.indexOf('<style>') + 7, old.indexOf('</style>')), fx = old.slice(old.lastIndexOf('<script>'))
   const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Culture Wars</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${TITLE}</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0b0a1e">
+<meta property="og:title" content="${TITLE}"><meta property="og:description" content="Raise a tower. Take the map."><meta property="og:image" content="${LINK}preview.png"><meta property="og:url" content="${LINK}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
 <style>${styles}\n${read('tower.css')}</style></head><body>
 <script>${Object.entries(globals()).map(([k, v]) => `globalThis.${k}=${json(v)}`).join(';')};${MODE}</script>

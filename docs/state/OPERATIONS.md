@@ -187,3 +187,10 @@ Not before Ryan says so. On top of the usual order (database first, then the sit
 6. Set `VITE_TURF: '1'` in `deploy-web.yml`. Without it the site is still the old game.
 7. Check signed in: join, one march, one night. `select * from turf.check_books()` and `select * from turf.faults` must be empty.
 **Brake:** `select turf.pause(true)`. Nothing is lost while it is on.
+
+## The friends' test build (Ryan, 2026-12-26)
+His words: "for this test build make it so theres no discord, just have 5 profiles that my friends can choose and put their name on, no need for passwords since we are all friends for now then publish it to a playable state for us and give me the link".
+- **Link:** https://rfinnamore.github.io/culture-wars/wizards/
+- **What it is:** one self-contained file, `prototypes/tower/index.html`, copied to `web/public/wizards/index.html` **on `main` only**, with `preview.png` beside it. No server, no database, no accounts. Names and seasons stay in the browser that made them.
+- **To publish again:** build and run `walk.cjs` here, then in a separate worktree of `origin/main` replace those two files and nothing else, commit and push. Don't merge this branch into `main`: that would change `/turf/` and the live game.
+- **A change to the rules or the bots ends running seasons,** because `BUILD` changes and a saved season is replayed from its moves. Profiles stay. Tell Ryan before publishing one.

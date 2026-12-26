@@ -396,7 +396,7 @@ def shop():
     return g, 104
 
 
-ROBES = {'blue': 'hgfe', 'red': 'PPon', 'green': 'vuts', 'gold': 'DCBA'}
+ROBES = {'blue': 'hgfe', 'red': 'PPon', 'green': 'vuts', 'gold': 'DCBA', 'grey': 'dcba'}
 
 
 def wizard(robe='hgfe'):
@@ -432,4 +432,4 @@ if __name__ == '__main__':
         Size.k = .44  # and on the isle
         paint.save(f'wizard-{name}-small', wizard(robe).pixels(), 19, 23, HERE / 'art')
         Size.k = 1.0
-    print('painted 17')
+    print('painted 20')

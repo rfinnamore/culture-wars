@@ -46,8 +46,6 @@
 .door-card{display:grid;gap:14px}.door-card h2{text-align:center;font-size:34px}
 .door-you{display:grid;place-items:end center;height:min(230px,34vh);background:radial-gradient(#2c2a6e 0 46%,transparent 46%)}.door-wizard.big{width:auto;height:min(200px,30vh)}
 .door-card input{height:54px;padding:0 14px;border:0;background:#0b0714;color:var(--sand);font:400 26px/1 var(--px);text-align:center;box-shadow:inset 0 0 0 3px var(--line);width:100%;box-sizing:border-box;border-radius:0}.door-card input:focus{outline:3px solid var(--mint)}
-.door-robes{display:flex;justify-content:center;gap:12px}.robe{width:52px;height:52px;border:0;cursor:pointer;box-shadow:inset 0 0 0 3px #0d0a1a,inset 0 -9px 0 #0006}.robe[aria-pressed=true]{box-shadow:inset 0 0 0 3px #0d0a1a,inset 0 -9px 0 #0006,0 0 0 3px var(--gold)}
-.robe.blue{background:#4a4bab}.robe.red{background:#d8404a}.robe.green{background:#74bb4c}.robe.gold{background:#eab656}
 .door-pals{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pal{padding:4px 4px 10px;gap:6px;min-width:0}
 .pal-art{position:relative;display:block;width:100%;height:clamp(118px,20vh,150px);overflow:hidden;background:#0b0a1e}.pal-art img{position:absolute;left:50%;top:-66px;width:224px;margin-left:-112px;max-width:none}.pal-art canvas{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}
 .pal b{font-weight:400;font-size:24px;color:var(--sand)}.pal-home{display:flex;align-items:center;gap:6px;font-size:18px;color:var(--muted)}
@@ -70,3 +68,6 @@ body.learning .top .purse{margin-right:62px}body.first .top,body.first .tabs,bod
 body.still .bob>*,body.still .door-map,body.still .lesson-hole{animation:none}
 @media (prefers-reduced-motion:reduce){.bob>*,.door>.door-map,.lesson-hole{animation:none}}
 @media (max-width:359px){.tw-goods .choice{font-size:15px}.lesson-say p{font-size:22px}}
+.door-top h1{font-size:clamp(46px,15vw,72px);max-width:6.2em;margin:0 auto}.door{grid-template-rows:minmax(0,1fr) auto}.door-top{align-self:center}.door.room{grid-template-rows:1fr}
+.door-foot h2{text-align:center;font-size:28px}.who{min-height:56px}.who .pic{background:#2c2a6e;place-items:end center}.who .pic img{width:38px}.who.free .pic{opacity:.8}.who.free b{color:var(--muted)}.who .end canvas{display:block;image-rendering:pixelated;margin:-2px 0}.who.wiping{box-shadow:inset 0 0 0 3px var(--red)}
+@media (max-height:620px){.who{min-height:48px;padding-block:0}.who .pic{height:46px}.door-top h1{font-size:44px}.door{padding-top:10px;padding-bottom:10px}.door-foot{gap:5px;padding:8px}}

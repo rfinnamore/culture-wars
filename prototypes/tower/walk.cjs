@@ -1,7 +1,7 @@
 // Walks through the page as a brand-new player in a real browser, by touch, and measures every screen: words on it, and creatures against what they stand in.
-// Usage: node prototypes/tower/walk.cjs [WIDTHxHEIGHT] [folder for pictures] [home]     Needs playwright-core and Chromium: set PLAYWRIGHT and CHROMIUM if they aren't here.
+// Usage: node prototypes/tower/walk.cjs [WIDTHxHEIGHT] [folder for pictures] [home] [nosave]     nosave: in a window that refuses to save, like a preview inside another app.     Needs playwright-core and Chromium: set PLAYWRIGHT and CHROMIUM if they aren't here.
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/data/brightspace-mcp/node_modules/playwright-core'), fs = require('fs'), path = require('path')
-const [size = '390x844', out = '', home = 'canopy'] = process.argv.slice(2), [width, height] = size.split('x').map(Number)
+const [size = '390x844', out = '', home = 'canopy', nosave = ''] = process.argv.slice(2), [width, height] = size.split('x').map(Number)
 const MOST_WORDS = 45 // on one screen, the names of places on the map and what is printed on a card left out
 const FILLS = [50, 100] // a portrait: how much of its frame's height the creature takes up, in percent
 const STANDS = [10, 35] // a creature in a landscape: how much of the scene's height
@@ -30,6 +30,7 @@ const measure = () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/data/pw-browsers/chromium-1255/chrome-linux64/chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] })
   const page = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: width < 900 ? 3 : 1, hasTouch: true })).newPage(), wrong = [], rows = []
   page.on('pageerror', (e) => wrong.push(`error: ${e.message}`)); page.on('console', (m) => m.type() === 'error' && wrong.push(`console: ${m.text()}`))
+  if (nosave) await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError') } }))
   if (out) { fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true }) }
   let n = 0, words = 0
   const look = async (name) => {
@@ -40,7 +41,7 @@ const measure = () => {
   }
   const tap = (key) => page.locator(`[data-key="${key}"]`).tap({ timeout: 5000 })
   await page.goto(`file://${path.join(__dirname, 'index.html')}`); await look('front door')
-  await tap('discord'); await page.locator('[data-key="you"]').fill('Ryan'); await tap('robe:red'); await look('who are you'); await tap('ashore')
+  await tap('slot:2'); await page.locator('[data-key="you"]').fill('Ryan'); await look('who are you'); await tap('ashore')
   await tap(`pal:${home}`); await look('companion'); await tap('take-pal')
   // The lesson: do what it says, and only that.
   const began = Date.now(); let taps = 0, idle = 0, before = '', same = 0, was = ''
@@ -73,7 +74,8 @@ const measure = () => {
     await page.evaluate(() => App.open('place', { key: App.game.get.targets('me')[0].key })); await look('their land'); await tap('close')
     await tap('tab:creatures'); await look('creatures'); await page.locator('[data-key^="creature:"]').first().tap(); await look('one creature'); await tap('close')
     await tap('tab:home'); await tap('end-day'); if (await page.locator('[data-key="end-day"]').count()) await tap('end-day'); await look('night'); await tap('next'); await tap('tab:season'); await look('season')
-    await page.reload(); await look('coming back'); await tap('resume'); await look('day two')
+    if (nosave) await page.evaluate(() => App.leave()); else await page.reload()
+    await look('coming back'); await tap('slot:2'); await look('day two')
   }
   console.log(rows.join('\n')); console.log(`${size} ${home}: ${n} screens, ${Math.round(words / n)} words on average. Lesson: ${taps} taps, ${took} s for a machine.`)
   console.log(wrong.length ? `WRONG:\n${wrong.join('\n')}` : 'Nothing wrong.'); await browser.close(); process.exit(wrong.length ? 1 : 0)

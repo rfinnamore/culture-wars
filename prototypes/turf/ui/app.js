@@ -5,13 +5,17 @@
   const MODE = globalThis.MODE || {}, FIRST = MODE.first || 'map'
   const TABS = MODE.tabs || [['map', 'Map', 'map'], ['creatures', 'Creatures', 'vault'], ['exchange', 'Exchange', 'exchange'], ['season', 'Season', 'ranks']]
   const { h } = Kit, SAVE = MODE.save || 'cw-turf-season', SEEN = 'cw-turf-seen', PLAYED = 'cw-turf-played'
-  const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
-  const write = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)) } catch { /* private window: play on without saving */ } }
+  // Some windows can't save: private ones, previews inside another app, full storage. Then `held` remembers until the page closes, so the game still works.
+  const held = new Map()
+  // A page with profiles keeps everything once for each: 'key:3' belongs to the third. Without profiles the key stays as it is.
+  const own = (k, slot = App.slot) => (slot ? `${k}:${slot}` : k)
+  const read = (key, slot) => { const k = own(key, slot); if (held.has(k)) return JSON.parse(held.get(k)); try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
+  const write = (key, v, slot) => { const k = own(key, slot); try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); held.delete(k) } catch { held.set(k, JSON.stringify(v)) } }
   const data = { layout: LAYOUT, manifest: MANIFEST }
   let run = null, root, head, main, tabs, veil, toasts, lastTop = null
 
   const App = globalThis.App = {
-    game: null, tabs: {}, sheets: {}, stack: [], ui: { tab: FIRST },
+    slot: null, game: null, tabs: {}, sheets: {}, stack: [], ui: { tab: FIRST },
 
     /** A new season. Replaces a saved one. */
     begin({ seed = Math.floor(Math.random() * 1e9) + 1, home, level, rules = MODE.rules }) {
@@ -22,7 +26,7 @@
     /** A game that is never saved, for the lesson. */
     practise({ seed, home, rules }) { run = { practice: true, log: [] }; App.game = createTurf(data, seed, home, 'easy', rules); App.stack = []; App.ui = { tab: FIRST } },
     /** The saved season, or null: { home, level, day }. A season saved by an older build of the rules can't be replayed. */
-    saved() { const s = read(SAVE); return s && s.build === BUILD ? s : null },
+    saved(slot) { const s = read(SAVE, slot); return s && s.build === BUILD ? s : null },
     /** The engine is deterministic, so a season is its seed and the list of what the player did. */
     resume() {
       run = App.saved(); App.game = createTurf(data, run.seed, run.home, run.level, run.rules || MODE.rules)
@@ -52,6 +56,10 @@
     /** Swap the top window for another, so closing goes back past both. */
     swap(name, args = {}) { App.stack.pop(); App.open(name, args) },
     close() { App.stack.pop(); App.render() },
+    /** Profiles: whose things are read and written, a look at somebody else's, and a clean slate. */
+    use(slot) { App.slot = slot }, peek: (k, slot) => read(k, slot), wipe(slot, ...more) { for (const k of [SAVE, SEEN, PLAYED, ...more]) write(k, null, slot) },
+    /** Can this window remember anything after it closes? */
+    saves() { try { localStorage.setItem('cw-can-save', '1'); localStorage.removeItem('cw-can-save'); return true } catch { return false } },
     /** Small things to remember on this device. */
     note: (k, v) => (v === undefined ? read(k) : write(k, v)),
     toast(text, bad = false) {

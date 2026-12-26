@@ -17,7 +17,8 @@
 Farm and forest share one trip a day for each guard that has stood a night, and at least one. The places' jobs are my design; the sketch only names them.
 
 **The way in (Ryan, 2026-12-26: "package the whole thing from login to ENGAGING tutorial to game now like a real new player will be onboarded"):** front door, name and robe, companion, lesson, first season.
-- `door.js`: sign-in is a stand-in. This page is offline and can't reach Discord; in the app that button is Supabase's Discord login.
+- `door.js`: five profiles instead of a sign-in, one robe each, kept on one device (`App.use(slot)`). No passwords. Real Discord sign-in belongs to the server version.
+- **When a window can't save** (a preview inside another app, a private window), everything is held in memory until it closes. Before 2026-12-26 that sent Ryan back to the front door after picking a companion; `walk.cjs ... nosave` plays that case.
 - `lesson.js`: a practice game on the real rules, led by the companion. Six chapters: a fight, land and a guard, work and the night, potions, selling, ready. About 44 taps. It can be skipped or replayed at any time, carries on after a reload at the same chapter, and gives nothing. The first fight can't be lost; the second can, and starts again.
 - The companion is one of the six creatures everybody starts with, so it is no advantage.
 - `rules.calm`: in a first season nobody moves before the player has. Before, a rival could take a guard before the first tap.
