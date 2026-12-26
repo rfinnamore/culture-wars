@@ -63,6 +63,7 @@
         let gain
         if (t.what === 'attack') {
           let land = 2 + (get.owned(side).some((x) => get.fits(x.id, t.key)) ? 2 : 0) + (t.key === 'the-gate' || t.key === 'signal-hill' ? 2 : 0)
+          if (style.variety && get.scarce) land += style.variety * get.scarce(side, t.key)
           gain = style.land * land
           if (t.foe) {
             const f = info(t.foe)

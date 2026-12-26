@@ -1,0 +1,60 @@
+// Gathering, brewing, selling and the Great Work, behind rules.craft. Usage: node --test prototypes/turf/test_craft.mjs
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import '../war/rules.js'
+import './fight.js'
+import './engine.js'
+import './bot.js'
+
+const { createTurf, TurfBot } = globalThis
+const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
+const data = { layout: read('../world/layout.json'), manifest: read('../roster/manifest.json') }
+const make = (craft = true, home = 'canopy', seed = 3) => createTurf(data, seed, home, 'full', { standing: true, redraw: true, tries: 2, tonics: 1, walls: 2, seats: 6, release: true, craft })
+const good = (r) => { assert.ok(r.ok, r.error); return r }
+const bad = (g, side, ...a) => { const before = JSON.stringify(g.state), r = g.play(side, ...a); assert.equal(r.ok, false, a.join(' ')); assert.match(r.error, /^[A-Z].{5,}[.!]$/); assert.equal(JSON.stringify(g.state), before); return r.error }
+const quietNight = (g) => { const keep = TurfBot.turn; TurfBot.turn = () => {}; try { good(g.act('endDay')) } finally { TurfBot.turn = keep } }
+const vault = (g, side = 'me') => g.get.owned(side).filter((c) => c.place === 'vault')
+
+test('switched off, none of it exists', () => {
+  const g = createTurf(data, 3, 'canopy', 'full', { seats: 6 }); for (const a of ['gather', 'brew', 'master', 'offer', 'withdraw', 'take']) assert.equal(g.act(a, 'x').error, 'Unknown action.')
+  assert.ok(!('offers' in g.state) && !('bag' in g.state.sides.me) && !('goodsSold' in g.state.books.me))
+})
+test('a gatherer is busy all day, is never tired and brings its own habitat’s material at night', () => {
+  const g = make(), [a, b] = vault(g); good(g.act('gather', a.id))
+  for (const step of [['gather', a.id], ['post', a.id, 'greywater'], ['show', a.id], ['list', a.id, 60], ['march', a.id, g.get.targets('me')[0].key, g.get.targets('me')[0].what]]) bad(g, 'me', ...step)
+  assert.equal(g.get.trips('me'), 1); good(g.act('gather', b.id)); quietNight(g)
+  assert.equal(g.state.sides.me.bag.sap, 4); assert.equal(g.get.tired(a.id), false); assert.equal(g.get.away(a.id), false); good(g.act('gather', a.id))
+})
+test('a Tonic cannot make one creature gather and march on the same day', () => {
+  const g = make(), [a] = vault(g); a.rested = 4; g.state.sides.me.bag.tonic = 1; good(g.act('gather', a.id)); assert.match(bad(g, 'me', 'tonic', a.id), /out gathering/); a.rested = 1; a.marched = false; const t = g.get.targets('me')[0]; assert.match(bad(g, 'me', 'march', a.id, t.key, t.what), /out gathering/)
+})
+test('one gatherer for each standing guard, and always one', () => {
+  const g = make(); for (const c of g.get.owned('me').filter((x) => x.place === 'guard')) good(g.act('recall', c.id))
+  const [a, b] = vault(g); good(g.act('gather', a.id)); assert.match(bad(g, 'me', 'gather', b.id), /one gatherer for each guard/)
+})
+test('a tired creature may gather and stays tired, unless the rule is off; guards and other people’s creatures may not', () => {
+  const h = make({ tired: false }), [z] = vault(h); z.rested = 3; bad(h, 'me', 'gather', z.id)
+  const g = make(), [a] = vault(g); a.rested = 4; good(g.act('gather', a.id)); assert.equal(g.get.tired(a.id), true); bad(g, 'me', 'gather', g.get.owned('me').find((c) => c.place === 'guard').id); bad(g, 'me', 'gather', vault(g, 'vesper')[0].id) })
+test('brewing takes one of each kind; a mastered recipe makes two', () => {
+  const g = make(), bag = g.state.sides.me.bag; assert.match(bad(g, 'me', 'brew', 'tonic'), /sap/); bag.sap = 2; bag.salt = 2; good(g.act('brew', 'tonic')); assert.equal(bag.tonic, 1)
+  good(g.act('master', 'tonic')); bad(g, 'me', 'master', 'lure'); good(g.act('brew', 'tonic')); assert.deepEqual([bag.sap, bag.salt, bag.tonic], [0, 0, 3]); bad(g, 'me', 'brew', 'gold')
+})
+test('potions replace the shop: they come out of the bag and cost no Tokens', () => {
+  const g = make(), me = g.state.sides.me, [a] = vault(g); a.rested = 3; bad(g, 'me', 'tonic', a.id); bad(g, 'me', 'wall', 'greywater'); bad(g, 'me', 'lure', 'greywater')
+  Object.assign(me.bag, { tonic: 2, ward: 1, lure: 1 }); good(g.act('tonic', a.id)); a.rested = 3; bad(g, 'me', 'tonic', a.id); good(g.act('wall', 'greywater')); if (!g.state.land.greywater.visitor) good(g.act('lure', 'greywater'))
+  assert.equal(me.tokens, 60); assert.equal(me.bag.tonic, 1); assert.equal(me.bag.ward, 0)
+})
+test('selling: the good is held, the price has limits, 5% is destroyed and the books balance', () => {
+  const g = make(), me = g.state.sides.me, v = g.state.sides.vesper; me.bag.tonic = 2; bad(g, 'me', 'offer', 'tonic', 19); bad(g, 'me', 'offer', 'tonic', 81); bad(g, 'me', 'offer', 'salt', 10); good(g.act('offer', 'tonic', 40)); good(g.act('offer', 'tonic', 41)); assert.equal(me.bag.tonic, 0)
+  const [x, y] = g.state.offers; bad(g, 'me', 'take', x.id); bad(g, 'vesper', 'withdraw', x.id); good(g.play('vesper', 'take', x.id)); bad(g, 'marrow', 'take', x.id); bad(g, 'vesper', 'take', y.id); good(g.act('withdraw', y.id))
+  assert.equal(me.tokens, 98); assert.equal(v.tokens, 20); assert.equal(v.bag.tonic, 1); assert.equal(me.bag.tonic, 1); for (const s of ['me', 'vesper']) assert.equal(g.state.sides[s].tokens, 60 + Object.values(g.state.books[s]).reduce((n, q) => n + q, 0))
+})
+test('the Great Work is the score: every unit counts, and full sets count extra', () => {
+  const g = make(); quietNight(g); const me = g.state.sides.me; assert.deepEqual(Object.values(me.work).filter((x) => x), [me.points]); assert.ok(me.work.sap >= 2)
+  Object.assign(me.work, { quicksilver: 3, sulphur: 2, salt: 5 }); quietNight(g); const w = Object.values(me.work); assert.equal(me.points, w.reduce((a, b) => a + b, 0) + 4 * 2)
+})
+test('the familiar brings its home’s material once a day, whatever else happens', () => {
+  const g = make(true, 'geothermal'); good(g.act('send')); assert.match(bad(g, 'me', 'send'), /already out/); quietNight(g); assert.equal(g.state.sides.me.bag.sulphur, 2); good(g.act('send'))
+  bad(make({ familiar: 0 }), 'me', 'send')
+})
