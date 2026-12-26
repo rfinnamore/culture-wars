@@ -11,7 +11,8 @@ _Direction, not built. His words and my design: [BIG-PICTURE.md](state/BIG-PICTU
 - **People collect enough creatures for farming and for fighting.** No familiar that gathers for you (2026-12-26). Towers house 25 (his number) and everybody starts with six.
 - **The home is a place you see:** tower with a Lab, Apothecary, farm, forest and lake, each with its own job. From his sketch.
 - **Secret potions are found by mixing, never listed, and can be sold. What a creature helps make carries a small effect of its own** (2026-12-26).
-- **The name "Culture Wars" goes** (2026-12-26: it "doesnt fit"). Ryan is choosing; the test build says "Untitled Wizard Game", set in `prototypes/tower/build.mjs`.
+- **The game is called Sennight** (Ryan, 2026-12-26: "I like Sennight"): an old word for a week, and a season is seven nights. "Culture Wars" didn't fit. So far only the test build carries it; the live game, the repo and the web address keep the old name until the switch.
+- **One shared world for the five friends comes next, online** (Ryan, 2026-12-26: "yes"). It may change the hosted database, in its own schema.
 - **Friends may play the offline test build now** (2026-12-26). The live game with accounts still waits for M7.
 - **Tokens stay, for players selling what they make.** Nobody can produce everything, so it pays to specialize.
 - **The season's prize:** a creature in that season's own look, a badge, and something for the winner's Apothecary.

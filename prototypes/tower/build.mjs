@@ -7,19 +7,20 @@ import { SCRIPTS as TURF, globals as turfGlobals, page as turfPage } from '../tu
 
 const at = (p) => new URL(p, import.meta.url), read = (p) => readFileSync(at(p), 'utf8')
 export const RULES = { standing: true, staggered: true, redraw: true, tries: 2, tonics: 1, walls: 2, release: true, craft: true }
-/** Ryan is choosing a name (2026-12-26). This is the only place to change it. */
-export const TITLE = 'Untitled Wizard Game', LINK = 'https://rfinnamore.github.io/culture-wars/wizards/'
+/** Ryan's choice, 2026-12-26: an old word for a week, and a season is seven nights. This is the only place to change it. */
+export const TITLE = 'Sennight', LINK = 'https://rfinnamore.github.io/culture-wars/wizards/'
 /** Runs before the shared screens. */
 export const MODE = `globalThis.MODE = {
   save: 'cw-tower-season', first: 'home', door: true, title: '${TITLE}', quiet: true, rules: ${JSON.stringify(RULES)},
   tabs: [['home', 'Home', 'tower'], ['map', 'Map', 'map'], ['creatures', 'Creatures', 'vault'], ['season', 'Season', 'ranks']]
 }`
 const urls = TURF.map((p) => new URL(`../turf/ui/${p}`, import.meta.url)), bot = urls.findIndex((u) => u.pathname.endsWith('/turf/bot.js'))
-export const SCRIPTS = [...urls.slice(0, bot + 1), at('../turf/craft-bot.js'), ...urls.slice(bot + 1), at('tower.js'), at('door.js'), at('lesson.js')]
+export const SCRIPTS = [...urls.slice(0, bot + 1), at('../turf/craft-bot.js'), ...urls.slice(bot + 1), at('tower.js'), at('title.js'), at('door.js'), at('lesson.js')]
 export function globals() {
   const g = turfGlobals()
   for (const f of readdirSync(at('art/')).filter((x) => x.endsWith('.png')).sort()) g.ART[f.slice(0, -4)] = `data:image/png;base64,${readFileSync(at(`art/${f}`)).toString('base64')}`
-  g.BUILD = createHash('sha256').update(g.BUILD + read('../turf/craft-bot.js') + MODE).digest('hex').slice(0, 12)
+  // The title is not a rule: a new name must not end anybody's season, so the hash still sees the first one.
+  g.BUILD = createHash('sha256').update(g.BUILD + read('../turf/craft-bot.js') + MODE.replace(`title: '${TITLE}'`, "title: 'Untitled Wizard Game'")).digest('hex').slice(0, 12)
   return g
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

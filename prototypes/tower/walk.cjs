@@ -41,7 +41,7 @@ const measure = () => {
   }
   const tap = (key) => page.locator(`[data-key="${key}"]`).tap({ timeout: 5000 })
   await page.goto(process.env.PAGE || `file://${path.join(__dirname, 'index.html')}`); await look('front door')
-  await tap('slot:2'); await page.locator('[data-key="you"]').fill('Ryan'); await look('who are you'); await tap('ashore')
+  await page.waitForTimeout(1200); await tap('slot:2'); await look('a robe'); await tap('play'); await page.locator('[data-key="you"]').fill('Ryan'); await look('who are you'); await tap('ashore')
   await tap(`pal:${home}`); await look('companion'); await tap('take-pal')
   // The lesson: do what it says, and only that.
   const began = Date.now(); let taps = 0, idle = 0, before = '', same = 0, was = ''
@@ -75,7 +75,7 @@ const measure = () => {
     await tap('tab:creatures'); await look('creatures'); await page.locator('[data-key^="creature:"]').first().tap(); await look('one creature'); await tap('close')
     await tap('tab:home'); await tap('end-day'); if (await page.locator('[data-key="end-day"]').count()) await tap('end-day'); await look('night'); await tap('next'); await tap('tab:season'); await look('season')
     if (nosave) await page.evaluate(() => App.leave()); else await page.reload()
-    await look('coming back'); await tap('slot:2'); await look('day two')
+    await look('coming back'); await tap('play'); await look('day two')
   }
   console.log(rows.join('\n')); console.log(`${size} ${home}: ${n} screens, ${Math.round(words / n)} words on average. Lesson: ${taps} taps, ${took} s for a machine.`)
   console.log(wrong.length ? `WRONG:\n${wrong.join('\n')}` : 'Nothing wrong.'); await browser.close(); process.exit(wrong.length ? 1 : 0)

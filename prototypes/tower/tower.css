@@ -31,18 +31,24 @@
 .ask{border:0;background:none;padding:0;margin-left:10px;width:44px;height:44px;margin-block:-10px;display:inline-grid;place-items:center;cursor:pointer;vertical-align:middle}
 .hint{display:flex;align-items:center;gap:10px;background:#2a1c10;box-shadow:inset 0 0 0 3px #96602f;padding:6px 4px 6px 8px;color:var(--sand)}.hint canvas{flex:none;image-rendering:pixelated}.hint p{flex:1;font-size:15px;line-height:1.3}.hint .x{border:0;background:none;color:var(--gold);font:400 22px/1 var(--px);min-width:44px;min-height:44px;cursor:pointer}
 
-/* The front door */
-.door{position:relative;height:100%;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;padding:calc(7vh + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box;background:#141d4a}
-.door>*{position:relative;z-index:1;width:min(400px,100%)}
-.door>.door-map{--w:max(112vw,104vh);position:absolute;z-index:0;width:auto;inset:0;image-rendering:pixelated;background-size:calc(var(--w)*4) auto;background-repeat:no-repeat;animation:door-sail 46s ease-in-out infinite alternate}
-@keyframes door-sail{from{background-position:0 0}to{background-position:calc(100vw - var(--w)) calc(100vh - var(--w)*1.19)}}
-.door-top{text-align:center}.door-top h1{font:400 clamp(58px,19vw,84px)/.82 var(--px);color:var(--sand);text-shadow:4px 0 #0d0a1a,-4px 0 #0d0a1a,0 4px #0d0a1a,0 -4px #0d0a1a,4px 4px #0d0a1a,-4px 4px #0d0a1a,4px -4px #0d0a1a,-4px -4px #0d0a1a,0 10px #0d0a1a}
-.door-top p{display:inline-block;margin-top:20px;padding:7px 12px 8px;background:#0b0714;color:#ffe6a8;font:400 22px/1.1 var(--px)}
-.door-cast{display:flex;justify-content:center;align-items:flex-end;gap:4px;align-self:end;margin-bottom:-6px}.door-cast canvas,.door-wizard{image-rendering:pixelated;flex:none}.door-wizard{width:126px}
-.door-foot{display:grid;gap:8px;background:#0b0714e6;box-shadow:0 0 0 3px #0d0a1a,0 0 0 6px var(--stone-lo);padding:12px;box-sizing:border-box}
-.door-small{font-size:13px;line-height:1.35;color:var(--muted);text-align:center}.door-small.test{color:var(--gold)}
+/* The title screen: everything is placed by title.js in drawn pixels of the night behind it */
+.overture{position:relative;height:100%;overflow:hidden;background:#191529}
+.title-sky{position:absolute;left:0;top:0;image-rendering:pixelated}
+.title-logo{position:absolute;left:50%;transform:translateX(-50%);margin:0;z-index:1;pointer-events:none}.title-logo img{width:100%;height:auto;image-rendering:pixelated}
+.overture.first .title-logo{animation:title-rise .9s steps(9) both}.overture.first .title-panel{animation:title-up .5s steps(6) .5s both}
+@keyframes title-rise{from{opacity:0;translate:0 26px}to{opacity:1;translate:0 0}}@keyframes title-up{from{translate:0 100%}to{translate:0 0}}
+.title-spot{position:absolute;border:0;padding:0;background:none;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;min-width:44px}
+.title-spot span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 19px/1.1 var(--px);color:var(--sand);text-shadow:2px 0 #0d0a1a,-2px 0 #0d0a1a,0 2px #0d0a1a,0 -2px #0d0a1a,2px 2px #0d0a1a,-2px 2px #0d0a1a}
+.title-spot[aria-pressed=true] span{color:var(--gold)}.title-spot:focus-visible{outline:3px solid var(--mint);outline-offset:-3px}
+.title-panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:min(440px,100%);box-sizing:border-box;display:grid;gap:8px;padding:12px 14px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#0b071400,#0b0714d9 22px)}
+.title-who{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px}.title-who b{display:block;font:400 32px/1 var(--px);color:var(--sand)}.title-who small{display:block;font:400 20px/1.1 var(--px);color:var(--muted);margin-top:3px}.title-moons{width:168px;height:22px;image-rendering:pixelated;flex:none}
+.title-small{display:flex;align-items:center;justify-content:center;gap:16px;min-height:30px;font-size:13px;line-height:1.3;color:var(--muted)}.title-small .door-link{min-width:44px;margin-block:-7px}
+@media (max-width:359px){.title-who b{font-size:27px}.title-moons{width:126px;height:16.5px}}
+
+/* Name and companion */
+.door{position:relative;height:100%;overflow-y:auto;display:grid;align-items:center;justify-items:center;padding:12px 16px;box-sizing:border-box;background:linear-gradient(#0b0714c4,#0b0714c4),var(--night) center bottom/1800px auto no-repeat #0b0714;image-rendering:pixelated}
+.door>*{width:min(400px,100%)}.door-wizard{image-rendering:pixelated;flex:none;width:126px}
 .door-link{border:0;background:none;color:var(--muted);font:400 19px/1 var(--px);min-height:44px;cursor:pointer}
-.door.room{grid-template-rows:1fr;align-items:center;padding-block:12px;overflow-y:auto}
 .door-card{display:grid;gap:14px}.door-card h2{text-align:center;font-size:34px}
 .door-you{display:grid;place-items:end center;height:min(230px,34vh);background:radial-gradient(#2c2a6e 0 46%,transparent 46%)}.door-wizard.big{width:auto;height:min(200px,30vh)}
 .door-card input{height:54px;padding:0 14px;border:0;background:#0b0714;color:var(--sand);font:400 26px/1 var(--px);text-align:center;box-shadow:inset 0 0 0 3px var(--line);width:100%;box-sizing:border-box;border-radius:0}.door-card input:focus{outline:3px solid var(--mint)}
@@ -65,9 +71,6 @@
 .toasts{bottom:calc(var(--tab) + 122px + env(safe-area-inset-bottom))}body.learning .toasts{bottom:auto;top:64px}
 .lesson.free .lesson-say{left:8px;transform:none;width:calc(100% - 90px)}
 body.learning .top .purse{margin-right:62px}body.first .top,body.first .tabs,body.first .tmap-panel{visibility:hidden}body.learning .shut{visibility:hidden}
-body.still .bob>*,body.still .door-map,body.still .lesson-hole{animation:none}
-@media (prefers-reduced-motion:reduce){.bob>*,.door>.door-map,.lesson-hole{animation:none}}
+body.still .bob>*,body.still .lesson-hole{animation:none}
+@media (prefers-reduced-motion:reduce){.bob>*,.lesson-hole,.overture.first .title-logo,.overture.first .title-panel{animation:none}}
 @media (max-width:359px){.tw-goods .choice{font-size:15px}.lesson-say p{font-size:22px}}
-.door-top h1{font-size:clamp(46px,15vw,72px);max-width:6.2em;margin:0 auto}.door{grid-template-rows:minmax(0,1fr) auto}.door-top{align-self:center}.door.room{grid-template-rows:1fr}
-.door-foot h2{text-align:center;font-size:28px}.who{min-height:56px}.who .pic{background:#2c2a6e;place-items:end center}.who .pic img{width:38px}.who.free .pic{opacity:.8}.who.free b{color:var(--muted)}.who .end canvas{display:block;image-rendering:pixelated;margin:-2px 0}.who.wiping{box-shadow:inset 0 0 0 3px var(--red)}
-@media (max-height:620px){.who{min-height:48px;padding-block:0}.who .pic{height:46px}.door-top h1{font-size:44px}.door{padding-top:10px;padding-bottom:10px}.door-foot{gap:5px;padding:8px}}

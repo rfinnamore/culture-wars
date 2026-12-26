@@ -20,7 +20,9 @@ const night = () => { press('tab:home'); press('end-day'); if (top() !== 'night'
 beforeEach(() => { let n = 1; Math.random = () => (n = (n * 48271) % 2147483647) / 2147483647; localStorage.clear(); App.use(null); App.ui = { tab: 'home' }; App.leave() })
 
 /** Signs in as a new player and picks a companion. */
-const join = (home = 'canopy', slot = 1, name = 'Ryan') => { App.render(); press(`slot:${slot}`); const el = find('you'); el.value = name; el.dispatchEvent({ type: 'input', target: el }); press('ashore'); press(`pal:${home}`); press('take-pal') }
+/** Picks one of the five on the title screen and goes in. */
+const go = (slot) => { press(`slot:${slot}`); press('play') }
+const join = (home = 'canopy', slot = 1, name = 'Ryan') => { App.render(); go(slot); const el = find('you'); el.value = name; el.dispatchEvent({ type: 'input', target: el }); press('ashore'); press(`pal:${home}`); press('take-pal') }
 const { Lesson, Door } = globalThis, BEAT = { strike: 'block', block: 'trick', trick: 'strike' }
 /** One tap by somebody who only does what the lesson says. pick(round, plan): the move when it doesn't say. */
 const tapOn = (pick) => {
@@ -41,11 +43,11 @@ test('a new player: sign in, name, robe, companion, lesson, then a real season w
     const own = G().owned('me'), pal = own.filter((c) => c.pal); assert.equal(pal.length, 1); assert.equal(pal[0].name, Door.PALS[home][1]); assert.equal(own.length, 6); assert.equal(me().tokens, 60); assert.equal(me().flasks.length, 0); assert.ok(Object.values(me().bag).every((n) => n === 0)); assert.equal(S().day, 1); assert.equal(S().sides.me.home, home); assert.equal(S().level, 'easy'); assert.ok(App.saved())
   }
 })
-test('sign-in: a name has to be a name', () => { App.render(); press('slot:1'); press('ashore'); assert.match(text(), /2 to 16/); const el = find('you'); for (const bad of ['x', '<b>a</b>', 'a'.repeat(17)]) { el.value = bad; el.dispatchEvent({ type: 'input', target: el }); press('ashore'); assert.equal(Door.player(), null) } assert.ok(!find('take-pal')) })
+test('sign-in: a name has to be a name', () => { App.render(); go(1); press('ashore'); assert.match(text(), /2 to 16/); const el = find('you'); for (const bad of ['x', '<b>a</b>', 'a'.repeat(17)]) { el.value = bad; el.dispatchEvent({ type: 'input', target: el }); press('ashore'); assert.equal(Door.player(), null) } assert.ok(!find('take-pal')) })
 test('lesson: the first fight can’t be lost, whatever the last move is, with any companion', () => { for (const home of HOMES) for (const lastMove of ['strike', 'block', 'trick']) { localStorage.clear(); App.leave(); join(home); let n = 0; while (Lesson.ch === 0 && n++ < 30) { if (S().fight?.done) assert.equal(S().fight.won, true, `${home} ${lastMove}`); tapOn(() => lastMove) } assert.equal(Lesson.ch, 1) } })
 test('lesson: losing the second fight starts it again, and it can still be won', () => { for (const home of HOMES) { localStorage.clear(); App.leave(); join(home); let lost = 0, fights = 0; const n = finishLesson((r, plan) => { if (Lesson.ch !== 1) return BEAT[plan[r]]; if (r === 0) fights++; if (fights > 2) return BEAT[plan[r]]; lost++; return { strike: 'trick', trick: 'block', block: 'strike' }[plan[r]] }); assert.ok(lost >= 6, `${home}: ${lost}`); assert.ok(n < 90) } })
 test('lesson: skipping at any step starts the same real season', () => { for (let steps = 0; steps < 34; steps++) { localStorage.clear(); App.leave(); join('geothermal'); for (let i = 0; i < steps && Lesson.on; i++) tapOn((r, plan) => BEAT[plan[r]]); if (!Lesson.on) break; find('lesson:skip').click(); clean(); assert.equal(Lesson.on, false); assert.equal(G().owned('me').length, 6); assert.equal(me().tokens, 60); assert.equal(S().day, 1); assert.equal(UI.guest, null); press('go:farm'); press('close') } })
-test('lesson: a reload carries on at the same chapter', () => { join('neon-grid'); for (let ch = 0; ch < 6; ch++) { Door.save({ lesson: ch }); App.leave(); assert.equal(Lesson.on, false); press('slot:1'); assert.equal(Lesson.ch, ch); let n = 0; const at = Lesson.ch; while (Lesson.on && Lesson.ch === at && n++ < 40) tapOn((r, plan) => BEAT[plan[r]]); assert.ok(n < 40, `chapter ${ch}`) } })
+test('lesson: a reload carries on at the same chapter', () => { join('neon-grid'); for (let ch = 0; ch < 6; ch++) { Door.save({ lesson: ch }); App.leave(); assert.equal(Lesson.on, false); press('play'); assert.equal(Lesson.ch, ch); let n = 0; const at = Lesson.ch; while (Lesson.on && Lesson.ch === at && n++ < 40) tapOn((r, plan) => BEAT[plan[r]]); assert.ok(n < 40, `chapter ${ch}`) } })
 test('lesson: playing it again later gives nothing and goes back to the season', () => { join('canopy'); finishLesson(); press('go:farm'); press('send'); press('close'); const was = JSON.stringify(S()); press('tab:season'); press('lesson:again'); assert.equal(Lesson.on, true); finishLesson(); assert.equal(JSON.stringify(S()), was) })
 test('first season: nobody has touched anything before the player does', () => { join('canopy'); find('lesson:skip').click(); const p = Door.player(); for (let seed = 1; seed <= 60; seed++) { App.begin({ seed, home: p.home, level: 'easy', rules: { ...globalThis.MODE.rules, calm: true, craft: { pal: p.pal } } }); assert.equal(G().owned('me').length, 6); assert.equal(G().land('me').length, 2); assert.equal(S().acted.length, 0) } })
 test('a window that can’t save still plays from the front door to a real season', () => {
@@ -54,17 +56,23 @@ test('a window that can’t save still plays from the front door to a real seaso
     for (const broken of [null, { getItem: denied, setItem: denied, removeItem: denied, clear() {} }, { getItem: () => null, setItem: denied, removeItem() {}, clear() {} }]) {
       globalThis.localStorage = broken; for (const x of [1, 2, 3, 4, 5]) App.wipe(x, 'cw-tower-player')
       App.ui = { tab: 'home' }; App.leave(); assert.match(text(), /can’t save/); join('canopy'); assert.equal(Lesson.on, true); finishLesson(); assert.equal(G().owned('me').find((c) => c.pal).name, 'Moss'); press('go:farm'); press('hint:farm'); press('close')
-      const was = JSON.stringify(S()); App.leave(); press('slot:1'); assert.equal(JSON.stringify(S()), was)
+      const was = JSON.stringify(S()); App.leave(); press('play'); assert.equal(JSON.stringify(S()), was)
     }
   } finally { globalThis.localStorage = keep; for (const x of [1, 2, 3, 4, 5]) App.wipe(x, 'cw-tower-player') }
 })
 test('five profiles: each friend has their own season, and erasing one leaves the others alone', () => {
   const was = {}; HOMES.forEach((home, i) => { App.leave(); join(home, i + 1, `Friend ${i + 1}`); find('lesson:skip').click(); for (let d = 0; d < i; d++) { night(); press('next') } was[i + 1] = JSON.stringify(S()) })
-  App.leave(); assert.match(text(), /Friend 1/); assert.match(text(), /Friend 4 Day 4/); assert.match(text(), /Free Tap to join/); assert.equal(document.querySelectorAll('.who').length, 5)
-  for (const x of [3, 1, 4, 2]) { press(`slot:${x}`); assert.equal(JSON.stringify(S()), was[x]); assert.equal(Door.player().name, `Friend ${x}`); App.leave() }
-  press('wipe'); press('slot:2'); assert.match(text(), /Tap again to erase/); press('wipe'); assert.match(text(), /Friend 2/); press('wipe'); press('slot:5'); press('slot:2'); press('slot:2'); assert.doesNotMatch(text(), /Friend 2/); press('slot:3'); assert.equal(JSON.stringify(S()), was[3])
+  App.leave(); assert.equal(document.querySelectorAll('.title-spot').length, 5); for (const n of [1, 2, 3, 4]) assert.ok(text().includes(`Friend ${n}`)); assert.match(text(), /Day 4 with/); press('slot:5'); assert.match(text(), /This robe is free/); assert.ok(!find('wipe'))
+  for (const x of [3, 1, 4, 2]) { go(x); assert.equal(JSON.stringify(S()), was[x]); assert.equal(Door.player().name, `Friend ${x}`); App.leave() }
+  press('slot:2'); press('wipe'); assert.match(text(), /Sure\? Erase Friend 2/); press('slot:1'); press('slot:2'); assert.doesNotMatch(text(), /Sure/); press('wipe'); press('wipe'); assert.doesNotMatch(text(), /Friend 2/); assert.match(text(), /This robe is free/); go(3); assert.equal(JSON.stringify(S()), was[3])
+  App.leave(); assert.equal(find('slot:3').getAttribute('aria-pressed'), 'true', 'whoever played last is picked')
 })
-test('somebody who stops half way through joining picks up there', () => { App.render(); press('slot:4'); press('back'); assert.match(text(), /Who’s playing/); press('slot:4'); const el = find('you'); el.value = 'Sam'; el.dispatchEvent({ type: 'input', target: el }); press('ashore'); press('back'); assert.match(text(), /Sam Just arrived/); press('slot:4'); assert.ok(find('take-pal')) })
+test('somebody who stops half way through joining picks up there', () => { App.render(); go(4); press('back'); assert.ok(find('play')); go(4); const el = find('you'); el.value = 'Sam'; el.dispatchEvent({ type: 'input', target: el }); press('ashore'); press('back'); assert.match(text(), /Sam/); assert.match(text(), /Just arrived/); press('play'); assert.ok(find('take-pal')) })
+test('no style name on this page takes over one of the shared screens', () => {
+  const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8'), bare = (css) => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?:^|[},])\s*\.([\w-]+)\s*(?=[{,])/g)].map((m) => m[1]))
+  const mine = bare(read('tower.css')), inside = new Set([...['ui.css', 'battle.css', 'place.css', 'night.css', 'creatures.css', 'exchange.css'].map((f) => read(`../turf/ui/${f}`)).join('\n').matchAll(/\.([\w-]+)/g)].map((m) => m[1]))
+  assert.deepEqual([...mine].filter((x) => inside.has(x) && !['toasts'].includes(x)), [])
+})
 test('places explain themselves once, and again when asked', () => { begin(); press('go:lake'); assert.ok(find('hint:lake')); press('hint:lake'); assert.ok(!find('hint:lake')); press('close'); press('go:lake'); assert.ok(!find('hint:lake')); press('ask:lake'); assert.ok(find('hint:lake')) })
 test('every place in the sketch opens, and the road leads to the map', () => { begin(); for (const p of ['lake', 'forest', 'lab', 'apothecary', 'farm']) { press(`go:${p}`); assert.equal(top(), p); press('close') } press('go:war'); assert.equal(App.ui.tab, 'map') })
 test('farm: who I send stands there, brings its own material home, and the night says so', () => {

@@ -61,7 +61,7 @@
     /** Can this window remember anything after it closes? */
     saves() { try { localStorage.setItem('cw-can-save', '1'); localStorage.removeItem('cw-can-save'); return true } catch { return false } },
     /** Small things to remember on this device. */
-    note: (k, v) => (v === undefined ? read(k) : write(k, v)),
+    note: (k, v, slot) => (v === undefined ? read(k, slot) : write(k, v, slot)),
     toast(text, bad = false) {
       const el = h('div', { class: `toast ${bad ? 'bad' : ''}` }, text); toasts.replaceChildren(el); setTimeout(() => el.remove(), 3600)
     },
