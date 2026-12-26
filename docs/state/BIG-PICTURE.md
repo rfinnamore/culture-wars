@@ -72,7 +72,7 @@ _2026-12-26. `prototypes/turf/craft-lab.mjs`: six Brotherhoods of one, everybody
 | I send creatures gathering before I think of the war | 2.2% |
 
 - **The first draft failed.** Without a familiar, never gathering won 17.5% against 19.2%, no real difference: creatures are too scarce to spare. So each wizard gets **a familiar**: always theirs, never fights, can't be taken, brings two of its home's material a day. **My proposal, Ryan hasn't seen it yet.**
-- **Specializing works.** Each habitat gives one material and each potion takes two, so everybody trades: about five purchases each a season. Used: 2.3 Tonics, 1.1 Wards, 2.4 Lures each.
+- **Trading works.** Each habitat gives one material and each potion takes two, so everybody needs the others: about five purchases each a season. **Mastering a recipe isn't proven:** 16.7% without it against 18.5% is within the noise, so it may need to be stronger. Used: 2.3 Tonics, 1.1 Wards, 2.4 Lures each.
 - **Tokens don't pile up:** about 100 left after each of eight seasons in a row, with trading or without.
 - **Tired creatures may gather while they rest.** Fit ones are never spare. A Tonic can't wake one that is out.
 - **Still hollow: sending your own creatures gathering wins nothing,** and a bigger haul doesn't change that. So it should feed tower upgrades, which last, and not the war. Whether that is fun can't be simulated.
