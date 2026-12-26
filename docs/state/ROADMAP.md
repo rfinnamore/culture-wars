@@ -1,6 +1,6 @@
 # Roadmap
 
-_2026-12-25 · Plan of record. **Now: M5, the Alpha.** M5.1 to M5.3 are done. Next step: M5.4, the exchange, trades and the admin console._
+_2026-12-25 · Plan of record. **Now: M5, the Alpha.** M5.1 to M5.3 are done. **Next step: a prototype of [the big picture](BIG-PICTURE.md)** (Ryan, 2026-12-25). M5.4 is on hold until then._
 
 | Milestone | What | State |
 |---|---|---|
@@ -60,7 +60,14 @@ Built in the slices of [SERVER.md](SERVER.md#tests-that-prove-it-m53). Migration
 - [x] **Done when:** a seven-night season was played on the local stack by two signed-in accounts in two browsers and four rivals; the books balanced every night. The accounts were played by a script, through the real buttons.
 - [ ] **Ryan plays a few days of it himself** before the prices in M5.4 are settled.
 
-### M5.4 Exchange, trades and the admin console ← next
+### M5.3b Wizards and Brotherhoods, as a prototype ← next
+Set by Ryan, 2026-12-25: [BIG-PICTURE.md](BIG-PICTURE.md). Offline, in `prototypes/`; nothing on the server changes.
+- [ ] Ryan's three answers, at the bottom of that page.
+- [ ] `design`: rules and a simulation of two Brotherhoods of three, before any screen.
+- [ ] `ui`: tower, gathering and the Great Work beside the map we have.
+- **Done when:** gathering beats never gathering in the simulation, and Ryan has played it and says what he'd do tomorrow and why.
+
+### M5.4 Exchange, trades and the admin console (on hold)
 - [ ] `core`: listings and trades between players, with the numbers in [ECONOMY.md](ECONOMY.md).
 - [ ] `core` then `ui`: admin dials (they start with the next season), hand-outs, brakes, gauges and the log. Events and looks for sale are cut.
 - **Done when:** a crossfire test on trades and listings passes with a minimum number of real trades counted, a second-account attempt gains nothing worth having, and Ryan has changed a dial and put it back himself.

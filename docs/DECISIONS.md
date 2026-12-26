@@ -1,5 +1,13 @@
 # Decisions
 
+## Wizards and Brotherhoods — Ryan, 2026-12-25
+_Direction, not built. His words and my design: [BIG-PICTURE.md](state/BIG-PICTURE.md)._
+- **The player is a wizard version of a Pokémon trainer,** with a tower and an Apothecary that are theirs forever and never raided.
+- **Creatures gather materials** for potions or for upgrading the Apothecary, or they go to war.
+- **Clans are called Brotherhoods,** with a monastic, fraternal feel. **The Brotherhood wins the season,** not one player.
+- **A Brotherhood holds land for different resources and sets up a Compound that makes the main reward.** Compounds can be raided.
+- M5.4 is on hold until a prototype shows this works.
+
 ## Building it for real — M5.3, 2026-12-25
 _Mine, on Ryan's behalf. He can overrule any of them._
 - **The new screens don't use React.** They are the prototype's own, fed by the server, so the look he locked is the look he gets. React goes when the old game does.
