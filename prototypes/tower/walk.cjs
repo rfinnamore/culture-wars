@@ -1,5 +1,5 @@
 // Walks through the page as a brand-new player in a real browser, by touch, and measures every screen: words on it, and creatures against what they stand in.
-// Usage: node prototypes/tower/walk.cjs [WIDTHxHEIGHT] [folder for pictures] [home] [nosave]     nosave: in a window that refuses to save, like a preview inside another app.     Needs playwright-core and Chromium: set PLAYWRIGHT and CHROMIUM if they aren't here.
+// Usage: node prototypes/tower/walk.cjs [WIDTHxHEIGHT] [folder for pictures] [home] [nosave]     nosave: in a window that refuses to save, like a preview inside another app.     Needs playwright-core and Chromium: set PLAYWRIGHT and CHROMIUM if they aren't here. PAGE=https://... walks the published one.
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/data/brightspace-mcp/node_modules/playwright-core'), fs = require('fs'), path = require('path')
 const [size = '390x844', out = '', home = 'canopy', nosave = ''] = process.argv.slice(2), [width, height] = size.split('x').map(Number)
 const MOST_WORDS = 45 // on one screen, the names of places on the map and what is printed on a card left out
@@ -40,7 +40,7 @@ const measure = () => {
     if (out) await page.screenshot({ path: path.join(out, `${String(n).padStart(2, '0')}-${name.replace(/[^a-z0-9]+/gi, '-')}.png`) })
   }
   const tap = (key) => page.locator(`[data-key="${key}"]`).tap({ timeout: 5000 })
-  await page.goto(`file://${path.join(__dirname, 'index.html')}`); await look('front door')
+  await page.goto(process.env.PAGE || `file://${path.join(__dirname, 'index.html')}`); await look('front door')
   await tap('slot:2'); await page.locator('[data-key="you"]').fill('Ryan'); await look('who are you'); await tap('ashore')
   await tap(`pal:${home}`); await look('companion'); await tap('take-pal')
   // The lesson: do what it says, and only that.
