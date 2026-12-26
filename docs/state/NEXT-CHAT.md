@@ -7,7 +7,7 @@ Paste this as the opening message:
 > Load `culture-wars-model-routing` and `prototype-fast`. Read `docs/state/NEXT-CHAT.md` first, then `docs/state/BIG-PICTURE.md`, `ROADMAP.md`, `ECONOMY.md` and `prototypes/turf/ENGINE.md`.
 > Check git status, then build the tower screen on the simulated rules.
 
-**M5.4 is on hold.** Its notes are kept below for later. New rules go behind switches in `prototypes/turf/engine.js`, off by default, so `/turf/` plays as before. The rules are simulated: `rules.craft` in the engine, `craft-lab.mjs` (600 seasons take about a minute), `test_craft.mjs`. Check that Ryan said yes to the familiar; if not, ask.
+**M5.4 is on hold.** Its notes are kept below for later. New rules go behind switches in `prototypes/turf/engine.js`, off by default, so `/turf/` plays as before. The rules are simulated: `rules.craft` in the engine, `craft-lab.mjs` (600 seasons take about a minute), `test_craft.mjs`. Ryan turned the familiar down: people collect enough creatures for both jobs.
 
 ## Kept for M5.4
 Its opening message:

@@ -22,7 +22,7 @@
     style = style || { ...STYLES[side], ...(state.level === 'easy' && side !== 'me' ? EASY : {}) }
     const play = (name, ...args) => game.play(side, name, ...args)
     const tokens = () => state.sides[side].tokens
-    const hasPlace = (s) => get.working(s).length < 6 || get.shown(s).length < 3
+    const hasPlace = (s) => get.working(s).length < (get.room ?? 6) || get.shown(s).length < 3
     const worth = (c) => (WORTH[c.tier] || 2) * (hasPlace(side) ? 1 : 0.4)
     const info = (id) => {
       const c = state.creatures[id]; if (!c) return null
@@ -33,7 +33,7 @@
     const neighbours = (key, test) => get.next(key).filter((k) => test(state.land[k])).length
 
     const shop = () => {
-      if (get.working(side).length < 6) {
+      if (get.working(side).length < (get.room ?? 6)) {
         const lands = get.land(side)
         const fits = (c) => lands.some((k) => get.fits(c.id, k)) ? 1 : 0
         const stock = Object.values(state.creatures).filter((c) => c.place === 'stock' && c.price <= tokens() - 20)

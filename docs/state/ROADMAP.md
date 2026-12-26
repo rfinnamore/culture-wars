@@ -63,8 +63,8 @@ Built in the slices of [SERVER.md](SERVER.md#tests-that-prove-it-m53). Migration
 ### M5.3b Wizards and Brotherhoods, as a prototype ← next
 Set by Ryan, 2026-12-25: [BIG-PICTURE.md](BIG-PICTURE.md). Offline, in `prototypes/`; nothing on the server changes.
 - [x] Ryan's three answers.
-- [x] `design`: rules and a simulation, with six Brotherhoods of one. Trading and a familiar pay; sending creatures gathering doesn't yet.
-- [ ] Ryan's yes or no to the familiar.
+- [x] `design`: rules and a simulation, with six Brotherhoods of one. With room for 12 creatures, gathering and trading both pay.
+- [x] No familiar: Ryan wants people to collect enough for both jobs.
 - [ ] `ui`: tower, gathering and the Great Work beside the map we have.
 - **Done when:** Ryan has played it and says what he'd do tomorrow and why.
 

@@ -18,7 +18,10 @@
   const KIND = { 'neon-grid': 'quicksilver', geothermal: 'sulphur', canopy: 'sap', 'solar-dunes': 'salt' }, KINDS = Object.values(KIND)
   const CRAFT = {
     recipes: { tonic: ['sap', 'salt'], ward: ['sulphur', 'quicksilver'], lure: ['sap', 'quicksilver'] },
-    familiar: 2, // materials the wizard's own familiar brings each day it is sent out. It is always yours, never fights and can't be taken
+    familiar: 0, // materials a familiar of your own would bring each day. Off: Ryan wants people to collect enough creatures for both jobs
+    room: 12, // creatures a tower can house, besides the three on display
+    start: 6, // creatures everybody begins with
+    wild: null, // visitors on the map at once; as many as there are seats when null
     haul: 2, // materials from one day's trip
     batch: 1, mastered: 2, // potions from one brew, and from the one recipe a tower has mastered
     set: [0, 0, 4], // extra points for each unit of the second, third and fourth kind the Great Work has most of; the last is a full set
@@ -68,6 +71,7 @@
     const ruleSet = { standing: false, staggered: false, tries: 1, tonics: 0, buys: 0, walls: 0, redraw: false, seats: 4, first: null, pay: 10, release: false, wallStep: 0, perFoe: 0, market: null, homes: null, ...rules }
     const craft = ruleSet.craft ? { ...CRAFT, ...(ruleSet.craft === true ? {} : ruleSet.craft) } : null
     if (craft) ruleSet.craft = craft
+    const room = craft ? craft.room : 6
     const seats = ruleSet.seats === 6 ? 6 : 4
     const SIDES = seats === 6 ? SIX : FOUR, homes = ruleSet.homes || (seats === 6 ? HOMES_SIX : HOMES)
     const blankBook = () => ({ pay: 0, release: 0, sold: 0, stock: 0, players: 0, lure: 0, tonic: 0, wall: 0, ...(craft ? { goodsSold: 0, goodsBought: 0 } : {}) })
@@ -154,6 +158,7 @@
         : speciesKeys.filter((sp) => manifest.species[sp].biome === region.home)
       const rareAt = Math.floor(rng() * homeSpecies.length), guards = side !== 'me' || state.rules.standing
       homeSpecies.forEach((species, i) => { const c = makeCreature(species, i === rareAt ? 'rare' : 'common', side, 'vault', { rested: 1 }); if (guards) mine.push(c) })
+      if (craft) for (let i = homeSpecies.length; i < craft.start; i++) makeCreature(homeSpecies[i % homeSpecies.length], 'common', side, 'vault', { rested: 1 })
       if (guards) {
         mine.sort((a, b) => (b.stats[1] + b.stats[3]) - (a.stats[1] + a.stats[3]))
         keys.filter((k) => state.land[k].owner === side).forEach((key, i) => {
@@ -182,7 +187,7 @@
     const away = (c) => craft && c.out === state.day
     const instinctOf = (c) => { const n = natures[c.nature]; return n && n.instinct ? n.instinct : null }
     const get = {
-      tired: isTired, fits, next: nextKeys,
+      tired: isTired, fits, next: nextKeys, room,
       land: (side) => keys.filter((k) => state.land[k].owner === side),
       wallPrice: (side) => WALL_COST + state.rules.wallStep * Math.max(0, get.land(side).length - 2),
       owned: (side) => Object.values(state.creatures).filter((c) => c.owner === side),
@@ -259,10 +264,10 @@
     }
     const ownCreature = (side, id) => { const c = state.creatures[id]; return !c ? fail('That creature is not here.') : c.owner !== side ? fail('That creature is not yours.') : null }
     const landCheck = (side, key) => !state.land[key] ? fail('That land is not on the map.') : state.land[key].owner !== side ? fail(`${landName(key)} is not yours.`) : null
-    const freePlace = (side) => get.working(side).length < 6 ? 'vault' : get.shown(side).length < 3 ? 'display' : null
+    const freePlace = (side) => get.working(side).length < room ? 'vault' : get.shown(side).length < 3 ? 'display' : null
     function join(c, side) {
       c.legend = Fight.TIERS[c.tier].legend; c.plan = null; c.at = null; c.price = null; c.until = null; c.stood = null
-      if (get.working(side).length < 6) { c.owner = side; c.place = 'vault' }
+      if (get.working(side).length < room) { c.owner = side; c.place = 'vault' }
       else if (get.shown(side).length < 3) { c.owner = side; c.place = 'display' }
       else { toStock(c); earn(side, state.rules.release ? 0 : Math.floor(c.price / 2), 'release') }
     }
@@ -430,7 +435,7 @@
       const err = ownCreature(side, id); if (err) return err
       const c = state.creatures[id]
       if (c.place !== 'display') return fail(`${full(c)} is not on display.`)
-      if (get.working(side).length >= 6) return fail('There is no room in the vault.')
+      if (get.working(side).length >= room) return fail('There is no room in the vault.')
       c.place = 'vault'; c.at = null; c.plan = null; c.price = null; return ok(`${full(c)} returns to the vault.`)
     }
     function listAction(side, id, price) {
@@ -606,8 +611,9 @@
         const l = state.land[lure.key]
         if (l && !l.visitor) addVisitor(lure.key)
       }
-      let extra = seats / 2
-      while (extra > 0 && Object.values(state.land).filter((l) => l.visitor).length < seats) {
+      const wild = (craft && craft.wild) || seats
+      let extra = wild / 2
+      while (extra > 0 && Object.values(state.land).filter((l) => l.visitor).length < wild) {
         const free = keys.filter((k) => !state.land[k].visitor); if (!free.length) break
         addVisitor(free[Math.floor(rng() * free.length)]); extra -= 1
       }

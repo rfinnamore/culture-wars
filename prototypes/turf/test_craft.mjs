@@ -55,6 +55,11 @@ test('the Great Work is the score: every unit counts, and full sets count extra'
   Object.assign(me.work, { quicksilver: 3, sulphur: 2, salt: 5 }); quietNight(g); const w = Object.values(me.work); assert.equal(me.points, w.reduce((a, b) => a + b, 0) + 4 * 2)
 })
 test('the familiar brings its home’s material once a day, whatever else happens', () => {
-  const g = make(true, 'geothermal'); good(g.act('send')); assert.match(bad(g, 'me', 'send'), /already out/); quietNight(g); assert.equal(g.state.sides.me.bag.sulphur, 2); good(g.act('send'))
-  bad(make({ familiar: 0 }), 'me', 'send')
+  const g = make({ familiar: 2 }, 'geothermal'); good(g.act('send')); assert.match(bad(g, 'me', 'send'), /already out/); quietNight(g); assert.equal(g.state.sides.me.bag.sulphur, 2); good(g.act('send'))
+  bad(make(), 'me', 'send')
+})
+test('everybody starts with six creatures and has room for twelve, and three more on display', () => {
+  const g = make(); for (const side of Object.keys(g.state.sides)) { const own = g.get.owned(side); assert.equal(own.length, 6); assert.ok(own.every((c) => g.get.land(side).every((k) => g.get.fits(c.id, k)))) }
+  g.state.sides.me.tokens = 9000; const stock = () => Object.values(g.state.creatures).filter((c) => c.place === 'stock'); while (g.get.working('me').length < 12 || g.get.shown('me').length < 3) { if (!stock().length) { quietNight(g); continue } good(g.act('buy', stock()[0].id)) }
+  while (!stock().length) quietNight(g); assert.match(bad(g, 'me', 'buy', stock()[0].id), /no room/)
 })

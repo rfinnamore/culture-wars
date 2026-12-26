@@ -8,6 +8,7 @@ _Direction, not built. His words and my design: [BIG-PICTURE.md](state/BIG-PICTU
 - **A Brotherhood holds land for different resources and sets up a Compound that makes the main reward.** Compounds can be raided.
 - M5.4 is on hold until a prototype shows this works.
 - **While we test, everybody is their own Brotherhood of one** (2026-12-26).
+- **People collect enough creatures for farming and for fighting.** No familiar that gathers for you (2026-12-26). So towers house 12 and everybody starts with six.
 - **Tokens stay, for players selling what they make.** Nobody can produce everything, so it pays to specialize.
 - **The season's prize:** a creature in that season's own look, a badge, and something for the winner's Apothecary.
 

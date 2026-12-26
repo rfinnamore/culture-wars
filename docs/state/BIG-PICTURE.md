@@ -49,7 +49,7 @@ He asked for "runescape aspects" and floated an MMO. My advice was to take the l
 
 ## Kept, changed, paused
 - **Kept:** fights, map, nights, stealing guards, seats, rivals, server rules, art.
-- **Changed later, after a prototype:** scoring, items, the Vault, who wins, attacks between members, marching from a brother's border.
+- **Changed later, after a prototype:** room for creatures (6 to 12), creatures at the start (4 to 6), scoring, items, the Vault, who wins, attacks between members, marching from a brother's border.
 - **Paused:** M5.4 (sales, trades, admin). It will have to sell materials and potions too.
 
 ## Ryan's answers, 2026-12-26
@@ -60,30 +60,34 @@ He asked for "runescape aspects" and floated an MMO. My advice was to take the l
 Also open: "clans are player-founded" is locked. A Brotherhood could last for years while its line-up is set each season. And "Culture Wars" fits this theme less and less; he keeps the name for now.
 
 ## What the simulation says
-_2026-12-26. `prototypes/turf/craft-lab.mjs`: six Brotherhoods of one, everybody fighting with the same brain, so only the home habits differ. 600 seasons a row, ± 1.6 or less. Compare with 18.5%. Behind `rules.craft` in the engine, off by default._
+_2026-12-26. `prototypes/turf/craft-lab.mjs`: six Brotherhoods of one, everybody fighting with the same brain, so only the home habits differ. 600 fresh seasons a row, ± 1.7 or less. Compare with 22.3%. Behind `rules.craft` in the engine, off by default._
+
+**Room for 12 creatures, six to start with, no familiar:**
 
 | Me, against five who play sensibly | Wins |
 |---|---|
-| the same as everybody | 18.5% |
-| only my familiar gathers | 19.5% |
-| my tower masters no recipe | 16.7% |
-| **my familiar and creatures never gather** | **11.2%** |
-| **I never buy or sell** | **11.0%** |
-| I send creatures gathering before I think of the war | 2.2% |
+| the same as everybody | 22.3% |
+| my tower masters no recipe | 22.3% |
+| I never buy or sell | 15.2% |
+| **my creatures never gather** | **14.8%** |
+| I send creatures gathering before I think of the war | 9.0% |
+| I hide at home and never march | 0.2% |
 
-- **The first draft failed.** Without a familiar, never gathering won 17.5% against 19.2%, no real difference: creatures are too scarce to spare. So each wizard gets **a familiar**: always theirs, never fights, can't be taken, brings two of its home's material a day. **My proposal, Ryan hasn't seen it yet.**
-- **Trading works.** Each habitat gives one material and each potion takes two, so everybody needs the others: about five purchases each a season. **Mastering a recipe isn't proven:** 16.7% without it against 18.5% is within the noise, so it may need to be stronger. Used: 2.3 Tonics, 1.1 Wards, 2.4 Lures each.
-- **Tokens don't pile up:** about 100 left after each of eight seasons in a row, with trading or without.
-- **Tired creatures may gather while they rest.** Fit ones are never spare. A Tonic can't wake one that is out.
-- **Still hollow: sending your own creatures gathering wins nothing,** and a bigger haul doesn't change that. So it should feed tower upgrades, which last, and not the war. Whether that is fun can't be simulated.
-- **Still hollow: land in different areas.** A Brotherhood of one completes 0.4 full sets a season, and seeking variety neither helps nor hurts, whatever the bonus. Look again with Brotherhoods of three.
+- **Ryan was right: collect enough for farming and for fighting** (2026-12-26). With today's room for six, creatures are too scarce and gathering makes no difference (17.5% against 19.2%). With room for 12 and a start of six, people keep about nine and make eleven gathering trips a season. **My familiar idea is dropped**; it stays in the engine as a switch, off.
+- **Trading works.** Each habitat gives one material and each potion takes two, so everybody needs the others: about five purchases each a season.
+- **Tokens don't pile up:** about 100 left after each of eight seasons in a row.
+- **A veteran isn't unbeatable.** Twelve creatures against five players with six wins 23.5%; six against five with twelve wins 18.8%. The extra ones were copies of starters, so **a collection full of Epics and Crowns is not tested**.
+- **More wild creatures aren't needed,** and dropping the limit of one gatherer per standing guard makes gathering matter less. The limit stays.
+- **Tired creatures may gather while they rest.** A Tonic can't wake one that is out.
+- **Still weak: mastering one recipe changes nothing.** Specializing now comes only from where your creatures are from. It needs a stronger reward.
+- **Still weak: land in different areas.** A Brotherhood of one completes 0.6 full sets a season. Look again with Brotherhoods of three.
 
 **Rules used:** Tonic = sap + salt, Ward = sulphur + quicksilver, Lure = sap + quicksilver. A tower masters one recipe and brews two at a time of it. Listings from 50% to 200% of the usual price (material 10, Lure 30, Tonic 40, Ward 50), 5% destroyed. Today's limits on using potions stay.
-**Not simulated:** upgrades, raids, people bargaining, materials emptying between seasons.
+**Not simulated:** a player who has lost every creature, upgrades, raids, people bargaining, materials emptying between seasons.
 
 ## First playable
 In the offline prototype, not on the server. In this order:
-1. Six Brotherhoods of one: the tower, the familiar, brewing, the market, the Great Work as the score.
+1. Six Brotherhoods of one: the tower, gathering, brewing, the market, the Great Work as the score.
 2. Tower upgrades paid with what your creatures gather, and the prize: creature, badge and a piece for the tower.
 3. One simple raid on the Compound. Then Brotherhoods of three.
 
