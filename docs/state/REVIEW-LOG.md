@@ -280,3 +280,15 @@ Not checked: a real phone, Safari, a screen reader. No outside code review: noth
 **Opus attacked [REAL-TIME.md](REAL-TIME.md)** (subscription). Fixed: the march-before-and-after-night double, the untested full veteran team, two contradictions, pair gauges during a season.
 Carried to the trade step: a second account posting guards for the main one to take. **Declined:** "only a capture closes a land" (with five attackers a guard would almost never hold), and "later captures from the same account go home" (it would undo Ryan's rule that you keep what you take).
 DeepSeek coded the switches ($0.08 on the key); I added the new-plan, wall-limit and two-try rules. No Astra review: nothing here moves real Tokens. An earlier figure in chat (a bank taking wins from 35% to 62%) compared two different strategies; the table in REAL-TIME.md is the like-for-like one.
+
+## 2026-12-26: the shared world
+| Decision | Why |
+|---|---|
+| The database keeps a list of moves; every phone replays it | The rules already exist once, in the prototype engine. Writing them again in SQL for a test would take weeks and drift. The price: a technical friend can read hidden plans |
+| Its own schema, outside `supabase/migrations` | The war's five migrations wait there unreleased |
+| Free seats are played by the easy bots; a friend takes a seat over as it stands | Anybody can come late, and nobody waits for five |
+| A second friend in the same region gets their own home and companion | Six homes, four regions |
+| Fights lock the land for up to three minutes | Two people can't win the same guard |
+| Bots buy listed creatures at night, players only by hand | Nobody's Tokens go while they sleep |
+
+**Opus reviewed it** (subscription, same family as the author): 2 blockers, 7 should fix, 2 minor, nearly all proven by scripts, all fixed. The two blockers: a fight window with no way out after two marches on one land, and a guard's new plan that differed between phones after a fight ran out of time. No second model family has read it. Real phones going to sleep were not tested.

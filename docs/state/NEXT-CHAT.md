@@ -5,7 +5,8 @@ Paste this as the opening message:
 > Culture Wars: M5.3b. You are my Lead Dev / PM.
 > Repo: `/opt/data/projects/culture-wars`, branch `prototype/relay-moth`.
 > Load `culture-wars-model-routing` and `prototype-fast`. Read `docs/state/NEXT-CHAT.md` first, then `docs/state/BIG-PICTURE.md`, `ROADMAP.md`, `ECONOMY.md` and `prototypes/turf/ENGINE.md`.
-> Check git status, then ask Ryan what he thought of `prototypes/tower` before building more.
+> The game is called Sennight. Five friends may be in a running season on the hosted database: read "Sennight, the friends' build" in `docs/state/OPERATIONS.md` before you touch the engine or publish.
+> Check git status, then ask Ryan how the season is going before building more.
 
 **M5.4 is on hold.** Its notes are kept below for later. New rules go behind switches in `prototypes/turf/engine.js`, off by default, so `/turf/` plays as before. **Built:** front door, lesson and home in `prototypes/tower/index.html` (`node prototypes/tower/build.mjs`, tests in `test_tower.mjs`). The rules are simulated: `rules.craft` in the engine, `craft-lab.mjs` (600 seasons take about a minute), `test_craft.mjs`. Ryan turned the familiar down: people collect enough creatures for both jobs.
 

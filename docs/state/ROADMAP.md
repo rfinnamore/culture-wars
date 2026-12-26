@@ -68,7 +68,9 @@ Set by Ryan, 2026-12-25: [BIG-PICTURE.md](BIG-PICTURE.md). Offline, in `prototyp
 - [x] `ui`: the home from Ryan's sketch, gathering, brewing, discoveries, the market and the Great Work beside the map we have: `prototypes/tower`.
 - [x] `ui`: front door, lesson led by a companion, home as an isle in the map's style, far fewer words. Real Discord sign-in comes with the server version (M5.6).
 - [x] Published for five friends, no accounts: https://rfinnamore.github.io/culture-wars/wizards/
-- [ ] Ryan and friends play the lesson and three days. Ryan picks a name.
+- [x] Name: Sennight. Title screen painted.
+- [x] One shared world for the five, online, one night a day.
+- [ ] Ryan and friends play a whole season: seven real days. Ask what they did on day four, and whether anybody attacked a friend.
 - [ ] Tower upgrades and the prize (creature, badge, a piece for the Apothecary).
 - **Done when:** Ryan has played it and says what he'd do tomorrow and why.
 

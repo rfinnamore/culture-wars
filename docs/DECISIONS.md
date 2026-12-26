@@ -12,7 +12,7 @@ _Direction, not built. His words and my design: [BIG-PICTURE.md](state/BIG-PICTU
 - **The home is a place you see:** tower with a Lab, Apothecary, farm, forest and lake, each with its own job. From his sketch.
 - **Secret potions are found by mixing, never listed, and can be sold. What a creature helps make carries a small effect of its own** (2026-12-26).
 - **The game is called Sennight** (Ryan, 2026-12-26: "I like Sennight"): an old word for a week, and a season is seven nights. "Culture Wars" didn't fit. So far only the test build carries it; the live game, the repo and the web address keep the old name until the switch.
-- **One shared world for the five friends comes next, online** (Ryan, 2026-12-26: "yes"). It may change the hosted database, in its own schema.
+- **Five friends share one world online** (Ryan, 2026-12-26: "yes"), one real day for each night, at 9 pm Toronto time ("1"). In its own schema on the hosted database. No passwords; the link carries a secret code. Bots keep the free seats, and never spend a player's Tokens or act for one who has joined.
 - **Friends may play the offline test build now** (2026-12-26). The live game with accounts still waits for M7.
 - **Tokens stay, for players selling what they make.** Nobody can produce everything, so it pays to specialize.
 - **The season's prize:** a creature in that season's own look, a badge, and something for the winner's Apothecary.

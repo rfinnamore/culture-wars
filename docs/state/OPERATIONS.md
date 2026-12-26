@@ -188,9 +188,19 @@ Not before Ryan says so. On top of the usual order (database first, then the sit
 7. Check signed in: join, one march, one night. `select * from turf.check_books()` and `select * from turf.faults` must be empty.
 **Brake:** `select turf.pause(true)`. Nothing is lost while it is on.
 
-## The friends' test build (Ryan, 2026-12-26)
-His words: "for this test build make it so theres no discord, just have 5 profiles that my friends can choose and put their name on, no need for passwords since we are all friends for now then publish it to a playable state for us and give me the link".
-- **Link:** https://rfinnamore.github.io/culture-wars/wizards/
-- **What it is:** one self-contained file, `prototypes/tower/index.html`, copied to `web/public/wizards/index.html` **on `main` only**, with `preview.png` beside it. No server, no database, no accounts. Names and seasons stay in the browser that made them.
-- **To publish again:** build and run `walk.cjs` here, then in a separate worktree of `origin/main` replace those two files and nothing else, commit and push. Don't merge this branch into `main`: that would change `/turf/` and the live game.
-- **A change to the rules or the bots ends running seasons,** because `BUILD` changes and a saved season is replayed from its moves. Profiles stay. Tell Ryan before publishing one.
+## Sennight, the friends' build (Ryan, 2026-12-26)
+His words: "for this test build make it so theres no discord, just have 5 profiles that my friends can choose and put their name on, no need for passwords since we are all friends for now then publish it to a playable state for us and give me the link". Then, asked for one shared world: "yes", and one real day for each night, at 9 pm Toronto time: "1".
+- **Page:** https://rfinnamore.github.io/culture-wars/wizards/ . One self-contained file, `prototypes/tower/index.html`, copied to `web/public/wizards/index.html` **on `main` only**, with `preview.png` beside it.
+- **With a code in the link (`#w=...`)** five friends share one season. Without one, or with `#solo`, it is the game alone, saved in the browser. A phone remembers the code.
+- **The code is a secret.** The repo is public: never commit, log or screenshot it. It is in `/opt/data/profiles/app/secrets/sennight-world/friends.code`. Whoever has it can play as any of the five; that is by choice.
+- **Database:** `supabase/wizards/world.sql`, applied by hand on 2026-12-26 in its own schema `wizards`, plus four functions `public.wizards_*` for signed-out phones. It isn't a migration, because the war's migrations of 2026-12-26 are **not** on the hosted database yet and must not ride along. To remove all of it: `drop schema wizards cascade` and drop the four functions.
+- **Tool:** `/opt/data/profiles/app/tools/culture-wars/wizards.cjs` (`status`, `world`, `build`, `drop-world`), after loading the dev secrets. `whole.cjs` fingerprints everything else, before and after.
+- **How it works:** the database keeps the list of moves and their moments, and knows no rules. Every phone replays the list (`prototypes/tower/world.js`). Nights are moments in the season's row, so no job has to run. The clock starts when the first friend joins; the first night is at least three hours away.
+
+**To publish again**
+1. Build, then `test_*.mjs`, `walk.cjs` at three sizes and once with `nosave`, `phones.mjs`, and `tests/db/wizards.test.ts` if the SQL changed.
+2. In a separate worktree of `origin/main` replace the page and nothing else, commit, push. Never merge this branch into `main`: that would change `/turf/` and the live game.
+3. Make a test world, play `LIVE=<page> CODE=<its code> node prototypes/tower/phones.mjs`, then `drop-world`.
+- **Looks and words** can be published at any time.
+- **A change to the rules, bots, companions or land changes `WORLD_BUILD` and locks everybody out of the running season.** Wait for the season to end, or ask Ryan and end it by hand (set its `nights` into the past). Then `wizards.cjs build <new>` right after publishing. The next "New season" starts on the new rules.
+- **The solo game** has its own fixed number, `SOLO` in `build.mjs`. `test_solo.mjs` fails if its rules change.
