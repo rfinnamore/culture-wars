@@ -10,7 +10,7 @@
 
   function fresh() {
     const p = Door.player(); Lesson.memo = {}
-    App.practise({ seed: 77, home: p.home, rules: { ...MODE.rules, staggered: false, craft: { pal: p.pal, sure: true } } })
+    App.practise({ seed: 77, home: p.home.split(':')[0], rules: { ...MODE.rules, staggered: false, craft: { pal: p.pal, sure: true } } })
     for (const c of G().owned('me')) if (c.place === 'vault' && !c.pal) delete S().creatures[c.id] // only the companion is at home, so there is one name to learn
     for (const c of G().owned('me')) if (c.place === 'guard') c.stood = 0
     me().tokens = 60
@@ -118,10 +118,10 @@
   App.sheets.graduate = () => ({
     title: 'Ready', fixed: true,
     body: h('div', { class: 'pad grad' }, h('h2', {}, 'You’re ready'), h('div', { class: 'grad-who' }, UI.sprite(pal(), 144, true), UI.img(`wizard-${Door.player().robe}`, 'door-wizard')),
-      h('ul', { class: 'facts' }, [['moon', 'Seven nights'], ['strike', 'Three rivals'], ['tower', 'One Great Work']].map(([i, t]) => h('li', {}, UI.good(i) || UI.icon(i, 2), t)))),
-    foot: UI.button(App.saved() ? 'Back to my season' : 'Start my season', { kind: 'gold', key: 'graduate', onclick: finish })
+      h('ul', { class: 'facts' }, [['moon', 'Seven nights'], ['strike', globalThis.World?.on ? 'Five rivals' : 'Three rivals'], ['tower', 'One Great Work']].map(([i, t]) => h('li', {}, UI.good(i) || UI.icon(i, 2), t)))),
+    foot: UI.button(globalThis.World?.on ? 'Join the others' : App.saved() ? 'Back to my season' : 'Start my season', { kind: 'gold', key: 'graduate', onclick: finish })
   })
-  function finish() { Lesson.on = false; document.querySelector('.toasts')?.replaceChildren(); UI.guest = null; Door.save({ lesson: 'done' }); if (App.saved()) App.resume(); else Door.season() }
+  function finish() { Lesson.on = false; document.querySelector('.toasts')?.replaceChildren(); UI.guest = null; Door.save({ lesson: 'done' }); if (globalThis.World?.on) return Door.toWorld(); if (App.saved()) App.resume(); else Door.season() }
   Lesson.finish = finish
   Lesson.now = () => current
   Lesson.start = (ch = 0) => { fresh(); Lesson.on = true; enter(Math.min(ch, CHAPTERS.length - 1)); App.render() }

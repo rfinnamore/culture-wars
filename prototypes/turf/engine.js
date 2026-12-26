@@ -4,7 +4,8 @@
   const War = globalThis.War, Fight = globalThis.Fight
   const FOUR = ['me', 'vesper', 'marrow', 'halloran']
   const SIX = [...FOUR, 'sable', 'corrigan']
-  const NAMES = { me: 'You', vesper: 'Vesper', marrow: 'Marrow', halloran: 'Halloran', sable: 'Sable', corrigan: 'Corrigan' }
+  const RIVALS = { me: 'You', vesper: 'Vesper', marrow: 'Marrow', halloran: 'Halloran', sable: 'Sable', corrigan: 'Corrigan' }
+  const WANDERERS = ['Vesper', 'Marrow', 'Halloran', 'Sable', 'Corrigan', 'Aldous'] // who keeps a seat warm until somebody takes it
   const HOMES = ['neon-grid', 'geothermal', 'canopy', 'solar-dunes'], HOMES_SIX = ['neon-grid', 'neon-grid:b', 'geothermal', 'canopy', 'canopy:b', 'solar-dunes']
   const FIRST = { 'neon-grid': ['signal-hill', 'switchyard'], geothermal: ['kilnmouth', 'blackvent'], canopy: ['greywater', 'high-bough'], 'solar-dunes': ['long-noon', 'dry-court'], shallows: ['tidewall', 'drowned-market'], 'glass-fields': ['mirrorpan', 'shatterline'] }
   /** Six seats: two share the Neon Grid and two the Canopy. Chosen by simulation: every home wins 14% to 19% (docs/state/REAL-TIME.md). */
@@ -33,6 +34,13 @@
     pools: 2, // tired creatures the lake takes in a day; each is fully rested the next morning
     free: 1 // farm and forest trips allowed without a standing guard; above that, one for each guard that stands
   }
+  /** One season shared by several people (rules.world), each on their own phone. Every phone replays the same list of moves, so all of them must come to the same state:
+   *  - nothing but words may depend on who is looking. The viewer's seat is 'me', the others p1 to p6, always in the same order;
+   *  - whoever moves gets dice of their own, so somebody else's move arriving first changes nothing for them;
+   *  - fights run side by side, one for each side, and lock the land and the creatures in them until they end or run out of time.
+   *  rules.world = { you: 0 to 5, or -1 to only watch, nights: [seven moments in ms] }. Moves arrive through tick(moment) and play(side, ...). */
+  const FIGHT_TIME = 180000, SEATS = 6
+  const TOUCHES = { gather: 1, explore: 1, rest: 1, help: 1, march: 1, post: 1, recall: 1, setPlan: 1, show: 1, unshow: 1, list: 1, tonic: 1, sip: 1 }, LANDS = { march: 1, post: 1, lure: 0, wall: 0 } // which argument names a creature, and which a land
   /** Potions nobody is told about. Which mixtures make them is drawn anew every season and never written into the state. */
   const SECRETS = ['bloom', 'scent', 'brave', 'stone', 'renown', 'wind'], WAYS = 2 // mixtures for each
   /** What a creature adds to whatever is brewed while it helps: its kind decides the main touch, its rarity how strong, its temperament a smaller second one. */
@@ -47,8 +55,6 @@
   const WORD_A = ['Black', 'Quiet', 'Gilded', 'Hollow', 'Seventh', 'Bitter', 'Old', 'Pale', 'Kind', 'Last'], WORD_B = ['Mercy', 'Lantern', 'Oath', 'Ember', 'Bell', 'Harvest', 'Thorn', 'Supper', 'Psalm', 'Moth']
   const fail = (error) => ({ ok: false, error })
   const ok = (message) => ({ ok: true, message })
-  const label = (side) => NAMES[side] || 'Nobody'
-  const inText = (side) => (side === 'me' ? 'you' : NAMES[side] || 'nobody')
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
   const need = (n) => `You need ${plural(n, 'more Token')}.`
   function makeRng(seed) {
@@ -60,6 +66,8 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296
     }
   }
+  /** One seed out of three numbers. */
+  const stir = (a, b, c) => { let x = (a ^ Math.imul(b + 1, 0x9e3779b1) ^ Math.imul(c + 1, 0x85ebca6b)) >>> 0; x = Math.imul(x ^ (x >>> 15), 0x2c1b3c6d); x = Math.imul(x ^ (x >>> 12), 0x297a2d39); return (x ^ (x >>> 15)) >>> 0 }
   function roman(n) {
     const out = []
     for (const [v, s] of [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) {
@@ -68,7 +76,9 @@
     return out.join('')
   }
   function createTurf(data, seed, home = 'neon-grid', level = 'full', rules = {}) {
-    const rng = makeRng(seed)
+    let dice = makeRng(seed)
+    const rng = () => dice(), world = rules.world || null
+    const NAMES = world ? {} : RIVALS, label = (side) => NAMES[side] || 'Nobody', inText = (side) => (side === 'me' ? 'you' : NAMES[side] || 'nobody')
     const layout = data.layout, manifest = data.manifest
     const territories = layout.territories, keys = territories.map((t) => t.key)
     const byKey = Object.fromEntries(territories.map((t) => [t.key, t]))
@@ -88,8 +98,10 @@
     const craft = ruleSet.craft ? { ...CRAFT, ...(ruleSet.craft === true ? {} : ruleSet.craft) } : null
     if (craft) ruleSet.craft = craft
     const room = craft ? craft.room : 6
+    if (world) ruleSet.seats = SEATS
     const seats = ruleSet.seats === 6 ? 6 : 4
-    const SIDES = seats === 6 ? SIX : FOUR, homes = ruleSet.homes || (seats === 6 ? HOMES_SIX : HOMES)
+    const SIDES = world ? HOMES_SIX.map((_, i) => (i === world.you ? 'me' : `p${i + 1}`)) : seats === 6 ? SIX : FOUR, homes = ruleSet.homes || (seats === 6 ? HOMES_SIX : HOMES)
+    if (world) SIDES.forEach((side, i) => { NAMES[side] = WANDERERS[i] })
     const blankBook = () => ({ pay: 0, release: 0, sold: 0, stock: 0, players: 0, lure: 0, tonic: 0, wall: 0, ...(craft ? { goodsSold: 0, goodsBought: 0 } : {}) })
     const state = {
       level, rules: ruleSet,
@@ -99,7 +111,15 @@
     }
     for (const key of keys) state.land[key] = { key, owner: null, guard: null, visitor: null, wall: false, walled: false, fought: 0, hunted: 0, tried: { day: 0, sides: [], lapsed: 0 } }
     const others = homes.filter((h) => h !== home)
-    SIDES.forEach((side, i) => { state.sides[side] = { name: NAMES[side], home: side === 'me' ? home : others[i - 1], tokens: 60, points: 0, marches: 3, peeked: false } })
+    SIDES.forEach((side, i) => { state.sides[side] = { name: NAMES[side], home: world ? homes[i] : side === 'me' ? home : others[i - 1], tokens: 60, points: 0, marches: 3, peeked: false } })
+    const isBot = (side) => (world ? !state.people[side] : side !== 'me')
+    let acting = 'me' // whose fight state.fight is
+    if (world) {
+      Object.assign(state, { people: {}, fights: {}, past: [], asks: {}, time: 0, minted: SIDES.map(() => 0), moves: SIDES.map(() => 0) })
+      Object.defineProperty(state, 'fight', { get: () => state.fights[acting] || null, set: (f) => { if (f) state.fights[acting] = f; else delete state.fights[acting] }, enumerable: false, configurable: true })
+    }
+    /** A new id. In a shared world each side counts its own, so two people brewing at once can't swap flasks. */
+    const mint = (letter, side) => { if (!world) return letter + (nextId++); const i = SIDES.indexOf(side); return `${letter}${i + 1}-${++state.minted[i]}` }
     const hidden = new Map() // mixture -> secret potion
     if (craft) {
       state.offers = []; state.traded = []; state.names = {}
@@ -209,9 +229,13 @@
     const foeFull = (side, owner) => state.rules.perFoe > 0 && SIDES.includes(owner) && owner !== side && ((foeAttacks[side] && foeAttacks[side][owner]) || 0) >= state.rules.perFoe
     /** Gone gathering until nightfall. */
     const away = (c) => craft && c.out === state.day
+    /** The unfinished fight that has hold of this land or this creature, if any. */
+    const heldBy = (key, id) => (world ? Object.values(state.fights).find((f) => !f.done && ((key && f.key === key) || (id && (f.foe === id || f.attacker === id)))) || null : null)
+    /** Shut while somebody fights there, or while its guard is out fighting. */
+    const shut = (key) => !!world && !!state.land[key] && !!(heldBy(key) || (state.land[key].guard && heldBy(null, state.land[key].guard)))
     const instinctOf = (c) => { const n = natures[c.nature]; return n && n.instinct ? n.instinct : null }
     const get = {
-      tired: isTired, fits, next: nextKeys, room,
+      tired: isTired, fits, next: nextKeys, room, shut, bot: isBot, sides: () => SIDES.slice(),
       land: (side) => keys.filter((k) => state.land[k].owner === side),
       wallPrice: (side) => WALL_COST + state.rules.wallStep * Math.max(0, get.land(side).length - 2),
       owned: (side) => Object.values(state.creatures).filter((c) => c.owner === side),
@@ -240,7 +264,7 @@
       targets(side) {
         const reachSet = new Set(get.reach(side)), out = []
         for (const key of keys) {
-          const l = state.land[key]
+          const l = state.land[key]; if (shut(key)) continue
           if (reachSet.has(key) && l.owner !== side && l.fought !== state.day && !triedToday(l).sides.includes(side) && !foeFull(side, l.owner)) out.push({ key, what: 'attack', foe: l.guard || null })
           if (l.visitor && l.hunted !== state.day && (l.owner === side || reachSet.has(key))) out.push({ key, what: 'hunt', foe: l.visitor })
         }
@@ -297,7 +321,8 @@
       standings() { return SIDES.slice().sort((a, b) => state.sides[b].points - state.sides[a].points || get.land(b).length - get.land(a).length || SIDES.indexOf(a) - SIDES.indexOf(b)) }
     }
     // --- shared changes ---
-    const report = (entry) => state.report.push({ day: state.day, ...entry })
+    const report = (entry) => state.report.push({ day: state.day, ...(world ? { at: state.time } : {}), ...entry })
+    const told = (side) => !!world || side !== 'me' // a player alone doesn't need to be told what they did
     /** Every Token movement goes through one of these, so the books always balance. */
     const pay = (side, amount, book) => { state.sides[side].tokens -= amount; state.books[side][book] -= amount }
     const earn = (side, amount, book) => { state.sides[side].tokens += amount; state.books[side][book] += amount }
@@ -368,7 +393,7 @@
       }
       if (tookLand && oldFoeOwner === 'me' && f.side !== 'me') state.tally.stolen += 1
       f.done = true
-      if (f.side !== 'me') {
+      if (told(f.side)) {
         let kind, text
         if (won && f.what === 'attack' && wallFell) { kind = 'hold'; text = `${full(a)} beat ${full(foe)} at ${landName(f.key)}. The wall fell and the guard stayed.` }
         else if (tookLand) { kind = 'take'; text = prevOwner ? `${full(a)} took ${landName(f.key)} from ${inText(prevOwner)} by beating ${full(foe)}.` : `${full(a)} took ${landName(f.key)} by beating ${full(foe)}.` }
@@ -413,13 +438,13 @@
         if (limit > 0 && l.tried.sides.length - l.tried.lapsed >= limit) l.fought = state.day
       }
       if (what === 'attack' && !l.guard) {
-        l.owner = side; l.guard = null
-        if (side !== 'me') report({ side, kind: 'walk', key, attacker: id, text: `${full(c)} walked into ${landName(key)}.` })
+        const l0 = l.owner; l.owner = side; l.guard = null
+        if (told(side)) report({ side, kind: 'walk', key, ...(world ? { from: l0 } : {}), attacker: id, text: `${full(c)} walked into ${landName(key)}.` })
         return ok(`${full(c)} walks into ${landName(key)}.`)
       }
       const foeId = what === 'hunt' ? l.visitor : l.guard, foe = state.creatures[foeId]
       const s = Fight.begin({ species: c.species, stats: c.stats }, { species: foe.species, stats: foe.stats }, edge)
-      state.fight = { side, key, what, attacker: id, foe: foeId, from: foe.owner, edge, s, tell: null, peek: null, done: false, won: null, why: null, start: s.score.slice() }
+      state.fight = { side, key, what, attacker: id, foe: foeId, from: foe.owner, edge, s, tell: null, peek: null, done: false, won: null, why: null, start: s.score.slice(), ...(world ? { at: state.time } : {}) }
       return ok(`${full(c)} marches on ${landName(key)}.`)
     }
     function moveAction(side, move) {
@@ -527,7 +552,7 @@
       c.owner = side; c.place = place; c.at = null; c.plan = null; c.price = null; c.until = null; c.marched = true; c.legend = Fight.TIERS[c.tier].legend
       if (!listed) stockOrder = stockOrder.filter((x) => x !== id)
       if (listed) report({ side: seller, kind: 'sold', key: null, buyer: side, price, text: `${label(side)} bought ${full(c)} from ${inText(seller)} for ${price} Tokens.` })
-      else if (side !== 'me') report({ side, kind: 'buy', key: null, text: `${NAMES[side]} bought ${full(c)} for ${price} Tokens.` })
+      else if (told(side)) report({ side, kind: 'buy', key: null, text: `${NAMES[side]} bought ${full(c)} for ${price} Tokens.` })
       return ok(`${full(c)} is yours.`)
     }
     function lureAction(side, key, flask) {
@@ -626,7 +651,7 @@
     /** A flask of its own: a secret potion, or anything a creature helped with. It is signed by whoever helped. */
     function bottle(side, what) {
       const c = get.helper(side)
-      state.sides[side].flasks.push({ id: 'f' + (nextId++), what, by: c ? { name: c.name, species: c.species, tier: c.tier, kind: get.kind(c.id), touch: touchOf(c) } : null })
+      state.sides[side].flasks.push({ id: mint('f', side), what, by: c ? { name: c.name, species: c.species, tier: c.tier, kind: get.kind(c.id), touch: touchOf(c) } : null })
     }
     function helpAction(side, id) {
       const err = ownCreature(side, id); if (err) return err
@@ -648,7 +673,7 @@
       bottle(side, made)
       if (!state.names[made]) {
         state.names[made] = { by: side, name: null, day: state.day }
-        if (side !== 'me') { state.names[made].name = `${pick(WORD_A)} ${pick(WORD_B)}`; report({ side, kind: 'found', key: null, text: `${label(side)} discovered a new potion and named it ${state.names[made].name}.` }) }
+        if (isBot(side)) { state.names[made].name = `${pick(WORD_A)} ${pick(WORD_B)}`; report({ side, kind: 'found', key: null, text: `${label(side)} discovered a new potion and named it ${state.names[made].name}.` }) }
       }
       return ok('Something new.')
     }
@@ -656,7 +681,8 @@
       const n = state.names[what]; if (!n || n.by !== side) return fail('Only whoever found it first may name it.')
       if (n.name) return fail('It already has a name.')
       name = String(name || '').trim().replace(/ +/g, ' '); if (!/^[A-Za-z][A-Za-z' -]{2,17}$/.test(name)) return fail('Use 3 to 18 letters.')
-      n.name = name; return ok(`From now on it is called ${name}.`)
+      n.name = name; if (world) report({ side, kind: 'found', key: null, text: `${label(side)} discovered a new potion and named it ${name}.` })
+      return ok(`From now on it is called ${name}.`)
     }
     const drink = (c, more) => { c.boost = c.boost || {}; for (const [k, n] of Object.entries(more)) c.boost[k] = (c.boost[k] || 0) + n }
     /** Takes a potion out of the bag, or a flask if it is named or nothing else is left. Its touch goes to c, if anybody is there. */
@@ -690,9 +716,9 @@
       if (!goods().includes(good)) return fail('That cannot be sold.')
       const low = Math.ceil((craft.value[good] * craft.low) / 100), high = Math.floor((craft.value[good] * craft.high) / 100)
       if (!Number.isInteger(price) || price < low || price > high) return fail(`Set a price from ${low} to ${high} Tokens.`)
-      if (f) { state.sides[side].flasks = state.sides[side].flasks.filter((x) => x !== f); state.offers.push({ id: 'o' + (nextId++), seller: side, good, flask: f, price, day: state.day }); return ok(`It is for sale at ${price} Tokens.`) }
+      if (f) { state.sides[side].flasks = state.sides[side].flasks.filter((x) => x !== f); state.offers.push({ id: mint('o', side), seller: side, good, flask: f, price, day: state.day }); return ok(`It is for sale at ${price} Tokens.`) }
       if (!(bagOf(side)[good] >= 1)) return fail(`You have no ${good} to sell.`)
-      bagOf(side)[good] -= 1; state.offers.push({ id: 'o' + (nextId++), seller: side, good, price, day: state.day }); return ok(`Your ${good} is for sale at ${price} Tokens.`)
+      bagOf(side)[good] -= 1; state.offers.push({ id: mint('o', side), seller: side, good, price, day: state.day }); return ok(`Your ${good} is for sale at ${price} Tokens.`)
     }
     function withdrawAction(side, id) {
       const o = state.offers.find((x) => x.id === id && x.seller === side); if (!o) return fail('That is not your listing.')
@@ -744,7 +770,7 @@
         const bps = c.price * 100 <= tierPrice * 100 ? 7000 : c.price * 100 <= tierPrice * 125 ? 3500 : c.price * 100 <= tierPrice * 150 ? 1000 : 0
         if (!bps || Math.floor(rng() * 10000) >= bps) continue
         const seller = c.owner, market = state.rules.market
-        const buyers = SIDES.filter((s) => s !== seller && state.sides[s].tokens >= c.price && freePlace(s) && (!market || boughtPlayers[s] < (market.buys || 0)))
+        const buyers = SIDES.filter((s) => s !== seller && (!world || isBot(s)) && state.sides[s].tokens >= c.price && freePlace(s) && (!market || boughtPlayers[s] < (market.buys || 0)))
         if (!buyers.length) continue
         const buyer = buyers[Math.floor(rng() * buyers.length)], price = c.price, place = freePlace(buyer)
         earn(seller, Math.floor((price * 95) / 100), 'sold'); pay(buyer, price, 'players'); boughtPlayers[buyer] += 1
@@ -784,11 +810,62 @@
       }
     }
     function stagger() {
-      for (const rival of shuffle(SIDES.slice(1))) {
-        if (rng() < 0.5) { globalThis.TurfBot.turn(game, rival); state.acted.push(rival) }
+      for (const rival of shuffle(world ? SIDES.filter(isBot) : SIDES.slice(1))) {
+        if (rng() < 0.5) { botTurn(rival); state.acted.push(rival) }
       }
     }
+    function botTurn(side) { const was = acting; acting = side; try { globalThis.TurfBot.turn(game, side) } finally { acting = was } }
+    // --- a shared world ---
+    /** Everything the clock does up to this moment, in order: fights that run out of time, and nights. */
+    function tick(now) {
+      for (;;) {
+        const late = Object.values(state.fights).filter((f) => !f.done).sort((a, b) => a.at - b.at || SIDES.indexOf(a.side) - SIDES.indexOf(b.side))[0], dusk = state.over ? Infinity : world.nights[state.day - 1] ?? Infinity
+        const lapse = late ? late.at + FIGHT_TIME : Infinity, next = Math.min(lapse, dusk); if (next > now) break
+        state.time = next; if (lapse <= dusk) runOut(late); else nightfall()
+      }
+      state.time = Math.max(state.time, now)
+    }
+    function runOut(f) { const was = acting; acting = f.side; try { settleFight(f, true) } finally { acting = was } }
+    function nightfall() {
+      for (const f of Object.values(state.fights)) if (!f.done) runOut(f)
+      const mine = SIDES.includes('me') ? { day: state.day, points: Object.fromEntries(SIDES.map((s) => [s, state.sides[s].points])), tokens: state.sides.me.tokens, land: get.land('me'), owned: get.owned('me').map((c) => ({ id: c.id, rested: c.rested })) } : null
+      dice = makeRng(stir(seed, 97, state.day))
+      for (const rival of shuffle(SIDES.filter(isBot))) if (!state.acted.includes(rival)) botTurn(rival)
+      night(); state.fights = {}; state.eve = mine; state.past = state.report; state.report = []
+      if (!state.over) stagger()
+    }
+    /** Somebody takes a seat over from the bot that kept it warm, as it stands, and brings a companion. */
+    function arriveAction(side, who) {
+      if (state.people[side]) return fail('Somebody already lives there.')
+      state.people[side] = { name: String(who.name), robe: String(who.robe) }; NAMES[side] = side === 'me' ? 'You' : String(who.name); state.sides[side].name = NAMES[side]
+      const pal = who.pal, nature = manifest.natures.find((n) => n.key === pal.nature)
+      let place = freePlace(side)
+      if (!place) { const out = get.working(side).filter((c) => c.place === 'vault' && c.tier === 'common')[0]; if (out) { delete state.creatures[out.id]; place = 'vault' } }
+      if (place) {
+        const stats = manifest.species[pal.species].stats.map((v, i) => v + (i === nature.up ? 1 : 0) - (i === nature.down ? 1 : 0)), id = `pal${SIDES.indexOf(side) + 1}`
+        state.creatures[id] = { id, species: pal.species, name: pal.name, tier: 'common', nature: nature.key, parts: pal.parts, mutation: 'none', pal: true, stats: Fight.strong(stats, 'common'), owner: side, place, at: null, plan: null, legend: Fight.TIERS.common.legend, rested: state.day, marched: false, stood: null, price: null, until: null }
+      }
+      Object.assign(state.sides[side], { marches: 3, peeked: false }); report({ side, kind: 'arrive', key: null, text: `${String(who.name)} came ashore.` })
+      return ok(`${String(who.name)} came ashore.`)
+    }
+    /** Why this can't be touched right now, or null. */
+    function locked(name, args) {
+      if (name === 'march' && shut(args[1])) return 'Somebody is fighting over that land. Try again in a minute.'
+      if (name in LANDS && name !== 'march' && heldBy(args[LANDS[name]])) return 'Somebody is fighting there right now. Try again in a minute.'
+      if (name in TOUCHES && heldBy(null, args[0])) return 'It is in the middle of a fight.'
+      return null
+    }
+    /** Everything a phone needs to pick the game up elsewhere: the state and what the closures remember. */
+    const save = () => JSON.stringify({ state, nextId, stockOrder, lureState, used, wallsBuilt, boughtPlayers, foeAttacks, nameCount, names: NAMES })
+    function restore(text) {
+      const s = JSON.parse(text)
+      for (const k of Object.keys(state)) delete state[k]
+      Object.assign(state, s.state); state.rules = ruleSet
+      nextId = s.nextId; stockOrder = s.stockOrder; lureState = s.lureState; foeAttacks = s.foeAttacks
+      for (const [to, from] of [[used, s.used], [wallsBuilt, s.wallsBuilt], [boughtPlayers, s.boughtPlayers], [nameCount, s.nameCount], [NAMES, s.names]]) { for (const k of Object.keys(to)) delete to[k]; Object.assign(to, from) }
+    }
     function endDayAction(side, before, after) {
+      if (world) return fail('Night falls by itself.')
       if (side !== 'me') return fail('Only you can end the day.')
       state.report = []
       for (const rival of shuffle(SIDES.slice(1))) if (!state.acted.includes(rival)) globalThis.TurfBot.turn(game, rival)
@@ -799,7 +876,18 @@
       return ok('The night passes.')
     }
     function apply(side, name, args) {
-      if (!state.sides[side]) return fail('That side is not playing.')
+      if (!Object.hasOwn(state.sides, side)) return fail('That side is not playing.')
+      if (!world) return perform(side, name, args)
+      const was = acting; acting = side
+      try {
+        const i = SIDES.indexOf(side), person = !isBot(side)
+        if (person) { const why = locked(name, args); if (why) return fail(why); dice = makeRng(stir(seed, i + 1, state.moves[i])) }
+        const r = name === 'arrive' ? arriveAction(side, args[0]) : perform(side, name, args)
+        if (person && r.ok) state.moves[i] += 1
+        return r
+      } finally { acting = was }
+    }
+    function perform(side, name, args) {
       if (state.over) return fail('The season is over.')
       if (state.fight && !['move', 'peek', 'finish', 'lapse'].includes(name)) return fail('Finish the fight first.')
       if (craft) switch (name) {
@@ -838,7 +926,7 @@
         default: return fail('Unknown action.')
       }
     }
-    const game = { state, get, act: (name, ...args) => apply('me', name, args), play: (side, name, ...args) => apply(side, name, args), random: rng }
+    const game = { state, get, act: (name, ...args) => apply('me', name, args), play: (side, name, ...args) => apply(side, name, args), random: rng, ...(world ? { tick, save, restore, side: (i) => SIDES[i] } : {}) }
     if (state.rules.staggered && !state.rules.calm) stagger() // calm: a first season, where nobody moves before the player has
     return game
   }

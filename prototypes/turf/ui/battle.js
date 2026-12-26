@@ -153,7 +153,7 @@
       const clock = h('div', { class: 'bt-clock' },
         h('i', { class: 'bt-clock-bar', 'aria-hidden': 'true' }), UI.say(h('span', {}, 'No clock in practice')))
       const moves = h('div', { class: 'bt-moves' }, War.MOVES.map((m) => moveButton(m, f.s.sides, onMove)))
-      foot = [UI.say(clock), moves]
+      foot = [UI.fightClock ? UI.fightClock(f) : UI.say(clock), moves]
     } else {
       const headline = f.won ? 'You win' : 'You lose'
       let change

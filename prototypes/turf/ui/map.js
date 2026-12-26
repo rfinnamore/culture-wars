@@ -26,13 +26,15 @@
     rows.forEach((r, y) => [...r].forEach((ch, x) => { if (pal[ch]) { c.fillStyle = pal[ch]; c.fillRect(x, y, 1, 1) } }))
   }
   const banners = {}
-  for (const [key, owner] of Object.entries(WORLD.owners)) {
-    banners[key] = owner.banner.map((rows) => {
+  /** A side's flag, two frames. Painted once for each colour, because a shared world has other people in it. */
+  const bannerOf = (key) => {
+    const owner = WORLD.owners[key]
+    return (banners[key + owner.colour] ??= owner.banner.map((rows) => {
       const cv = document.createElement('canvas')
       cv.width = rows[0].length; cv.height = rows.length
       paintBanner(cv.getContext('2d'), rows, owner)
       return cv
-    })
+    }))
   }
   const clouds = WORLD.clouds.map((rows, i) => {
     const cw = Math.max(...rows.map((r) => r.length)), ch = rows.length
@@ -60,7 +62,7 @@
   }
 
   function ensureOutlines() {
-    const key = ownersByT.join('|')
+    const key = ownersByT.map((k) => (k ? k + WORLD.owners[k].colour : '')).join('|')
     if (key === outlineKey) return
     outlineKey = key
     octx.clearRect(0, 0, FW, FH)
@@ -115,7 +117,7 @@
       const frame = reduced ? 0 : (Math.floor(ms / 520) + i) % 2
       if (l.guard) ctx.globalAlpha = 1
       else ctx.globalAlpha = 0.5 // owned land with no guard: flag at half opacity
-      ctx.drawImage(banners[key][frame], t.flag[0] + BLEED, t.flag[1] + BLEED)
+      ctx.drawImage(bannerOf(key)[frame], t.flag[0] + BLEED, t.flag[1] + BLEED)
     })
     ctx.globalAlpha = 1
     ensureTargets()
@@ -246,7 +248,7 @@
     const marches = s.sides.me.marches
     const canNow = marches <= 0 || !get.awake('me').length || !get.targets('me').length
     const armed = !!App.ui.arm
-    const endBtn = UI.button(armed ? `Sure? ${marchesWord(marches)} left` : 'End the day', {
+    const endBtn = UI.quiet && globalThis.World?.dusk() || UI.button(armed ? `Sure? ${marchesWord(marches)} left` : 'End the day', {
       kind: canNow ? 'gold' : 'steel', key: 'end-day',
       onclick: () => {
         if (canNow || App.ui.arm) { App.ui.arm = false; App.endDay(); return }

@@ -102,7 +102,7 @@ function gather(s, h) {
 }
 function play(s, h) {
   if (h.master && !g.state.sides[s].master) g.play(s, 'master', mastered(s, h))
-  const STYLE = g.state.level === 'easy' && s !== 'me' ? { ...FULL, ...TurfBot.EASY } : FULL
+  const STYLE = (g.state.level === 'easy' && s !== 'me') || g.state.people ? { ...FULL, ...TurfBot.EASY } : FULL
   if (g.state.day < g.state.days && (h.familiar ?? h.gather !== 'none')) g.play(s, 'send')
   if (g.state.day < g.state.days && h.gather === 'first') gather(s, h)
   help(s, h); tinker(s, h); sip(s, h)
@@ -117,7 +117,7 @@ function play(s, h) {
 function turn(game, side, habit = 'sensible') {
   if (game.state.over) return
   if (!prices.has(game)) prices.set(game, {})
-  g = game; asks = prices.get(game); play(side, HABITS[habit])
+  g = game; asks = game.state.asks || prices.get(game); play(side, HABITS[habit]) // a shared world keeps them in its state
 }
 TurfBot.turn = (game, side, style) => (game.state.rules.craft && !style ? turn(game, side) : fight(game, side, style))
 globalThis.CraftBot = { turn, HABITS, stats }

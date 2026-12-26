@@ -143,7 +143,7 @@
     new ResizeObserver(layout).observe(stage); requestAnimationFrame(loop)
   }
   function paint(beat) {
-    const g = native.getContext('2d'), img = picture(sheets, `isle-${App.game.state.sides.me.home}`), bob = Math.floor(beat / 2)
+    const g = native.getContext('2d'), img = picture(sheets, `isle-${App.game.state.sides.me.home.split(':')[0]}`), bob = Math.floor(beat / 2)
     g.imageSmoothingEnabled = false
     if (img.complete && img.naturalWidth) g.drawImage(img, (beat % 4) * FW, 0, FW, FH, 0, 0, FW, FH); else { g.fillStyle = WORLD.sea; g.fillRect(0, 0, FW, FH) }
     cast.forEach((x, i) => {
@@ -175,7 +175,7 @@
     overlay.replaceChildren(...spots().map(([id, label]) => (buttons[id] = h('button', { type: 'button', class: 'tmap-terr', 'data-key': `go:${id}`, 'aria-label': label || 'Look who is here', onclick: () => (id === 'war' ? App.go('map') : id === 'guest' ? null : App.open(id)) }, h('span', {}, label)))))
     const done = !next.march
     panelEl.replaceChildren(h('div', { class: 'tmap-info' }, h('p', { class: 'tmap-line' }, next.say), h('div', { class: 'tmap-race', role: 'img', 'aria-label': UI.SIDES.map((x) => `${UI.who(x)} ${UI.tonight(x)} tonight`).join(', ') }, UI.SIDES.map((x) => h('span', { class: x === 'me' ? 'mine' : '' }, UI.flag(x, 1.5), `+${UI.tonight(x)}`)))),
-      h('div', { class: 'tmap-end' }, UI.button(App.ui.arm ? 'Sure?' : 'End the day', { kind: done ? 'gold' : 'steel', key: 'end-day', onclick: () => { if (done || App.ui.arm) { App.ui.arm = false; App.endDay() } else { App.ui.arm = true; App.render() } } })))
+      h('div', { class: 'tmap-end' }, globalThis.World?.dusk() || UI.button(App.ui.arm ? 'Sure?' : 'End the day', { kind: done ? 'gold' : 'steel', key: 'end-day', onclick: () => { if (done || App.ui.arm) { App.ui.arm = false; App.endDay() } else { App.ui.arm = true; App.render() } } })))
     version++; if (root.isConnected) layout()
     return root
   }
@@ -306,8 +306,8 @@
           UI.button(`Sell ${title(k)}`, { kind: 'gold', key: 'offer', note: `You get ${Math.floor((args.price * (100 - craft.fee)) / 100)}`, onclick: () => { const r = App.act('offer', fl ? fl.id : k, args.price); if (r.ok) App.toast('On your counter'); App.render() } })]
       }
     } else {
-      const stock = Object.values(s.creatures).filter((c) => c.place === 'stock' && c.owner === null)
-      body = [h('p', { class: 'muted' }, `Room for ${get().room - get().working('me').length} more`), h('div', { class: 'cards' }, stock.map((c) => UI.tile(c, { key: `stock:${c.id}`, still: true, state: me().tokens >= c.price ? [`${c.price} Tokens`] : [`${c.price} Tokens`, 'Too dear'], onclick: () => App.open('creature', { id: c.id }) })))]
+      const stock = Object.values(s.creatures).filter((c) => (c.place === 'stock' && c.owner === null) || (s.rules.market && c.place === 'listed' && c.owner && c.owner !== 'me')).sort((a, b) => Number(!!b.owner) - Number(!!a.owner)) // friends first
+      body = [h('p', { class: 'muted' }, `Room for ${get().room - get().working('me').length} more`), h('div', { class: 'cards' }, stock.map((c) => UI.tile(c, { key: `stock:${c.id}`, still: true, state: c.owner ? [`${c.price} Tokens`, UI.who(c.owner)] : me().tokens >= c.price ? [`${c.price} Tokens`] : [`${c.price} Tokens`, 'Too dear'], onclick: () => App.open('creature', { id: c.id }) })))]
     }
     return { title: 'Apothecary', body: [scene('shop', 100, 'Apothecary', at(34, 102, wizard())), h('div', { class: 'pad' }, hint('shop', 'Nobody can make everything. That’s what this is for.'), h('div', { class: 'tw-shop' }, UI.tok(me().tokens), seg(args, 'shop', [['buy', 'Buy'], ['sell', 'Sell'], ['creatures', 'Creatures']])), body)], foot }
   }

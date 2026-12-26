@@ -35,6 +35,9 @@
   // Sides. The map calls the player "you"; the engine says "me".
   const SIDES = ['me', 'vesper', 'marrow', 'halloran'], owner = (side) => WORLD.owners[side === 'me' ? 'you' : side]
   const who = (side) => (side === 'me' ? 'You' : owner(side).name)
+  const four = SIDES.slice(), firstOwners = WORLD.owners
+  /** Who plays in this game. Without arguments: the player and the three rivals. */
+  const sit = (sides = four, owners = firstOwners) => { SIDES.splice(0, SIDES.length, ...sides); WORLD.owners = owners }
   const flag = (side, zoom = 2) => {
     const o = owner(side), art = o.banner[0], pal = { k: '#0d0a1a', w: '#fffdf0', a: o.colour, b: o.dark }
     const cv = h('canvas', { width: art[0].length, height: art.length, 'aria-hidden': 'true', style: `width:${art[0].length * zoom}px;height:${art.length * zoom}px;flex:none` }), c = cv.getContext('2d')
@@ -104,5 +107,5 @@
   /** A hint for the first season. It stays away once dismissed. */
   const tip = (id, text) => (quiet || App.game.state.level !== 'easy' || App.seen(id) ? null : h('div', { class: 'tip' }, h('p', {}, text), h('button', { type: 'button', class: 'x', 'data-key': `tip:${id}`, 'aria-label': 'Got it', onclick: () => { App.saw(id); App.render() } }, 'Got it')))
 
-  globalThis.UI = { h, sprite, tok, img, icon, rows, INK, SIDES, owner, who, flag, species, call, nature, place, landName, price, MOVE, LOSES, plural, tens, chance, tonight, doing, quiet, say, card, tile, row, button, box, odds, view, plan, tip }
+  globalThis.UI = { h, sprite, tok, img, icon, rows, INK, SIDES, sit, owner, who, flag, species, call, nature, place, landName, price, MOVE, LOSES, plural, tens, chance, tonight, doing, quiet, say, card, tile, row, button, box, odds, view, plan, tip }
 })()

@@ -61,7 +61,9 @@
     const tokens = state.sides.me.tokens
     const atGuardable = (c.place === 'vault' || c.place === 'guard') && !get.away(c.id), craft = state.rules.craft
     const selling = args.mode === 'sell'
-    const onSale = c.place === 'stock' && c.owner === null
+    const market = state.rules.market, theirs = !!market && c.place === 'listed' && !!c.owner && !mine // somebody else's, for sale
+    const onSale = (c.place === 'stock' && c.owner === null) || theirs
+    const least = market ? Math.max(10, Math.ceil((UI.price(c) * market.low) / 100)) : 10, most = market ? Math.min(999, Math.floor((UI.price(c) * market.high) / 100)) : 999
     const sale = onSale || args.bought != null
     if (sale && args.zoom == null) args.zoom = stockZoom()
     const paid = args.paid; args.paid = false
@@ -109,9 +111,9 @@
           const price = args.price == null ? base : args.price
           actions.push(h('div', { class: 'creatures-sell' },
             h('div', { class: 'creatures-price' },
-              h('button', { type: 'button', class: 'choice', 'data-key': 'price:-10', 'aria-label': '10 Tokens less', disabled: price <= 10, onclick: () => { args.price = Math.max(10, price - 10); App.render() } }, '−10'),
+              h('button', { type: 'button', class: 'choice', 'data-key': 'price:-10', 'aria-label': '10 Tokens less', disabled: price <= least, onclick: () => { args.price = Math.max(least, price - 10); App.render() } }, '−10'),
               h('span', { class: 'creatures-price-now' }, `${price} Tokens`),
-              h('button', { type: 'button', class: 'choice', 'data-key': 'price:10', 'aria-label': '10 Tokens more', disabled: price >= 999, onclick: () => { args.price = Math.min(999, price + 10); App.render() } }, '+10')),
+              h('button', { type: 'button', class: 'choice', 'data-key': 'price:10', 'aria-label': '10 Tokens more', disabled: price >= most, onclick: () => { args.price = Math.min(most, price + 10); App.render() } }, '+10')),
             h('p', { class: 'muted' }, UI.say(`You get ${Math.floor((price * 95) / 100)} after the 5% fee.`, `You get ${Math.floor((price * 95) / 100)}`)),
             h('p', { class: 'muted' }, saleWords(price, base)),
             UI.button('List for sale', { kind: 'gold', key: 'list', onclick: () => { const r = App.act('list', c.id, price); if (r.ok) App.toast(r.message); App.render() } })))

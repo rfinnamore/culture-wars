@@ -2,7 +2,7 @@
 (function () {
   'use strict'
   const { h } = UI
-  const ORD = ['1st', '2nd', '3rd', '4th']
+  const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th'], shared = () => !!globalThis.World?.active()
 
   // The four sides, sorted by points, with the last change in points and a bar scaled to the leader.
   function scoreRows(s, { before = null, showLand = false } = {}) {
@@ -81,13 +81,14 @@
       !UI.quiet && r.why && h('p', { class: 'small muted' }, r.why.decided))
   }
 
+  UI.fightPanel = fightPanel
   App.sheets.night = (args) => {
-    const s = App.game.state, get = App.game.get
+    const s = App.game.state, get = App.game.get, told = s.past || s.report // a shared world has already begun a new page
     const before = args && args.before ? args.before : { day: Math.max(1, s.day - 1), points: {}, tokens: s.sides.me.tokens, land: [], owned: [] }
     App.ui.before = before
     const consumed = new Set(), heldBefore = new Set(before.land || [])
 
-    const touched = s.report.filter((r) => (r.rounds && r.from === 'me') || (r.kind === 'walk' && heldBefore.has(r.key)))
+    const touched = told.filter((r) => (r.rounds && r.from === 'me') || (r.kind === 'walk' && (s.past ? r.from === 'me' : heldBefore.has(r.key))))
     touched.forEach((r) => consumed.add(r))
     const whatHappened = touched.length
       ? touched.map(fightPanel)
@@ -96,7 +97,7 @@
     const notes = UI.homeNews ? UI.homeNews(s) : []
     const gained = s.sides.me.tokens - before.tokens
     if (gained > 0) notes.push(h('p', {}, 'You gained ', UI.tok(gained, 16), '.'))
-    for (const r of s.report.filter((x) => x.kind === 'sold' && x.side === 'me')) {
+    for (const r of told.filter((x) => x.kind === 'sold' && x.side === 'me')) {
       consumed.add(r)
       notes.push(h('p', {}, r.text))
     }
@@ -105,15 +106,15 @@
       if (c && c.owner === 'me' && before.day < old.rested && s.day >= old.rested) notes.push(h('p', {}, `${UI.species(c).name} is ready again.`))
     }
     const mineNow = get.land('me'), near = new Set([...mineNow, ...mineNow.flatMap((k) => get.next(k))])
-    for (const r of s.report.filter((x) => x.kind === 'visit' && near.has(x.key))) {
+    for (const r of told.filter((x) => x.kind === 'visit' && near.has(x.key))) {
       consumed.add(r)
       const v = s.creatures[r.visitor]
       if (v) notes.push(h('p', {}, `A wild ${UI.species(v).name} is at ${UI.landName(r.key)}.`))
     }
 
-    const elsewhere = s.report.filter((r) => !consumed.has(r))
+    const elsewhere = told.filter((r) => !consumed.has(r) && !(s.past && r.side === 'me' && r.kind !== 'score'))
     const rest = elsewhere.length
-      ? h('details', { class: 'nt-elsewhere' }, h('summary', {}, 'Elsewhere'), h('div', { class: 'nt-else-list' }, elsewhere.map((r) => h('p', { class: 'small' }, r.text))))
+      ? h('details', { class: 'nt-elsewhere' }, h('summary', {}, 'Elsewhere'), h('div', { class: 'nt-else-list' }, elsewhere.map((r) => h('p', { class: 'small' }, s.past && ['take', 'walk', 'hunt', 'flee'].includes(r.kind) ? `${UI.who(r.side)}: ${r.text}` : r.text))))
       : h('details', { class: 'nt-elsewhere' }, h('summary', {}, 'Elsewhere'), h('p', { class: 'small muted' }, 'Nothing else happened.'))
 
     const body = [
@@ -162,7 +163,7 @@
       UI.box('Your season', season)
     ]
     const foot = h('div', { class: 'pair' },
-      UI.button('New season', { kind: 'gold', key: 'again', onclick: () => App.leave() }),
+      UI.button(shared() ? 'Back to the title' : 'New season', { kind: 'gold', key: 'again', onclick: () => App.leave() }),
       UI.button('Look around', { kind: 'steel', key: 'look', onclick: () => { App.stack = []; App.go('season') } }))
     return { title, body, foot, fixed: true }
   }
@@ -174,7 +175,7 @@
       ? UI.button("Last night's report", { kind: 'steel', key: 'report', onclick: () => App.open('night', { before: App.ui.before }) })
       : null
     const armed = !!App.ui.leaveArm
-    const leave = UI.button(armed ? 'Sure? Leave this season' : 'Leave this season', {
+    const leave = shared() ? UI.button('Back to the title', { kind: 'stone', key: 'leave', onclick: () => App.leave() }) : UI.button(armed ? 'Sure? Leave this season' : 'Leave this season', {
       kind: 'stone', key: 'leave',
       onclick: () => {
         if (App.ui.leaveArm) { App.ui.leaveArm = false; App.leave() }
@@ -185,6 +186,7 @@
       h('h2', { class: 'nt-title' }, UI.icon('moon', 2), `Day ${nightNow} of ${s.days}`),
       UI.box('Points', h('div', { class: 'nt-ranks' }, scoreRows(s, { showLand: true }))),
       h('section', { class: 'box' }, h('h3', {}, 'Points over time'), chart(s)),
+      shared() && World.today(),
       UI.work && UI.work('me'),
       UI.again && UI.again(),
       report,

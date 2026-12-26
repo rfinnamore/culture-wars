@@ -74,3 +74,8 @@ body.learning .top .purse{margin-right:62px}body.first .top,body.first .tabs,bod
 body.still .bob>*,body.still .lesson-hole{animation:none}
 @media (prefers-reduced-motion:reduce){.bob>*,.lesson-hole,.overture.first .title-logo,.overture.first .title-panel{animation:none}}
 @media (max-width:359px){.tw-goods .choice{font-size:15px}.lesson-say p{font-size:22px}}
+
+/* The shared world */
+.dusk{display:flex;align-items:center;gap:8px;color:var(--sand)}.dusk span{display:grid;gap:2px}.dusk b{font:400 20px/1 var(--px)}.dusk small{font:400 18px/1 var(--px);color:var(--muted);white-space:nowrap}.dusk small.bad{color:var(--red)}
+.today{display:grid;gap:6px}.today p{display:flex;align-items:center;gap:7px;font:400 20px/1.1 var(--px);color:var(--muted)}.today b{font-weight:400;color:var(--sand)}
+.fight-clock{display:block;text-align:right;font:400 20px/1 var(--px);color:var(--muted);margin-bottom:6px}.pal.gone{opacity:.45}

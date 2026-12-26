@@ -168,6 +168,7 @@
   }
 
   function noWayReason(key, l, hasAttack, hasHunt, get, s) {
+    if (get.shut?.(key)) return 'Somebody is fighting here right now.'
     if (l.owner !== 'me' && !get.reach('me').includes(key)) return 'It is not next to your land, so you cannot march there.'
     if (!hasAttack && !hasHunt) {
       if (l.owner !== 'me' && l.fought !== s.day && l.tried?.day === s.day && l.tried.sides.includes('me')) return 'You already tried it today.'

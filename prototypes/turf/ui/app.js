@@ -19,20 +19,22 @@
 
     /** A new season. Replaces a saved one. */
     begin({ seed = Math.floor(Math.random() * 1e9) + 1, home, level, rules = MODE.rules }) {
-      run = { build: BUILD, seed, home, level, rules, log: [] }
+      UI.sit?.(); run = { build: BUILD, seed, home, level, rules, log: [] }
       App.game = createTurf(data, seed, home, level, rules); App.stack = []; App.ui = { tab: FIRST }
       write(SAVE, run); App.render()
     },
     /** A game that is never saved, for the lesson. */
-    practise({ seed, home, rules }) { run = { practice: true, log: [] }; App.game = createTurf(data, seed, home, 'easy', rules); App.stack = []; App.ui = { tab: FIRST } },
+    practise({ seed, home, rules }) { UI.sit?.(); run = { practice: true, log: [] }; App.game = createTurf(data, seed, home, 'easy', rules); App.stack = []; App.ui = { tab: FIRST } },
     /** The saved season, or null: { home, level, day }. A season saved by an older build of the rules can't be replayed. */
     saved(slot) { const s = read(SAVE, slot); return s && s.build === BUILD ? s : null },
     /** The engine is deterministic, so a season is its seed and the list of what the player did. */
     resume() {
-      run = App.saved(); App.game = createTurf(data, run.seed, run.home, run.level, run.rules || MODE.rules)
+      UI.sit?.(); run = App.saved(); App.game = createTurf(data, run.seed, run.home, run.level, run.rules || MODE.rules)
       for (const step of run.log) App.game.act(...step)
       App.stack = []; App.ui = { tab: FIRST }; App.render()
     },
+    /** A game somebody else keeps, such as the shared world: act() decides what a move does. */
+    attach(game, act) { run = { practice: true, live: act, log: [] }; App.game = game; App.stack = []; App.ui = { tab: FIRST } },
     leave() { App.game = null; App.stack = []; App.render() },
     played: () => read(PLAYED) || 0,
     seen: (id) => (read(SEEN) || []).includes(id),
@@ -40,7 +42,7 @@
 
     /** Every change to the game goes through here. Shows the reason when a move isn't allowed. Does not redraw: call App.render() after. */
     act(...step) {
-      const r = App.game.act(...step)
+      const r = run.live ? run.live(step) : App.game.act(...step)
       if (r.ok) { run.log.push(step); if (!run.practice) write(SAVE, run) } else App.toast(r.error, true)
       return r
     },
@@ -73,7 +75,7 @@
     const { state: s, get } = App.game, me = s.sides.me, rank = get.standings().indexOf('me') + 1
     const paid = App.ui.paid; App.ui.paid = false
     return [h('div', { class: 'day' }, h('b', {}, `Day ${s.day}`), h('small', {}, `of ${s.days}`)),
-      h('button', { type: 'button', class: 'score', 'data-key': 'score', 'aria-label': `${UI.plural(me.points, 'point')}, ${UI.tonight('me')} more tonight, place ${rank} of 4`, onclick: () => App.go('season') }, UI.flag('me', 1.5), h('b', {}, me.points), !s.over && h('span', { class: 'plus' }, `+${UI.tonight('me')}`), h('small', {}, ['1st', '2nd', '3rd', '4th'][rank - 1])),
+      h('button', { type: 'button', class: 'score', 'data-key': 'score', 'aria-label': `${UI.plural(me.points, 'point')}, ${UI.tonight('me')} more tonight, place ${rank} of ${UI.SIDES.length}`, onclick: () => App.go('season') }, UI.flag('me', 1.5), h('b', {}, me.points), !s.over && h('span', { class: 'plus' }, `+${UI.tonight('me')}`), h('small', {}, ['1st', '2nd', '3rd', '4th', '5th', '6th'][rank - 1])),
       h('div', { class: 'marches', role: 'img', 'aria-label': `${UI.plural(me.marches, 'march').replace('marchs', 'marches')} left today` }, [0, 1, 2].map((i) => pip(i < me.marches))), h('span', { class: `purse${paid ? ' exchange-paid' : ''}` }, UI.tok(me.tokens, 20))]
   }
 
