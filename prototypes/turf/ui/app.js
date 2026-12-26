@@ -1,28 +1,31 @@
 /* The shell: header, tabs, windows, saving. Screens register themselves in App.tabs and App.sheets. Classic script; exports one global, App. */
 (function () {
   'use strict'
-  const { h } = Kit, SAVE = 'cw-turf-season', SEEN = 'cw-turf-seen', PLAYED = 'cw-turf-played'
+  // MODE: what another page built from these screens changes (prototypes/tower). Absent for the turf war itself.
+  const MODE = globalThis.MODE || {}, FIRST = MODE.first || 'map'
+  const TABS = MODE.tabs || [['map', 'Map', 'map'], ['creatures', 'Creatures', 'vault'], ['exchange', 'Exchange', 'exchange'], ['season', 'Season', 'ranks']]
+  const { h } = Kit, SAVE = MODE.save || 'cw-turf-season', SEEN = 'cw-turf-seen', PLAYED = 'cw-turf-played'
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }
   const write = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)) } catch { /* private window: play on without saving */ } }
   const data = { layout: LAYOUT, manifest: MANIFEST }
   let run = null, root, head, main, tabs, veil, toasts, lastTop = null
 
   const App = globalThis.App = {
-    game: null, tabs: {}, sheets: {}, stack: [], ui: { tab: 'map' },
+    game: null, tabs: {}, sheets: {}, stack: [], ui: { tab: FIRST },
 
     /** A new season. Replaces a saved one. */
     begin({ seed = Math.floor(Math.random() * 1e9) + 1, home, level }) {
       run = { build: BUILD, seed, home, level, log: [] }
-      App.game = createTurf(data, seed, home, level); App.stack = []; App.ui = { tab: 'map' }
+      App.game = createTurf(data, seed, home, level, MODE.rules); App.stack = []; App.ui = { tab: FIRST }
       write(SAVE, run); App.render()
     },
     /** The saved season, or null: { home, level, day }. A season saved by an older build of the rules can't be replayed. */
     saved() { const s = read(SAVE); return s && s.build === BUILD ? s : null },
     /** The engine is deterministic, so a season is its seed and the list of what the player did. */
     resume() {
-      run = App.saved(); App.game = createTurf(data, run.seed, run.home, run.level)
+      run = App.saved(); App.game = createTurf(data, run.seed, run.home, run.level, MODE.rules)
       for (const step of run.log) App.game.act(...step)
-      App.stack = []; App.ui = { tab: 'map' }; App.render()
+      App.stack = []; App.ui = { tab: FIRST }; App.render()
     },
     leave() { App.game = null; App.stack = []; App.render() },
     played: () => read(PLAYED) || 0,
@@ -39,7 +42,7 @@
       const s = App.game.state, before = { day: s.day, points: Object.fromEntries(UI.SIDES.map((x) => [x, s.sides[x].points])), tokens: s.sides.me.tokens, land: App.game.get.land('me'), owned: App.game.get.owned('me').map((c) => ({ ...c })) }
       if (!App.act('endDay').ok) return App.render()
       if (App.game.state.over) { write(PLAYED, App.played() + 1); write(SAVE, null) }
-      App.stack = []; App.ui.tab = 'map'; App.open('night', { before })
+      App.stack = []; App.ui.tab = FIRST; App.open('night', { before })
     },
 
     go(tab) { App.stack = []; App.ui.tab = tab; App.render() },
@@ -69,13 +72,13 @@
     if (!App.game) { head.replaceChildren(); tabs.replaceChildren(); veil.hidden = true; main.replaceChildren(App.tabs.start()); main.className = 'page'; main.inert = false; return }
     const s = App.game.state
     if (s.fight && !App.stack.some((x) => x.name === 'battle')) App.stack = [{ name: 'battle', args: {}, scroll: 0 }] // picked up again after a reload
-    if (s.over && !App.stack.length && App.ui.tab === 'map') App.stack = [{ name: 'ending', args: {}, scroll: 0 }]
+    if (s.over && !App.stack.length && App.ui.tab === FIRST) App.stack = [{ name: 'ending', args: {}, scroll: 0 }]
     head.replaceChildren(...header())
     const node = App.tabs[App.ui.tab](), scroll = main.scrollTop, same = main.dataset.tab === App.ui.tab
     if (main.firstChild !== node || main.childNodes.length !== 1) main.replaceChildren(node)
-    main.className = App.ui.tab === 'map' ? 'whole' : 'page'; main.dataset.tab = App.ui.tab; main.scrollTop = same ? scroll : 0
-    tabs.replaceChildren(...[['map', 'Map', 'map'], ['creatures', 'Creatures', 'vault'], ['exchange', 'Exchange', 'exchange'], ['season', 'Season', 'ranks']].map(([id, label, icon]) =>
-      h('button', { type: 'button', class: 'tab', 'data-key': `tab:${id}`, 'aria-current': App.ui.tab === id ? 'page' : undefined, onclick: () => App.go(id) }, Kit.icon(icon, 24), label)))
+    main.className = App.ui.tab === 'map' || App.ui.tab === FIRST ? 'whole' : 'page'; main.dataset.tab = App.ui.tab; main.scrollTop = same ? scroll : 0
+    tabs.replaceChildren(...TABS.map(([id, label, icon]) =>
+      h('button', { type: 'button', class: 'tab', 'data-key': `tab:${id}`, 'aria-current': App.ui.tab === id ? 'page' : undefined, onclick: () => App.go(id) }, (UI.good && UI.good(icon)) || Kit.icon(icon, 24), label)))
     const top = App.stack.at(-1), old = veil.querySelector('.scroll'); if (old && lastTop) lastTop.scroll = old.scrollTop
     veil.hidden = !top; for (const x of [head, main, tabs]) x.inert = !!top
     if (top) {

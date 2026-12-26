@@ -1,0 +1,24 @@
+# The wizard's home
+
+**Question:** with a home of your own, does a player know what they want to do tomorrow, and why?
+**From:** Ryan's sketch, 2026-12-26: a main view with tower, Apothecary, lake, forest and farm, and close-ups of the farm, lab and forest. "give each some unique function". His cap: about 25 creatures.
+**Core verb:** decide who works, who rests and who fights today.
+**Throwaway:** the page, yes. The rules (`rules.craft` in `../turf/engine.js`), the art and the brain (`../turf/craft-bot.js`) are meant to be reused.
+
+| Place | Its one job | Rule |
+|---|---|---|
+| Lab (in the tower) | brew | two materials make a potion; one recipe a season makes two at a time |
+| Apothecary | trade | buy from rivals, sell your own goods, buy creatures |
+| Farm | steady work | 2 of the creature's own material, even when it is tired |
+| Forest | luck | 1 material of any kind; 35 in 100 a wild creature follows home. Only if awake |
+| Lake | rest | two tired creatures a day are ready again tomorrow |
+| Road | the war | the turf war's map |
+
+Farm and forest share one trip a day for each guard that has stood a night, and at least one. The places' jobs are my design; the sketch only names them.
+
+**Files:** `scenes.py` paints, `tower.js` and `tower.css` are the screens, `build.mjs` packs `index.html` with the turf war's screens, `test_tower.mjs` presses every button. `/turf/` isn't affected: the shared screens only change when `MODE` is set.
+**Four sides here,** as in the turf war prototype. The balance numbers in `docs/state/BIG-PICTURE.md` are for six unless they say four.
+
+**Keep if:** after three days Ryan can say what he is building towards and which place he goes to first.
+**Rework if:** the daily round feels like chores, or a place is never visited. Watch the lake.
+**Result:** waiting for Ryan.

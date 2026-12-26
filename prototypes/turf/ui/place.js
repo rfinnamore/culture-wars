@@ -18,7 +18,7 @@
       h('div', { class: 'place-foehead' }, h('h3', {}, what === 'hunt' ? `${sp.name} is visiting` : `${sp.name} on guard`), h('span', { class: 'place-sub' }, Fight.TIERS[c.tier].name)),
       h('p', {}, `Starts ${get.edge(key, what)} ahead, ${{ wild: 'like every wild creature', tired: 'because it is tired', 'at home here': 'because it is at home here', 'away from home': 'because it is away from home' }[foeReason(get, c, key)]}.`),
       inst && h('p', {}, 'Usually ', UI.plan(inst)),
-      wall && what !== 'hunt' && h('p', { class: 'place-wall' }, UI.icon('wall', 2), ' A wall stands here.'))
+      wall && what !== 'hunt' && h('p', { class: 'place-wall' }, UI.icon('wall', 2), ' ', c.owner !== 'wild' && App.game.state.rules.craft ? 'A Ward protects it.' : 'A wall stands here.'))
   }
 
   function segButtons(args, opts, what, mine) {
@@ -31,8 +31,16 @@
       }, label(id))))
   }
 
+  /** With towers (rules.craft) a guard harvests its land for the Great Work. */
+  const GIVES = (get, key) => get.kinds(key).join(' or ')
+  const harvest = (get, s, c, key) => {
+    const n = get.fits(c.id, key) ? c.legend : 1, now = c.at === key && get.standing(c.id)
+    return `${n > 1 || get.fits(c.id, key) ? 'At home' : 'Away from home'}, brings in ${n} ${GIVES(get, key)}${now ? ' tonight' : s.day < s.days ? ' a night, from tomorrow' : ' a night, but it is too late this season'}`
+  }
+  const potion = (s, name) => (s.sides.me.bag[name] ? null : `Brew a ${name === 'ward' ? 'Ward' : 'Lure'} in your Lab first`)
   function guardSection(args, key, l, get, s) {
-    const cands = get.owned('me').filter((c) => c.place === 'vault' || c.place === 'guard')
+    const craft = s.rules.craft
+    const cands = get.owned('me').filter((c) => (c.place === 'vault' || c.place === 'guard') && !get.away(c.id))
     const pts = (c) => (get.fits(c.id, key) ? c.legend : 1)
     cands.sort((a, b) => (a.id === l.guard ? -1 : b.id === l.guard ? 1 : pts(b) - pts(a)))
     if (!cands.some((c) => c.id === args.guard)) {
@@ -42,7 +50,7 @@
     }
     const rows = cands.map((c) => {
       const fits = get.fits(c.id, key)
-      let note = fits ? `At home, scores ${c.legend} tonight` : 'Away from home, scores 1 tonight'
+      let note = craft ? harvest(get, s, c, key) : fits ? `At home, scores ${c.legend} tonight` : 'Away from home, scores 1 tonight'
       if (c.place === 'guard' && c.at) note += `, guards ${UI.landName(c.at)} now`
       if (get.tired(c.id)) note += `, tired until day ${c.rested}`
       return UI.row(c, {
@@ -82,18 +90,18 @@
     })
 
     const tokens = s.sides.me.tokens
-    const wallWhy = l.walled ? 'Already built this season' : tokens < 50 ? `You need ${50 - tokens} more Tokens` : null
-    const lureWhy = l.visitor ? 'A visitor is already here' : App.ui.lured === s.day ? 'Already lured today' : tokens < 30 ? `You need ${30 - tokens} more Tokens` : null
+    const wallWhy = l.walled ? (craft ? 'Already warded this season' : 'Already built this season') : craft ? potion(s, 'ward') : tokens < 50 ? `You need ${50 - tokens} more Tokens` : null
+    const lureWhy = l.visitor ? 'A visitor is already here' : App.ui.lured === s.day ? 'Already lured today' : craft ? potion(s, 'lure') : tokens < 30 ? `You need ${30 - tokens} more Tokens` : null
     const tools = [
       l.guard && UI.button('Back to the Vault', {
         kind: 'steel', key: 'recall',
         onclick: () => { const r = App.act('recall', l.guard); if (r.ok) App.toast(r.message); App.render() }
       }),
-      UI.button(h('span', { class: 'place-lab' }, UI.icon('wall', 2), 'Build a wall · 50'), {
+      UI.button(h('span', { class: 'place-lab' }, craft ? UI.good('ward') : UI.icon('wall', 2), craft ? `Use a Ward · ${s.sides.me.bag.ward}` : 'Build a wall · 50'), {
         kind: 'steel', key: 'wall', disabled: !!wallWhy, note: wallWhy || 'Falls instead of the guard the first time it is beaten.',
         onclick: () => { const r = App.act('wall', key); if (r.ok) App.toast(r.message); App.render() }
       }),
-      UI.button(h('span', { class: 'place-lab' }, UI.icon('lure', 2), 'Set a lure · 30'), {
+      UI.button(h('span', { class: 'place-lab' }, UI.icon('lure', 2), craft ? `Use a Lure · ${s.sides.me.bag.lure}` : 'Set a lure · 30'), {
         kind: 'steel', key: 'lure', disabled: !!lureWhy, note: lureWhy || 'A wild creature turns up here tonight.',
         onclick: () => {
           const r = App.act('lure', key)
@@ -157,6 +165,7 @@
   function noWayReason(key, l, hasAttack, hasHunt, get, s) {
     if (l.owner !== 'me' && !get.reach('me').includes(key)) return 'It is not next to your land, so you cannot march there.'
     if (!hasAttack && !hasHunt) {
+      if (l.owner !== 'me' && l.fought !== s.day && l.tried?.day === s.day && l.tried.sides.includes('me')) return 'You already tried it today.'
       if (l.owner !== 'me' && l.fought === s.day) return 'It was already fought over today.'
       if (l.visitor && l.hunted === s.day) return 'The visitor there was already hunted today.'
     }
@@ -183,6 +192,7 @@
       h('span', { class: 'place-region' }, regionName(key)))
     const power = landmark(key)
     const pad = [head, h('p', { class: 'place-line muted' }, land.line)]
+    if (s.rules.craft) pad.push(h('p', { class: 'place-line tw-gives' }, get.kinds(key).map((k) => UI.good(k)), get.kinds(key).length > 1 ? `Gives ${GIVES(get, key)}, whichever your Great Work has less of.` : `Gives ${GIVES(get, key)} for the Great Work.`))
     if (power) pad.push(h('p', { class: 'place-line' }, power))
     pad.push(segButtons(args, opts, what, mine))
 

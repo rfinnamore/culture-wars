@@ -93,7 +93,7 @@
       ? touched.map(fightPanel)
       : h('p', { class: 'muted' }, 'Nobody touched your land.')
 
-    const notes = []
+    const notes = UI.homeNews ? UI.homeNews(s) : []
     const gained = s.sides.me.tokens - before.tokens
     if (gained > 0) notes.push(h('p', {}, 'You gained ', UI.tok(gained, 16), '.'))
     for (const r of s.report.filter((x) => x.kind === 'sold' && x.side === 'me')) {
@@ -185,8 +185,9 @@
       h('h2', { class: 'nt-title' }, UI.icon('moon', 2), `Day ${nightNow} of ${s.days}`),
       UI.box('Points', h('div', { class: 'nt-ranks' }, scoreRows(s, { showLand: true }))),
       h('section', { class: 'box' }, h('h3', {}, 'Points over time'), chart(s)),
+      UI.work && UI.work('me'),
       report,
-      UI.box('How to score',
+      !UI.work && UI.box('How to score',
         h('ul', { class: 'facts' },
           h('li', {}, 'Every night each guard scores.'),
           h('li', {}, 'In its own habitat it scores its legend, and the legend grows by 1 if it is awake.'),

@@ -28,17 +28,17 @@
   }
 
   App.tabs.creatures = () => {
-    const { get } = App.game
+    const { get } = App.game, room = get.room, spare = (n) => (room > 6 ? 0 : 6 - n)
     const working = get.working('me').slice().sort((a, b) => Number(ready(get, b)) - Number(ready(get, a)))
     const shown = get.shown('me')
     const empties = (n) => Array.from({ length: n }, () => h('div', { class: 'creatures-empty', 'aria-hidden': 'true' }))
 
     return h('div', { class: 'creatures' },
       h('section', { class: 'creatures-part' },
-        h('div', { class: 'creatures-head' }, h('h2', {}, 'Working'), h('span', { class: 'muted' }, `${working.length} of 6`)),
+        h('div', { class: 'creatures-head' }, h('h2', {}, 'Working'), h('span', { class: 'muted' }, `${working.length} of ${room}`)),
         h('div', { class: 'cards' },
           working.map((c) => UI.tile(c, { key: `creature:${c.id}`, grey: get.tired(c.id), onclick: () => App.open('creature', { id: c.id }) })),
-          empties(6 - working.length))),
+          empties(spare(working.length)))),
       h('section', { class: 'creatures-part' },
         h('div', { class: 'creatures-head' }, h('h2', {}, 'On display'), h('span', { class: 'muted' }, `${shown.length} of 3`)),
         h('p', { class: 'muted creatures-note' }, 'Safe and seen by everyone, but they cannot work.'),
@@ -59,7 +59,7 @@
     if (!c) return { title: 'Creature', body: h('div', { class: 'pad' }, h('p', {}, 'That creature is gone.')) }
     const sp = UI.species(c), mine = isMine(c), actions = []
     const tokens = state.sides.me.tokens
-    const atGuardable = c.place === 'vault' || c.place === 'guard'
+    const atGuardable = (c.place === 'vault' || c.place === 'guard') && !get.away(c.id), craft = state.rules.craft
     const selling = args.mode === 'sell'
     const onSale = c.place === 'stock' && c.owner === null
     const sale = onSale || args.bought != null
@@ -89,19 +89,19 @@
       }
 
       if (get.tired(c.id) && atGuardable) {
-        const note = missing(40, tokens)
-        actions.push(UI.button('Wake it · 40', { kind: 'steel', key: 'tonic', disabled: !!note, note, onclick: () => { const r = App.act('tonic', c.id); if (r.ok) App.toast(r.message); App.render() } }))
+        const note = craft ? (state.sides.me.bag.tonic ? null : 'Brew a Tonic in your Lab first') : missing(40, tokens)
+        actions.push(UI.button(craft ? `Use a Tonic · ${state.sides.me.bag.tonic}` : 'Wake it · 40', { kind: 'steel', key: 'tonic', disabled: !!note, note, onclick: () => { const r = App.act('tonic', c.id); if (r.ok) App.toast(r.message); App.render() } }))
       }
 
       if (atGuardable) {
         const note = get.shown('me').length >= 3 ? 'You can only show three creatures.' : null
         actions.push(UI.button('Put on display', { kind: 'steel', key: 'show', disabled: !!note, note, onclick: () => { App.act('show', c.id); App.render() } }))
       } else if (c.place === 'display') {
-        const note = get.working('me').length >= 6 ? 'There is no room in the vault.' : null
+        const note = get.working('me').length >= get.room ? 'There is no room in the vault.' : null
         actions.push(UI.button('Back to the Vault', { kind: 'steel', key: 'unshow', disabled: !!note, note, onclick: () => { App.act('unshow', c.id); App.render() } }))
       }
 
-      if (c.place === 'vault') {
+      if (c.place === 'vault' && !get.away(c.id)) {
         const base = UI.price(c)
         if (!selling) {
           actions.push(UI.button('Sell', { kind: 'steel', key: 'sell', onclick: () => { args.mode = 'sell'; args.price = base; App.render() } }))
@@ -123,7 +123,7 @@
         actions.push(UI.button('Take it back', { kind: 'steel', key: 'unlist', onclick: () => { App.act('unlist', c.id); App.render() } }))
       }
     } else if (onSale) {
-      const free = get.working('me').length < 6 || get.shown('me').length < 3
+      const free = get.working('me').length < get.room || get.shown('me').length < 3
       const note = free ? missing(c.price, tokens) : 'You have no free place'
       buy = UI.button(`Buy · ${c.price}`, {
         kind: 'gold', key: 'buy', disabled: !!note, note,

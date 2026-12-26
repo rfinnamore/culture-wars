@@ -38,7 +38,8 @@
     const name = args.name, item = ITEMS[name]
     const state = App.game.state, get = App.game.get
     if (!item) return { title: 'Item', body: h('div', { class: 'pad' }, h('p', {}, 'That item is not sold here.')) }
-    const tokens = state.sides.me.tokens, short = missing(item.cost, tokens)
+    const bag = state.rules.craft ? state.sides.me.bag : null // with a tower, potions come out of your bag and cost nothing to use
+    const tokens = state.sides.me.tokens, short = bag ? (bag[name === 'wall' ? 'ward' : name] ? null : 'Brew one in your Lab first') : missing(item.cost, tokens)
 
     let targets
     if (name === 'lure') targets = get.land('me').filter((k) => !state.land[k].visitor).map((k) => ({ id: k, label: UI.landName(k), note: 'No visitor' }))
@@ -48,14 +49,14 @@
     // Every target uses the same engine action for its item.
     const use = (id) => {
       const r = App.act(name, id)
-      if (r.ok) { App.ui.paid = true; App.toast(r.message); App.close() } else App.render()
+      if (r.ok) { App.ui.paid = !bag; App.toast(r.message); App.close() } else App.render()
     }
 
     return {
-      title: item.name,
+      title: bag && name === 'wall' ? 'Ward' : item.name,
       body: h('div', { class: 'pad exchange-item-sheet' },
-        h('div', { class: 'exchange-item-icon' }, UI.icon(name, 6)),
-        h('p', { class: 'exchange-item-what' }, item.what),
+        h('div', { class: 'exchange-item-icon' }, bag ? UI.good(name === 'wall' ? 'ward' : name, 6) : UI.icon(name, 6)),
+        h('p', { class: 'exchange-item-what' }, bag && name === 'wall' ? 'A Ward breaks instead of the guard when a challenger wins. One for each place, two a season.' : item.what),
         h('h3', {}, 'Use it where?'),
         short && h('p', { class: 'bad' }, short),
         targets.length

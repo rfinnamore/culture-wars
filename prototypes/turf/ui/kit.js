@@ -48,6 +48,7 @@
   /** What a creature is doing, in one or two short lines. */
   const doing = (c) => {
     const tired = App.game.get.tired(c.id)
+    if (App.game.get.away?.(c.id)) return ['Out today', { farm: 'on the farm', forest: 'in the forest', lake: 'at the lake' }[c.where]]
     if (c.place === 'guard') return tired ? ['Tired guard', landName(c.at)] : ['Guarding', landName(c.at)]
     if (c.place === 'display') return ['On display']
     if (c.place === 'listed') return ['For sale', `${c.price} Tokens`]

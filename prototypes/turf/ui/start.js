@@ -7,7 +7,8 @@
   const speciesOf = (region) => Object.values(MANIFEST.species).filter((s) => s.biome === region).map((s) => s.name).join(', ')
   // A saved run is a seed plus the steps taken; each endDay is a night already played.
   const dayOf = (saved) => 1 + saved.log.filter((step) => step[0] === 'endDay').length
-  const RULES = [
+  const MODE = globalThis.MODE || {}
+  const RULES = MODE.facts || [
     ['strike', 'Beat a guard and you keep the land and the guard.'],
     ['moon', 'Guards score every night, more at home.'],
     ['wall', 'Anything on guard can be taken. The Vault is safe.'],
@@ -25,16 +26,16 @@
       h('button', { type: 'button', class: 'choice start-home', 'data-key': `home:${region}`, 'aria-pressed': String(home === region), onclick: () => pickHome(region) },
         h('span', { class: 'start-home-art' }, UI.img(`card-${region}`), UI.sprite({ species: FACE[region], parts: '0000', mutation: 'none' }, 96)),
         h('span', { class: 'start-home-name' }, WORLD.regions[region].name, home === region && h('span', { class: 'start-chosen' }, 'Chosen')),
-        h('small', { class: 'start-home-species' }, speciesOf(region)))))
+        h('small', { class: 'start-home-species' }, MODE.homeNote ? MODE.homeNote(region) : speciesOf(region)))))
 
     const levelButton = (value, label, note) =>
       h('button', { type: 'button', class: 'choice start-level', 'data-key': `level:${value}`, 'aria-pressed': String(level === value), onclick: () => pickLevel(value) },
         h('b', {}, label), h('small', {}, note), level === value && h('span', { class: 'start-chosen' }, 'Chosen'))
 
-    const rules = h('ul', { class: 'facts start-facts' }, RULES.map(([icon, text]) => h('li', {}, UI.icon(icon, 2), h('span', {}, text))))
+    const rules = h('ul', { class: 'facts start-facts' }, RULES.map(([icon, text]) => h('li', {}, (UI.good && UI.good(icon)) || UI.icon(icon, 2), h('span', {}, text))))
 
     return h('div', { class: 'start' },
-      h('div', { class: 'start-hero' }, h('div', { class: 'start-map', style: `background-image:url(${WORLD_PNG})` }), h('h1', { class: 'start-title' }, 'Turf War')),
+      h('div', { class: `start-hero ${MODE.hero ? 'tw-hero' : ''}` }, h('div', { class: 'start-map', style: `background-image:url(${MODE.hero ? ART[MODE.hero] : WORLD_PNG})` }), h('h1', { class: 'start-title' }, MODE.title || 'Turf War')),
       saved && UI.button(`Carry on, day ${dayOf(saved)}`, { kind: 'gold', key: 'resume', onclick: () => App.resume() }),
       h('h2', { class: 'start-label' }, 'Pick your home'),
       homes,

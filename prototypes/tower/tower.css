@@ -1,0 +1,34 @@
+/* The wizard's home. Drawn pixels are var(--s) screen pixels, like every card and window. */
+.tw-main{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%}
+.tw-home{position:relative;overflow:hidden;min-height:0;background:#0d0a1a}
+/* Short screens lose sky first: drawn row 214, just under the road, stays at the bottom edge. */
+.tw-land{position:absolute;left:50%;top:min(0px,calc(100% - var(--s)*214px));width:calc(var(--s)*156px);height:calc(var(--s)*248px);margin-left:calc(var(--s)*-78px);background-size:100% 100%;image-rendering:pixelated}
+.tw-at{position:absolute;transform:translate(-50%,-100%);pointer-events:none}.tw-at img,.tw-at canvas{image-rendering:pixelated;display:block}
+.tw-wizard{width:calc(var(--s)*42px)}.bob .tw-wizard{width:calc(var(--s)*24px)}
+.bob>*{animation:tw-bob 2.6s steps(1) infinite}.b1>*{animation-delay:-.9s}.b2>*{animation-delay:-1.7s}
+@keyframes tw-bob{0%,100%{transform:none}50%{transform:translateY(calc(var(--s)*-1px))}}
+.tw-spot{position:absolute;border:0;padding:0;background:none;cursor:pointer;display:flex;align-items:flex-end;justify-content:center}
+.tw-spot span{transform:translateY(50%);white-space:nowrap;background:#0b0714;color:#ffe6a8;font:400 20px/1 var(--px);padding:4px 7px 5px;box-shadow:0 0 0 2px #645a70}
+.tw-spot b{font-weight:400;color:var(--green);margin-left:6px}
+.tw-spot:hover span,.tw-spot:focus-visible span{box-shadow:0 0 0 2px var(--gold)}.tw-spot:focus-visible{outline:none}
+.tw-panel{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:10px;align-items:center;padding:8px 10px;min-height:76px;background:#120c29;border-top:3px solid #0d0a1a;box-sizing:border-box}
+.tw-panel p{font-size:15px;line-height:1.3}.tw-panel .lbtn{font-size:20px;line-height:1.05}.tw-panel .tip{grid-column:1/-1;padding:4px 10px}
+@media (min-width:700px){.tw-panel{grid-template-columns:minmax(0,320px) 124px;justify-content:center}}
+.tw-view{position:relative;overflow:hidden;background:center top/calc(var(--s)*132px) auto no-repeat #0d0a1a;image-rendering:pixelated;box-shadow:inset 0 -3px 0 #0b0714}
+.tw-view .sign{position:absolute;left:0;top:0;padding:5px 14px 6px;font:400 28px/1 var(--px);background:#0b0714;color:#ffe6a8;z-index:1}
+.tw-in{position:absolute;left:50%;top:0;height:100%;width:calc(var(--s)*132px);margin-left:calc(var(--s)*-66px)}
+.tw-pour{position:absolute;left:0;top:0;width:100%;height:auto;image-rendering:pixelated}
+.tw-flask{position:absolute;border:0;background:none;cursor:pointer}
+.tw-word{font-size:16px;min-height:45px;color:var(--sand)}.tw-count{font:400 21px/1.1 var(--px);color:var(--green)}
+.tw-goods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tw-goods.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tw-goods .choice{font-size:18px;padding:8px 2px}.tw-goods .choice:disabled{filter:grayscale(.7) brightness(.6);cursor:default}
+.tw-recipes{display:grid;gap:6px}.tw-recipe{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;text-align:left;background:var(--deep);color:var(--ink);box-shadow:inset 0 0 0 3px var(--line);cursor:pointer}
+.tw-recipe:disabled{cursor:default}.tw-recipe .grow{flex:1;min-width:0}.tw-recipe b{display:block;font:400 22px/1 var(--px);color:var(--sand)}.tw-recipe em{font:600 13px/1 var(--body);color:var(--green);margin-left:8px}.tw-recipe small{display:block;font-size:13px;line-height:1.3;color:var(--muted);margin-top:3px}
+.tw-needs{display:flex;gap:8px}.tw-needs span{display:grid;justify-items:center}.tw-needs .lack{opacity:.55}
+.tw-pic{width:46px;display:grid;place-items:center;flex:none}.tw-shop{display:flex;gap:8px;align-items:center;font-size:15px}.tw-shop .tok{font-size:24px}
+.tw-front{height:calc(var(--s)*46px);background-size:calc(var(--s)*156px) auto;background-position:center calc(var(--s)*-104px)}
+.tw-line,.tw-gives{display:flex;gap:8px;align-items:center}
+.tw-work{display:grid;gap:8px}.tw-work div{display:grid;grid-template-columns:24px 92px 1fr 28px;gap:8px;align-items:center;font:400 20px/1 var(--px)}.tw-work i{height:12px;background:#2a2b5c;display:block}.tw-work i b{display:block;height:100%;background:var(--gold);box-shadow:inset 0 -3px #c98336}.tw-work em{font-style:normal;text-align:right}
+.tw-hero .start-map{width:468px;margin-left:-234px;background-size:468px 744px;background-position:0 -246px}
+body.still .bob>*{animation:none}
+@media (prefers-reduced-motion:reduce){.bob>*{animation:none}}

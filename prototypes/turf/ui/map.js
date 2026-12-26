@@ -228,7 +228,7 @@
         ? h('span', { class: 'tmap-own' }, 'Wild')
         : h('span', { class: 'tmap-own' }, UI.flag(l.owner, 1.5), ownerLabel(l.owner))
       let detail
-      if (l.owner === 'me') detail = guard ? `${UI.species(guard).name} guards it, ${UI.plural(get.fits(guard.id, selKeyNow) ? guard.legend : 1, 'point')} tonight` : 'No guard'
+      if (l.owner === 'me') detail = guard ? get.tonight && !get.standing(guard.id) ? `${UI.species(guard).name} guards it, counts from tomorrow` : `${UI.species(guard).name} guards it, ${UI.plural(get.fits(guard.id, selKeyNow) ? guard.legend : 1, 'point')} tonight` : 'No guard'
       else detail = guard ? `${UI.species(guard).name} on guard, starts ${get.edge(selKeyNow, 'attack')} ahead` : 'No guard'
       const ts = get.targets('me').filter((t) => t.key === selKeyNow)
       let act = 'Look'
