@@ -7,7 +7,8 @@
   const inLink = /^#w=([a-z0-9]{16,40})$/.exec(hash)?.[1]; if (inLink) App.note(CODE, inLink, null)
   const code = hash === '#solo' ? null : inLink || App.note(CODE, undefined, null)
   const sleep = (ms) => new Promise((go) => { setTimeout(go, ms) }), copy = (x) => JSON.parse(JSON.stringify(x))
-  let offset = 0, bad = 0, season = null, slot = 0, seat = 0, base = null, view = null, seq = 0, pending = [], sending = false, looking = false, told = 0, sold = 0
+  let offset = 0, bad = 0, season = null, slot = 0, seat = 0, synced = false, base = null, view = null, seq = 0, pending = [], sending = false, looking = false, told = 0, sold = 0
+  const PAGE = 500 // moves in one answer, as in world.sql
   const now = () => Date.now() + offset, active = () => !!view && App.game === view
 
   const World = globalThis.World = {
@@ -27,7 +28,9 @@
 
   async function call(name, args) {
     const t = Date.now()
-    try { const r = await World.api(name, { p_code: code, ...args }); offset = r.now - (t + Date.now()) / 2; bad = 0; World.trouble = null; return r } catch (e) { bad++; World.trouble = /no such world/.test(e.message) ? 'code' : 'net'; throw e }
+    try { const r = await World.api(name, { p_code: code, ...args }), took = Date.now() - t
+      if (took < 5000 || !synced) { offset = r.now - t - took / 2; synced = true } // a call that slept with the phone says nothing about the clock
+      bad = 0; World.trouble = r.build && r.build !== MODE.build ? 'build' : null; return r } catch (e) { bad++; World.trouble = /no such world/.test(e.message) ? 'code' : 'net'; throw e }
   }
 
   // --- the list and the two games ---
@@ -42,9 +45,9 @@
     World.info = { players: r.players, season: r.season }
     if (!season) return
     if (r.season?.id !== season.id) { if (active()) { App.toast('A new season has begun'); enter(slot) } else season = null; return }
-    let others = false
-    for (const m of r.moves) { if (m.seq !== seq + 1) continue; const ok = put(m); seq = m.seq; if (pending[0]?.tag === m.tag) { pending.shift(); if (!ok) others = true } else others = true }
-    if (others && view) { const day = view.state.day, over = view.state.over; rebuild(); if (active()) { if (view.state.day !== day || view.state.over !== over) night(); else { gossip(); redraw() } } }
+    let others = false, late = false
+    for (const m of r.moves) { if (m.seq !== seq + 1) continue; const ok = put(m); seq = m.seq; if (pending[0]?.tag === m.tag) { pending.shift(); if (!ok) others = late = true } else others = true }
+    if (others && view) { const day = view.state.day, over = view.state.over; rebuild(); if (active()) { if (view.state.day !== day || view.state.over !== over) night(); else { gossip(); redraw() } if (late) App.toast('That came too late.', true) } }
   }
   function rebuild() {
     let lost = null
@@ -53,7 +56,10 @@
       if (!p.dead && p.day === view.state.day) { let r; try { r = view.act(p.name, ...p.args) } catch { r = { ok: false, error: 'That didn’t work.' } } if (r.ok) continue; lost ??= r.error }
       p.dead = true
     }
-    flags(); if (lost && active()) App.toast(lost, true)
+    if (!active()) return // a lesson may be on the screen, with other people in it
+    flags(); if (lost) App.toast(lost, true)
+    const top = App.stack.at(-1); if (top?.name === 'battle' && !view.state.fight) App.stack = [] // the march never counted, so there is nothing to go back to
+    if (top?.name === 'night') top.args.before = view.state.eve
   }
   const redraw = () => { if (App.stack.at(-1)?.name === 'battle' && view.state.fight) return; if (document.activeElement?.tagName === 'INPUT') return; App.render() }
 
@@ -82,17 +88,18 @@
   }
   async function pump() {
     if (sending) return
-    sending = true
+    sending = true; let dropped = 0
     try {
       while (pending.length) {
-        const p = pending[0], at = season.id; if (p.dead) { pending.shift(); continue }
+        const p = pending[0], at = season.id; if (p.dead) { pending.shift(); dropped++; continue }
         let r; try { r = await call('move', { p_season: at, p_after: seq, p_day: p.day, p_build: MODE.build, p_slot: slot, p_name: p.name, p_args: p.args, p_tag: p.tag }) } catch { clock(); await sleep(Math.min(8000, 500 * 2 ** bad)); continue }
         if (season?.id !== at) break
         take(r)
         if (r.said === 'ok') { if (pending[0] === p) pending.shift() }
-        else if (r.said === 'stale') { if (!r.moves.length) { await sleep(600); if (active()) pass() } }
+        else if (r.said === 'stale') { if (!r.moves.length) { await sleep(600); if (active()) pass(); else rebuild() } }
         else { pending = []; rebuild(); if (r.said === 'build') World.trouble = 'build'; if (active()) { App.toast({ build: 'There’s a newer version. Refresh the page.', over: 'The season is over.', full: 'That’s enough for one day.' }[r.said] || 'That didn’t work.', true); App.render() } }
       }
+      if (dropped && view) { rebuild(); if (active()) { App.toast(dropped > 1 ? `${dropped} moves didn’t arrive in time.` : 'A move didn’t arrive in time.', true); redraw() } }
     } finally { sending = false }
   }
 
@@ -105,9 +112,11 @@
     let r; try { r = await call('look', {}) } catch { App.toast('No connection. Try again.', true); return false }
     const me = r.players.find((p) => p.slot === n); if (!me || !r.season) { World.info = r; return false }
     if (r.season.build !== MODE.build) { World.info = r; World.trouble = 'build'; App.leave(); App.toast('There’s a newer version. Refresh the page.', true); return false }
-    slot = n; seat = me.seat; season = r.season; seq = 0; pending = []; view = null; base = make()
-    for (;;) { take(r); if (r.moves.length < 3000) break; r = await call('look', { p_season: season.id, p_after: seq }) }
-    view = make(); rebuild(); App.use(`w${n}`); App.attach(view, act)
+    if (slot !== n) for (let i = 0; i < 30 && pending.length && !bad; i++) await sleep(100) // the last player's moves go first
+    if (slot !== n || season?.id !== r.season.id) pending = []
+    slot = n; seat = me.seat; season = r.season; seq = 0; view = null; base = make()
+    for (;;) { take(r); if (r.moves.length < PAGE) break; r = await call('look', { p_season: season.id, p_after: seq }) }
+    view = make(); rebuild(); App.use(`w${n}`); App.attach(view, act); flags()
     const s = view.state, seen = App.note(SEEN), same = seen?.season === season.id; told = same ? seen.at : s.time; sold = s.traded.filter((t) => t.seller === 'me').length
     if (same && s.eve && (s.day > seen.day || (s.over && !seen.over))) App.stack = [{ name: 'night', args: { before: s.eve }, scroll: 0 }]
     else if (same && hits(seen.at).length) App.stack = [{ name: 'news', args: { since: seen.at }, scroll: 0 }]
@@ -116,7 +125,7 @@
   async function join(n, name, home) {
     const r = await call('join', { p_slot: n, p_name: name, p_seat: SEATS.indexOf(home) + 1, p_build: MODE.build }); World.info = { players: r.players, season: r.season }; if (r.said === 'build') World.trouble = 'build'; return r.said
   }
-  async function again() { const r = await call('again', { p_season: World.info.season.id, p_build: MODE.build }); World.info = { players: r.players, season: r.season } }
+  async function again() { const r = await call('again', { p_season: World.info.season.id, p_build: MODE.build }); World.info = { players: r.players, season: r.season }; return r.said }
   const saw = () => App.note(SEEN, { season: season.id, day: view.state.day, at: view.state.time, over: view.state.over })
 
   // --- what the others did ---

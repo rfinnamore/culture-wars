@@ -825,7 +825,8 @@
       }
       state.time = Math.max(state.time, now)
     }
-    function runOut(f) { const was = acting; acting = f.side; try { settleFight(f, true) } finally { acting = was } }
+    function runOut(f) { // dice of its own, or a copy picked up elsewhere would roll differently
+      const was = acting, i = SIDES.indexOf(f.side); acting = f.side; dice = makeRng(stir(seed, 50 + i, state.day * 1000 + state.moves[i])); try { settleFight(f, true) } finally { acting = was } }
     function nightfall() {
       for (const f of Object.values(state.fights)) if (!f.done) runOut(f)
       const mine = SIDES.includes('me') ? { day: state.day, points: Object.fromEntries(SIDES.map((s) => [s, state.sides[s].points])), tokens: state.sides.me.tokens, land: get.land('me'), owned: get.owned('me').map((c) => ({ id: c.id, rested: c.rested })) } : null

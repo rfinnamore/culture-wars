@@ -87,6 +87,16 @@ test('a fight locks its land and its guard, and gives up after three minutes', (
   g.tick(T0 + 1000 + 179999); assert.equal(g.state.fight.done, false); g.tick(T0 + 1000 + 180000); assert.equal(g.state.fight.done, true); assert.equal(g.state.fight.won, false); assert.ok(!g.get.shut(key))
   assert.ok(put(g, { at: T0 + 400000, seat: 1, name: 'recall', args: [foe] }).ok); assert.ok(put(g, { at: T0 + 400001, seat: 0, name: 'finish', args: [] }).ok); assert.equal(g.state.fight, null)
 })
+test('a fight that runs out leaves the same guard behind on a copy picked up later', () => {
+  let drawn = 0
+  for (let seed = 1; seed <= 60; seed++) {
+    const list = open(seed, 0); put(list, { at: T0, seat: 0, name: 'arrive', args: [who(0)] }); put(list, { at: T0 + 1, seat: 1, name: 'arrive', args: [who(1)] })
+    const t = list.get.targets('p2').find((x) => x.what === 'attack' && x.foe), was = list.state.creatures[t.foe].plan.join(); assert.ok(put(list, { at: T0 + 10, seat: 1, name: 'march', args: [list.get.awake('p2')[0].id, t.key, 'attack'] }).ok)
+    const copy = open(seed, 0); copy.restore(list.save()); copy.random(); copy.random(); for (const g of [list, copy]) g.tick(T0 + 400000)
+    assert.equal(plain(copy, 0), plain(list, 0)); if (list.state.creatures[t.foe].plan.join() !== was) drawn++
+  }
+  assert.ok(drawn > 20, `only ${drawn} new plans`)
+})
 test('night falls on time, ends open fights, and never spends a sleeping friend’s Tokens', () => {
   const g = open(12, 0); put(g, { at: T0, seat: 0, name: 'arrive', args: [who(0)] }); put(g, { at: T0, seat: 3, name: 'arrive', args: [who(3)] })
   const t = g.get.targets('me').find((x) => x.foe); assert.ok(put(g, { at: NIGHTS[0] - 60000, seat: 0, name: 'march', args: [g.get.awake('me')[0].id, t.key, t.what] }).ok)

@@ -37,7 +37,7 @@
     const info = World.info, all = SLOTS.map((x) => World.player(x)), slot = App.ui.who ??= App.note('cw-world-last', undefined, null) || (info ? all.findIndex((p) => !p) + 1 || 1 : 1), p = all[slot - 1], day = World.day(), over = day > 7
     const pal = p && People.PALS[People.SEATS[p.seat - 1]].name, line = !info ? (World.trouble ? 'No connection' : 'Looking for the others…') : !p ? 'This robe is free' : over ? 'The season is over' : `Day ${day} with ${pal}`
     const trouble = { code: 'This link doesn’t work. Ask Ryan for a new one.', build: 'There’s a newer version. Refresh the page.', net: 'No connection. Trying again…' }[World.trouble]
-    const press = () => once(async () => { if (over && p) await World.again(); await goIn(slot) })
+    const press = () => once(async () => { if (over && p && (await World.again()) !== 'ok') return; await goIn(slot) })
     return Title.stage({
       chosen: slot - 1, pick: (i) => { App.ui.who = i + 1; App.render() }, cast: all.map((x, i) => ({ robe: ROBES[i], taken: !!x, name: x?.name || '', label: x ? `${x.name}, the ${ROBES[i]} wizard` : `The ${ROBES[i]} robe, free`, key: `slot:${i + 1}` })),
       panel: [h('div', { class: 'title-who' }, h('div', {}, h('b', {}, p?.name || `The ${ROBES[slot - 1]} wizard`), h('small', {}, line)), Title.moons(Math.min(7, Math.max(0, day - 1)))),

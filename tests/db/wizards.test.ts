@@ -8,7 +8,7 @@ const CODE = 'testworldtestworld01', OTHER = 'otherworldotherwor02', BUILD = '01
 let db: Awaited<ReturnType<typeof startDb>>
 before(async () => { db = await startDb({ until: '0' }); await db.pool.query(readFileSync('supabase/wizards/world.sql', 'utf8')) })
 after(() => db.stop())
-beforeEach(async () => { await db.pool.query('truncate wizards.worlds restart identity cascade'); await db.pool.query('insert into wizards.worlds (code) values ($1), ($2)', [CODE, OTHER]) })
+beforeEach(async () => { await db.pool.query('truncate wizards.worlds restart identity cascade'); await db.pool.query('insert into wizards.worlds (code, build) values ($1, $3), ($2, $3)', [CODE, OTHER, BUILD]) })
 
 /** Calls a function as a phone would: signed out. */
 async function anon(sql: string, args: unknown[] = []) {
@@ -26,7 +26,7 @@ const nights = (past: number) => db.pool.query("update wizards.seasons set night
 
 test('the first friend starts a season, and nights fall at nine in the evening in Toronto', async () => {
   assert.equal((await look()).season, null)
-  const r = await join(2, 4, '  Sam   Lee '); assert.equal(r.said, 'ok'); assert.deepEqual(r.players, [{ slot: 2, seat: 4, name: 'Sam Lee' }]); assert.equal(r.season!.n, 1); assert.equal(r.season!.nights.length, 7)
+  const said = await join(2, 4, '  Sam   Lee '); assert.equal(said.said, 'ok'); assert.deepEqual(said.moves, []); const r = await look(); assert.deepEqual(r.players, [{ slot: 2, seat: 4, name: 'Sam Lee' }]); assert.equal(r.season!.n, 1); assert.equal(r.season!.nights.length, 7)
   assert.deepEqual(r.moves.map(({ seq, seat, name, args }) => ({ seq, seat, name, args })), [{ seq: 1, seat: 4, name: 'arrive', args: [{ name: 'Sam Lee', slot: 2 }] }])
   for (const n of r.season!.nights) assert.equal(new Date(n).toLocaleTimeString('en-GB', { timeZone: 'America/Toronto' }), '21:00:00')
   assert.ok(r.season!.nights[0] - r.now >= 3 * 3600e3 - 1000 && r.season!.nights[0] - r.now < 27 * 3600e3 + 1000)
@@ -53,7 +53,7 @@ test('worlds can’t see or touch each other, and a wrong code opens nothing', a
   for (const code of ['', 'nope', 'x'.repeat(20), null]) await assert.rejects(anon('select public.wizards_look($1)', [code]), /no such world/)
 })
 test('a phone can only use the four functions', async () => {
-  for (const sql of ['select * from wizards.worlds', 'select * from wizards.moves', 'insert into wizards.worlds (code) values (\'aaaaaaaaaaaaaaaaaa\')', "select wizards.view(1, null, 0, 'ok')", 'select wizards.start_season(1, \'0123456789ab\')', "select wizards.append(1, 1, 'buy', '[]', 'aaaaaaaa')"]) await assert.rejects(anon(sql), /permission denied/, sql)
+  for (const sql of ['select * from wizards.worlds', 'select * from wizards.moves', 'insert into wizards.worlds (code) values (\'aaaaaaaaaaaaaaaaaa\')', "select wizards.view(1, null, 0, 'ok')", 'select wizards.start_season(1, \'0123456789ab\')', "select wizards.append(1, now(), 1, 'buy', '[]', 'aaaaaaaa')"]) await assert.rejects(anon(sql), /permission denied/, sql)
   const { rows } = await db.pool.query("select p.proname, p.prosecdef, p.proconfig from pg_proc p where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute') order by 1")
   assert.deepEqual(rows.map((r: { proname: string }) => r.proname), ['wizards_again', 'wizards_join', 'wizards_look', 'wizards_move']); assert.ok(rows.every((r: { proconfig: string[] }) => r.proconfig.includes('search_path=pg_catalog, pg_temp')))
   assert.equal((await db.pool.query("select count(*)::int n from pg_tables where schemaname = 'wizards' and not rowsecurity")).rows[0].n, 0)
@@ -70,6 +70,19 @@ test('five phones at once: no gaps, no doubles, moments never go backwards', asy
   await Promise.all([...[1, 2, 3, 4].map(phone), (async () => { assert.equal((await join(5, 6)).said, 'ok'); await phone(5) })()])
   const { moves } = await look(); assert.equal(moves.length, 105); assert.deepEqual(moves.map((m) => m.seq), moves.map((_, i) => i + 1)); assert.ok(moves.every((m, i) => !i || m.at >= moves[i - 1].at)); assert.ok(stale > 10, `only ${stale} collisions`)
   for (const slot of [1, 2, 3, 4]) assert.deepEqual(moves.filter((m) => m.seat === slot && m.name === 'gather').map((m) => m.args[0]), Array.from({ length: 20 }, (_, i) => i))
+})
+test('nine o’clock between two looks at the clock: a move is on the day it was checked for', async () => {
+  const s = (await join(1, 1)).season!.id; let ok = 0
+  for (let i = 0; i < 120; i++) {
+    await db.pool.query("update wizards.seasons set nights = (select array_agg(clock_timestamp() + ($1::int % 12) * interval '0.4 milliseconds' + interval '1 millisecond' + d * interval '1 day' order by d) from generate_series(0, 6) d)", [i])
+    const r = await move(s, 1 + ok, 1, 'gather', [i], { day: 1 }); if (r.said !== 'ok') { assert.equal(r.said, 'stale'); continue }
+    ok++; assert.ok(r.moves.at(-1)!.at < r.season!.nights[0], `move ${i} was checked for day 1 and stamped on day 2`)
+  }
+})
+test('a page with old rules can’t start a season, and long lists come in pages', async () => {
+  assert.equal((await join(1, 1, 'Old', 'aaaaaaaaaaaa')).said, 'build'); assert.equal((await look()).season, null); const s = (await join(1, 1)).season!.id
+  await nights(7); assert.equal((await anon('select public.wizards_again($1, $2, $3) r', [CODE, s, 'aaaaaaaaaaaa'])).r.said, 'build'); assert.equal((await look()).season!.id, s)
+  await db.pool.query("insert into wizards.moves select $1, i, now(), 1, 'gather', '[]', 'fill' || i from generate_series(2, 1300) i", [s]); let seen = 0, pages = 0; for (;;) { const r = await look(CODE, s, seen); if (!r.moves.length) break; pages++; assert.equal(r.moves[0].seq, seen + 1); seen = r.moves.at(-1)!.seq } assert.equal(seen, 1300); assert.equal(pages, 3)
 })
 test('two people want the same robe at the same moment', async () => {
   const all = await Promise.all([1, 2, 3, 4, 5, 6].map((seat) => join(1, seat, `Friend ${seat}`))); assert.equal(all.filter((r) => r.said === 'ok').length, 1); assert.equal((await look()).players.length, 1); assert.equal((await db.pool.query('select count(*)::int n from wizards.seasons')).rows[0].n, 1)

@@ -8,7 +8,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || '/
 const out = process.argv[2], LIVE = process.env.LIVE, CODE = process.env.CODE || 'localtestworld000001', wait = (ms) => new Promise((go) => { setTimeout(go, ms) })
 if (out) { rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true }) }
 let db = null
-if (!LIVE) { const { startDb } = await import('../../tests/db/harness.ts'); db = await startDb({ until: '0' }); await db.pool.query(readFileSync(new URL('../../supabase/wizards/world.sql', import.meta.url), 'utf8')); await db.pool.query('insert into wizards.worlds (code) values ($1)', [CODE]) }
+if (!LIVE) { const { startDb } = await import('../../tests/db/harness.ts'); db = await startDb({ until: '0' }); await db.pool.query(readFileSync(new URL('../../supabase/wizards/world.sql', import.meta.url), 'utf8')); await db.pool.query('insert into wizards.worlds (code, build) values ($1, $2)', [CODE, (await import('./build.mjs')).WORLD_BUILD]) }
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/data/pw-browsers/chromium-1255/chrome-linux64/chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] }), wrong = []
 
 /** Answers the page's calls the way the hosted database does: as somebody who isn't signed in. */
@@ -60,6 +60,14 @@ try {
   const spot = await a.is(() => { const t = App.game.get.targets('me').find((x) => x.what === 'attack' && x.foe); App.open('place', { key: t.key }); return t.key }); await a.shot('06-their-land'); await a.tap('march'); await a.see('move:strike'); await a.shot('07-fight'); await b.until(`World.active() && App.game.get.shut('${spot}')`); await b.is((k) => { App.go('map'); App.ui.sel = k; App.render() }, spot); await b.shot('08-sam-map')
   for (const m of ['strike', 'block', 'trick']) { await a.tap(`move:${m}`); await b.is(() => { const c = App.game.get.owned('me').find((x) => x.place === 'vault' && !x.marched && !App.game.get.away(x.id)); if (c) { App.act('show', c.id); App.act('unshow', c.id); App.render() } }); await a.page.waitForTimeout(900) }
   if (await a.page.locator('[data-key="card:ok"]').count()) await a.tap('card:ok'); await a.tap('done'); await agree(all, 'a fight, with others moving in between')
+  // two people march on the same land at the same moment: one fights, the other is let go
+  await b.is(() => App.go('home')); const same = await a.is(() => App.game.get.targets('me').filter((x) => x.what === 'attack' && x.foe).map((x) => x.key)), theirs = await b.is((keys) => App.game.get.targets('me').map((x) => x.key).find((k) => keys.includes(k)) || null, same)
+  if (theirs) {
+    const go = (k) => { const c = App.game.get.awake('me')[0]; if (!c) return false; const r = App.act('march', c.id, k, 'attack'); if (r.ok) { App.stack = []; App.open('battle') } return r.ok }
+    const went = await Promise.all([a.is(go, theirs), b.is(go, theirs)]); await wait(2500); const left = await Promise.all([a, b].map((p) => p.is(() => [!!App.game.state.fight, App.stack.at(-1)?.name === 'battle'])))
+    if (went[0] && went[1]) { assert.equal(left.filter((x) => x[0]).length, 1, 'one fight'); console.log('two marches on one land: one fight') } for (const [fight, open] of left) assert.equal(fight, open, 'a fight window without a fight')
+    for (const p of [a, b]) for (let i = 0; i < 4; i++) { await p.is(() => { const f = App.game.state.fight; if (f) App.act(f.done ? 'finish' : 'move', 'strike'); App.stack = []; App.render() }); await p.page.waitForTimeout(500) } await agree(all, 'two people wanted the same land')
+  }
   if (db) {
     b.dark = true; await b.is(() => { const c = App.game.get.owned('me').find((x) => x.place === 'vault' && !x.marched); App.act('list', c.id, 60); App.render() }); await b.page.waitForTimeout(5000); await b.is(() => App.go('home')); await b.shot('09-sam-no-signal'); assert.equal(await b.is(() => World.waiting()), 1)
     await a.is(() => { App.act('master', 'ward'); const c = App.game.get.owned('me').find((x) => x.place === 'vault' && !x.marched && !App.game.get.away(x.id)); if (c) App.act('explore', c.id) }); b.dark = false; await agree(all, 'Sam lost the signal and came back')
@@ -70,6 +78,10 @@ try {
     const again = async (list) => { for (const p of list) { await p.page.reload(); await p.until(() => World.info?.players.length === 3) } }
     await dusk(); await again([a, b]); await a.tap('play'); await b.tap('play'); for (const p of [a, b]) await p.until(() => World.active()); await a.see('next', 15000); await b.see('next', 15000); await a.shot('11-night'); assert.equal(await a.is(() => App.game.state.day), 2); await agree([a, b], 'night fell'); await a.tap('next'); await b.tap('next')
     await a.is(() => { const c = App.game.get.awake('me')[0]; if (c) App.act('gather', c.id); App.go('season') }); await a.shot('12-season-tab'); await agree([a, b], 'day two')
+    // Sam leaves for the title and comes back while a move is still on its way
+    b.dark = true; const n2 = await moves(); await b.is(() => { App.act('master', 'lure'); const c = App.game.get.owned('me').find((x) => x.place === 'vault' && !x.marched && !App.game.get.away(x.id)); App.act('show', c.id); App.leave() }); b.dark = false; await b.page.waitForTimeout(1200); await b.tap('play'); await b.until(() => World.active()); await agree([a, b], 'Sam left and came back with moves on the way'); assert.ok(await moves() > n2, 'they arrived')
+    // the lesson again, while the world goes on
+    await b.is(() => { Lesson.start(0) }); await a.is(() => { const c = App.game.get.owned('me').find((x) => x.place === 'vault' && !x.marched && !App.game.get.away(x.id)); App.act('show', c.id); App.act('unshow', c.id) }); await b.page.waitForTimeout(5500); await b.is(() => App.render()); await b.tap('lesson:skip'); await b.until(() => World.active()); await agree([a, b], 'the lesson again, while Ryan plays')
     const d = await phone('ryans-ipad', { width: 820, height: 1180 }); await d.until(() => World.info?.players.length === 3); await d.tap('slot:1'); await d.page.waitForTimeout(500); await d.shot('13-ipad-title'); await d.tap('play'); await d.until(() => World.active()); await agree([a, b, d], 'the same player on a second device'); await d.shot('14-ipad-home')
     night = 7; await db.pool.query("update wizards.seasons set nights = (select array_agg(clock_timestamp() + (d - 7) * interval '1 day' order by d) from generate_series(0, 6) d)"); await again([a, b]); await a.page.waitForTimeout(1200); await a.shot('15-title-season-over'); await b.tap('slot:2'); await a.tap('slot:1'); await a.tap('play'); await a.until(() => World.active() && App.game.state.day === 1); await b.page.waitForTimeout(6500); await b.tap('play'); await b.until(() => World.active()); await agree([a, b], 'a new season for everybody'); assert.equal(await a.is(() => World.info.season.n), 2)
   }
